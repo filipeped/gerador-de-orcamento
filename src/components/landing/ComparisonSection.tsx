@@ -1,4 +1,4 @@
-import { X, Check, MessageCircle, FileText, Camera, TrendingUp, Shield, Clock } from "lucide-react";
+import { X, Check, Image, FileText, PenLine, Bell, Leaf } from "lucide-react";
 
 export function ComparisonSection() {
   return (
@@ -18,7 +18,7 @@ export function ComparisonSection() {
         </div>
 
         {/* Comparison Cards */}
-        <div className="grid md:grid-cols-2 gap-6 lg:gap-10 max-w-6xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-6 lg:gap-10 max-w-5xl mx-auto items-start">
 
           {/* Before - Generic WhatsApp */}
           <div className="relative">
@@ -28,10 +28,10 @@ export function ComparisonSection() {
               </span>
             </div>
 
-            <div className="bg-card rounded-3xl border border-border shadow-xl overflow-hidden pt-6">
+            <div className="bg-card rounded-2xl border border-border shadow-xl overflow-hidden pt-6">
               {/* Phone Mockup */}
               <div className="px-4 pb-4">
-                <div className="bg-[#075E54] rounded-t-2xl p-3 flex items-center gap-3">
+                <div className="bg-[#075E54] rounded-t-xl p-3 flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-xs font-bold text-gray-600">
                     CS
                   </div>
@@ -42,43 +42,34 @@ export function ComparisonSection() {
                 </div>
 
                 {/* WhatsApp Chat */}
-                <div className="bg-[#E4DDD6] p-3 min-h-[200px] rounded-b-2xl" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4ccc4' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }}>
-                  {/* Message bubble */}
-                  <div className="bg-white rounded-lg p-3 shadow-sm max-w-[85%] ml-auto mb-2">
-                    <p className="text-sm text-gray-800 leading-relaxed">
-                      Oi Carlos, tudo bem?
-                    </p>
-                    <p className="text-sm text-gray-800 leading-relaxed mt-2">
-                      Segue orçamento do jardim:
-                    </p>
-                    <p className="text-sm text-gray-800 leading-relaxed mt-1 font-mono">
-                      • Plantas: R$ 800<br />
-                      • Mão de obra: R$ 1.200<br />
-                      • Terra/Adubo: R$ 450<br />
-                      <span className="font-semibold">Total: R$ 2.450</span>
-                    </p>
-                    <p className="text-sm text-gray-600 mt-2">
-                      Me avisa se fechou! 👍
-                    </p>
+                <div className="bg-[#ECE5DD] p-3 rounded-b-xl">
+                  <div className="bg-white rounded-lg p-3 shadow-sm max-w-[90%] ml-auto">
+                    <p className="text-sm text-gray-800">Oi Carlos, tudo bem?</p>
+                    <p className="text-sm text-gray-800 mt-2">Segue orçamento:</p>
+                    <div className="text-sm text-gray-800 mt-1 font-mono text-xs bg-gray-50 p-2 rounded">
+                      Plantas: R$ 800<br />
+                      Mão de obra: R$ 1.200<br />
+                      Terra/Adubo: R$ 450<br />
+                      <strong>Total: R$ 2.450</strong>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2">Me avisa se fechou!</p>
                     <p className="text-[10px] text-gray-400 text-right mt-1">14:32 ✓✓</p>
                   </div>
                 </div>
               </div>
 
               {/* Problems */}
-              <div className="bg-destructive/5 border-t border-destructive/10 p-5">
-                <div className="grid grid-cols-2 gap-3">
+              <div className="bg-red-50 border-t border-red-100 p-4">
+                <div className="grid grid-cols-2 gap-2">
                   {[
-                    { icon: Camera, text: "Sem fotos" },
-                    { icon: FileText, text: "Sem detalhes" },
-                    { icon: Shield, text: "Sem garantia" },
-                    { icon: TrendingUp, text: "Baixa conversão" },
-                  ].map((item, i) => (
+                    "Sem fotos",
+                    "Sem detalhes",
+                    "Sem garantia",
+                    "Baixa conversão",
+                  ].map((text, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center">
-                        <X className="text-destructive" size={12} />
-                      </div>
-                      <span className="text-xs text-muted-foreground">{item.text}</span>
+                      <X className="text-red-500 flex-shrink-0" size={14} />
+                      <span className="text-xs text-gray-600">{text}</span>
                     </div>
                   ))}
                 </div>
@@ -89,86 +80,101 @@ export function ComparisonSection() {
           {/* After - JARDINEI Proposal */}
           <div className="relative">
             <div className="absolute -top-3 left-4 z-10">
-              <span className="bg-primary text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
+              <span className="bg-primary text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1">
+                <Leaf size={12} />
                 Proposta JARDINEI
               </span>
             </div>
 
-            <div className="bg-card rounded-3xl border-2 border-primary/30 shadow-xl overflow-hidden pt-6 ring-4 ring-primary/10">
-              {/* App Mockup */}
+            <div className="bg-white rounded-2xl border-2 border-primary/20 shadow-xl overflow-hidden pt-6 ring-4 ring-primary/5">
+              {/* Browser-like header */}
               <div className="px-4 pb-4">
-                <div className="bg-gradient-to-r from-primary to-verde-600 rounded-t-2xl p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-                        <span className="text-white text-sm">🌿</span>
-                      </div>
-                      <div>
-                        <p className="text-white text-sm font-semibold">Verde & Vida</p>
-                        <p className="text-verde-200 text-[10px]">Paisagismo Profissional</p>
-                      </div>
-                    </div>
-                    <span className="bg-white/20 text-white text-[10px] px-2 py-1 rounded-full">
-                      #0042
-                    </span>
+                <div className="bg-gray-100 rounded-t-xl p-2 flex items-center gap-2 border-b border-gray-200">
+                  <div className="flex gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
                   </div>
-                  <p className="text-verde-100 text-xs">Proposta para Carlos Silva</p>
+                  <div className="flex-1 bg-white rounded px-3 py-1 text-[10px] text-gray-400 truncate">
+                    app.jardinei.com/proposta/0042
+                  </div>
                 </div>
 
-                {/* Proposal Content */}
-                <div className="bg-background rounded-b-2xl border border-t-0 border-border p-4 space-y-3">
-                  {/* Items Preview */}
-                  <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wide mb-2">Itens inclusos</p>
-                    <div className="flex gap-2">
-                      {["Palmeira Imperial", "Orquídea", "Samambaia", "+3"].map((item, i) => (
-                        <div key={i} className={`flex-1 aspect-square rounded-xl flex items-center justify-center text-xs font-medium ${i === 3 ? "bg-verde-100 text-primary" : "bg-gradient-to-br from-verde-50 to-verde-100 text-verde-700"}`}>
-                          {i < 3 ? (
-                            <div className="text-center">
-                              <span className="text-lg block mb-0.5">{["🌴", "🌸", "🌿"][i]}</span>
-                              <span className="text-[8px] leading-tight">{item.split(" ")[0]}</span>
-                            </div>
-                          ) : item}
+                {/* App Content */}
+                <div className="bg-white border-x border-b border-gray-200 rounded-b-xl">
+                  {/* Header */}
+                  <div className="p-4 border-b border-gray-100">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-verde-600 flex items-center justify-center">
+                          <Leaf className="text-white" size={20} />
+                        </div>
+                        <div>
+                          <p className="font-semibold text-gray-900 text-sm">Verde & Vida</p>
+                          <p className="text-[11px] text-gray-500">Proposta #0042</p>
+                        </div>
+                      </div>
+                      <span className="bg-amber-100 text-amber-700 text-[10px] font-medium px-2 py-1 rounded">
+                        Aguardando
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Client Info */}
+                  <div className="px-4 py-3 bg-gray-50 border-b border-gray-100">
+                    <p className="text-[10px] text-gray-500 uppercase tracking-wide">Cliente</p>
+                    <p className="text-sm font-medium text-gray-900">Carlos Silva</p>
+                  </div>
+
+                  {/* Items Table */}
+                  <div className="p-4">
+                    <p className="text-[10px] text-gray-500 uppercase tracking-wide mb-2">Itens</p>
+                    <div className="space-y-2">
+                      {[
+                        { name: "Palmeira Imperial", qty: "2 un", price: "R$ 400" },
+                        { name: "Orquídea Phalaenopsis", qty: "4 un", price: "R$ 200" },
+                        { name: "Mão de obra", qty: "1 dia", price: "R$ 1.200" },
+                      ].map((item, i) => (
+                        <div key={i} className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0">
+                          <span className="text-xs text-gray-700">{item.name}</span>
+                          <div className="flex items-center gap-4">
+                            <span className="text-[10px] text-gray-400">{item.qty}</span>
+                            <span className="text-xs font-medium text-gray-900 w-16 text-right">{item.price}</span>
+                          </div>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Price */}
-                  <div className="bg-gradient-to-r from-verde-50 to-verde-100/50 rounded-xl p-3 border border-verde-200">
+                  {/* Total */}
+                  <div className="mx-4 mb-4 p-3 bg-gradient-to-r from-verde-50 to-verde-100 rounded-lg border border-verde-200">
                     <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-[10px] text-muted-foreground">Investimento total</p>
-                        <p className="text-xl font-bold text-primary">R$ 2.450</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[10px] text-muted-foreground">Válido até</p>
-                        <p className="text-xs font-medium text-foreground">20/01/2025</p>
-                      </div>
+                      <span className="text-xs text-gray-600">Total</span>
+                      <span className="text-lg font-bold text-primary">R$ 2.450</span>
                     </div>
                   </div>
 
-                  {/* CTA Button */}
-                  <button className="w-full bg-gradient-to-r from-primary to-verde-600 text-white py-2.5 rounded-xl text-sm font-semibold shadow-md">
-                    ✓ Aceitar Proposta
-                  </button>
+                  {/* CTA */}
+                  <div className="px-4 pb-4">
+                    <button className="w-full bg-primary hover:bg-primary/90 text-white py-2.5 rounded-lg text-sm font-semibold transition-colors">
+                      Aceitar Proposta
+                    </button>
+                  </div>
                 </div>
               </div>
 
               {/* Benefits */}
-              <div className="bg-verde-50/50 border-t border-verde-100 p-5">
-                <div className="grid grid-cols-2 gap-3">
+              <div className="bg-verde-50 border-t border-verde-100 p-4">
+                <div className="grid grid-cols-2 gap-2">
                   {[
-                    { icon: Camera, text: "Fotos das plantas" },
-                    { icon: FileText, text: "Detalhamento" },
-                    { icon: Shield, text: "Assinatura digital" },
-                    { icon: Clock, text: "Notificação em tempo real" },
+                    { icon: Image, text: "Fotos das plantas" },
+                    { icon: FileText, text: "Itens detalhados" },
+                    { icon: PenLine, text: "Assinatura digital" },
+                    { icon: Bell, text: "Notificações" },
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Check className="text-primary" size={12} />
-                      </div>
-                      <span className="text-xs text-muted-foreground">{item.text}</span>
+                      <Check className="text-primary flex-shrink-0" size={14} />
+                      <span className="text-xs text-gray-600">{item.text}</span>
                     </div>
                   ))}
                 </div>
