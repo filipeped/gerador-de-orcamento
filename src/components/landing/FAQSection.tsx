@@ -17,7 +17,7 @@ export function FAQSection() {
     },
     {
       question: "Funciona no celular?",
-      answer: "Sim! O VerdePro foi desenvolvido pensando em quem trabalha no campo. A interface funciona perfeitamente no celular, permitindo criar e enviar propostas de qualquer lugar.",
+      answer: "Sim! O JARDINEI foi desenvolvido pensando em quem trabalha no campo. A interface funciona perfeitamente no celular, permitindo criar e enviar propostas de qualquer lugar.",
     },
     {
       question: "Posso cancelar a qualquer momento?",

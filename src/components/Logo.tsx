@@ -44,7 +44,7 @@ export function Logo({ variant = "default", size = "md", className }: LogoProps)
         sizes[size].text,
         colors[variant].text
       )}>
-        Verde<span className={colors[variant].pro}>Pro</span>
+        JARDINE<span className={colors[variant].pro}>I</span>
       </span>
     </div>
   );
