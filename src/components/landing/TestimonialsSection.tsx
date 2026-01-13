@@ -8,7 +8,7 @@ export function TestimonialsSection() {
       location: "São Paulo, SP",
       image: "RA",
       rating: 5,
-      text: "Antes eu perdia muito orçamento mandando preço por WhatsApp. Agora com as propostas profissionais do VerdePro, minha taxa de fechamento subiu de 30% para 70%!",
+      text: "Antes eu perdia muito orçamento mandando preço por WhatsApp. Agora com as propostas profissionais do JARDINEI, minha taxa de fechamento subiu de 30% para 70%!",
     },
     {
       name: "Ana Carolina",
@@ -41,7 +41,7 @@ export function TestimonialsSection() {
             <span className="text-gradient">estão dizendo</span>
           </h2>
           <p className="text-lg text-muted-foreground">
-            Profissionais de todo o Brasil já transformaram seus negócios com o VerdePro.
+            Profissionais de todo o Brasil já transformaram seus negócios com o JARDINEI.
           </p>
         </div>
 

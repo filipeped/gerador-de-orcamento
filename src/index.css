@@ -1,10 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* VerdePro Design System - Brazilian Landscaper SaaS */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap');
+/* JARDINEI Design System - Brazilian Landscaper SaaS */
 
 @layer base {
   :root {
@@ -51,7 +51,7 @@
 
     --radius: 0.75rem;
 
-    /* Custom VerdePro tokens */
+    /* Custom JARDINEI tokens */
     --verde-50: 138 76% 97%;
     --verde-100: 141 84% 93%;
     --verde-200: 141 79% 85%;

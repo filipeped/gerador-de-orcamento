@@ -23,7 +23,7 @@ export function ComparisonSection() {
                 <X className="text-destructive" size={20} />
               </div>
               <div>
-                <p className="font-semibold text-destructive">Sem VerdePro</p>
+                <p className="font-semibold text-destructive">Sem JARDINEI</p>
                 <p className="text-sm text-muted-foreground">Proposta genérica</p>
               </div>
             </div>
@@ -74,12 +74,12 @@ export function ComparisonSection() {
                 <Check className="text-primary" size={20} />
               </div>
               <div>
-                <p className="font-semibold text-primary">Com VerdePro</p>
+                <p className="font-semibold text-primary">Com JARDINEI</p>
                 <p className="text-sm text-muted-foreground">Proposta profissional</p>
               </div>
             </div>
             
-            {/* VerdePro Proposal Mock */}
+            {/* JARDINEI Proposal Mock */}
             <div className="p-6 bg-verde-50/50">
               <div className="bg-card rounded-xl shadow-md overflow-hidden border border-verde-200">
                 {/* Header */}

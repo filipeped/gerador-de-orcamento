@@ -8,12 +8,12 @@ export function Footer() {
       { label: "Funcionalidades", href: "#funcionalidades" },
       { label: "Preços", href: "#precos" },
       { label: "Depoimentos", href: "#depoimentos" },
-      { label: "Blog", href: "/blog" },
+      { label: "Catálogo", href: "/catalogo" },
     ],
-    company: [
-      { label: "Sobre", href: "/sobre" },
-      { label: "Contato", href: "/contato" },
-      { label: "Trabalhe Conosco", href: "/carreiras" },
+    platform: [
+      { label: "Login", href: "/login" },
+      { label: "Criar Conta", href: "/cadastro" },
+      { label: "Dashboard", href: "/dashboard" },
     ],
     legal: [
       { label: "Termos de Uso", href: "/termos" },
@@ -57,11 +57,11 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Company Links */}
+          {/* Platform Links */}
           <div>
-            <h4 className="font-semibold mb-4">Empresa</h4>
+            <h4 className="font-semibold mb-4">Plataforma</h4>
             <ul className="space-y-3">
-              {links.company.map((link) => (
+              {links.platform.map((link) => (
                 <li key={link.label}>
                   <Link
                     to={link.href}
