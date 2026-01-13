@@ -20,9 +20,9 @@ export function Footer() {
       { label: "Política de Privacidade", href: "/privacidade" },
     ],
     social: [
-      { label: "Instagram", href: "https://instagram.com/verdepro", icon: Instagram },
-      { label: "Facebook", href: "https://facebook.com/verdepro", icon: Facebook },
-      { label: "YouTube", href: "https://youtube.com/verdepro", icon: Youtube },
+      { label: "Instagram", href: "https://instagram.com/jardinei", icon: Instagram },
+      { label: "Facebook", href: "https://facebook.com/jardinei", icon: Facebook },
+      { label: "YouTube", href: "https://youtube.com/jardinei", icon: Youtube },
       { label: "WhatsApp", href: "https://wa.me/5511999999999", icon: MessageCircle },
     ],
   };
@@ -96,7 +96,7 @@ export function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 pt-8">
           {/* Copyright */}
           <p className="text-verde-200/60 text-sm">
-            © {new Date().getFullYear()} VerdePro. Feito com 💚 no Brasil.
+            © {new Date().getFullYear()} JARDINEI. Feito com 💚 no Brasil.
           </p>
 
           {/* Social Links */}
