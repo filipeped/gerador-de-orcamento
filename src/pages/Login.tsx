@@ -1,19 +1,24 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
@@ -41,13 +46,10 @@ export default function Login() {
 
     setIsLoading(true);
 
-    // Simulate API call - replace with actual authentication
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // Demo: Accept any valid email/password for demo purposes
+      await login(email, password);
       toast.success("Login realizado com sucesso!");
-      navigate("/dashboard");
+      navigate(from, { replace: true });
     } catch {
       toast.error("Erro ao fazer login. Tente novamente.");
     } finally {

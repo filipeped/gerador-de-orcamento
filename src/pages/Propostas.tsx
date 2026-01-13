@@ -49,15 +49,15 @@ export default function Propostas() {
     { name: "Configurações", icon: Settings, href: "/configuracoes" },
   ];
 
-  const proposals = [
-    { id: 1, client: "Carlos Silva", email: "carlos@email.com", service: "Implantação de Jardim Completo", value: 2450, status: "approved", date: "2024-01-13", validUntil: "2024-01-20" },
-    { id: 2, client: "Maria Santos", email: "maria@email.com", service: "Manutenção Mensal", value: 350, status: "viewed", date: "2024-01-12", validUntil: "2024-01-19" },
-    { id: 3, client: "Pedro Almeida", email: "pedro@email.com", service: "Poda de Árvores", value: 890, status: "sent", date: "2024-01-12", validUntil: "2024-01-19" },
-    { id: 4, client: "Ana Costa", email: "ana@email.com", service: "Sistema de Irrigação Automatizado", value: 3200, status: "draft", date: "2024-01-10", validUntil: "2024-01-17" },
-    { id: 5, client: "João Oliveira", email: "joao@email.com", service: "Projeto Paisagístico Premium", value: 5000, status: "expired", date: "2024-01-05", validUntil: "2024-01-12" },
-    { id: 6, client: "Fernanda Lima", email: "fernanda@email.com", service: "Plantio de Palmeiras", value: 1800, status: "approved", date: "2024-01-08", validUntil: "2024-01-15" },
-    { id: 7, client: "Roberto Souza", email: "roberto@email.com", service: "Gramado Completo", value: 4500, status: "sent", date: "2024-01-11", validUntil: "2024-01-18" },
-  ];
+  const [proposals, setProposals] = useState([
+    { id: 1, client: "Carlos Silva", email: "carlos@email.com", service: "Implantação de Jardim Completo", value: 2450, status: "approved" as const, date: "2024-01-13", validUntil: "2024-01-20" },
+    { id: 2, client: "Maria Santos", email: "maria@email.com", service: "Manutenção Mensal", value: 350, status: "viewed" as const, date: "2024-01-12", validUntil: "2024-01-19" },
+    { id: 3, client: "Pedro Almeida", email: "pedro@email.com", service: "Poda de Árvores", value: 890, status: "sent" as const, date: "2024-01-12", validUntil: "2024-01-19" },
+    { id: 4, client: "Ana Costa", email: "ana@email.com", service: "Sistema de Irrigação Automatizado", value: 3200, status: "draft" as const, date: "2024-01-10", validUntil: "2024-01-17" },
+    { id: 5, client: "João Oliveira", email: "joao@email.com", service: "Projeto Paisagístico Premium", value: 5000, status: "expired" as const, date: "2024-01-05", validUntil: "2024-01-12" },
+    { id: 6, client: "Fernanda Lima", email: "fernanda@email.com", service: "Plantio de Palmeiras", value: 1800, status: "approved" as const, date: "2024-01-08", validUntil: "2024-01-15" },
+    { id: 7, client: "Roberto Souza", email: "roberto@email.com", service: "Gramado Completo", value: 4500, status: "sent" as const, date: "2024-01-11", validUntil: "2024-01-18" },
+  ]);
 
   const filters = [
     { value: "all", label: "Todas" },
@@ -93,18 +93,25 @@ export default function Propostas() {
   });
 
   const handleDuplicate = (id: number) => {
+    setProposals(prev => {
+      const proposal = prev.find(p => p.id === id);
+      if (proposal) {
+        const newProposal = { ...proposal, id: Date.now(), status: "draft" as const };
+        return [...prev, newProposal];
+      }
+      return prev;
+    });
     toast.success("Proposta duplicada com sucesso!");
-    console.log("Duplicating proposal:", id);
   };
 
   const handleDelete = (id: number) => {
+    setProposals(prev => prev.filter(p => p.id !== id));
     toast.success("Proposta excluída com sucesso!");
-    console.log("Deleting proposal:", id);
   };
 
   const handleSend = (id: number) => {
+    setProposals(prev => prev.map(p => p.id === id ? { ...p, status: "sent" as const } : p));
     toast.success("Proposta enviada com sucesso!");
-    console.log("Sending proposal:", id);
   };
 
   const formatCurrency = (value: number) => {

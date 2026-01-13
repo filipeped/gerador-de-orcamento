@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface FormErrors {
   name?: string;
@@ -19,6 +20,7 @@ interface FormErrors {
 
 export default function Cadastro() {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -81,9 +83,7 @@ export default function Cadastro() {
     setIsLoading(true);
 
     try {
-      // Simulate API call - replace with actual registration
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
+      await register(formData.name, formData.email, formData.password);
       toast.success("Conta criada com sucesso! Bem-vindo ao JARDINEI!");
       navigate("/dashboard");
     } catch {

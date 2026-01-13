@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   LayoutDashboard,
   FileText,
@@ -26,7 +27,14 @@ import { cn } from "@/lib/utils";
 
 export default function Dashboard() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   const navigation = [
     { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
@@ -120,13 +128,16 @@ export default function Dashboard() {
 
         {/* User */}
         <div className="p-4 border-t border-border">
-          <button className="flex items-center gap-3 w-full px-4 py-2 rounded-xl hover:bg-muted transition-colors">
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 w-full px-4 py-2 rounded-xl hover:bg-muted transition-colors"
+          >
             <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold">
-              JS
+              {user?.initials || "US"}
             </div>
             <div className="flex-1 text-left">
-              <p className="text-sm font-medium">João Silva</p>
-              <p className="text-xs text-muted-foreground">Plano Essencial</p>
+              <p className="text-sm font-medium">{user?.name || "Usuário"}</p>
+              <p className="text-xs text-muted-foreground">{user?.plan || "Plano Grátis"}</p>
             </div>
             <LogOut size={18} className="text-muted-foreground" />
           </button>
@@ -187,7 +198,7 @@ export default function Dashboard() {
               <Menu size={24} />
             </button>
             <div>
-              <h1 className="text-lg font-semibold">Olá, João! 👋</h1>
+              <h1 className="text-lg font-semibold">Olá, {user?.name?.split(" ")[0] || "Usuário"}! 👋</h1>
               <p className="text-sm text-muted-foreground">Veja como está seu negócio</p>
             </div>
           </div>
@@ -198,7 +209,7 @@ export default function Dashboard() {
             </button>
             <div className="hidden sm:flex items-center gap-2">
               <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold">
-                JS
+                {user?.initials || "US"}
               </div>
             </div>
           </div>

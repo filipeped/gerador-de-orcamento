@@ -73,14 +73,14 @@ export default function Clientes() {
     { name: "Configurações", icon: Settings, href: "/configuracoes" },
   ];
 
-  const clients: Client[] = [
+  const [clients, setClients] = useState<Client[]>([
     { id: 1, name: "Carlos Silva", email: "carlos@email.com", phone: "(11) 99999-1234", address: "São Paulo, SP", proposalsCount: 5, totalValue: 12500, lastContact: "2024-01-13" },
     { id: 2, name: "Maria Santos", email: "maria@email.com", phone: "(11) 98888-5678", address: "São Paulo, SP", proposalsCount: 3, totalValue: 4200, lastContact: "2024-01-12" },
     { id: 3, name: "Pedro Almeida", email: "pedro@email.com", phone: "(21) 97777-9012", address: "Rio de Janeiro, RJ", proposalsCount: 2, totalValue: 3800, lastContact: "2024-01-10" },
     { id: 4, name: "Ana Costa", email: "ana@email.com", phone: "(31) 96666-3456", address: "Belo Horizonte, MG", proposalsCount: 4, totalValue: 8900, lastContact: "2024-01-08" },
     { id: 5, name: "João Oliveira", email: "joao@email.com", phone: "(41) 95555-7890", address: "Curitiba, PR", proposalsCount: 1, totalValue: 5000, lastContact: "2024-01-05" },
     { id: 6, name: "Fernanda Lima", email: "fernanda@email.com", phone: "(51) 94444-2345", address: "Porto Alegre, RS", proposalsCount: 6, totalValue: 15800, lastContact: "2024-01-11" },
-  ];
+  ]);
 
   const filteredClients = clients.filter(
     (client) =>
@@ -110,14 +110,25 @@ export default function Clientes() {
       toast.error("Preencha todos os campos obrigatórios");
       return;
     }
+    const client: Client = {
+      id: Date.now(),
+      name: newClient.name,
+      email: newClient.email,
+      phone: formatPhone(newClient.phone),
+      address: newClient.address || "Não informado",
+      proposalsCount: 0,
+      totalValue: 0,
+      lastContact: new Date().toISOString().split("T")[0],
+    };
+    setClients(prev => [client, ...prev]);
     toast.success("Cliente adicionado com sucesso!");
     setIsAddDialogOpen(false);
     setNewClient({ name: "", email: "", phone: "", address: "" });
   };
 
   const handleDeleteClient = (id: number) => {
+    setClients(prev => prev.filter(c => c.id !== id));
     toast.success("Cliente excluído com sucesso!");
-    console.log("Deleting client:", id);
   };
 
   return (
