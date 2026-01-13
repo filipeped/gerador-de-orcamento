@@ -1,22 +1,23 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Smartphone } from "lucide-react";
+import { ArrowRight, Check, Smartphone, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-center pt-20 md:pt-0 overflow-hidden">
+    <section className="relative min-h-[100svh] flex items-center pt-20 md:pt-24 pb-12 overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 -z-10">
-        <div className="absolute top-20 right-0 w-96 h-96 bg-verde-100 rounded-full blur-3xl opacity-50" />
-        <div className="absolute bottom-20 left-0 w-96 h-96 bg-verde-200 rounded-full blur-3xl opacity-30" />
+        <div className="absolute top-20 right-0 w-72 md:w-96 h-72 md:h-96 bg-verde-100 rounded-full blur-3xl opacity-50" />
+        <div className="absolute bottom-20 left-0 w-72 md:w-96 h-72 md:h-96 bg-verde-200 rounded-full blur-3xl opacity-30" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-verde-50 rounded-full blur-3xl opacity-20" />
       </div>
 
-      <div className="container mx-auto px-4 py-12 md:py-20">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+      <div className="container mx-auto px-4">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
           {/* Text Content */}
-          <div className="text-center lg:text-left animate-fade-in">
+          <div className="text-center lg:text-left order-2 lg:order-1">
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 bg-verde-100 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 bg-verde-100/80 backdrop-blur-sm text-primary px-4 py-2 rounded-full text-sm font-medium mb-6 border border-verde-200">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
@@ -25,41 +26,50 @@ export function HeroSection() {
             </div>
 
             {/* Headline */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold leading-tight mb-6">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold leading-[1.1] mb-6">
               Crie propostas profissionais e{" "}
               <span className="text-gradient">feche mais orçamentos</span>
             </h1>
 
             {/* Subheadline */}
-            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-xl mx-auto lg:mx-0">
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
               O app que jardineiros e paisagistas brasileiros usam para impressionar clientes e ganhar mais dinheiro.
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
-              <Button variant="hero" size="xl" asChild>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start mb-8">
+              <Button variant="hero" size="xl" className="w-full sm:w-auto text-base" asChild>
                 <Link to="/cadastro">
                   Começar Grátis
                   <ArrowRight className="ml-2" size={20} />
                 </Link>
               </Button>
-              <Button variant="outline" size="xl" asChild>
-                <a href="#demo">Ver Demonstração</a>
+              <Button variant="outline" size="xl" className="w-full sm:w-auto text-base gap-2" asChild>
+                <a href="#funcionalidades">
+                  <Play size={18} className="text-primary" />
+                  Ver como funciona
+                </a>
               </Button>
             </div>
 
             {/* Trust badges */}
-            <div className="flex flex-wrap items-center gap-4 justify-center lg:justify-start text-sm text-muted-foreground">
+            <div className="flex flex-col sm:flex-row flex-wrap items-center gap-3 sm:gap-6 justify-center lg:justify-start text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
-                <Check className="text-primary" size={16} />
+                <div className="w-5 h-5 rounded-full bg-verde-100 flex items-center justify-center">
+                  <Check className="text-primary" size={12} />
+                </div>
                 <span>Grátis para começar</span>
               </div>
               <div className="flex items-center gap-2">
-                <Check className="text-primary" size={16} />
+                <div className="w-5 h-5 rounded-full bg-verde-100 flex items-center justify-center">
+                  <Check className="text-primary" size={12} />
+                </div>
                 <span>Sem cartão de crédito</span>
               </div>
               <div className="flex items-center gap-2">
-                <Check className="text-primary" size={16} />
+                <div className="w-5 h-5 rounded-full bg-verde-100 flex items-center justify-center">
+                  <Check className="text-primary" size={12} />
+                </div>
                 <span>Cancele quando quiser</span>
               </div>
             </div>

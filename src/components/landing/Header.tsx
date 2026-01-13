@@ -1,12 +1,21 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const navItems = [
     { label: "Funcionalidades", href: "#funcionalidades" },
@@ -15,7 +24,14 @@ export function Header() {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border/50">
+    <header
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+        isScrolled
+          ? "bg-background/95 backdrop-blur-lg border-b border-border shadow-sm"
+          : "bg-transparent"
+      )}
+    >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
@@ -24,33 +40,37 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-8">
             {navItems.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors relative group"
               >
                 {item.label}
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full" />
               </a>
             ))}
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" asChild>
+          <div className="hidden lg:flex items-center gap-4">
+            <Button variant="ghost" size="sm" asChild>
               <Link to="/login">Entrar</Link>
             </Button>
-            <Button asChild>
-              <Link to="/cadastro">Criar Conta Grátis</Link>
+            <Button size="sm" className="gap-2" asChild>
+              <Link to="/cadastro">
+                Começar Grátis
+                <ArrowRight size={16} />
+              </Link>
             </Button>
           </div>
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 text-foreground"
+            className="lg:hidden p-2 -mr-2 text-foreground hover:bg-muted rounded-lg transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
+            aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -60,27 +80,39 @@ export function Header() {
       {/* Mobile Menu */}
       <div
         className={cn(
-          "md:hidden absolute top-full left-0 right-0 bg-background border-b border-border shadow-lg transition-all duration-300",
-          isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible"
+          "lg:hidden fixed inset-0 top-16 bg-background/98 backdrop-blur-lg transition-all duration-300 z-40",
+          isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
         )}
       >
-        <nav className="container mx-auto px-4 py-4 flex flex-col gap-2">
-          {navItems.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="py-3 px-4 text-sm font-medium text-foreground hover:bg-muted rounded-lg transition-colors"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {item.label}
-            </a>
-          ))}
-          <div className="flex flex-col gap-2 pt-4 border-t border-border mt-2">
-            <Button variant="outline" asChild className="w-full">
-              <Link to="/login">Entrar</Link>
+        <nav className="container mx-auto px-4 py-8 flex flex-col h-full">
+          <div className="flex-1 space-y-2">
+            {navItems.map((item, index) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className={cn(
+                  "block py-4 px-4 text-lg font-medium text-foreground hover:bg-verde-50 hover:text-primary rounded-xl transition-all",
+                  isMenuOpen && "animate-fade-in"
+                )}
+                style={{ animationDelay: `${index * 50}ms` }}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="space-y-3 pt-6 border-t border-border">
+            <Button variant="outline" size="lg" asChild className="w-full">
+              <Link to="/login" onClick={() => setIsMenuOpen(false)}>
+                Entrar
+              </Link>
             </Button>
-            <Button asChild className="w-full">
-              <Link to="/cadastro">Criar Conta Grátis</Link>
+            <Button size="lg" className="w-full gap-2" asChild>
+              <Link to="/cadastro" onClick={() => setIsMenuOpen(false)}>
+                Começar Grátis
+                <ArrowRight size={18} />
+              </Link>
             </Button>
           </div>
         </nav>
