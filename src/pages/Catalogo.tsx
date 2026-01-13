@@ -6,9 +6,9 @@ import {
   Sun,
   Droplets,
   Ruler,
-  X,
   ChevronLeft,
   Sprout,
+  Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 // Mock plant data
 const plantsData = [
@@ -215,7 +216,7 @@ export default function Catalogo() {
       {/* Header */}
       <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-lg border-b border-border">
         <div className="container mx-auto px-4 h-16 flex items-center gap-4">
-          <Link to="/dashboard" className="p-2 hover:bg-muted rounded-lg">
+          <Link to="/dashboard" className="p-2 hover:bg-muted rounded-lg" aria-label="Voltar ao dashboard">
             <ChevronLeft size={24} />
           </Link>
           <div className="flex-1">
@@ -243,6 +244,7 @@ export default function Catalogo() {
               "absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-lg transition-colors",
               showFilters ? "bg-primary text-primary-foreground" : "hover:bg-muted"
             )}
+            aria-label={showFilters ? "Ocultar filtros" : "Mostrar filtros"}
           >
             <Filter size={18} />
           </button>
@@ -275,23 +277,28 @@ export default function Catalogo() {
               key={plant.id}
               onClick={() => setSelectedPlant(plant)}
               className="bg-card rounded-2xl border border-border overflow-hidden text-left hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300"
+              aria-label={`Ver detalhes de ${plant.name}`}
             >
               {/* Plant Image */}
-              <div className="aspect-square bg-verde-50 flex items-center justify-center text-6xl">
+              <div
+                className="aspect-square bg-verde-50 flex items-center justify-center text-6xl"
+                role="img"
+                aria-label={plant.name}
+              >
                 {plant.image}
               </div>
-              
+
               {/* Plant Info */}
               <div className="p-4">
                 <h3 className="font-semibold text-sm mb-0.5">{plant.name}</h3>
                 <p className="text-xs text-muted-foreground italic mb-3">{plant.scientific}</p>
-                
+
                 {/* Tags */}
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-1" title={getLightLabel(plant.light)?.label}>
                     {getLightLabel(plant.light)?.icon}
                   </span>
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-1" title={getWaterLabel(plant.water)?.label}>
                     {getWaterLabel(plant.water)?.icon}
                   </span>
                 </div>
@@ -361,8 +368,15 @@ export default function Catalogo() {
                 <Button variant="outline" className="flex-1" onClick={() => setSelectedPlant(null)}>
                   Fechar
                 </Button>
-                <Button className="flex-1">
-                  + Adicionar à proposta
+                <Button
+                  className="flex-1"
+                  onClick={() => {
+                    toast.success(`${selectedPlant.name} adicionada à proposta!`);
+                    setSelectedPlant(null);
+                  }}
+                >
+                  <Plus size={18} className="mr-2" />
+                  Adicionar à proposta
                 </Button>
               </div>
             </>

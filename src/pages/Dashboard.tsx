@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   FileText,
@@ -25,15 +25,16 @@ import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 export default function Dashboard() {
+  const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const navigation = [
-    { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard", active: true },
-    { name: "Propostas", icon: FileText, href: "/propostas", active: false },
-    { name: "Clientes", icon: Users, href: "/clientes", active: false },
-    { name: "Catálogo", icon: Sprout, href: "/catalogo", active: false },
-    { name: "Agenda", icon: Calendar, href: "/agenda", active: false },
-    { name: "Configurações", icon: Settings, href: "/configuracoes", active: false },
+    { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+    { name: "Propostas", icon: FileText, href: "/propostas" },
+    { name: "Clientes", icon: Users, href: "/clientes" },
+    { name: "Catálogo", icon: Sprout, href: "/catalogo" },
+    { name: "Agenda", icon: Calendar, href: "/agenda" },
+    { name: "Configurações", icon: Settings, href: "/configuracoes" },
   ];
 
   const stats = [
@@ -90,7 +91,7 @@ export default function Dashboard() {
               to={item.href}
               className={cn(
                 "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors",
-                item.active
+                location.pathname === item.href
                   ? "bg-verde-100 text-primary"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
@@ -149,7 +150,7 @@ export default function Dashboard() {
         {/* Mobile sidebar content - same as desktop */}
         <div className="flex items-center justify-between h-16 px-6 border-b border-border">
           <Logo size="md" />
-          <button onClick={() => setIsSidebarOpen(false)}>
+          <button onClick={() => setIsSidebarOpen(false)} aria-label="Fechar menu">
             <X size={24} />
           </button>
         </div>
@@ -161,7 +162,7 @@ export default function Dashboard() {
               onClick={() => setIsSidebarOpen(false)}
               className={cn(
                 "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors",
-                item.active
+                location.pathname === item.href
                   ? "bg-verde-100 text-primary"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
@@ -181,6 +182,7 @@ export default function Dashboard() {
             <button
               className="lg:hidden p-2 hover:bg-muted rounded-lg"
               onClick={() => setIsSidebarOpen(true)}
+              aria-label="Abrir menu"
             >
               <Menu size={24} />
             </button>
@@ -190,7 +192,7 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button className="relative p-2 hover:bg-muted rounded-lg">
+            <button className="relative p-2 hover:bg-muted rounded-lg" aria-label="Notificações">
               <Bell size={20} />
               <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
             </button>

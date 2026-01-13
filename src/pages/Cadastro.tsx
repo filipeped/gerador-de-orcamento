@@ -1,14 +1,27 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Eye, EyeOff, Mail, Lock, User, Phone } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Mail, Lock, User, Phone, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/Logo";
+import { toast } from "sonner";
+
+interface FormErrors {
+  name?: string;
+  phone?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+  acceptTerms?: string;
+}
 
 export default function Cadastro() {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState<FormErrors>({});
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -18,10 +31,73 @@ export default function Cadastro() {
     acceptTerms: false,
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
+
+    if (!formData.name.trim()) {
+      newErrors.name = "Nome é obrigatório";
+    } else if (formData.name.trim().length < 3) {
+      newErrors.name = "Nome deve ter pelo menos 3 caracteres";
+    }
+
+    const phoneDigits = formData.phone.replace(/\D/g, "");
+    if (!phoneDigits) {
+      newErrors.phone = "WhatsApp é obrigatório";
+    } else if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+      newErrors.phone = "WhatsApp inválido";
+    }
+
+    if (!formData.email) {
+      newErrors.email = "E-mail é obrigatório";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "E-mail inválido";
+    }
+
+    if (!formData.password) {
+      newErrors.password = "Senha é obrigatória";
+    } else if (formData.password.length < 8) {
+      newErrors.password = "Senha deve ter pelo menos 8 caracteres";
+    }
+
+    if (!formData.confirmPassword) {
+      newErrors.confirmPassword = "Confirme sua senha";
+    } else if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "As senhas não coincidem";
+    }
+
+    if (!formData.acceptTerms) {
+      newErrors.acceptTerms = "Você deve aceitar os termos";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement signup logic
-    console.log("Cadastro:", formData);
+
+    if (!validateForm()) return;
+
+    setIsLoading(true);
+
+    try {
+      // Simulate API call - replace with actual registration
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      toast.success("Conta criada com sucesso! Bem-vindo ao JARDINEI!");
+      navigate("/dashboard");
+    } catch {
+      toast.error("Erro ao criar conta. Tente novamente.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const updateField = (field: keyof typeof formData, value: string | boolean) => {
+    setFormData({ ...formData, [field]: value });
+    if (errors[field as keyof FormErrors]) {
+      setErrors({ ...errors, [field]: undefined });
+    }
   };
 
   const formatPhone = (value: string) => {
@@ -103,11 +179,14 @@ export default function Cadastro() {
                   type="text"
                   placeholder="João Silva"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="pl-10"
-                  required
+                  onChange={(e) => updateField("name", e.target.value)}
+                  className={`pl-10 ${errors.name ? "border-destructive" : ""}`}
+                  disabled={isLoading}
                 />
               </div>
+              {errors.name && (
+                <p className="text-sm text-destructive">{errors.name}</p>
+              )}
             </div>
 
             {/* Phone */}
@@ -120,11 +199,17 @@ export default function Cadastro() {
                   type="tel"
                   placeholder="(11) 99999-9999"
                   value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: formatPhone(e.target.value) })}
-                  className="pl-10"
-                  required
+                  onChange={(e) => {
+                    const formatted = formatPhone(e.target.value);
+                    updateField("phone", formatted);
+                  }}
+                  className={`pl-10 ${errors.phone ? "border-destructive" : ""}`}
+                  disabled={isLoading}
                 />
               </div>
+              {errors.phone && (
+                <p className="text-sm text-destructive">{errors.phone}</p>
+              )}
             </div>
 
             {/* Email */}
@@ -137,11 +222,14 @@ export default function Cadastro() {
                   type="email"
                   placeholder="seu@email.com"
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="pl-10"
-                  required
+                  onChange={(e) => updateField("email", e.target.value)}
+                  className={`pl-10 ${errors.email ? "border-destructive" : ""}`}
+                  disabled={isLoading}
                 />
               </div>
+              {errors.email && (
+                <p className="text-sm text-destructive">{errors.email}</p>
+              )}
             </div>
 
             {/* Password */}
@@ -154,19 +242,22 @@ export default function Cadastro() {
                   type={showPassword ? "text" : "password"}
                   placeholder="Mínimo 8 caracteres"
                   value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="pl-10 pr-10"
-                  required
-                  minLength={8}
+                  onChange={(e) => updateField("password", e.target.value)}
+                  className={`pl-10 pr-10 ${errors.password ? "border-destructive" : ""}`}
+                  disabled={isLoading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+              {errors.password && (
+                <p className="text-sm text-destructive">{errors.password}</p>
+              )}
             </div>
 
             {/* Confirm Password */}
@@ -179,43 +270,57 @@ export default function Cadastro() {
                   type={showPassword ? "text" : "password"}
                   placeholder="Repita a senha"
                   value={formData.confirmPassword}
-                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                  className="pl-10 pr-10"
-                  required
+                  onChange={(e) => updateField("confirmPassword", e.target.value)}
+                  className={`pl-10 pr-10 ${errors.confirmPassword ? "border-destructive" : ""}`}
+                  disabled={isLoading}
                 />
               </div>
+              {errors.confirmPassword && (
+                <p className="text-sm text-destructive">{errors.confirmPassword}</p>
+              )}
             </div>
 
             {/* Terms */}
-            <div className="flex items-start gap-3">
-              <Checkbox
-                id="terms"
-                checked={formData.acceptTerms}
-                onCheckedChange={(checked) =>
-                  setFormData({ ...formData, acceptTerms: checked as boolean })
-                }
-                className="mt-0.5"
-              />
-              <label htmlFor="terms" className="text-sm text-muted-foreground">
-                Li e aceito os{" "}
-                <Link to="/termos" className="text-primary hover:underline">
-                  Termos de Uso
-                </Link>{" "}
-                e{" "}
-                <Link to="/privacidade" className="text-primary hover:underline">
-                  Política de Privacidade
-                </Link>
-              </label>
+            <div className="space-y-2">
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="terms"
+                  checked={formData.acceptTerms}
+                  onCheckedChange={(checked) => updateField("acceptTerms", checked as boolean)}
+                  className={`mt-0.5 ${errors.acceptTerms ? "border-destructive" : ""}`}
+                  disabled={isLoading}
+                />
+                <label htmlFor="terms" className="text-sm text-muted-foreground">
+                  Li e aceito os{" "}
+                  <Link to="/termos" className="text-primary hover:underline">
+                    Termos de Uso
+                  </Link>{" "}
+                  e{" "}
+                  <Link to="/privacidade" className="text-primary hover:underline">
+                    Política de Privacidade
+                  </Link>
+                </label>
+              </div>
+              {errors.acceptTerms && (
+                <p className="text-sm text-destructive">{errors.acceptTerms}</p>
+              )}
             </div>
 
             {/* Submit Button */}
-            <Button 
-              type="submit" 
-              className="w-full" 
+            <Button
+              type="submit"
+              className="w-full"
               size="lg"
-              disabled={!formData.acceptTerms}
+              disabled={isLoading}
             >
-              Criar minha conta
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Criando conta...
+                </>
+              ) : (
+                "Criar minha conta"
+              )}
             </Button>
           </form>
 
