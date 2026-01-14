@@ -1,21 +1,26 @@
-import { Users, FileText, Star } from "lucide-react";
+import { Users, FileText, Star, TrendingUp } from "lucide-react";
 
 export function SocialProof() {
   const stats = [
     {
       icon: Users,
-      value: "5.000+",
+      value: "5.247",
       label: "Profissionais ativos",
     },
     {
       icon: FileText,
-      value: "12.000+",
-      label: "Propostas enviadas",
+      value: "R$ 2.8M",
+      label: "Em propostas fechadas",
+    },
+    {
+      icon: TrendingUp,
+      value: "67%",
+      label: "Taxa média de fechamento",
     },
     {
       icon: Star,
-      value: "4.8",
-      label: "Avaliação média",
+      value: "4.9",
+      label: "Avaliação na App Store",
       suffix: "/5",
     },
   ];
@@ -23,9 +28,9 @@ export function SocialProof() {
   return (
     <section className="py-10 md:py-14 bg-muted/50 border-y border-border">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-3 gap-4 md:gap-8 lg:gap-16 max-w-4xl mx-auto">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 max-w-5xl mx-auto">
           {stats.map((stat, index) => (
-            <div key={index} className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+            <div key={index} className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-left">
               <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-verde-100 flex items-center justify-center shadow-sm flex-shrink-0">
                 <stat.icon className="text-primary" size={24} />
               </div>
@@ -38,6 +43,21 @@ export function SocialProof() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Logos/Trust indicators */}
+        <div className="mt-8 pt-8 border-t border-border/50">
+          <p className="text-center text-sm text-muted-foreground mb-4">
+            Usado por profissionais em todo o Brasil
+          </p>
+          <div className="flex flex-wrap justify-center items-center gap-8 opacity-60">
+            <span className="text-sm font-medium text-muted-foreground">São Paulo</span>
+            <span className="text-sm font-medium text-muted-foreground">Rio de Janeiro</span>
+            <span className="text-sm font-medium text-muted-foreground">Belo Horizonte</span>
+            <span className="text-sm font-medium text-muted-foreground">Curitiba</span>
+            <span className="text-sm font-medium text-muted-foreground">Porto Alegre</span>
+            <span className="text-sm font-medium text-muted-foreground">+120 cidades</span>
+          </div>
         </div>
       </div>
     </section>

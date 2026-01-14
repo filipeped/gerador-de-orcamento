@@ -1,15 +1,15 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Smartphone, Play } from "lucide-react";
+import { ArrowRight, Play, Check, Leaf, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function HeroSection() {
   return (
-    <section className="relative min-h-[100svh] flex items-center pt-20 md:pt-24 pb-12 overflow-hidden">
-      {/* Background decoration */}
+    <section className="relative min-h-[90vh] flex items-center pt-20 pb-12 md:pt-24 md:pb-16 overflow-hidden">
+      {/* Background */}
       <div className="absolute inset-0 -z-10">
-        <div className="absolute top-20 right-0 w-72 md:w-96 h-72 md:h-96 bg-verde-100 rounded-full blur-3xl opacity-50" />
-        <div className="absolute bottom-20 left-0 w-72 md:w-96 h-72 md:h-96 bg-verde-200 rounded-full blur-3xl opacity-30" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-verde-50 rounded-full blur-3xl opacity-20" />
+        <div className="absolute inset-0 bg-gradient-to-br from-verde-50 via-background to-verde-100/50" />
+        <div className="absolute top-20 right-0 w-[600px] h-[600px] bg-verde-200/30 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-verde-300/20 rounded-full blur-3xl" />
       </div>
 
       <div className="container mx-auto px-4">
@@ -22,130 +22,146 @@ export function HeroSection() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
               </span>
-              +5.000 profissionais já usam
+              +5.000 jardineiros já usam • 127 se cadastraram esta semana
             </div>
 
             {/* Headline */}
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold leading-[1.1] mb-6">
-              Crie propostas profissionais e{" "}
-              <span className="text-gradient">feche mais orçamentos</span>
+              Chega de perder orçamento por mandar preço
+              <span className="text-gradient"> pelo WhatsApp</span>
             </h1>
 
             {/* Subheadline */}
-            <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              O app que jardineiros e paisagistas brasileiros usam para impressionar clientes e ganhar mais dinheiro.
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-6 max-w-xl mx-auto lg:mx-0">
+              Crie propostas profissionais com fotos de plantas em <strong>menos de 5 minutos</strong>.
+              Envie pelo WhatsApp e saiba quando o cliente abriu.
             </p>
 
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start mb-8">
-              <Button variant="hero" size="xl" className="w-full sm:w-auto text-base" asChild>
+            {/* Benefits list */}
+            <ul className="flex flex-col gap-2 mb-8 max-w-md mx-auto lg:mx-0">
+              <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Check size={16} className="text-primary flex-shrink-0" />
+                Catálogo com 500+ plantas brasileiras com fotos profissionais
+              </li>
+              <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Check size={16} className="text-primary flex-shrink-0" />
+                Notificação quando o cliente visualizar sua proposta
+              </li>
+              <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Check size={16} className="text-primary flex-shrink-0" />
+                Cliente aceita com assinatura digital pelo celular
+              </li>
+            </ul>
+
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+              <Button variant="hero" size="xl" className="shadow-lg" asChild>
                 <Link to="/cadastro">
-                  Começar Grátis
+                  Criar Conta Grátis
                   <ArrowRight className="ml-2" size={20} />
                 </Link>
               </Button>
-              <Button variant="outline" size="xl" className="w-full sm:w-auto text-base gap-2" asChild>
+              <Button variant="outline" size="xl" asChild>
                 <a href="#funcionalidades">
-                  <Play size={18} className="text-primary" />
+                  <Play className="mr-2" size={18} />
                   Ver como funciona
                 </a>
               </Button>
             </div>
 
-            {/* Trust badges */}
-            <div className="flex flex-col sm:flex-row flex-wrap items-center gap-3 sm:gap-6 justify-center lg:justify-start text-sm text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-verde-100 flex items-center justify-center">
-                  <Check className="text-primary" size={12} />
-                </div>
-                <span>Grátis para começar</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-verde-100 flex items-center justify-center">
-                  <Check className="text-primary" size={12} />
-                </div>
-                <span>Sem cartão de crédito</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-verde-100 flex items-center justify-center">
-                  <Check className="text-primary" size={12} />
-                </div>
-                <span>Cancele quando quiser</span>
-              </div>
-            </div>
+            {/* Trust */}
+            <p className="text-xs text-muted-foreground mt-4 flex items-center justify-center lg:justify-start gap-2">
+              <Sparkles size={14} className="text-accent" />
+              Grátis para sempre no plano básico • Sem cartão de crédito
+            </p>
           </div>
 
-          {/* Hero Image - Phone Mockup */}
-          <div className="relative flex justify-center lg:justify-end animate-float">
-            <div className="relative">
-              {/* Phone Frame */}
-              <div className="relative bg-foreground rounded-[3rem] p-3 shadow-2xl">
-                <div className="bg-background rounded-[2.5rem] overflow-hidden w-[280px] md:w-[320px]">
-                  {/* Status Bar */}
-                  <div className="bg-muted px-6 py-3 flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">9:41</span>
-                    <div className="flex items-center gap-1">
-                      <div className="w-4 h-2 bg-muted-foreground/50 rounded-sm" />
+          {/* Visual */}
+          <div className="relative order-1 lg:order-2">
+            {/* Main Card - Proposal Preview */}
+            <div className="relative mx-auto max-w-md lg:max-w-none">
+              {/* Glow effect */}
+              <div className="absolute -inset-4 bg-gradient-to-r from-verde-200/50 to-verde-300/50 rounded-3xl blur-2xl opacity-60" />
+
+              {/* Main card */}
+              <div className="relative bg-card rounded-2xl shadow-2xl border border-border overflow-hidden">
+                {/* Header */}
+                <div className="bg-gradient-to-r from-primary to-secondary p-4 text-primary-foreground">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                      <Leaf size={20} />
                     </div>
-                  </div>
-                  
-                  {/* App Content Preview */}
-                  <div className="p-4 space-y-4">
-                    {/* Header */}
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-xs text-muted-foreground">Proposta #0042</p>
-                        <p className="font-semibold text-sm">Sr. Carlos Silva</p>
-                      </div>
-                      <span className="bg-verde-100 text-primary text-xs px-2 py-1 rounded-full">Aprovada</span>
-                    </div>
-                    
-                    {/* Plants Grid */}
                     <div>
-                      <p className="text-xs text-muted-foreground mb-2">Plantas selecionadas</p>
-                      <div className="grid grid-cols-3 gap-2">
-                        {[1, 2, 3, 4, 5, 6].map((i) => (
-                          <div key={i} className="aspect-square bg-verde-100 rounded-lg flex items-center justify-center">
-                            <span className="text-2xl">🌿</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    
-                    {/* Total */}
-                    <div className="bg-verde-50 rounded-xl p-3 border border-verde-200">
-                      <p className="text-xs text-muted-foreground">Investimento Total</p>
-                      <p className="text-2xl font-bold text-primary">R$ 2.450</p>
-                    </div>
-                    
-                    {/* CTA Button */}
-                    <div className="bg-primary text-primary-foreground text-center py-3 rounded-xl font-semibold text-sm">
-                      ✅ Aceitar Proposta
+                      <p className="font-semibold text-sm">Proposta de Serviço</p>
+                      <p className="text-xs text-verde-100">Silva Jardins & Paisagismo</p>
                     </div>
                   </div>
                 </div>
+
+                {/* Content */}
+                <div className="p-4 space-y-4">
+                  {/* Client */}
+                  <div className="flex items-center justify-between pb-3 border-b border-border">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Cliente</p>
+                      <p className="font-medium">Carlos Mendes</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-muted-foreground">Validade</p>
+                      <p className="font-medium text-sm">7 dias</p>
+                    </div>
+                  </div>
+
+                  {/* Services */}
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2">Serviços</p>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-sm">
+                        <span>Implantação de Jardim</span>
+                        <span className="font-medium">R$ 1.800</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span>6x Ixora Vermelha</span>
+                        <span className="font-medium">R$ 240</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span>4x Palmeira Areca</span>
+                        <span className="font-medium">R$ 320</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Total */}
+                  <div className="flex items-center justify-between pt-3 border-t border-border">
+                    <span className="font-semibold">Total</span>
+                    <span className="text-xl font-bold text-primary">R$ 2.360</span>
+                  </div>
+
+                  {/* Accept button */}
+                  <Button variant="hero" className="w-full">
+                    Aceitar Proposta
+                  </Button>
+                </div>
               </div>
 
-              {/* Floating Elements */}
-              <div className="absolute -top-4 -right-4 bg-card rounded-xl shadow-lg p-3 animate-pulse">
+              {/* Floating notification */}
+              <div className="absolute -top-4 -right-4 bg-card rounded-xl shadow-lg border border-border p-3 animate-bounce">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 bg-verde-100 rounded-full flex items-center justify-center">
-                    <Check className="text-primary" size={16} />
+                    <Check size={16} className="text-primary" />
                   </div>
                   <div>
                     <p className="text-xs font-medium">Cliente visualizou!</p>
-                    <p className="text-xs text-muted-foreground">Agora mesmo</p>
+                    <p className="text-xs text-muted-foreground">Agora há pouco</p>
                   </div>
                 </div>
               </div>
 
-              <div className="absolute -bottom-4 -left-4 bg-card rounded-xl shadow-lg p-3">
-                <div className="flex items-center gap-2">
-                  <Smartphone className="text-primary" size={20} />
-                  <div>
-                    <p className="text-xs font-medium">Envie por WhatsApp</p>
-                    <p className="text-xs text-muted-foreground">Em 1 clique</p>
-                  </div>
+              {/* Floating stats */}
+              <div className="absolute -bottom-4 -left-4 bg-card rounded-xl shadow-lg border border-border p-3">
+                <div className="text-center">
+                  <p className="text-2xl font-bold text-primary">67%</p>
+                  <p className="text-xs text-muted-foreground">Taxa de fechamento</p>
                 </div>
               </div>
             </div>

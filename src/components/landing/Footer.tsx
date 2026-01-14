@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
-import { Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
+import { Instagram, Mail, MessageCircle } from "lucide-react";
 
 export function Footer() {
   const links = {
@@ -8,7 +8,6 @@ export function Footer() {
       { label: "Funcionalidades", href: "#funcionalidades" },
       { label: "Preços", href: "#precos" },
       { label: "Depoimentos", href: "#depoimentos" },
-      { label: "Catálogo", href: "/catalogo" },
     ],
     platform: [
       { label: "Login", href: "/login" },
@@ -20,10 +19,9 @@ export function Footer() {
       { label: "Privacidade", href: "/privacidade" },
     ],
     social: [
-      { label: "Instagram", href: "https://instagram.com/jardinei", icon: Instagram },
-      { label: "Facebook", href: "https://facebook.com/jardinei", icon: Facebook },
-      { label: "YouTube", href: "https://youtube.com/jardinei", icon: Youtube },
-      { label: "WhatsApp", href: "https://wa.me/5511999999999", icon: MessageCircle },
+      { label: "Instagram", href: "#", icon: Instagram },
+      { label: "WhatsApp", href: "#", icon: MessageCircle },
+      { label: "E-mail", href: "mailto:contato@jardinei.com.br", icon: Mail },
     ],
   };
 
@@ -96,7 +94,7 @@ export function Footer() {
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 md:pt-8">
           {/* Copyright */}
           <p className="text-verde-200/60 text-xs md:text-sm order-2 sm:order-1">
-            © {new Date().getFullYear()} JARDINEI. Feito com 💚 no Brasil.
+            © {new Date().getFullYear()} JARDINEI. Todos os direitos reservados.
           </p>
 
           {/* Social Links */}
@@ -105,8 +103,6 @@ export function Footer() {
               <a
                 key={social.label}
                 href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-primary-foreground/10 flex items-center justify-center hover:bg-primary-foreground/20 transition-colors"
                 aria-label={social.label}
               >
