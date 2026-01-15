@@ -33,10 +33,23 @@ export default function Catalogo() {
 
   // Edit item state
   const [showEditItem, setShowEditItem] = useState(false);
-  const [editItem, setEditItem] = useState<{ id: number; name: string; category: string; price: string; imageUrl: string } | null>(null);
+  const [editItem, setEditItem] = useState<{
+    id: number;
+    name: string;
+    category: string;
+    price: string;
+    imageUrl: string;
+    hasSizes: boolean;
+    priceP: string;
+    priceM: string;
+    priceG: string;
+  } | null>(null);
 
   // Delete confirmation state
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
+
+  // Size selector state
+  const [sizeSelector, setSizeSelector] = useState<typeof items[0] | null>(null);
 
   // Filter items
   const filteredItems = items.filter((item) => {
@@ -66,8 +79,26 @@ export default function Catalogo() {
   };
 
   const handleAddToCart = (item: typeof items[0]) => {
+    // Se tem tamanhos, mostra seletor
+    if (item.sizePrices) {
+      setSizeSelector(item);
+      return;
+    }
     addToCart(item, 1);
     toast.success(`${item.name} adicionado!`, { duration: 1000 });
+  };
+
+  const handleAddWithSize = (item: typeof items[0], size: "P" | "M" | "G") => {
+    const price = item.sizePrices![size];
+    // Cria uma cópia do item com o tamanho e preço selecionado
+    const itemWithSize = {
+      ...item,
+      size,
+      defaultPrice: price,
+    };
+    addToCart(itemWithSize, 1);
+    toast.success(`${item.name} (${size}) adicionado!`, { duration: 1000 });
+    setSizeSelector(null);
   };
 
   const handleAddCustomItem = () => {
@@ -93,6 +124,10 @@ export default function Catalogo() {
       category: item.category,
       price: getPrice(item.id).toString(),
       imageUrl: item.imageUrl || "",
+      hasSizes: !!item.sizePrices,
+      priceP: item.sizePrices?.P.toString() || "",
+      priceM: item.sizePrices?.M.toString() || "",
+      priceG: item.sizePrices?.G.toString() || "",
     });
     setShowEditItem(true);
   };
@@ -103,17 +138,34 @@ export default function Catalogo() {
       toast.error("Digite o nome do item");
       return;
     }
-    const price = parseFloat(editItem.price) || 0;
-    if (price <= 0) {
-      toast.error("Digite um preço válido");
-      return;
+
+    if (editItem.hasSizes) {
+      const priceP = parseFloat(editItem.priceP) || 0;
+      const priceM = parseFloat(editItem.priceM) || 0;
+      const priceG = parseFloat(editItem.priceG) || 0;
+      if (priceP <= 0 || priceM <= 0 || priceG <= 0) {
+        toast.error("Digite preços válidos para P, M e G");
+        return;
+      }
+      updateItem(editItem.id, {
+        name: editItem.name.trim(),
+        category: editItem.category,
+        imageUrl: editItem.imageUrl.trim() || undefined,
+        sizePrices: { P: priceP, M: priceM, G: priceG },
+      });
+    } else {
+      const price = parseFloat(editItem.price) || 0;
+      if (price <= 0) {
+        toast.error("Digite um preço válido");
+        return;
+      }
+      updateItem(editItem.id, {
+        name: editItem.name.trim(),
+        category: editItem.category,
+        price,
+        imageUrl: editItem.imageUrl.trim() || undefined,
+      });
     }
-    updateItem(editItem.id, {
-      name: editItem.name.trim(),
-      category: editItem.category,
-      price,
-      imageUrl: editItem.imageUrl.trim() || undefined,
-    });
     toast.success("Item atualizado!");
     setShowEditItem(false);
     setEditItem(null);
@@ -222,7 +274,10 @@ export default function Catalogo() {
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">{item.name}</p>
+                  <p className="font-medium text-sm truncate">
+                    {item.name}
+                    {item.size && <span className="ml-1 text-xs text-muted-foreground">({item.size})</span>}
+                  </p>
 
                   {/* Price */}
                   {isEditing ? (
@@ -254,12 +309,18 @@ export default function Catalogo() {
                   ) : (
                     <button
                       onClick={() => {
-                        setEditingPrice(item.id);
-                        setTempPrice(price.toString());
+                        if (!item.sizePrices) {
+                          setEditingPrice(item.id);
+                          setTempPrice(price.toString());
+                        }
                       }}
-                      className="text-primary font-bold text-sm hover:underline"
+                      className={cn(
+                        "text-primary font-bold text-sm",
+                        !item.sizePrices && "hover:underline"
+                      )}
                     >
-                      {formatCurrency(price)}
+                      {formatCurrency(item.sizePrices?.P ?? price)}
+                      {item.unit && <span className="text-xs font-normal text-muted-foreground">/{item.unit}</span>}
                     </button>
                   )}
                 </div>
@@ -360,12 +421,19 @@ export default function Catalogo() {
             <div className="flex-1 overflow-y-auto px-4 pb-4">
               <div className="space-y-2">
                 {cart.map((item) => (
-                  <div key={item.catalogId} className="flex items-center gap-3 bg-muted/50 rounded-xl p-3">
-                    <span className="text-xl">{item.image}</span>
+                  <div key={`${item.catalogId}-${item.size || ''}`} className="flex items-center gap-3 bg-muted/50 rounded-xl p-3">
+                    {item.imageUrl ? (
+                      <img src={item.imageUrl} alt={item.name} className="w-10 h-10 rounded-lg object-cover" />
+                    ) : (
+                      <span className="text-xl">{item.image}</span>
+                    )}
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{item.name}</p>
+                      <p className="font-medium text-sm truncate">
+                        {item.name}
+                        {item.size && <span className="ml-1 text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">{item.size}</span>}
+                      </p>
                       <p className="text-xs text-muted-foreground">
-                        {item.quantity}x {formatCurrency(item.price)}
+                        {item.quantity}{item.unit ? item.unit : 'x'} {formatCurrency(item.price)}
                       </p>
                     </div>
                     <p className="font-bold text-sm">{formatCurrency(item.price * item.quantity)}</p>
@@ -525,34 +593,6 @@ export default function Catalogo() {
             </div>
 
             <div className="px-4 pb-4 space-y-4">
-              {/* Category */}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => setEditItem({ ...editItem, category: "Plantas" })}
-                  className={cn(
-                    "p-4 rounded-xl border-2 transition-all text-center",
-                    editItem.category === "Plantas"
-                      ? "border-primary bg-verde-50"
-                      : "border-border"
-                  )}
-                >
-                  <span className="text-2xl block mb-1">🌱</span>
-                  <span className="font-medium text-sm">Planta</span>
-                </button>
-                <button
-                  onClick={() => setEditItem({ ...editItem, category: "Serviços" })}
-                  className={cn(
-                    "p-4 rounded-xl border-2 transition-all text-center",
-                    editItem.category === "Serviços"
-                      ? "border-primary bg-verde-50"
-                      : "border-border"
-                  )}
-                >
-                  <span className="text-2xl block mb-1">🛠️</span>
-                  <span className="font-medium text-sm">Serviço</span>
-                </button>
-              </div>
-
               {/* Name */}
               <Input
                 placeholder="Nome do item..."
@@ -562,16 +602,63 @@ export default function Catalogo() {
               />
 
               {/* Price */}
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">R$</span>
-                <Input
-                  type="number"
-                  placeholder="0,00"
-                  value={editItem.price}
-                  onChange={(e) => setEditItem({ ...editItem, price: e.target.value })}
-                  className="h-12 pl-11 rounded-xl font-semibold"
-                />
-              </div>
+              {editItem.hasSizes ? (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-muted-foreground">Preços por tamanho</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block text-center">P</label>
+                      <div className="relative">
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
+                        <Input
+                          type="number"
+                          placeholder="0"
+                          value={editItem.priceP}
+                          onChange={(e) => setEditItem({ ...editItem, priceP: e.target.value })}
+                          className="h-10 pl-7 rounded-lg font-semibold text-center"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block text-center">M</label>
+                      <div className="relative">
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
+                        <Input
+                          type="number"
+                          placeholder="0"
+                          value={editItem.priceM}
+                          onChange={(e) => setEditItem({ ...editItem, priceM: e.target.value })}
+                          className="h-10 pl-7 rounded-lg font-semibold text-center"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block text-center">G</label>
+                      <div className="relative">
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
+                        <Input
+                          type="number"
+                          placeholder="0"
+                          value={editItem.priceG}
+                          onChange={(e) => setEditItem({ ...editItem, priceG: e.target.value })}
+                          className="h-10 pl-7 rounded-lg font-semibold text-center"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">R$</span>
+                  <Input
+                    type="number"
+                    placeholder="0,00"
+                    value={editItem.price}
+                    onChange={(e) => setEditItem({ ...editItem, price: e.target.value })}
+                    className="h-12 pl-11 rounded-xl font-semibold"
+                  />
+                </div>
+              )}
 
               {/* Image URL */}
               <div className="relative">
@@ -643,6 +730,63 @@ export default function Catalogo() {
                 >
                   Excluir
                 </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Size Selector Modal */}
+      {sizeSelector && sizeSelector.sizePrices && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={() => setSizeSelector(null)}>
+          <div
+            className="bg-background rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pt-2 px-4 pb-3 sm:pt-4">
+              <div className="w-12 h-1.5 bg-muted-foreground/30 rounded-full mx-auto mb-4 sm:hidden" />
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold text-lg">Escolha o Tamanho</h2>
+                <button
+                  onClick={() => setSizeSelector(null)}
+                  className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </div>
+
+            <div className="px-4 pb-6">
+              {/* Item Info */}
+              <div className="flex items-center gap-3 mb-4 p-3 bg-muted rounded-xl">
+                {sizeSelector.imageUrl ? (
+                  <img src={sizeSelector.imageUrl} alt={sizeSelector.name} className="w-14 h-14 rounded-lg object-cover" />
+                ) : (
+                  <span className="text-3xl w-14 h-14 flex items-center justify-center">{sizeSelector.image}</span>
+                )}
+                <div>
+                  <p className="font-semibold">{sizeSelector.name}</p>
+                  <p className="text-sm text-muted-foreground">Selecione o tamanho</p>
+                </div>
+              </div>
+
+              {/* Size Options */}
+              <div className="grid grid-cols-3 gap-3">
+                {(["P", "M", "G"] as const).map((size) => (
+                  <button
+                    key={size}
+                    onClick={() => handleAddWithSize(sizeSelector, size)}
+                    className="flex flex-col items-center p-4 rounded-xl border-2 border-border hover:border-primary hover:bg-verde-50 transition-all"
+                  >
+                    <span className="text-2xl font-bold text-primary mb-1">{size}</span>
+                    <span className="text-xs text-muted-foreground mb-2">
+                      {size === "P" ? "Pequeno" : size === "M" ? "Médio" : "Grande"}
+                    </span>
+                    <span className="font-bold text-sm">
+                      {formatCurrency(sizeSelector.sizePrices![size])}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
           </div>

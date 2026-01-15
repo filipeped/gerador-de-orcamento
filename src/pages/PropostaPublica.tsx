@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useProposals, SERVICE_TYPES } from "@/contexts/ProposalsContext";
+import { useProposals } from "@/contexts/ProposalsContext";
 import { Button } from "@/components/ui/button";
 import {
   Check,
@@ -30,13 +30,13 @@ export default function PropostaPublica() {
 
   if (!proposal) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-        <div className="bg-white shadow-xl p-10 text-center max-w-md rounded-lg">
-          <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <AlertCircle className="w-10 h-10 text-gray-400" />
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
+        <div className="bg-white shadow-lg shadow-slate-200/50 border border-slate-200/60 p-10 text-center max-w-md rounded-2xl">
+          <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-8 h-8 text-slate-400" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800 mb-3">Orçamento não encontrado</h1>
-          <p className="text-gray-500">
+          <h1 className="text-xl font-semibold text-slate-800 mb-2">Orçamento não encontrado</h1>
+          <p className="text-slate-500 text-sm">
             Este link pode estar incorreto ou o orçamento foi removido.
           </p>
         </div>
@@ -46,7 +46,6 @@ export default function PropostaPublica() {
 
   const isExpired = new Date(proposal.validUntil) < new Date();
   const isApproved = proposal.status === "approved";
-  const serviceType = proposal.serviceType ? SERVICE_TYPES[proposal.serviceType] : null;
 
   const handleAccept = async () => {
     setIsAccepting(true);
@@ -64,28 +63,30 @@ export default function PropostaPublica() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("pt-BR");
+    return new Date(dateString).toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   // Success state
   if (accepted || isApproved) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center p-4">
-        <div className="bg-white shadow-2xl p-10 text-center max-w-lg rounded-lg">
-          <div className="w-28 h-28 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg">
-            <CheckCircle2 className="w-16 h-16 text-white" />
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 flex items-center justify-center p-4">
+        <div className="bg-white shadow-xl shadow-emerald-100/50 border border-emerald-100 p-10 text-center max-w-md rounded-2xl">
+          <div className="w-20 h-20 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-emerald-200">
+            <CheckCircle2 className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">
+          <h1 className="text-2xl font-bold text-slate-800 mb-2">
             Orçamento Aprovado!
           </h1>
-          <p className="text-gray-600 mb-8 text-lg">
+          <p className="text-slate-500 mb-8">
             Obrigado pela confiança! Entraremos em contato em breve.
           </p>
-          <div className="bg-gray-50 p-6 rounded-md">
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Total</span>
-              <span className="text-2xl font-bold text-green-600">{formatCurrency(proposal.total)}</span>
-            </div>
+          <div className="bg-gradient-to-r from-emerald-50 to-teal-50 p-5 rounded-xl border border-emerald-100">
+            <p className="text-sm text-emerald-600 mb-1">Valor Total</p>
+            <p className="text-3xl font-bold text-emerald-600">{formatCurrency(proposal.total)}</p>
           </div>
         </div>
       </div>
@@ -93,207 +94,276 @@ export default function PropostaPublica() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 py-6 px-4 print:bg-white print:py-0">
-      <div className="max-w-3xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-white py-8 px-4 print:bg-white print:py-0 print:px-0">
+      {/* Print Styles - margin:0 removes browser headers/footers */}
+      <style>{`
+        @media print {
+          @page {
+            margin: 0mm;
+            size: A4;
+          }
+          html, body {
+            margin: 0 !important;
+            padding: 8mm !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+        }
+      `}</style>
+      <div className="max-w-2xl mx-auto print:max-w-none">
 
         {/* Download Button */}
-        <div className="flex justify-end mb-4 print:hidden">
+        <div className="flex justify-end mb-3 print:hidden">
           <Button
-            variant="outline"
+            variant="ghost"
+            size="sm"
             onClick={() => window.print()}
-            className="bg-white hover:bg-gray-50 rounded-md"
+            className="text-slate-400 hover:text-slate-600 hover:bg-white/80"
           >
-            <Download size={18} className="mr-2" />
-            Baixar PDF
+            <Download size={16} className="mr-2" />
+            Salvar PDF
           </Button>
         </div>
 
         {/* Main Document */}
-        <div className="bg-white shadow-xl overflow-hidden print:shadow-none rounded-sm">
+        <div className="bg-white shadow-xl shadow-slate-200/40 border border-slate-200/60 overflow-hidden print:shadow-none print:border-0 print:rounded-none rounded-2xl">
 
           {/* Header */}
-          <div className="bg-gradient-to-r from-green-600 to-green-700 p-8 print:p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-white/20 backdrop-blur rounded-md flex items-center justify-center">
-                  <Leaf className="w-8 h-8 text-white" />
+          <div className="relative overflow-hidden print-header">
+            {/* Background Pattern */}
+            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-teal-600" />
+            <div className="absolute inset-0 opacity-10">
+              <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/20" />
+              <div className="absolute -left-5 -bottom-5 w-32 h-32 rounded-full bg-white/10" />
+            </div>
+
+            <div className="relative p-6 sm:p-8">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                    <Leaf className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-xl font-bold text-white tracking-tight">JARDINEI</h1>
+                    <p className="text-sm text-emerald-100">Paisagismo & Jardinagem</p>
+                  </div>
                 </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-white">JARDINEI</h1>
-                  <p className="text-green-200 text-sm">Paisagismo Profissional</p>
+                <div className="text-right">
+                  <p className="text-xs text-emerald-200 uppercase tracking-wider mb-1">Orçamento</p>
+                  <p className="text-lg font-bold text-white font-mono">#{proposal.id.slice(-6).toUpperCase()}</p>
                 </div>
-              </div>
-              <div className="text-right">
-                <p className="text-green-200 text-sm">Orçamento</p>
-                <p className="text-white font-mono font-bold">#{proposal.id.slice(-6).toUpperCase()}</p>
               </div>
             </div>
           </div>
 
-          {/* Service Type Banner */}
-          {serviceType && (
-            <div className="bg-green-50 border-b border-green-100 px-8 py-4">
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">{serviceType.icon}</span>
-                <div>
-                  <p className="text-sm text-green-600 font-medium">Tipo de Serviço</p>
-                  <p className="text-xl font-bold text-gray-800">{serviceType.label}</p>
+          {/* Expired Warning */}
+          {isExpired && (
+            <div className="bg-gradient-to-r from-red-50 to-orange-50 px-6 sm:px-8 py-3 flex items-center gap-3 print:hidden border-b border-red-100">
+              <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                <AlertCircle className="w-4 h-4 text-red-500" />
+              </div>
+              <p className="text-sm text-red-600 font-medium">
+                Este orçamento expirou em {formatDate(proposal.validUntil)}
+              </p>
+            </div>
+          )}
+
+          {/* Client & Details */}
+          <div className="p-6 sm:p-8 border-b border-slate-100">
+            <div className="grid sm:grid-cols-2 gap-6">
+              <div>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Para</p>
+                <p className="text-lg font-bold text-slate-800">{proposal.client.name}</p>
+                {proposal.client.phone && (
+                  <p className="flex items-center gap-2 text-sm text-slate-500 mt-2">
+                    <Phone size={14} className="text-slate-400" />
+                    {proposal.client.phone}
+                  </p>
+                )}
+                {proposal.client.email && (
+                  <p className="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                    <Mail size={14} className="text-slate-400" />
+                    {proposal.client.email}
+                  </p>
+                )}
+              </div>
+              <div className="sm:text-right">
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Detalhes</p>
+                <div className="space-y-2 text-sm">
+                  <div className="inline-flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg">
+                    <span className="text-slate-400">Emissão:</span>
+                    <span className="font-medium text-slate-700">{formatDate(proposal.createdAt)}</span>
+                  </div>
+                  <div className={cn(
+                    "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg sm:ml-0",
+                    isExpired ? "bg-red-50" : "bg-emerald-50"
+                  )}>
+                    <span className={isExpired ? "text-red-400" : "text-emerald-500"}>Validade:</span>
+                    <span className={cn("font-medium", isExpired ? "text-red-600" : "text-emerald-700")}>
+                      {formatDate(proposal.validUntil)}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
-          )}
+          </div>
 
-          {/* Expired Warning */}
-          {isExpired && (
-            <div className="bg-red-50 border-b border-red-100 px-8 py-4 flex items-center gap-3 print:hidden">
-              <AlertCircle className="w-6 h-6 text-red-500" />
-              <div>
-                <p className="text-red-700 font-semibold">Orçamento Expirado</p>
-                <p className="text-red-600 text-sm">Válido até {formatDate(proposal.validUntil)}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Client & Info Grid */}
-          <div className="grid md:grid-cols-2 gap-6 p-8 border-b border-gray-100">
-            <div>
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Cliente</p>
-              <p className="text-xl font-bold text-gray-800">{proposal.client.name}</p>
-              {proposal.client.phone && (
-                <p className="flex items-center gap-2 text-gray-600 mt-2">
-                  <Phone size={16} className="text-green-600" />
-                  {proposal.client.phone}
-                </p>
-              )}
-              {proposal.client.email && (
-                <p className="flex items-center gap-2 text-gray-600 mt-1">
-                  <Mail size={16} className="text-green-600" />
-                  {proposal.client.email}
-                </p>
-              )}
-            </div>
-            <div className="md:text-right">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Detalhes</p>
-              <div className="space-y-1">
-                <p className="text-gray-600">
-                  <span className="text-gray-400">Data: </span>
-                  <span className="font-medium">{formatDate(proposal.createdAt)}</span>
-                </p>
-                <p className={cn("", isExpired ? "text-red-600" : "text-gray-600")}>
-                  <span className="text-gray-400">Validade: </span>
-                  <span className="font-medium">{formatDate(proposal.validUntil)}</span>
-                </p>
-              </div>
+          {/* Service Title */}
+          <div className="px-6 sm:px-8 py-4 bg-gradient-to-r from-emerald-50/80 to-teal-50/50 border-b border-emerald-100/50">
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full bg-emerald-500" />
+              <p className="font-semibold text-emerald-700">
+                {proposal.title.includes(" - ") ? proposal.title.split(" - ")[0] : proposal.title}
+              </p>
             </div>
           </div>
 
           {/* Items */}
-          <div className="p-8">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
-              Itens do Orçamento
-            </p>
+          <div className="p-6 sm:p-8">
+            {/* Table Header - Desktop */}
+            <div className="hidden sm:grid print:grid grid-cols-12 gap-4 text-xs font-semibold text-slate-400 uppercase tracking-wider pb-3 mb-2 border-b border-slate-100">
+              <div className="col-span-6">Item</div>
+              <div className="col-span-2 text-center">Qtd</div>
+              <div className="col-span-2 text-right">Unitário</div>
+              <div className="col-span-2 text-right">Total</div>
+            </div>
 
-            {/* Items with images */}
-            <div className="space-y-4">
-              {proposal.items.map((item) => (
-                <div key={item.id} className="flex gap-4 p-4 bg-gray-50 rounded-lg">
-                  {/* Image */}
-                  {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.name}
-                      className="w-20 h-20 object-cover rounded-lg flex-shrink-0"
-                    />
-                  ) : (
-                    <div className="w-20 h-20 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <span className="text-2xl">🌿</span>
-                    </div>
+            {/* Items List */}
+            <div className="space-y-3 print:space-y-2">
+              {proposal.items.map((item, index) => (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "grid grid-cols-12 gap-4 items-center p-3 rounded-xl transition-colors print:p-2 print:rounded-lg",
+                    index % 2 === 0 ? "bg-slate-50/50 print:bg-slate-50" : "bg-white"
                   )}
-
-                  {/* Info */}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-gray-800">{item.name}</p>
-                    {item.description && (
-                      <p className="text-sm text-gray-500 mt-1">{item.description}</p>
+                >
+                  {/* Item Info */}
+                  <div className="col-span-12 sm:col-span-6 print:col-span-6 flex items-center gap-3">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="w-14 h-14 object-cover rounded-xl flex-shrink-0 shadow-sm print:w-10 print:h-10"
+                      />
+                    ) : (
+                      <div className="w-14 h-14 bg-gradient-to-br from-slate-100 to-slate-50 rounded-xl flex-shrink-0 flex items-center justify-center print:w-10 print:h-10">
+                        <Leaf className="w-6 h-6 text-slate-300" />
+                      </div>
                     )}
-                    <div className="flex items-center gap-4 mt-2 text-sm">
-                      <span className="text-gray-500">
-                        {item.quantity} × {formatCurrency(item.unitPrice)}
-                      </span>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-800">{item.name}</p>
+                      {item.description && (
+                        <p className="text-sm text-slate-400 truncate">{item.description}</p>
+                      )}
                     </div>
                   </div>
 
-                  {/* Total */}
-                  <div className="text-right flex-shrink-0">
-                    <p className="font-bold text-gray-800 text-lg">
-                      {formatCurrency(item.quantity * item.unitPrice)}
-                    </p>
+                  {/* Mobile: Qty x Price */}
+                  <div className="col-span-6 sm:hidden print:hidden text-sm text-slate-500">
+                    {item.quantity} × {formatCurrency(item.unitPrice)}
+                  </div>
+
+                  {/* Mobile: Total */}
+                  <div className="col-span-6 sm:hidden print:hidden text-right font-bold text-slate-800">
+                    {formatCurrency(item.quantity * item.unitPrice)}
+                  </div>
+
+                  {/* Desktop & Print: Qty */}
+                  <div className="hidden sm:flex print:flex col-span-2 justify-center">
+                    <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-lg text-sm font-medium">
+                      {item.quantity}
+                    </span>
+                  </div>
+
+                  {/* Desktop & Print: Unit Price */}
+                  <div className="hidden sm:block print:block col-span-2 text-right text-slate-500 text-sm">
+                    {formatCurrency(item.unitPrice)}
+                  </div>
+
+                  {/* Desktop & Print: Total */}
+                  <div className="hidden sm:block print:block col-span-2 text-right font-bold text-slate-800">
+                    {formatCurrency(item.quantity * item.unitPrice)}
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Total */}
-            <div className="mt-6 pt-6 border-t-2 border-gray-200">
-              <div className="flex justify-end items-center gap-4">
-                <span className="text-sm text-gray-500 uppercase tracking-wide">Total</span>
-                <span className="text-2xl font-bold text-green-600">{formatCurrency(proposal.total)}</span>
+            <div className="mt-6 pt-6 border-t-2 border-slate-100 print:mt-4 print:pt-4">
+              <div className="flex justify-between items-center bg-gradient-to-r from-emerald-50 to-teal-50 p-4 rounded-xl print:bg-emerald-50 print:p-3">
+                <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wide">Total</span>
+                <span className="text-2xl font-bold text-emerald-600 print:text-xl">{formatCurrency(proposal.total)}</span>
               </div>
             </div>
           </div>
 
           {/* Notes */}
           {proposal.notes && (
-            <div className="mx-8 mb-8 p-5 bg-amber-50 border border-amber-200 rounded-md">
+            <div className="mx-6 sm:mx-8 mb-6 p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/50 rounded-xl">
               <p className="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-2">Observações</p>
-              <p className="text-amber-800">{proposal.notes}</p>
+              <p className="text-sm text-amber-700">{proposal.notes}</p>
             </div>
           )}
 
           {/* Terms */}
-          <div className="px-8 py-5 bg-gray-50 border-t border-gray-200 text-sm text-gray-500">
-            <p>• Orçamento válido por 7 dias a partir da data de emissão</p>
-            <p>• Valores sujeitos a alteração após o período de validade</p>
-            <p>• Forma de pagamento a combinar</p>
+          <div className="px-6 sm:px-8 py-5 bg-slate-50 border-t border-slate-100 text-xs text-slate-400 space-y-1.5">
+            <p className="flex items-center gap-2">
+              <span className="w-1 h-1 rounded-full bg-slate-300" />
+              Orçamento válido por 7 dias a partir da data de emissão
+            </p>
+            <p className="flex items-center gap-2">
+              <span className="w-1 h-1 rounded-full bg-slate-300" />
+              Valores sujeitos a alteração após o período de validade
+            </p>
+            <p className="flex items-center gap-2">
+              <span className="w-1 h-1 rounded-full bg-slate-300" />
+              Forma de pagamento a combinar
+            </p>
           </div>
 
           {/* Approve Button */}
           {!isExpired && (
-            <div className="p-8 bg-gray-50 border-t-2 border-green-500 print:hidden">
+            <div className="p-6 sm:p-8 bg-white border-t border-slate-100 print:hidden">
               <Button
                 onClick={handleAccept}
                 disabled={isAccepting}
-                className="w-full h-16 text-xl font-bold bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 shadow-lg hover:shadow-xl transition-all rounded-md"
+                className="w-full h-14 text-base font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg shadow-emerald-200/50 transition-all rounded-xl"
               >
                 {isAccepting ? (
                   <>
-                    <Clock className="mr-3 animate-spin" size={24} />
+                    <Clock className="mr-2 animate-spin" size={20} />
                     Processando...
                   </>
                 ) : (
                   <>
-                    <Check className="mr-3" size={24} />
+                    <Check className="mr-2" size={20} />
                     Aprovar Orçamento
                   </>
                 )}
               </Button>
+              <p className="text-center text-xs text-slate-400 mt-3">
+                Ao aprovar, você concorda com os termos acima
+              </p>
             </div>
           )}
 
           {/* Footer */}
-          <div className="bg-gray-800 text-white px-8 py-6">
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-              <div className="flex items-center gap-3">
-                <Leaf className="w-6 h-6 text-green-400" />
+          <div className="bg-slate-800 text-white px-6 sm:px-8 py-6 print:py-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 print:flex-row">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-emerald-500/20 rounded-lg flex items-center justify-center">
+                  <Leaf className="w-4 h-4 text-emerald-400" />
+                </div>
                 <span className="font-bold">JARDINEI</span>
               </div>
-              <div className="flex items-center gap-6 text-sm text-gray-400">
-                <span className="flex items-center gap-2">
-                  <Phone size={14} />
+              <div className="flex flex-wrap justify-center gap-4 text-sm text-slate-400">
+                <span className="flex items-center gap-1.5">
+                  <Phone size={14} className="text-slate-500" />
                   (11) 99999-9999
                 </span>
-                <span className="flex items-center gap-2">
-                  <Mail size={14} />
+                <span className="flex items-center gap-1.5">
+                  <Mail size={14} className="text-slate-500" />
                   contato@jardinei.com
                 </span>
               </div>
@@ -302,7 +372,7 @@ export default function PropostaPublica() {
         </div>
 
         {/* Bottom Info */}
-        <p className="text-center text-gray-400 text-sm mt-6 print:hidden">
+        <p className="text-center text-slate-400 text-xs mt-5 print:hidden">
           Documento gerado automaticamente por JARDINEI
         </p>
       </div>

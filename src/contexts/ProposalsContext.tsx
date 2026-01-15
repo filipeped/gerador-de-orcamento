@@ -69,6 +69,17 @@ function calculateTotal(items: ProposalItem[]): number {
   return items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 }
 
+// Generate dates relative to today
+const now = new Date();
+const daysAgo = (days: number) => {
+  const date = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  return date.toISOString();
+};
+const daysFromNow = (days: number) => {
+  const date = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+  return date.toISOString().split("T")[0];
+};
+
 // Initial demo data
 const initialProposals: Proposal[] = [
   {
@@ -83,13 +94,13 @@ const initialProposals: Proposal[] = [
       { id: 3, name: "Mão de obra", description: "Instalação completa", quantity: 1, unitPrice: 1200 },
     ],
     notes: "Inclui preparação do solo e adubação inicial.",
-    validUntil: "2025-02-15",
+    validUntil: daysFromNow(30),
     status: "approved",
     total: 2310,
-    createdAt: "2025-01-10T10:00:00Z",
-    sentAt: "2025-01-10T14:00:00Z",
-    viewedAt: "2025-01-10T16:30:00Z",
-    approvedAt: "2025-01-11T09:00:00Z",
+    createdAt: daysAgo(5),
+    sentAt: daysAgo(5),
+    viewedAt: daysAgo(4),
+    approvedAt: daysAgo(3),
     signature: "Carlos Silva",
   },
   {
@@ -104,12 +115,12 @@ const initialProposals: Proposal[] = [
       { id: 3, name: "Controle de pragas", description: "", quantity: 1, unitPrice: 120 },
     ],
     notes: "Visita mensal agendada para primeira semana do mês.",
-    validUntil: "2025-01-31",
+    validUntil: daysFromNow(14),
     status: "viewed",
     total: 350,
-    createdAt: "2025-01-12T09:00:00Z",
-    sentAt: "2025-01-12T10:00:00Z",
-    viewedAt: "2025-01-13T08:00:00Z",
+    createdAt: daysAgo(3),
+    sentAt: daysAgo(3),
+    viewedAt: daysAgo(2),
   },
   {
     id: "demo3",
@@ -123,11 +134,11 @@ const initialProposals: Proposal[] = [
       { id: 3, name: "Recolhimento de galhos", description: "", quantity: 1, unitPrice: 180 },
     ],
     notes: "Necessário acesso ao quintal. Previsão de 1 dia de trabalho.",
-    validUntil: "2025-01-25",
+    validUntil: daysFromNow(10),
     status: "sent",
     total: 890,
-    createdAt: "2025-01-12T14:00:00Z",
-    sentAt: "2025-01-12T15:00:00Z",
+    createdAt: daysAgo(2),
+    sentAt: daysAgo(2),
   },
   {
     id: "demo4",
@@ -142,10 +153,10 @@ const initialProposals: Proposal[] = [
       { id: 4, name: "Mão de obra", description: "Instalação completa", quantity: 1, unitPrice: 700 },
     ],
     notes: "Inclui programação do sistema e treinamento de uso.",
-    validUntil: "2025-01-20",
+    validUntil: daysFromNow(5),
     status: "draft",
     total: 3200,
-    createdAt: "2025-01-10T16:00:00Z",
+    createdAt: daysAgo(1),
   },
   {
     id: "demo5",
@@ -160,11 +171,11 @@ const initialProposals: Proposal[] = [
       { id: 4, name: "Memorial descritivo", description: "", quantity: 1, unitPrice: 1000 },
     ],
     notes: "Projeto para área de 500m². Prazo de entrega: 15 dias úteis.",
-    validUntil: "2025-01-05",
+    validUntil: daysAgo(10).split("T")[0],
     status: "expired",
     total: 5000,
-    createdAt: "2025-01-01T10:00:00Z",
-    sentAt: "2025-01-01T11:00:00Z",
+    createdAt: daysAgo(20),
+    sentAt: daysAgo(20),
   },
 ];
 

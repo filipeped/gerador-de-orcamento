@@ -8,6 +8,9 @@ export interface CatalogItem {
   imageUrl?: string;
   defaultPrice: number;
   customPrice?: number;
+  unit?: string; // "un", "kg", "m", "m²", etc.
+  size?: "P" | "M" | "G"; // Pequeno, Médio, Grande
+  sizePrices?: { P: number; M: number; G: number }; // Preços por tamanho
 }
 
 export interface CartItem {
@@ -17,6 +20,8 @@ export interface CartItem {
   imageUrl?: string;
   quantity: number;
   price: number;
+  unit?: string;
+  size?: "P" | "M" | "G";
 }
 
 interface CatalogContextType {
@@ -30,7 +35,7 @@ interface CatalogContextType {
   clearCart: () => void;
   getCartTotal: () => number;
   addItem: (name: string, category: string, price: number, imageUrl?: string) => CatalogItem;
-  updateItem: (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string }) => void;
+  updateItem: (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => void;
   deleteItem: (id: number) => void;
   restoreDefaults: () => void;
 }
@@ -44,22 +49,23 @@ const HIDDEN_ITEMS_KEY = "jardinei_catalog_hidden";
 // Catálogo de plantas e serviços
 const defaultItems: CatalogItem[] = [
   // === PLANTAS ===
-  { id: 1, name: "Bromélia Imperial", category: "Plantas", image: "🌺", imageUrl: "https://www.sitiodamata.com.br/media/catalog/product/cache/80281f1a4d89199560fc0837e49d13da/b/r/bromelia-imperial-alcantarea-imperialis_2nd.webp", defaultPrice: 17 },
-  { id: 2, name: "Palmeira Fênix", category: "Plantas", image: "🌴", imageUrl: "https://floriculturaterra.com.br/wp-content/uploads/2024/08/PALMEIRA-FENIX-DUPLA-110-L.webp", defaultPrice: 25 },
-  { id: 3, name: "Palmeira Rabo de Raposa", category: "Plantas", image: "🌴", imageUrl: "https://www.atipicas.instarswe.com.br/produtos/16339a9b1e5f9326180b3ea5c11187de-28-07-2022-10-49-29.jpg", defaultPrice: 25 },
-  { id: 4, name: "Buxinho", category: "Plantas", image: "🌳", imageUrl: "https://images.tcdn.com.br/img/img_prod/1409483/buxinho_bola_buxus_sempervirens_1_20250712211512_1a53c696901a.jpeg", defaultPrice: 25 },
-  { id: 5, name: "Maranta Charuto", category: "Plantas", image: "🌿", imageUrl: "https://cdn.awsli.com.br/800x800/2772/2772039/produto/371571440/maranta-charuto-q5zrvzrz7f.webp", defaultPrice: 17 },
-  { id: 6, name: "Agapanto", category: "Plantas", image: "💜", imageUrl: "https://www.viveirozimmer.com.br/public/produtos/grande/1571427806126e8.jpg", defaultPrice: 10 },
-  { id: 7, name: "Aspargo Pendente", category: "Plantas", image: "🌿", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCgFwKa3qsCl7Q6NSgtlpQ5-UheI4NISVb-A&s", defaultPrice: 10 },
-  { id: 8, name: "Guaimbê", category: "Plantas", image: "🌿", imageUrl: "https://www.picturethisai.com/image-handle/website_cmsname/image/1080/153432187658567683.jpeg?x-oss-process=image/format,webp/resize,s_300&v=1.0", defaultPrice: 18 },
-  { id: 9, name: "Filodendro Ondulado", category: "Plantas", image: "🌿", imageUrl: "https://www.cloi.com.br/cdn/shop/files/IMG-7853.jpg?v=1727722436", defaultPrice: 17 },
-  { id: 10, name: "Xanadu", category: "Plantas", image: "🌿", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQM4ZPen_9Ic539LD0j2NAlhl8tjO9yP-6JXw&s", defaultPrice: 10 },
+  { id: 1, name: "Bromélia Imperial", category: "Plantas", image: "🌺", imageUrl: "https://www.sitiodamata.com.br/media/catalog/product/cache/80281f1a4d89199560fc0837e49d13da/b/r/bromelia-imperial-alcantarea-imperialis_2nd.webp", defaultPrice: 45, sizePrices: { P: 45, M: 70, G: 120 } },
+  { id: 2, name: "Palmeira Fênix", category: "Plantas", image: "🌴", imageUrl: "https://floriculturaterra.com.br/wp-content/uploads/2024/08/PALMEIRA-FENIX-DUPLA-110-L.webp", defaultPrice: 150, sizePrices: { P: 150, M: 230, G: 400 } },
+  { id: 3, name: "Palmeira Rabo de Raposa", category: "Plantas", image: "🌴", imageUrl: "https://www.atipicas.instarswe.com.br/produtos/16339a9b1e5f9326180b3ea5c11187de-28-07-2022-10-49-29.jpg", defaultPrice: 350, sizePrices: { P: 350, M: 540, G: 950 } },
+  { id: 4, name: "Buxinho", category: "Plantas", image: "🌳", imageUrl: "https://images.tcdn.com.br/img/img_prod/1409483/buxinho_bola_buxus_sempervirens_1_20250712211512_1a53c696901a.jpeg", defaultPrice: 25, sizePrices: { P: 25, M: 40, G: 70 } },
+  { id: 5, name: "Maranta Charuto", category: "Plantas", image: "🌿", imageUrl: "https://cdn.awsli.com.br/800x800/2772/2772039/produto/371571440/maranta-charuto-q5zrvzrz7f.webp", defaultPrice: 70, sizePrices: { P: 70, M: 110, G: 190 } },
+  { id: 6, name: "Agapanto", category: "Plantas", image: "💜", imageUrl: "https://www.viveirozimmer.com.br/public/produtos/grande/1571427806126e8.jpg", defaultPrice: 15, sizePrices: { P: 15, M: 25, G: 40 } },
+  { id: 7, name: "Aspargo Pendente", category: "Plantas", image: "🌿", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCgFwKa3qsCl7Q6NSgtlpQ5-UheI4NISVb-A&s", defaultPrice: 25, sizePrices: { P: 25, M: 40, G: 70 } },
+  { id: 8, name: "Guaimbê", category: "Plantas", image: "🌿", imageUrl: "https://www.picturethisai.com/image-handle/website_cmsname/image/1080/153432187658567683.jpeg?x-oss-process=image/format,webp/resize,s_300&v=1.0", defaultPrice: 45, sizePrices: { P: 45, M: 70, G: 120 } },
+  { id: 9, name: "Filodendro Ondulado", category: "Plantas", image: "🌿", imageUrl: "https://www.cloi.com.br/cdn/shop/files/IMG-7853.jpg?v=1727722436", defaultPrice: 45, sizePrices: { P: 45, M: 70, G: 120 } },
+  { id: 10, name: "Xanadu", category: "Plantas", image: "🌿", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQM4ZPen_9Ic539LD0j2NAlhl8tjO9yP-6JXw&s", defaultPrice: 45, sizePrices: { P: 45, M: 70, G: 120 } },
 
   // === SERVIÇOS ===
-  { id: 100, name: "Mão de Obra", category: "Serviços", image: "👷", imageUrl: "https://seguranca.grupohservice.com.br/seguranca/imagens/servico-de-paisagismo-jardim.jpg", defaultPrice: 80 },
-  { id: 101, name: "Frete", category: "Serviços", image: "🚚", imageUrl: "https://comprovei.com/wp-content/uploads/2023/02/frete-valor.jpg", defaultPrice: 50 },
-  { id: 102, name: "Divisor de Solo", category: "Serviços", image: "🧱", imageUrl: "https://floriculturafilippi.com.br/wp-content/uploads/2023/06/divisor-de-solo-jardinagem-filippi-joinville-sc-brasil-2-3.webp", defaultPrice: 15 },
-  { id: 103, name: "Composto Orgânico", category: "Serviços", image: "🌱", imageUrl: "https://www.jornaldocentro.pt/wp-content/uploads/2024/08/19112115185606f2c87ad7fe428bcb1a77c8d512b23027cd7abb.jpg", defaultPrice: 20 },
+  { id: 100, name: "Mão de Obra", category: "Serviços", image: "👷", imageUrl: "https://seguranca.grupohservice.com.br/seguranca/imagens/servico-de-paisagismo-jardim.jpg", defaultPrice: 800 },
+  { id: 101, name: "Frete", category: "Serviços", image: "🚚", imageUrl: "https://comprovei.com/wp-content/uploads/2023/02/frete-valor.jpg", defaultPrice: 250 },
+  { id: 102, name: "Divisor de Solo", category: "Serviços", image: "🧱", imageUrl: "https://floriculturafilippi.com.br/wp-content/uploads/2023/06/divisor-de-solo-jardinagem-filippi-joinville-sc-brasil-2-3.webp", defaultPrice: 50, unit: "m" },
+  { id: 103, name: "Composto Orgânico", category: "Serviços", image: "🌱", imageUrl: "https://www.jornaldocentro.pt/wp-content/uploads/2024/08/19112115185606f2c87ad7fe428bcb1a77c8d512b23027cd7abb.jpg", defaultPrice: 25, unit: "kg" },
+  { id: 104, name: "Pedrisco", category: "Serviços", image: "🪨", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF4-iAqSnK-KQn2FVX8kPDARt_ZHEZjW_T7w&s", defaultPrice: 25, unit: "20kg" },
 ];
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
@@ -183,6 +189,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
           imageUrl: item.imageUrl,
           quantity,
           price: getPrice(item.id),
+          unit: item.unit,
+          size: item.size,
         },
       ];
     });
@@ -223,7 +231,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     return newItem;
   };
 
-  const updateItem = (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string }) => {
+  const updateItem = (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => {
     const isDefault = defaultItems.some((item) => item.id === id);
 
     if (isDefault) {
@@ -241,6 +249,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
                   name: data.name ?? item.name,
                   category: data.category ?? item.category,
                   imageUrl: data.imageUrl !== undefined ? data.imageUrl : item.imageUrl,
+                  sizePrices: data.sizePrices ?? item.sizePrices,
                 }
               : item
           );
@@ -253,6 +262,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
               name: data.name ?? defaultItem.name,
               category: data.category ?? defaultItem.category,
               imageUrl: data.imageUrl,
+              sizePrices: data.sizePrices ?? defaultItem.sizePrices,
             },
           ];
         }
@@ -267,13 +277,14 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
                 name: data.name ?? item.name,
                 category: data.category ?? item.category,
                 imageUrl: data.imageUrl !== undefined ? data.imageUrl : item.imageUrl,
+                sizePrices: data.sizePrices ?? item.sizePrices,
               }
             : item
         )
       );
     }
 
-    // Update price separately if provided
+    // Update price separately if provided (for items without sizePrices)
     if (data.price !== undefined) {
       setCustomPrices((prev) => ({ ...prev, [id]: data.price! }));
     }

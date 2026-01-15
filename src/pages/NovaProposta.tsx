@@ -28,6 +28,7 @@ export default function NovaProposta() {
     clientName: "",
     clientPhone: "",
     serviceType: null as ServiceType | null,
+    customServiceType: "", // Campo para especificar "Outro"
     items: [] as ProposalItem[],
   });
 
@@ -35,16 +36,27 @@ export default function NovaProposta() {
   const [catalogSearch, setCatalogSearch] = useState("");
   const [catalogFilter, setCatalogFilter] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
 
-  // Filter catalog items
-  const filteredCatalogItems = catalogItems.filter((item) => {
-    const matchesSearch = item.name.toLowerCase().includes(catalogSearch.toLowerCase());
-    const isService = item.id >= 100 && item.id < 1000000000;
-    const matchesCategory =
-      catalogFilter === "Todos" ||
-      (catalogFilter === "Serviços" && isService) ||
-      (catalogFilter === "Plantas" && !isService);
-    return matchesSearch && matchesCategory;
-  });
+  // Filter and sort catalog items: plants alphabetically first, then services
+  const filteredCatalogItems = catalogItems
+    .filter((item) => {
+      const matchesSearch = item.name.toLowerCase().includes(catalogSearch.toLowerCase());
+      const isService = item.id >= 100 && item.id < 1000000000;
+      const matchesCategory =
+        catalogFilter === "Todos" ||
+        (catalogFilter === "Serviços" && isService) ||
+        (catalogFilter === "Plantas" && !isService);
+      return matchesSearch && matchesCategory;
+    })
+    .sort((a, b) => {
+      const aIsService = a.id >= 100 && a.id < 1000000000;
+      const bIsService = b.id >= 100 && b.id < 1000000000;
+      // Plants first, then services
+      if (aIsService !== bIsService) {
+        return aIsService ? 1 : -1;
+      }
+      // Within same category, sort alphabetically
+      return a.name.localeCompare(b.name, "pt-BR");
+    });
 
   const addItemFromCatalog = (catalogItem: CatalogItem) => {
     const existingIndex = proposal.items.findIndex(i => i.name === catalogItem.name);
@@ -132,7 +144,9 @@ export default function NovaProposta() {
       return;
     }
 
-    const serviceLabel = SERVICE_TYPES[proposal.serviceType].label;
+    const serviceLabel = proposal.serviceType === "outro" && proposal.customServiceType.trim()
+      ? proposal.customServiceType.trim()
+      : SERVICE_TYPES[proposal.serviceType].label;
     const newProposal = createProposal({
       client: {
         id: Date.now(),
@@ -218,7 +232,7 @@ export default function NovaProposta() {
                 return (
                   <button
                     key={type}
-                    onClick={() => setProposal({ ...proposal, serviceType: type })}
+                    onClick={() => setProposal({ ...proposal, serviceType: type, customServiceType: type === "outro" ? proposal.customServiceType : "" })}
                     className={cn(
                       "p-3 rounded-xl border-2 transition-all text-center relative",
                       isSelected
@@ -237,6 +251,16 @@ export default function NovaProposta() {
                 );
               })}
             </div>
+            {proposal.serviceType === "outro" && (
+              <div className="mt-3">
+                <Input
+                  placeholder="Especifique o tipo de serviço..."
+                  value={proposal.customServiceType}
+                  onChange={(e) => setProposal({ ...proposal, customServiceType: e.target.value })}
+                  className="h-12 text-base"
+                />
+              </div>
+            )}
           </div>
 
           {/* Step 3: Items */}
@@ -435,7 +459,15 @@ export default function NovaProposta() {
                             : "bg-card border border-border hover:border-primary/50"
                         )}
                       >
-                        <span className="text-2xl w-10 text-center flex-shrink-0">{item.image}</span>
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            className="w-12 h-12 object-cover rounded-lg flex-shrink-0"
+                          />
+                        ) : (
+                          <span className="text-2xl w-12 h-12 flex items-center justify-center flex-shrink-0">{item.image}</span>
+                        )}
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-sm">{item.name}</p>
                           <p className="text-primary font-bold">{formatCurrency(getPrice(item.id))}</p>

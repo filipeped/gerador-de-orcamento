@@ -22,7 +22,7 @@ type PeriodFilter = "hoje" | "7dias" | "30dias" | "total";
 export default function Dashboard() {
   const { user } = useAuth();
   const { proposals } = useProposals();
-  const [period, setPeriod] = useState<PeriodFilter>("30dias");
+  const [period, setPeriod] = useState<PeriodFilter>("total");
 
   const periods: { value: PeriodFilter; label: string }[] = [
     { value: "hoje", label: "Hoje" },
