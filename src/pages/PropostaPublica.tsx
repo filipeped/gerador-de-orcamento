@@ -193,34 +193,41 @@ export default function PropostaPublica() {
               Itens do Orçamento
             </p>
 
-            {/* Table Header */}
-            <div className="hidden sm:grid grid-cols-12 gap-4 py-3 border-b-2 border-gray-200 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-              <div className="col-span-6">Descrição</div>
-              <div className="col-span-2 text-center">Qtd</div>
-              <div className="col-span-2 text-right">Valor</div>
-              <div className="col-span-2 text-right">Total</div>
-            </div>
+            {/* Items with images */}
+            <div className="space-y-4">
+              {proposal.items.map((item) => (
+                <div key={item.id} className="flex gap-4 p-4 bg-gray-50 rounded-lg">
+                  {/* Image */}
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-20 h-20 object-cover rounded-lg flex-shrink-0"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <span className="text-2xl">🌿</span>
+                    </div>
+                  )}
 
-            {/* Items */}
-            <div className="divide-y divide-gray-100">
-              {proposal.items.map((item, index) => (
-                <div key={item.id} className="grid grid-cols-12 gap-4 py-4 items-center">
-                  <div className="col-span-12 sm:col-span-6">
+                  {/* Info */}
+                  <div className="flex-1 min-w-0">
                     <p className="font-semibold text-gray-800">{item.name}</p>
                     {item.description && (
-                      <p className="text-sm text-gray-500">{item.description}</p>
+                      <p className="text-sm text-gray-500 mt-1">{item.description}</p>
                     )}
+                    <div className="flex items-center gap-4 mt-2 text-sm">
+                      <span className="text-gray-500">
+                        {item.quantity} × {formatCurrency(item.unitPrice)}
+                      </span>
+                    </div>
                   </div>
-                  <div className="col-span-4 sm:col-span-2 text-center">
-                    <span className="sm:hidden text-xs text-gray-400 mr-2">Qtd:</span>
-                    <span className="font-medium text-gray-700">{item.quantity}</span>
-                  </div>
-                  <div className="col-span-4 sm:col-span-2 text-right">
-                    <span className="sm:hidden text-xs text-gray-400 mr-2">Unit:</span>
-                    <span className="text-gray-600">{formatCurrency(item.unitPrice)}</span>
-                  </div>
-                  <div className="col-span-4 sm:col-span-2 text-right">
-                    <span className="font-bold text-gray-800">{formatCurrency(item.quantity * item.unitPrice)}</span>
+
+                  {/* Total */}
+                  <div className="text-right flex-shrink-0">
+                    <p className="font-bold text-gray-800 text-lg">
+                      {formatCurrency(item.quantity * item.unitPrice)}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -230,7 +237,7 @@ export default function PropostaPublica() {
             <div className="mt-6 pt-6 border-t-2 border-gray-200">
               <div className="flex justify-end items-center gap-4">
                 <span className="text-sm text-gray-500 uppercase tracking-wide">Total</span>
-                <span className="text-2xl font-bold text-gray-900">{formatCurrency(proposal.total)}</span>
+                <span className="text-2xl font-bold text-green-600">{formatCurrency(proposal.total)}</span>
               </div>
             </div>
           </div>

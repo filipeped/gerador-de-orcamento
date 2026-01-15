@@ -10,6 +10,9 @@ import {
   Check,
   Trash2,
   ShoppingBag,
+  Pencil,
+  AlertTriangle,
+  ImageIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +21,7 @@ import { toast } from "sonner";
 
 export default function Catalogo() {
   const navigate = useNavigate();
-  const { items, cart, updatePrice, getPrice, addToCart, removeFromCart, updateCartQuantity, clearCart, getCartTotal, addCustomItem, deleteCustomItem } = useCatalog();
+  const { items, cart, updatePrice, getPrice, addToCart, removeFromCart, updateCartQuantity, clearCart, getCartTotal, addItem, updateItem, deleteItem } = useCatalog();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
@@ -26,12 +29,19 @@ export default function Catalogo() {
   const [tempPrice, setTempPrice] = useState("");
   const [showCart, setShowCart] = useState(false);
   const [showAddItem, setShowAddItem] = useState(false);
-  const [newItem, setNewItem] = useState({ name: "", category: "Plantas", price: "" });
+  const [newItem, setNewItem] = useState({ name: "", category: "Plantas", price: "", imageUrl: "" });
+
+  // Edit item state
+  const [showEditItem, setShowEditItem] = useState(false);
+  const [editItem, setEditItem] = useState<{ id: number; name: string; category: string; price: string; imageUrl: string } | null>(null);
+
+  // Delete confirmation state
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
 
   // Filter items
   const filteredItems = items.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const isService = item.id >= 100 && item.id < 1000000000;
+    const isService = item.category === "Serviços";
     const matchesCategory =
       selectedCategory === "Todos" ||
       (selectedCategory === "Serviços" && isService) ||
@@ -70,13 +80,51 @@ export default function Catalogo() {
       toast.error("Digite um preço válido");
       return;
     }
-    addCustomItem(newItem.name.trim(), newItem.category, price);
+    addItem(newItem.name.trim(), newItem.category, price, newItem.imageUrl.trim() || undefined);
     toast.success("Item adicionado!");
-    setNewItem({ name: "", category: "Plantas", price: "" });
+    setNewItem({ name: "", category: "Plantas", price: "", imageUrl: "" });
     setShowAddItem(false);
   };
 
-  const isCustomItem = (id: number) => id >= 1000000000;
+  const handleOpenEdit = (item: typeof items[0]) => {
+    setEditItem({
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      price: getPrice(item.id).toString(),
+      imageUrl: item.imageUrl || "",
+    });
+    setShowEditItem(true);
+  };
+
+  const handleSaveEdit = () => {
+    if (!editItem) return;
+    if (!editItem.name.trim()) {
+      toast.error("Digite o nome do item");
+      return;
+    }
+    const price = parseFloat(editItem.price) || 0;
+    if (price <= 0) {
+      toast.error("Digite um preço válido");
+      return;
+    }
+    updateItem(editItem.id, {
+      name: editItem.name.trim(),
+      category: editItem.category,
+      price,
+      imageUrl: editItem.imageUrl.trim() || undefined,
+    });
+    toast.success("Item atualizado!");
+    setShowEditItem(false);
+    setEditItem(null);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deleteConfirm) return;
+    deleteItem(deleteConfirm.id);
+    toast.success("Item removido do catálogo!");
+    setDeleteConfirm(null);
+  };
 
   const getCartItemQuantity = (catalogId: number) => {
     return cart.find((c) => c.catalogId === catalogId)?.quantity || 0;
@@ -161,8 +209,16 @@ export default function Catalogo() {
                     : "bg-card border border-border"
                 )}
               >
-                {/* Emoji */}
-                <span className="text-2xl w-10 text-center flex-shrink-0">{item.image}</span>
+                {/* Image or Emoji */}
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                  />
+                ) : (
+                  <span className="text-2xl w-12 h-12 flex items-center justify-center flex-shrink-0">{item.image}</span>
+                )}
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
@@ -210,16 +266,21 @@ export default function Catalogo() {
 
                 {/* Actions */}
                 <div className="flex items-center gap-1">
-                  {isCustomItem(item.id) && inCart === 0 && (
-                    <button
-                      onClick={() => {
-                        deleteCustomItem(item.id);
-                        toast.success("Removido!");
-                      }}
-                      className="w-8 h-8 rounded-lg text-muted-foreground hover:bg-destructive hover:text-white flex items-center justify-center transition-colors"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                  {inCart === 0 && (
+                    <>
+                      <button
+                        onClick={() => handleOpenEdit(item)}
+                        className="w-8 h-8 rounded-lg text-muted-foreground hover:bg-primary hover:text-white flex items-center justify-center transition-colors"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <button
+                        onClick={() => setDeleteConfirm({ id: item.id, name: item.name })}
+                        className="w-8 h-8 rounded-lg text-muted-foreground hover:bg-destructive hover:text-white flex items-center justify-center transition-colors"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </>
                   )}
 
                   {inCart > 0 ? (
@@ -418,6 +479,18 @@ export default function Catalogo() {
                 />
               </div>
 
+              {/* Image URL */}
+              <div className="relative">
+                <ImageIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                <Input
+                  type="url"
+                  placeholder="Link da imagem (opcional)"
+                  value={newItem.imageUrl}
+                  onChange={(e) => setNewItem({ ...newItem, imageUrl: e.target.value })}
+                  className="h-12 pl-11 rounded-xl"
+                />
+              </div>
+
               <Button
                 onClick={handleAddCustomItem}
                 className="w-full h-12"
@@ -426,6 +499,151 @@ export default function Catalogo() {
               >
                 Adicionar ao Catálogo
               </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Item Modal */}
+      {showEditItem && editItem && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={() => { setShowEditItem(false); setEditItem(null); }}>
+          <div
+            className="bg-background rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pt-2 px-4 pb-3 sm:pt-4">
+              <div className="w-12 h-1.5 bg-muted-foreground/30 rounded-full mx-auto mb-4 sm:hidden" />
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold text-lg">Editar Item</h2>
+                <button
+                  onClick={() => { setShowEditItem(false); setEditItem(null); }}
+                  className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </div>
+
+            <div className="px-4 pb-4 space-y-4">
+              {/* Category */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setEditItem({ ...editItem, category: "Plantas" })}
+                  className={cn(
+                    "p-4 rounded-xl border-2 transition-all text-center",
+                    editItem.category === "Plantas"
+                      ? "border-primary bg-verde-50"
+                      : "border-border"
+                  )}
+                >
+                  <span className="text-2xl block mb-1">🌱</span>
+                  <span className="font-medium text-sm">Planta</span>
+                </button>
+                <button
+                  onClick={() => setEditItem({ ...editItem, category: "Serviços" })}
+                  className={cn(
+                    "p-4 rounded-xl border-2 transition-all text-center",
+                    editItem.category === "Serviços"
+                      ? "border-primary bg-verde-50"
+                      : "border-border"
+                  )}
+                >
+                  <span className="text-2xl block mb-1">🛠️</span>
+                  <span className="font-medium text-sm">Serviço</span>
+                </button>
+              </div>
+
+              {/* Name */}
+              <Input
+                placeholder="Nome do item..."
+                value={editItem.name}
+                onChange={(e) => setEditItem({ ...editItem, name: e.target.value })}
+                className="h-12 rounded-xl"
+              />
+
+              {/* Price */}
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">R$</span>
+                <Input
+                  type="number"
+                  placeholder="0,00"
+                  value={editItem.price}
+                  onChange={(e) => setEditItem({ ...editItem, price: e.target.value })}
+                  className="h-12 pl-11 rounded-xl font-semibold"
+                />
+              </div>
+
+              {/* Image URL */}
+              <div className="relative">
+                <ImageIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                <Input
+                  type="url"
+                  placeholder="Link da imagem (opcional)"
+                  value={editItem.imageUrl}
+                  onChange={(e) => setEditItem({ ...editItem, imageUrl: e.target.value })}
+                  className="h-12 pl-11 rounded-xl"
+                />
+              </div>
+
+              {/* Image Preview */}
+              {editItem.imageUrl && (
+                <div className="flex items-center gap-3 p-3 bg-muted rounded-xl">
+                  <img
+                    src={editItem.imageUrl}
+                    alt="Preview"
+                    className="w-16 h-16 rounded-lg object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                  <span className="text-sm text-muted-foreground">Preview da imagem</span>
+                </div>
+              )}
+
+              <Button
+                onClick={handleSaveEdit}
+                className="w-full h-12"
+                variant="hero"
+                disabled={!editItem.name.trim() || !editItem.price}
+              >
+                Salvar Alterações
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteConfirm && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setDeleteConfirm(null)}>
+          <div
+            className="bg-background rounded-2xl w-full max-w-sm animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-6 text-center">
+              <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertTriangle className="w-8 h-8 text-destructive" />
+              </div>
+              <h2 className="font-bold text-lg mb-2">Excluir Item?</h2>
+              <p className="text-muted-foreground mb-6">
+                Tem certeza que deseja excluir <strong>"{deleteConfirm.name}"</strong> do catálogo?
+              </p>
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  className="flex-1 h-12"
+                  onClick={() => setDeleteConfirm(null)}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  variant="destructive"
+                  className="flex-1 h-12"
+                  onClick={handleConfirmDelete}
+                >
+                  Excluir
+                </Button>
+              </div>
             </div>
           </div>
         </div>

@@ -6,6 +6,7 @@ export interface ProposalItem {
   description: string;
   quantity: number;
   unitPrice: number;
+  imageUrl?: string;
 }
 
 export interface ProposalClient {

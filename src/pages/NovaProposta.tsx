@@ -62,6 +62,7 @@ export default function NovaProposta() {
         description: "",
         quantity: 1,
         unitPrice: getPrice(catalogItem.id),
+        imageUrl: catalogItem.imageUrl,
       };
       setProposal({ ...proposal, items: [...proposal.items, newItem] });
     }
