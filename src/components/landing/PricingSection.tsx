@@ -91,13 +91,13 @@ export function PricingSection() {
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid md:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-4 sm:gap-6 md:gap-8 max-w-5xl mx-auto">
           {plans.map((plan, index) => (
             <div
               key={index}
-              className={`relative bg-card rounded-2xl border-2 p-6 md:p-8 transition-all duration-300 hover:shadow-card-hover ${
+              className={`relative bg-card rounded-xl sm:rounded-2xl border-2 p-4 sm:p-6 md:p-8 transition-all duration-300 hover:shadow-card-hover ${
                 plan.popular
-                  ? "border-primary shadow-lg scale-105 md:scale-110"
+                  ? "border-primary shadow-lg md:scale-105"
                   : "border-border/50"
               }`}
             >
@@ -112,31 +112,31 @@ export function PricingSection() {
               )}
 
               {/* Plan Header */}
-              <div className="text-center mb-6">
-                <h3 className="text-xl font-bold mb-2">{plan.name}</h3>
-                <p className="text-sm text-muted-foreground mb-4">{plan.description}</p>
+              <div className="text-center mb-4 sm:mb-6">
+                <h3 className="text-lg sm:text-xl font-bold mb-1 sm:mb-2">{plan.name}</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">{plan.description}</p>
                 <div className="flex items-baseline justify-center gap-1">
                   {plan.originalPrice && (
-                    <span className="text-lg text-muted-foreground line-through mr-2">
+                    <span className="text-base sm:text-lg text-muted-foreground line-through mr-2">
                       {plan.originalPrice}
                     </span>
                   )}
-                  <span className="text-4xl font-bold">{plan.price}</span>
-                  <span className="text-muted-foreground">{plan.period}</span>
+                  <span className="text-2xl sm:text-3xl md:text-4xl font-bold">{plan.price}</span>
+                  <span className="text-xs sm:text-sm text-muted-foreground">{plan.period}</span>
                 </div>
               </div>
 
               {/* Features */}
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-2 sm:space-y-3 mb-6 sm:mb-8">
                 {plan.features.map((feature, featureIndex) => (
-                  <li key={featureIndex} className="flex items-start gap-3">
+                  <li key={featureIndex} className="flex items-start gap-2 sm:gap-3">
                     {feature.included ? (
-                      <Check className="text-primary flex-shrink-0 mt-0.5" size={18} />
+                      <Check className="text-primary flex-shrink-0 mt-0.5 w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                     ) : (
-                      <X className="text-muted-foreground/50 flex-shrink-0 mt-0.5" size={18} />
+                      <X className="text-muted-foreground/50 flex-shrink-0 mt-0.5 w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                     )}
                     <span
-                      className={`text-sm ${
+                      className={`text-xs sm:text-sm ${
                         feature.included ? "text-foreground" : "text-muted-foreground/50"
                       }`}
                     >

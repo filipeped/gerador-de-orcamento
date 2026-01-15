@@ -134,7 +134,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       {/* Mobile Sidebar */}
       <aside
         className={cn(
-          "lg:hidden fixed inset-y-0 left-0 z-50 w-72 bg-card transform transition-transform",
+          "lg:hidden fixed inset-y-0 left-0 z-50 w-64 sm:w-72 bg-card transform transition-transform",
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >

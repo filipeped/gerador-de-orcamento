@@ -8,8 +8,8 @@ export function HeroSection() {
       {/* Background */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-gradient-to-br from-verde-50 via-background to-verde-100/50" />
-        <div className="absolute top-20 right-0 w-[600px] h-[600px] bg-verde-200/30 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-verde-300/20 rounded-full blur-3xl" />
+        <div className="absolute top-20 right-0 w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] lg:w-[600px] lg:h-[600px] bg-verde-200/30 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-[200px] h-[200px] sm:w-[300px] sm:h-[300px] lg:w-[400px] lg:h-[400px] bg-verde-300/20 rounded-full blur-3xl" />
       </div>
 
       <div className="container mx-auto px-4">
@@ -145,23 +145,24 @@ export function HeroSection() {
               </div>
 
               {/* Floating notification */}
-              <div className="absolute -top-4 -right-4 bg-card rounded-xl shadow-lg border border-border p-3 animate-bounce">
+              <div className="hidden sm:block absolute -top-2 -right-2 md:-top-4 md:-right-4 bg-card rounded-xl shadow-lg border border-border p-2 md:p-3 animate-bounce">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 bg-verde-100 rounded-full flex items-center justify-center">
-                    <Check size={16} className="text-primary" />
+                  <div className="w-6 h-6 md:w-8 md:h-8 bg-verde-100 rounded-full flex items-center justify-center">
+                    <Check size={14} className="text-primary md:hidden" />
+                    <Check size={16} className="text-primary hidden md:block" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium">Cliente visualizou!</p>
-                    <p className="text-xs text-muted-foreground">Agora há pouco</p>
+                    <p className="text-[10px] md:text-xs font-medium">Cliente visualizou!</p>
+                    <p className="text-[10px] md:text-xs text-muted-foreground">Agora há pouco</p>
                   </div>
                 </div>
               </div>
 
               {/* Floating stats */}
-              <div className="absolute -bottom-4 -left-4 bg-card rounded-xl shadow-lg border border-border p-3">
+              <div className="hidden sm:block absolute -bottom-2 -left-2 md:-bottom-4 md:-left-4 bg-card rounded-xl shadow-lg border border-border p-2 md:p-3">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-primary">67%</p>
-                  <p className="text-xs text-muted-foreground">Taxa de fechamento</p>
+                  <p className="text-xl md:text-2xl font-bold text-primary">67%</p>
+                  <p className="text-[10px] md:text-xs text-muted-foreground">Taxa de fechamento</p>
                 </div>
               </div>
             </div>

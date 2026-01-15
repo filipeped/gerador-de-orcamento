@@ -1,173 +1,257 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useProposals } from "@/contexts/ProposalsContext";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import {
   FileText,
   Plus,
   TrendingUp,
-  Clock,
   DollarSign,
   ChevronRight,
-  Calendar,
-  Lightbulb,
+  Eye,
+  CheckCircle,
+  Send,
+  Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+type PeriodFilter = "hoje" | "7dias" | "30dias" | "total";
+
 export default function Dashboard() {
   const { user } = useAuth();
+  const { proposals } = useProposals();
+  const [period, setPeriod] = useState<PeriodFilter>("30dias");
 
-  const stats = [
-    { label: "Propostas este mês", value: "12", change: "+3 vs mês anterior", icon: FileText, color: "text-primary" },
-    { label: "Taxa de fechamento", value: "67%", change: "+5% vs mês anterior", icon: TrendingUp, color: "text-success" },
-    { label: "Valor em aberto", value: "R$ 8.450", change: "4 propostas", icon: DollarSign, color: "text-accent" },
-    { label: "Próximo serviço", value: "Amanhã, 9h", change: "Sr. Carlos Silva", icon: Clock, color: "text-blue-500" },
+  const periods: { value: PeriodFilter; label: string }[] = [
+    { value: "hoje", label: "Hoje" },
+    { value: "7dias", label: "7 dias" },
+    { value: "30dias", label: "30 dias" },
+    { value: "total", label: "Total" },
   ];
 
-  const recentProposals = [
-    { client: "Carlos Silva", service: "Implantação de Jardim", value: "R$ 2.450", status: "approved", date: "Hoje" },
-    { client: "Maria Santos", service: "Manutenção Mensal", value: "R$ 350", status: "viewed", date: "Ontem" },
-    { client: "Pedro Almeida", service: "Poda de Árvores", value: "R$ 890", status: "sent", date: "12/01" },
-    { client: "Ana Costa", service: "Sistema de Irrigação", value: "R$ 3.200", status: "draft", date: "10/01" },
-    { client: "João Oliveira", service: "Projeto Paisagístico", value: "R$ 5.000", status: "expired", date: "05/01" },
-  ];
+  // Filter proposals by period
+  const getFilteredProposals = () => {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  const upcomingServices = [
-    { client: "Carlos Silva", date: "Amanhã, 9h", service: "Implantação" },
-    { client: "Maria Santos", date: "15/01, 14h", service: "Manutenção" },
-    { client: "Roberto Lima", date: "18/01, 8h", service: "Poda" },
-  ];
+    return proposals.filter((p) => {
+      const createdAt = new Date(p.createdAt);
 
-  const statusColors: Record<string, string> = {
-    draft: "pill-draft",
-    sent: "pill-sent",
-    viewed: "pill-viewed",
-    approved: "pill-accepted",
-    expired: "pill-expired",
+      switch (period) {
+        case "hoje":
+          return createdAt >= startOfToday;
+        case "7dias":
+          const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          return createdAt >= sevenDaysAgo;
+        case "30dias":
+          const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+          return createdAt >= thirtyDaysAgo;
+        case "total":
+        default:
+          return true;
+      }
+    });
   };
 
-  const statusLabels: Record<string, string> = {
-    draft: "Rascunho",
-    sent: "Enviada",
-    viewed: "Visualizada",
-    approved: "Aprovada",
-    expired: "Expirada",
+  const filteredProposals = getFilteredProposals();
+
+  // Calculate stats
+  const totalProposals = filteredProposals.length;
+  const approvedProposals = filteredProposals.filter((p) => p.status === "approved");
+  const pendingProposals = filteredProposals.filter((p) => ["sent", "viewed"].includes(p.status));
+  const viewedProposals = filteredProposals.filter((p) => p.status === "viewed");
+
+  const totalApproved = approvedProposals.reduce((sum, p) => sum + p.total, 0);
+  const totalPending = pendingProposals.reduce((sum, p) => sum + p.total, 0);
+
+  const approvalRate = totalProposals > 0
+    ? Math.round((approvedProposals.length / totalProposals) * 100)
+    : 0;
+
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    }).format(value);
+  };
+
+  const stats = [
+    {
+      label: "Faturado",
+      value: formatCurrency(totalApproved),
+      subtitle: `${approvedProposals.length} aprovadas`,
+      icon: DollarSign,
+      color: "text-green-600",
+      bgColor: "bg-green-100"
+    },
+    {
+      label: "Em Aberto",
+      value: formatCurrency(totalPending),
+      subtitle: `${pendingProposals.length} aguardando`,
+      icon: Clock,
+      color: "text-amber-600",
+      bgColor: "bg-amber-100"
+    },
+    {
+      label: "Taxa de Aprovação",
+      value: `${approvalRate}%`,
+      subtitle: `${approvedProposals.length} de ${totalProposals}`,
+      icon: TrendingUp,
+      color: "text-blue-600",
+      bgColor: "bg-blue-100"
+    },
+    {
+      label: "Visualizadas",
+      value: viewedProposals.length.toString(),
+      subtitle: "aguardando decisão",
+      icon: Eye,
+      color: "text-purple-600",
+      bgColor: "bg-purple-100"
+    },
+  ];
+
+  // Recent proposals (last 5)
+  const recentProposals = [...proposals]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 5);
+
+  const statusConfig: Record<string, { label: string; class: string; icon: typeof CheckCircle }> = {
+    draft: { label: "Rascunho", class: "pill-draft", icon: FileText },
+    sent: { label: "Enviada", class: "pill-sent", icon: Send },
+    viewed: { label: "Visualizada", class: "pill-viewed", icon: Eye },
+    approved: { label: "Aprovada", class: "pill-accepted", icon: CheckCircle },
+    expired: { label: "Expirada", class: "pill-expired", icon: Clock },
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) return "Hoje";
+    if (diffDays === 1) return "Ontem";
+    if (diffDays < 7) return `${diffDays} dias atrás`;
+    return date.toLocaleDateString("pt-BR");
   };
 
   return (
     <DashboardLayout>
-      {/* Welcome Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Olá, {user?.name?.split(" ")[0] || "Usuário"}! 👋</h1>
-        <p className="text-muted-foreground">Veja como está seu negócio</p>
+      {/* Header with Period Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold">
+            Olá, {user?.name?.split(" ")[0] || "Usuário"}!
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Acompanhe seus resultados
+          </p>
+        </div>
+
+        {/* Period Filter */}
+        <div className="flex bg-muted rounded-lg p-1">
+          {periods.map((p) => (
+            <button
+              key={p.value}
+              onClick={() => setPeriod(p.value)}
+              className={cn(
+                "px-3 py-1.5 text-sm font-medium rounded-md transition-all",
+                period === p.value
+                  ? "bg-white text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         {stats.map((stat, index) => (
-          <div key={index} className="bg-card rounded-2xl p-5 border border-border shadow-sm">
-            <div className="flex items-start justify-between mb-3">
-              <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", stat.color, "bg-current/10")}>
-                <stat.icon size={20} className={stat.color} />
+          <div
+            key={index}
+            className="bg-card rounded-lg p-4 border border-border shadow-sm"
+          >
+            <div className="flex items-center gap-3 mb-3">
+              <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", stat.bgColor)}>
+                <stat.icon className={cn("w-5 h-5", stat.color)} />
               </div>
+              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+                {stat.label}
+              </span>
             </div>
-            <p className="text-2xl md:text-3xl font-bold mb-1">{stat.value}</p>
-            <p className="text-xs text-muted-foreground">{stat.label}</p>
-            <p className="text-xs text-success mt-2">{stat.change}</p>
+            <p className="text-2xl font-bold mb-0.5">{stat.value}</p>
+            <p className="text-xs text-muted-foreground">{stat.subtitle}</p>
           </div>
         ))}
       </div>
 
-      {/* Action Button */}
-      <Button variant="hero" size="xl" className="w-full md:w-auto mb-6" asChild>
+      {/* Quick Action */}
+      <Button variant="hero" size="lg" className="w-full sm:w-auto mb-6" asChild>
         <Link to="/propostas/nova">
-          <Plus size={20} />
-          Nova Proposta
+          <Plus className="w-5 h-5" />
+          Novo Orçamento
         </Link>
       </Button>
 
-      {/* Content Grid */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Recent Proposals */}
-        <div className="lg:col-span-2 bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-          <div className="flex items-center justify-between p-5 border-b border-border">
-            <h2 className="font-semibold">Últimas Propostas</h2>
-            <Link
-              to="/propostas"
-              className="text-sm text-primary font-medium flex items-center gap-1 hover:underline"
-            >
-              Ver todas
-              <ChevronRight size={16} />
-            </Link>
+      {/* Recent Proposals */}
+      <div className="bg-card rounded-lg border border-border shadow-sm overflow-hidden">
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <h2 className="font-semibold">Últimos Orçamentos</h2>
+          <Link
+            to="/propostas"
+            className="text-sm text-primary font-medium flex items-center gap-1 hover:underline"
+          >
+            Ver todos
+            <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        {recentProposals.length === 0 ? (
+          <div className="p-8 text-center">
+            <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+            <p className="text-muted-foreground mb-4">Nenhum orçamento ainda</p>
+            <Button asChild>
+              <Link to="/propostas/nova">
+                <Plus className="w-4 h-4 mr-2" />
+                Criar Primeiro Orçamento
+              </Link>
+            </Button>
           </div>
+        ) : (
           <div className="divide-y divide-border">
-            {recentProposals.map((proposal, index) => (
-              <div key={index} className="flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors">
-                <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold flex-shrink-0">
-                  {proposal.client.split(" ").map(n => n[0]).join("")}
+            {recentProposals.map((proposal) => (
+              <Link
+                key={proposal.id}
+                to={`/propostas/${proposal.id}`}
+                className="flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors"
+              >
+                <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold flex-shrink-0 text-sm">
+                  {proposal.client.name.split(" ").map((n) => n[0]).join("")}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium truncate">{proposal.client}</p>
-                  <p className="text-sm text-muted-foreground truncate">{proposal.service}</p>
+                  <p className="font-medium truncate">{proposal.client.name}</p>
+                  <p className="text-sm text-muted-foreground truncate">{proposal.title}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <p className="font-semibold">{proposal.value}</p>
-                  <span className={statusColors[proposal.status]}>
-                    {statusLabels[proposal.status]}
-                  </span>
+                  <p className="font-semibold">{formatCurrency(proposal.total)}</p>
+                  <div className="flex items-center justify-end gap-2">
+                    <span className={statusConfig[proposal.status].class}>
+                      {statusConfig[proposal.status].label}
+                    </span>
+                    <span className="text-xs text-muted-foreground hidden sm:inline">
+                      {formatDate(proposal.createdAt)}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
-        </div>
-
-        {/* Sidebar Cards */}
-        <div className="space-y-6">
-          {/* Upcoming Services */}
-          <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-            <div className="flex items-center justify-between p-5 border-b border-border">
-              <h2 className="font-semibold">Próximos Serviços</h2>
-              <Link
-                to="/agenda"
-                className="text-sm text-primary font-medium flex items-center gap-1 hover:underline"
-              >
-                Ver agenda
-                <ChevronRight size={16} />
-              </Link>
-            </div>
-            <div className="divide-y divide-border">
-              {upcomingServices.map((service, index) => (
-                <div key={index} className="flex items-center gap-3 p-4">
-                  <div className="w-10 h-10 rounded-xl bg-verde-100 flex items-center justify-center text-primary">
-                    <Calendar size={18} />
-                  </div>
-                  <div>
-                    <p className="font-medium text-sm">{service.client}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {service.date} • {service.service}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Tip Card */}
-          <div className="bg-gradient-to-br from-verde-50 to-verde-100 rounded-2xl border border-verde-200 p-5">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0">
-                <Lightbulb className="text-accent" size={20} />
-              </div>
-              <div>
-                <h3 className="font-semibold text-sm mb-1">Dica do Dia</h3>
-                <p className="text-sm text-muted-foreground">
-                  Propostas com fotos das plantas convertem <strong>40% mais</strong>!
-                  Use o catálogo para adicionar imagens profissionais.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </DashboardLayout>
   );

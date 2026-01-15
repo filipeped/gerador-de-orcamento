@@ -48,7 +48,7 @@ export function HowItWorksSection() {
         </div>
 
         {/* Steps */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 mb-10 md:mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 lg:gap-8 mb-8 sm:mb-10 md:mb-12">
           {steps.map((step, index) => (
             <div key={index} className="relative">
               {/* Connector line */}
@@ -56,17 +56,17 @@ export function HowItWorksSection() {
                 <div className="hidden lg:block absolute top-10 left-[60%] w-full h-0.5 bg-gradient-to-r from-verde-300 to-transparent" />
               )}
 
-              <div className="bg-card rounded-2xl p-6 border border-border/50 hover:border-verde-200 hover:shadow-card-hover transition-all duration-300 relative z-10">
+              <div className="bg-card rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 border border-border/50 hover:border-verde-200 hover:shadow-card-hover transition-all duration-300 relative z-10">
                 {/* Step number */}
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-4xl font-bold text-verde-200">{step.number}</span>
-                  <div className="w-12 h-12 rounded-xl bg-verde-100 flex items-center justify-center">
-                    <step.icon className="text-primary" size={24} />
+                <div className="flex items-center justify-between mb-3 sm:mb-4">
+                  <span className="text-2xl sm:text-3xl md:text-4xl font-bold text-verde-200">{step.number}</span>
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-verde-100 flex items-center justify-center">
+                    <step.icon className="text-primary w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                 </div>
 
-                <h3 className="text-lg font-bold mb-2">{step.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <h3 className="text-base sm:text-lg font-bold mb-1.5 sm:mb-2">{step.title}</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   {step.description}
                 </p>
               </div>

@@ -1,193 +1,435 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { useCatalog } from "@/contexts/CatalogContext";
 import {
   Search,
-  Filter,
-  Sun,
-  Droplets,
-  Ruler,
-  Sprout,
   Plus,
+  Minus,
+  X,
+  Check,
+  Trash2,
+  ShoppingBag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-const plantsData = [
-  { id: 1, name: "Palmeira Areca", scientific: "Dypsis lutescens", category: "Palmeiras", light: "full", water: "medium", size: "large", description: "Palmeira elegante com folhas arqueadas, ideal para interiores amplos e jardins tropicais.", priceMin: 45, priceMax: 180, image: "🌴" },
-  { id: 2, name: "Lavanda", scientific: "Lavandula angustifolia", category: "Flores", light: "full", water: "low", size: "small", description: "Planta aromática com flores roxas, perfeita para bordaduras e jardins mediterrâneos.", priceMin: 15, priceMax: 35, image: "💜" },
-  { id: 3, name: "Samambaia", scientific: "Nephrolepis exaltata", category: "Folhagens", light: "shade", water: "high", size: "medium", description: "Folhagem exuberante ideal para áreas sombreadas e vasos suspensos.", priceMin: 20, priceMax: 60, image: "🌿" },
-  { id: 4, name: "Buxinho", scientific: "Buxus sempervirens", category: "Arbustos", light: "partial", water: "medium", size: "medium", description: "Arbusto clássico para topiaria e cercas vivas, folhagem densa e perene.", priceMin: 25, priceMax: 80, image: "🌳" },
-  { id: 5, name: "Rosa do Deserto", scientific: "Adenium obesum", category: "Flores", light: "full", water: "low", size: "small", description: "Suculenta com flores exuberantes em tons de rosa, vermelho e branco.", priceMin: 30, priceMax: 150, image: "🌺" },
-  { id: 6, name: "Grama Esmeralda", scientific: "Zoysia japonica", category: "Forrações", light: "full", water: "medium", size: "small", description: "Grama densa e resistente, ideal para gramados residenciais.", priceMin: 8, priceMax: 15, image: "🌱" },
-  { id: 7, name: "Costela de Adão", scientific: "Monstera deliciosa", category: "Folhagens", light: "partial", water: "medium", size: "large", description: "Planta tropical com folhas grandes e recortadas, muito decorativa.", priceMin: 40, priceMax: 200, image: "🪴" },
-  { id: 8, name: "Ipê Amarelo", scientific: "Handroanthus albus", category: "Árvores", light: "full", water: "medium", size: "large", description: "Árvore símbolo do Brasil, floração amarela espetacular na primavera.", priceMin: 80, priceMax: 350, image: "🌳" },
-  { id: 9, name: "Hortênsia", scientific: "Hydrangea macrophylla", category: "Flores", light: "partial", water: "high", size: "medium", description: "Arbusto com inflorescências grandes em tons de azul, rosa ou branco.", priceMin: 35, priceMax: 90, image: "💐" },
-  { id: 10, name: "Capim do Texas", scientific: "Pennisetum setaceum", category: "Ornamentais", light: "full", water: "low", size: "medium", description: "Gramínea ornamental com plumas decorativas, resistente à seca.", priceMin: 18, priceMax: 45, image: "🌾" },
-  { id: 11, name: "Jasmim-manga", scientific: "Plumeria rubra", category: "Flores", light: "full", water: "medium", size: "large", description: "Árvore tropical com flores perfumadas em cores vibrantes.", priceMin: 60, priceMax: 250, image: "🌸" },
-  { id: 12, name: "Espada de São Jorge", scientific: "Dracaena trifasciata", category: "Folhagens", light: "partial", water: "low", size: "medium", description: "Planta resistente e purificadora de ar, folhas verticais listradas.", priceMin: 15, priceMax: 50, image: "🌵" },
-];
-
-const categories = ["Todas", "Arbustos", "Árvores", "Flores", "Folhagens", "Forrações", "Ornamentais", "Palmeiras"];
-const lightOptions = [
-  { value: "full", label: "Sol pleno", icon: "☀️" },
-  { value: "partial", label: "Meia-sombra", icon: "⛅" },
-  { value: "shade", label: "Sombra", icon: "🌥️" },
-];
-const waterOptions = [
-  { value: "low", label: "Baixa", icon: "💧" },
-  { value: "medium", label: "Média", icon: "💧💧" },
-  { value: "high", label: "Alta", icon: "💧💧💧" },
-];
-
 export default function Catalogo() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("Todas");
-  const [showFilters, setShowFilters] = useState(false);
-  const [selectedPlant, setSelectedPlant] = useState<typeof plantsData[0] | null>(null);
+  const navigate = useNavigate();
+  const { items, cart, updatePrice, getPrice, addToCart, removeFromCart, updateCartQuantity, clearCart, getCartTotal, addCustomItem, deleteCustomItem } = useCatalog();
 
-  const filteredPlants = plantsData.filter((plant) => {
-    const matchesSearch =
-      plant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      plant.scientific.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "Todas" || plant.category === selectedCategory;
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
+  const [editingPrice, setEditingPrice] = useState<number | null>(null);
+  const [tempPrice, setTempPrice] = useState("");
+  const [showCart, setShowCart] = useState(false);
+  const [showAddItem, setShowAddItem] = useState(false);
+  const [newItem, setNewItem] = useState({ name: "", category: "Plantas", price: "" });
+
+  // Filter items
+  const filteredItems = items.filter((item) => {
+    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const isService = item.id >= 100 && item.id < 1000000000;
+    const matchesCategory =
+      selectedCategory === "Todos" ||
+      (selectedCategory === "Serviços" && isService) ||
+      (selectedCategory === "Plantas" && !isService);
     return matchesSearch && matchesCategory;
   });
 
-  const getLightLabel = (value: string) => lightOptions.find((l) => l.value === value);
-  const getWaterLabel = (value: string) => waterOptions.find((w) => w.value === value);
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    }).format(value);
+  };
+
+  const handleSavePrice = (id: number) => {
+    const price = parseFloat(tempPrice) || 0;
+    if (price > 0) {
+      updatePrice(id, price);
+      toast.success("Preço atualizado!", { duration: 1500 });
+    }
+    setEditingPrice(null);
+  };
+
+  const handleAddToCart = (item: typeof items[0]) => {
+    addToCart(item, 1);
+    toast.success(`${item.name} adicionado!`, { duration: 1000 });
+  };
+
+  const handleAddCustomItem = () => {
+    if (!newItem.name.trim()) {
+      toast.error("Digite o nome do item");
+      return;
+    }
+    const price = parseFloat(newItem.price) || 0;
+    if (price <= 0) {
+      toast.error("Digite um preço válido");
+      return;
+    }
+    addCustomItem(newItem.name.trim(), newItem.category, price);
+    toast.success("Item adicionado!");
+    setNewItem({ name: "", category: "Plantas", price: "" });
+    setShowAddItem(false);
+  };
+
+  const isCustomItem = (id: number) => id >= 1000000000;
+
+  const getCartItemQuantity = (catalogId: number) => {
+    return cart.find((c) => c.catalogId === catalogId)?.quantity || 0;
+  };
+
+  const totalCartItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <DashboardLayout>
-      {/* Page Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Catálogo de Plantas</h1>
-        <p className="text-muted-foreground">{filteredPlants.length} plantas disponíveis</p>
-      </div>
-
-      {/* Search & Filters */}
-      <div className="space-y-4 mb-6">
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+      {/* Search Header */}
+      <div className="sticky top-0 z-10 bg-background -mx-4 px-4 pt-1 pb-3">
+        <div className="relative mb-3">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
           <Input
-            placeholder="Buscar por nome..."
+            placeholder="Buscar no catálogo..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-12 pr-12 h-12 rounded-xl"
+            className="pl-11 pr-12 h-12 rounded-xl bg-muted border-0 text-base"
           />
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className={cn(
-              "absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-lg transition-colors",
-              showFilters ? "bg-primary text-primary-foreground" : "hover:bg-muted"
-            )}
-            aria-label={showFilters ? "Ocultar filtros" : "Mostrar filtros"}
-          >
-            <Filter size={18} />
-          </button>
+          {searchTerm ? (
+            <button
+              onClick={() => setSearchTerm("")}
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-1 hover:bg-background rounded-full"
+            >
+              <X size={16} className="text-muted-foreground" />
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowAddItem(true)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-primary text-white rounded-lg flex items-center justify-center"
+            >
+              <Plus size={18} />
+            </button>
+          )}
         </div>
 
-        {/* Category Chips */}
-        <div className="flex gap-2 overflow-x-auto pb-2">
-          {categories.map((category) => (
+        {/* Filter Pills */}
+        <div className="flex gap-2">
+          {(["Todos", "Plantas", "Serviços"] as const).map((cat) => (
             <button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
               className={cn(
-                "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all",
-                selectedCategory === category
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card border border-border text-muted-foreground hover:bg-muted"
+                "px-4 py-2 rounded-full text-sm font-medium transition-all",
+                selectedCategory === cat
+                  ? "bg-primary text-white shadow-sm"
+                  : "bg-muted text-muted-foreground"
               )}
             >
-              {category}
+              {cat === "Plantas" && "🌱 "}
+              {cat === "Serviços" && "🛠️ "}
+              {cat}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Plants Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {filteredPlants.map((plant) => (
-          <button
-            key={plant.id}
-            onClick={() => setSelectedPlant(plant)}
-            className="bg-card rounded-2xl border border-border overflow-hidden text-left hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300"
-            aria-label={`Ver detalhes de ${plant.name}`}
-          >
-            <div className="aspect-square bg-verde-50 flex items-center justify-center text-6xl" role="img" aria-label={plant.name}>
-              {plant.image}
-            </div>
-            <div className="p-4">
-              <h3 className="font-semibold text-sm mb-0.5">{plant.name}</h3>
-              <p className="text-xs text-muted-foreground italic mb-3">{plant.scientific}</p>
-              <div className="flex items-center gap-2 text-xs">
-                <span title={getLightLabel(plant.light)?.label}>{getLightLabel(plant.light)?.icon}</span>
-                <span title={getWaterLabel(plant.water)?.label}>{getWaterLabel(plant.water)?.icon}</span>
+      {/* Items List */}
+      <div className="space-y-2 pb-28 mt-2">
+        {filteredItems.length === 0 ? (
+          <div className="text-center py-12">
+            <span className="text-4xl block mb-3">🔍</span>
+            <p className="text-muted-foreground mb-4">Nenhum item encontrado</p>
+            <Button onClick={() => setShowAddItem(true)} variant="outline">
+              <Plus size={16} className="mr-2" />
+              Adicionar Item
+            </Button>
+          </div>
+        ) : (
+          filteredItems.map((item) => {
+            const inCart = getCartItemQuantity(item.id);
+            const price = getPrice(item.id);
+            const isEditing = editingPrice === item.id;
+
+            return (
+              <div
+                key={item.id}
+                className={cn(
+                  "flex items-center gap-3 p-3 rounded-xl transition-all",
+                  inCart > 0
+                    ? "bg-verde-50 border-2 border-primary"
+                    : "bg-card border border-border"
+                )}
+              >
+                {/* Emoji */}
+                <span className="text-2xl w-10 text-center flex-shrink-0">{item.image}</span>
+
+                {/* Info */}
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm truncate">{item.name}</p>
+
+                  {/* Price */}
+                  {isEditing ? (
+                    <div className="flex items-center gap-1 mt-1">
+                      <div className="relative flex-1 max-w-[100px]">
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
+                        <Input
+                          type="number"
+                          value={tempPrice}
+                          onChange={(e) => setTempPrice(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleSavePrice(item.id)}
+                          className="h-8 pl-7 text-sm font-semibold"
+                          autoFocus
+                        />
+                      </div>
+                      <button
+                        onClick={() => handleSavePrice(item.id)}
+                        className="w-8 h-8 bg-primary text-white rounded-lg flex items-center justify-center"
+                      >
+                        <Check size={14} />
+                      </button>
+                      <button
+                        onClick={() => setEditingPrice(null)}
+                        className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setEditingPrice(item.id);
+                        setTempPrice(price.toString());
+                      }}
+                      className="text-primary font-bold text-sm hover:underline"
+                    >
+                      {formatCurrency(price)}
+                    </button>
+                  )}
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-1">
+                  {isCustomItem(item.id) && inCart === 0 && (
+                    <button
+                      onClick={() => {
+                        deleteCustomItem(item.id);
+                        toast.success("Removido!");
+                      }}
+                      className="w-8 h-8 rounded-lg text-muted-foreground hover:bg-destructive hover:text-white flex items-center justify-center transition-colors"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
+
+                  {inCart > 0 ? (
+                    <div className="flex items-center bg-primary rounded-lg">
+                      <button
+                        onClick={() => updateCartQuantity(item.id, inCart - 1)}
+                        className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/10 rounded-l-lg"
+                      >
+                        <Minus size={16} />
+                      </button>
+                      <span className="w-8 text-center text-white font-bold text-sm">{inCart}</span>
+                      <button
+                        onClick={() => updateCartQuantity(item.id, inCart + 1)}
+                        className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/10 rounded-r-lg"
+                      >
+                        <Plus size={16} />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => handleAddToCart(item)}
+                      className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center hover:bg-primary/90 transition-colors"
+                    >
+                      <Plus size={20} />
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          </button>
-        ))}
+            );
+          })
+        )}
       </div>
 
-      {/* Empty State */}
-      {filteredPlants.length === 0 && (
-        <div className="text-center py-16">
-          <Sprout className="mx-auto text-muted-foreground mb-4" size={48} />
-          <h3 className="font-semibold text-lg mb-2">Nenhuma planta encontrada</h3>
-          <p className="text-muted-foreground">Tente buscar por outro nome ou remova os filtros.</p>
+      {/* Floating Cart Button */}
+      {cart.length > 0 && (
+        <div className="fixed bottom-20 left-0 right-0 px-4 z-20">
+          <div className="max-w-lg mx-auto">
+            <button
+              onClick={() => setShowCart(true)}
+              className="w-full h-14 bg-primary text-white rounded-2xl shadow-lg flex items-center justify-between px-5 hover:bg-primary/90 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <ShoppingBag size={22} />
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-white text-primary text-xs font-bold rounded-full flex items-center justify-center">
+                    {totalCartItems}
+                  </span>
+                </div>
+                <span className="font-medium">Ver orçamento</span>
+              </div>
+              <span className="font-bold text-lg">{formatCurrency(getCartTotal())}</span>
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Plant Detail Modal */}
-      <Dialog open={!!selectedPlant} onOpenChange={() => setSelectedPlant(null)}>
-        <DialogContent className="sm:max-w-lg">
-          {selectedPlant && (
-            <>
-              <div className="aspect-video bg-verde-50 rounded-xl flex items-center justify-center text-8xl -mx-6 -mt-6 mb-4">
-                {selectedPlant.image}
+      {/* Cart Modal */}
+      {showCart && (
+        <div className="fixed inset-0 z-50 bg-black/70" onClick={() => setShowCart(false)}>
+          <div
+            className="fixed bottom-0 left-0 right-0 bg-background rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pt-2 px-4 pb-3">
+              <div className="w-12 h-1.5 bg-muted-foreground/30 rounded-full mx-auto mb-4" />
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold text-lg">Seu Orçamento</h2>
+                <button
+                  onClick={() => setShowCart(false)}
+                  className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center"
+                >
+                  <X size={20} />
+                </button>
               </div>
-              <DialogHeader>
-                <DialogTitle className="text-xl">{selectedPlant.name}</DialogTitle>
-                <p className="text-sm text-muted-foreground italic">{selectedPlant.scientific}</p>
-              </DialogHeader>
-              <p className="text-muted-foreground text-sm">{selectedPlant.description}</p>
-              <div className="grid grid-cols-3 gap-4 my-4">
-                <div className="bg-muted rounded-xl p-3 text-center">
-                  <Sun className="mx-auto mb-1 text-accent" size={20} />
-                  <p className="text-xs font-medium">{getLightLabel(selectedPlant.light)?.label}</p>
-                </div>
-                <div className="bg-muted rounded-xl p-3 text-center">
-                  <Droplets className="mx-auto mb-1 text-blue-500" size={20} />
-                  <p className="text-xs font-medium">{getWaterLabel(selectedPlant.water)?.label}</p>
-                </div>
-                <div className="bg-muted rounded-xl p-3 text-center">
-                  <Ruler className="mx-auto mb-1 text-primary" size={20} />
-                  <p className="text-xs font-medium capitalize">{selectedPlant.size === "large" ? "Grande" : selectedPlant.size === "medium" ? "Médio" : "Pequeno"}</p>
-                </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-4 pb-4">
+              <div className="space-y-2">
+                {cart.map((item) => (
+                  <div key={item.catalogId} className="flex items-center gap-3 bg-muted/50 rounded-xl p-3">
+                    <span className="text-xl">{item.image}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm truncate">{item.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {item.quantity}x {formatCurrency(item.price)}
+                      </p>
+                    </div>
+                    <p className="font-bold text-sm">{formatCurrency(item.price * item.quantity)}</p>
+                    <button
+                      onClick={() => removeFromCart(item.catalogId)}
+                      className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive flex items-center justify-center transition-colors"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                ))}
               </div>
-              <div className="bg-verde-50 rounded-xl p-4 border border-verde-200">
-                <p className="text-sm text-muted-foreground mb-1">Preço médio de mercado</p>
-                <p className="text-xl font-bold text-primary">R$ {selectedPlant.priceMin} - R$ {selectedPlant.priceMax}</p>
+            </div>
+
+            <div className="border-t p-4 space-y-3 bg-background">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Total</span>
+                <span className="text-2xl font-bold text-primary">{formatCurrency(getCartTotal())}</span>
               </div>
-              <div className="flex gap-3 mt-4">
-                <Button variant="outline" className="flex-1" onClick={() => setSelectedPlant(null)}>Fechar</Button>
-                <Button className="flex-1" onClick={() => { toast.success(`${selectedPlant.name} adicionada à proposta!`); setSelectedPlant(null); }}>
-                  <Plus size={18} className="mr-2" />
-                  Adicionar à proposta
-                </Button>
+              <Button
+                onClick={() => {
+                  setShowCart(false);
+                  navigate("/propostas/nova", { state: { fromCatalog: true } });
+                }}
+                className="w-full h-12"
+                variant="hero"
+              >
+                Criar Orçamento
+              </Button>
+              <button
+                onClick={() => {
+                  clearCart();
+                  setShowCart(false);
+                  toast.success("Carrinho limpo");
+                }}
+                className="w-full text-sm text-muted-foreground hover:text-destructive transition-colors"
+              >
+                Limpar tudo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Item Modal */}
+      {showAddItem && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={() => setShowAddItem(false)}>
+          <div
+            className="bg-background rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pt-2 px-4 pb-3 sm:pt-4">
+              <div className="w-12 h-1.5 bg-muted-foreground/30 rounded-full mx-auto mb-4 sm:hidden" />
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold text-lg">Novo Item</h2>
+                <button
+                  onClick={() => setShowAddItem(false)}
+                  className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center"
+                >
+                  <X size={20} />
+                </button>
               </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+            </div>
+
+            <div className="px-4 pb-4 space-y-4">
+              {/* Category */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setNewItem({ ...newItem, category: "Plantas" })}
+                  className={cn(
+                    "p-4 rounded-xl border-2 transition-all text-center",
+                    newItem.category === "Plantas"
+                      ? "border-primary bg-verde-50"
+                      : "border-border"
+                  )}
+                >
+                  <span className="text-2xl block mb-1">🌱</span>
+                  <span className="font-medium text-sm">Planta</span>
+                </button>
+                <button
+                  onClick={() => setNewItem({ ...newItem, category: "Serviços" })}
+                  className={cn(
+                    "p-4 rounded-xl border-2 transition-all text-center",
+                    newItem.category === "Serviços"
+                      ? "border-primary bg-verde-50"
+                      : "border-border"
+                  )}
+                >
+                  <span className="text-2xl block mb-1">🛠️</span>
+                  <span className="font-medium text-sm">Serviço</span>
+                </button>
+              </div>
+
+              {/* Name */}
+              <Input
+                placeholder={newItem.category === "Plantas" ? "Nome da planta..." : "Nome do serviço..."}
+                value={newItem.name}
+                onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                className="h-12 rounded-xl"
+              />
+
+              {/* Price */}
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">R$</span>
+                <Input
+                  type="number"
+                  placeholder="0,00"
+                  value={newItem.price}
+                  onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
+                  className="h-12 pl-11 rounded-xl font-semibold"
+                />
+              </div>
+
+              <Button
+                onClick={handleAddCustomItem}
+                className="w-full h-12"
+                variant="hero"
+                disabled={!newItem.name.trim() || !newItem.price}
+              >
+                Adicionar ao Catálogo
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

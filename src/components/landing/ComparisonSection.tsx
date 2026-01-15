@@ -18,7 +18,7 @@ export function ComparisonSection() {
         </div>
 
         {/* Comparison Cards */}
-        <div className="grid md:grid-cols-2 gap-6 lg:gap-10 max-w-5xl mx-auto items-start">
+        <div className="grid md:grid-cols-2 gap-4 sm:gap-6 lg:gap-10 max-w-5xl mx-auto items-start">
 
           {/* Before - Generic WhatsApp */}
           <div className="relative">
@@ -184,20 +184,20 @@ export function ComparisonSection() {
         </div>
 
         {/* Bottom Stats */}
-        <div className="mt-12 md:mt-16 text-center">
-          <p className="text-muted-foreground text-sm mb-4">Profissionais que usam JARDINEI relatam:</p>
-          <div className="flex flex-wrap justify-center gap-6 md:gap-10">
+        <div className="mt-8 sm:mt-12 md:mt-16 text-center">
+          <p className="text-muted-foreground text-xs sm:text-sm mb-3 sm:mb-4">Profissionais que usam JARDINEI relatam:</p>
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-6 md:gap-10">
             <div>
-              <p className="text-2xl md:text-3xl font-bold text-primary">+40%</p>
-              <p className="text-xs text-muted-foreground">Taxa de conversão</p>
+              <p className="text-xl sm:text-2xl md:text-3xl font-bold text-primary">+40%</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Taxa de conversão</p>
             </div>
             <div>
-              <p className="text-2xl md:text-3xl font-bold text-primary">3x</p>
-              <p className="text-xs text-muted-foreground">Mais respostas</p>
+              <p className="text-xl sm:text-2xl md:text-3xl font-bold text-primary">3x</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Mais respostas</p>
             </div>
             <div>
-              <p className="text-2xl md:text-3xl font-bold text-primary">-50%</p>
-              <p className="text-xs text-muted-foreground">Tempo criando propostas</p>
+              <p className="text-xl sm:text-2xl md:text-3xl font-bold text-primary">-50%</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Tempo criando propostas</p>
             </div>
           </div>
         </div>

@@ -76,42 +76,42 @@ export function TestimonialsSection() {
         </div>
 
         {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
           {testimonials.map((testimonial, index) => (
             <div
               key={index}
-              className="bg-card rounded-2xl p-5 md:p-6 border border-border/50 shadow-sm hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300"
+              className="bg-card rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 border border-border/50 shadow-sm hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300"
             >
               {/* Quote Icon */}
-              <div className="mb-4">
-                <Quote className="text-verde-200" size={28} />
+              <div className="mb-3 sm:mb-4">
+                <Quote className="text-verde-200 w-5 h-5 sm:w-7 sm:h-7" />
               </div>
 
               {/* Rating */}
-              <div className="flex gap-0.5 mb-3">
+              <div className="flex gap-0.5 mb-2 sm:mb-3">
                 {[...Array(testimonial.rating)].map((_, i) => (
-                  <Star key={i} className="text-accent fill-accent" size={14} />
+                  <Star key={i} className="text-accent fill-accent w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 ))}
               </div>
 
               {/* Highlight Badge */}
-              <div className="inline-block bg-verde-100 text-primary text-xs font-medium px-3 py-1 rounded-full mb-3">
+              <div className="inline-block bg-verde-100 text-primary text-[10px] sm:text-xs font-medium px-2 sm:px-3 py-0.5 sm:py-1 rounded-full mb-2 sm:mb-3">
                 {testimonial.highlight}
               </div>
 
               {/* Text */}
-              <p className="text-sm text-foreground leading-relaxed mb-4">
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed mb-3 sm:mb-4">
                 "{testimonial.text}"
               </p>
 
               {/* Author */}
-              <div className="flex items-center gap-3 pt-4 border-t border-border">
-                <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold text-sm flex-shrink-0">
+              <div className="flex items-center gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-border">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold text-xs sm:text-sm flex-shrink-0">
                   {testimonial.initials}
                 </div>
                 <div className="min-w-0">
-                  <p className="font-semibold text-sm truncate">{testimonial.name}</p>
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="font-semibold text-xs sm:text-sm truncate">{testimonial.name}</p>
+                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
                     {testimonial.role} • {testimonial.location}
                   </p>
                 </div>

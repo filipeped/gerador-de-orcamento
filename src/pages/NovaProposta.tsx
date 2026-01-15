@@ -1,74 +1,79 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useProposals, ProposalItem, ServiceType, SERVICE_TYPES } from "@/contexts/ProposalsContext";
+import { useCatalog, CatalogItem } from "@/contexts/CatalogContext";
 import {
   ArrowLeft,
   Plus,
   Trash2,
-  Search,
-  User,
-  FileText,
-  DollarSign,
-  Calendar,
   Send,
-  Save,
+  Check,
+  User,
+  Phone,
+  Search,
   X,
+  Minus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-
-interface ProposalItem {
-  id: number;
-  name: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-}
-
-interface Client {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-}
+import { cn } from "@/lib/utils";
 
 export default function NovaProposta() {
   const navigate = useNavigate();
-  const [isClientDialogOpen, setIsClientDialogOpen] = useState(false);
-  const [clientSearch, setClientSearch] = useState("");
+  const { createProposal, markAsSent } = useProposals();
+  const { items: catalogItems, getPrice } = useCatalog();
+
   const [proposal, setProposal] = useState({
-    client: null as Client | null,
-    title: "",
-    description: "",
-    validUntil: "",
+    clientName: "",
+    clientPhone: "",
+    serviceType: null as ServiceType | null,
     items: [] as ProposalItem[],
-    notes: "",
   });
 
-  const clients: Client[] = [
-    { id: 1, name: "Carlos Silva", email: "carlos@email.com", phone: "(11) 99999-1234" },
-    { id: 2, name: "Maria Santos", email: "maria@email.com", phone: "(11) 98888-5678" },
-    { id: 3, name: "Pedro Almeida", email: "pedro@email.com", phone: "(21) 97777-9012" },
-    { id: 4, name: "Ana Costa", email: "ana@email.com", phone: "(31) 96666-3456" },
-    { id: 5, name: "João Oliveira", email: "joao@email.com", phone: "(41) 95555-7890" },
-  ];
+  const [showCatalog, setShowCatalog] = useState(false);
+  const [catalogSearch, setCatalogSearch] = useState("");
+  const [catalogFilter, setCatalogFilter] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
 
-  const filteredClients = clients.filter(
-    (client) =>
-      client.name.toLowerCase().includes(clientSearch.toLowerCase()) ||
-      client.email.toLowerCase().includes(clientSearch.toLowerCase())
-  );
+  // Filter catalog items
+  const filteredCatalogItems = catalogItems.filter((item) => {
+    const matchesSearch = item.name.toLowerCase().includes(catalogSearch.toLowerCase());
+    const isService = item.id >= 100 && item.id < 1000000000;
+    const matchesCategory =
+      catalogFilter === "Todos" ||
+      (catalogFilter === "Serviços" && isService) ||
+      (catalogFilter === "Plantas" && !isService);
+    return matchesSearch && matchesCategory;
+  });
 
-  const addItem = () => {
+  const addItemFromCatalog = (catalogItem: CatalogItem) => {
+    const existingIndex = proposal.items.findIndex(i => i.name === catalogItem.name);
+
+    if (existingIndex >= 0) {
+      // Increment quantity if item exists
+      const updatedItems = [...proposal.items];
+      updatedItems[existingIndex].quantity += 1;
+      setProposal({ ...proposal, items: updatedItems });
+    } else {
+      // Add new item
+      const newItem: ProposalItem = {
+        id: Date.now(),
+        name: catalogItem.name,
+        description: "",
+        quantity: 1,
+        unitPrice: getPrice(catalogItem.id),
+      };
+      setProposal({ ...proposal, items: [...proposal.items, newItem] });
+    }
+    toast.success(`${catalogItem.name} adicionado!`, { duration: 1000 });
+  };
+
+  const getItemQuantityInProposal = (name: string) => {
+    const item = proposal.items.find(i => i.name === name);
+    return item?.quantity || 0;
+  };
+
+  const addManualItem = () => {
     const newItem: ProposalItem = {
       id: Date.now(),
       name: "",
@@ -106,324 +111,374 @@ export default function NovaProposta() {
     }).format(value);
   };
 
-  const handleSaveDraft = () => {
-    if (!proposal.title) {
-      toast.error("Adicione um título para a proposta");
-      return;
-    }
-    toast.success("Rascunho salvo com sucesso!");
-    navigate("/propostas");
-  };
-
   const handleSend = () => {
-    if (!proposal.client) {
-      toast.error("Selecione um cliente");
+    if (!proposal.clientName.trim()) {
+      toast.error("Digite o nome do cliente");
       return;
     }
-    if (!proposal.title) {
-      toast.error("Adicione um título para a proposta");
+    if (!proposal.serviceType) {
+      toast.error("Selecione o tipo de serviço");
       return;
     }
     if (proposal.items.length === 0) {
-      toast.error("Adicione pelo menos um item à proposta");
+      toast.error("Adicione pelo menos um item");
       return;
     }
-    toast.success("Proposta enviada com sucesso!");
-    navigate("/propostas");
+
+    const hasEmptyItem = proposal.items.some(item => !item.name || item.unitPrice === 0);
+    if (hasEmptyItem) {
+      toast.error("Preencha todos os itens");
+      return;
+    }
+
+    const serviceLabel = SERVICE_TYPES[proposal.serviceType].label;
+    const newProposal = createProposal({
+      client: {
+        id: Date.now(),
+        name: proposal.clientName.trim(),
+        email: "",
+        phone: proposal.clientPhone.trim(),
+      },
+      serviceType: proposal.serviceType,
+      title: `${serviceLabel} - ${proposal.clientName.trim()}`,
+      description: "",
+      items: proposal.items,
+      notes: "",
+      validUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    });
+
+    markAsSent(newProposal.id);
+
+    const link = `${window.location.origin}/p/${newProposal.id}`;
+    navigator.clipboard.writeText(link);
+
+    toast.success("Orçamento criado! Link copiado.");
+    navigate(`/propostas/${newProposal.id}`);
   };
 
   return (
-    <div className="min-h-screen bg-muted">
+    <div className="min-h-screen bg-muted flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-card border-b border-border">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-3">
             <Link
               to="/propostas"
-              className="p-2 hover:bg-muted rounded-lg"
+              className="p-2 -ml-2 hover:bg-muted rounded-lg"
               aria-label="Voltar"
             >
-              <ArrowLeft size={20} />
+              <ArrowLeft size={22} />
             </Link>
-            <Logo size="sm" />
-          </div>
-          <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={handleSaveDraft}>
-              <Save size={18} className="mr-2" />
-              Salvar Rascunho
-            </Button>
-            <Button variant="hero" onClick={handleSend}>
-              <Send size={18} className="mr-2" />
-              Enviar Proposta
-            </Button>
+            <h1 className="text-lg font-semibold">Novo Orçamento</h1>
           </div>
         </div>
       </header>
 
-      {/* Content */}
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-        {/* Client Selection */}
-        <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-verde-100 flex items-center justify-center">
-              <User className="text-primary" size={20} />
-            </div>
-            <h2 className="text-lg font-semibold">Cliente</h2>
-          </div>
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto pb-32">
+        <div className="max-w-lg mx-auto px-4 py-4 space-y-4">
 
-          {proposal.client ? (
-            <div className="flex items-center justify-between p-4 bg-muted/50 rounded-xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold">
-                  {proposal.client.name.split(" ").map((n) => n[0]).join("")}
-                </div>
-                <div>
-                  <p className="font-medium">{proposal.client.name}</p>
-                  <p className="text-sm text-muted-foreground">{proposal.client.email}</p>
-                </div>
+          {/* Step 1: Client Info */}
+          <div className="bg-card rounded-xl border border-border p-4">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+              1. Cliente
+            </p>
+            <div className="space-y-3">
+              <div className="relative">
+                <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Nome do cliente"
+                  value={proposal.clientName}
+                  onChange={(e) => setProposal({ ...proposal, clientName: e.target.value })}
+                  className="h-12 text-base pl-10"
+                />
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setProposal({ ...proposal, client: null })}
-              >
-                <X size={18} />
-              </Button>
-            </div>
-          ) : (
-            <Button
-              variant="outline"
-              className="w-full justify-start"
-              onClick={() => setIsClientDialogOpen(true)}
-            >
-              <Plus size={18} className="mr-2" />
-              Selecionar Cliente
-            </Button>
-          )}
-        </div>
-
-        {/* Proposal Details */}
-        <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-verde-100 flex items-center justify-center">
-              <FileText className="text-primary" size={20} />
-            </div>
-            <h2 className="text-lg font-semibold">Detalhes da Proposta</h2>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="title">Título *</Label>
-              <Input
-                id="title"
-                placeholder="Ex: Implantação de Jardim"
-                value={proposal.title}
-                onChange={(e) => setProposal({ ...proposal, title: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="validUntil">Válida até</Label>
-              <Input
-                id="validUntil"
-                type="date"
-                value={proposal.validUntil}
-                onChange={(e) => setProposal({ ...proposal, validUntil: e.target.value })}
-              />
-            </div>
-            <div className="md:col-span-2 space-y-2">
-              <Label htmlFor="description">Descrição</Label>
-              <Textarea
-                id="description"
-                placeholder="Descreva o serviço que será realizado..."
-                value={proposal.description}
-                onChange={(e) => setProposal({ ...proposal, description: e.target.value })}
-                rows={3}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Items */}
-        <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-verde-100 flex items-center justify-center">
-                <DollarSign className="text-primary" size={20} />
+              <div className="relative">
+                <Phone size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Telefone (opcional)"
+                  value={proposal.clientPhone}
+                  onChange={(e) => setProposal({ ...proposal, clientPhone: e.target.value })}
+                  className="h-12 text-base pl-10"
+                />
               </div>
-              <h2 className="text-lg font-semibold">Itens e Serviços</h2>
             </div>
-            <Button variant="outline" size="sm" onClick={addItem}>
-              <Plus size={16} className="mr-2" />
-              Adicionar Item
-            </Button>
           </div>
 
-          {proposal.items.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <DollarSign className="mx-auto h-12 w-12 mb-4 opacity-50" />
-              <p className="mb-4">Nenhum item adicionado</p>
-              <Button variant="outline" onClick={addItem}>
-                <Plus size={18} className="mr-2" />
-                Adicionar primeiro item
-              </Button>
+          {/* Step 2: Service Type */}
+          <div className="bg-card rounded-xl border border-border p-4">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+              2. Tipo de Serviço
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {(Object.keys(SERVICE_TYPES) as ServiceType[]).map((type) => {
+                const service = SERVICE_TYPES[type];
+                const isSelected = proposal.serviceType === type;
+                return (
+                  <button
+                    key={type}
+                    onClick={() => setProposal({ ...proposal, serviceType: type })}
+                    className={cn(
+                      "p-3 rounded-xl border-2 transition-all text-center relative",
+                      isSelected
+                        ? "border-primary bg-verde-50"
+                        : "border-border hover:border-primary/50"
+                    )}
+                  >
+                    {isSelected && (
+                      <div className="absolute top-1 right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+                        <Check size={10} className="text-white" />
+                      </div>
+                    )}
+                    <span className="text-xl block mb-1">{service.icon}</span>
+                    <span className="font-medium text-xs">{service.label}</span>
+                  </button>
+                );
+              })}
             </div>
-          ) : (
-            <div className="space-y-4">
-              {proposal.items.map((item, index) => (
-                <div key={item.id} className="p-4 bg-muted/50 rounded-xl space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-muted-foreground">
-                      Item {index + 1}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeItem(item.id)}
-                      className="text-destructive hover:text-destructive"
-                    >
-                      <Trash2 size={16} />
-                    </Button>
-                  </div>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Nome do item/serviço</Label>
+          </div>
+
+          {/* Step 3: Items */}
+          <div className="bg-card rounded-xl border border-border p-4">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+              3. Itens do Orçamento
+            </p>
+
+            {proposal.items.length === 0 ? (
+              <div className="space-y-2">
+                <button
+                  onClick={() => setShowCatalog(true)}
+                  className="w-full h-16 border-2 border-dashed border-primary bg-verde-50 rounded-xl flex items-center justify-center text-primary hover:bg-verde-100 transition-colors gap-2"
+                >
+                  <Plus size={20} />
+                  <span className="font-medium">Adicionar do Catálogo</span>
+                </button>
+                <button
+                  onClick={addManualItem}
+                  className="w-full h-12 border-2 border-dashed border-border rounded-xl flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                >
+                  <Plus size={18} className="mr-2" />
+                  <span className="text-sm font-medium">Adicionar Manual</span>
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {proposal.items.map((item) => (
+                  <div key={item.id} className="bg-muted/50 rounded-lg p-3">
+                    <div className="flex items-center gap-2 mb-2">
                       <Input
-                        placeholder="Ex: Palmeira Areca"
+                        placeholder="Nome do item..."
                         value={item.name}
                         onChange={(e) => updateItem(item.id, "name", e.target.value)}
+                        className="h-9 text-sm font-medium flex-1"
                       />
+                      <button
+                        onClick={() => removeItem(item.id)}
+                        className="p-2 text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 size={16} />
+                      </button>
                     </div>
-                    <div className="space-y-2">
-                      <Label>Descrição</Label>
-                      <Input
-                        placeholder="Detalhes adicionais"
-                        value={item.description}
-                        onChange={(e) => updateItem(item.id, "description", e.target.value)}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Quantidade</Label>
-                      <Input
-                        type="number"
-                        min="1"
-                        value={item.quantity}
-                        onChange={(e) => updateItem(item.id, "quantity", parseInt(e.target.value) || 1)}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Preço unitário (R$)</Label>
-                      <Input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={item.unitPrice}
-                        onChange={(e) => updateItem(item.id, "unitPrice", parseFloat(e.target.value) || 0)}
-                      />
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center border rounded-lg bg-background">
+                        <button
+                          onClick={() => updateItem(item.id, "quantity", Math.max(1, item.quantity - 1))}
+                          className="w-8 h-8 flex items-center justify-center hover:bg-muted"
+                        >
+                          <Minus size={14} />
+                        </button>
+                        <input
+                          type="number"
+                          value={item.quantity}
+                          onChange={(e) => updateItem(item.id, "quantity", parseInt(e.target.value) || 1)}
+                          className="w-10 h-8 text-center text-sm font-semibold bg-transparent border-x"
+                        />
+                        <button
+                          onClick={() => updateItem(item.id, "quantity", item.quantity + 1)}
+                          className="w-8 h-8 flex items-center justify-center hover:bg-muted"
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
+                      <div className="flex-1 relative">
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">R$</span>
+                        <Input
+                          type="number"
+                          placeholder="0"
+                          value={item.unitPrice || ""}
+                          onChange={(e) => updateItem(item.id, "unitPrice", parseFloat(e.target.value) || 0)}
+                          className="h-8 pl-7 text-right text-sm font-semibold"
+                        />
+                      </div>
+                      <span className="font-bold text-primary text-sm min-w-[70px] text-right">
+                        {formatCurrency(item.quantity * item.unitPrice)}
+                      </span>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <span className="text-sm text-muted-foreground">Subtotal: </span>
-                    <span className="font-semibold">
-                      {formatCurrency(item.quantity * item.unitPrice)}
-                    </span>
-                  </div>
+                ))}
+
+                <div className="flex gap-2 pt-1">
+                  <button
+                    onClick={() => setShowCatalog(true)}
+                    className="flex-1 h-10 border-2 border-dashed border-primary/50 rounded-lg flex items-center justify-center text-primary text-sm hover:bg-verde-50 transition-colors gap-1"
+                  >
+                    <Plus size={16} />
+                    Catálogo
+                  </button>
+                  <button
+                    onClick={addManualItem}
+                    className="flex-1 h-10 border-2 border-dashed border-border rounded-lg flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors text-sm gap-1"
+                  >
+                    <Plus size={16} />
+                    Manual
+                  </button>
                 </div>
-              ))}
-
-              {/* Total */}
-              <div className="flex items-center justify-between pt-4 border-t border-border">
-                <span className="text-lg font-medium">Total da Proposta</span>
-                <span className="text-2xl font-bold text-primary">
-                  {formatCurrency(calculateTotal())}
-                </span>
               </div>
-            </div>
-          )}
-        </div>
-
-        {/* Notes */}
-        <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-verde-100 flex items-center justify-center">
-              <Calendar className="text-primary" size={20} />
-            </div>
-            <h2 className="text-lg font-semibold">Observações</h2>
+            )}
           </div>
-
-          <Textarea
-            placeholder="Condições de pagamento, prazo de execução, garantias..."
-            value={proposal.notes}
-            onChange={(e) => setProposal({ ...proposal, notes: e.target.value })}
-            rows={4}
-          />
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-end pb-8">
-          <Button variant="outline" size="lg" onClick={handleSaveDraft}>
-            <Save size={18} className="mr-2" />
-            Salvar Rascunho
-          </Button>
-          <Button variant="hero" size="lg" onClick={handleSend}>
-            <Send size={18} className="mr-2" />
-            Enviar Proposta
-          </Button>
         </div>
       </main>
 
-      {/* Client Selection Dialog */}
-      <Dialog open={isClientDialogOpen} onOpenChange={setIsClientDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Selecionar Cliente</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 mt-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-              <Input
-                placeholder="Buscar cliente..."
-                value={clientSearch}
-                onChange={(e) => setClientSearch(e.target.value)}
-                className="pl-10"
-              />
+      {/* Fixed Bottom Bar */}
+      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 safe-area-bottom">
+        <div className="max-w-lg mx-auto">
+          {proposal.items.length > 0 && (
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-muted-foreground">Total</span>
+              <span className="text-2xl font-bold text-primary">
+                {formatCurrency(calculateTotal())}
+              </span>
             </div>
-            <div className="max-h-64 overflow-y-auto space-y-2">
-              {filteredClients.map((client) => (
-                <button
-                  key={client.id}
-                  onClick={() => {
-                    setProposal({ ...proposal, client });
-                    setIsClientDialogOpen(false);
-                    setClientSearch("");
-                  }}
-                  className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-colors text-left"
-                >
-                  <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold">
-                    {client.name.split(" ").map((n) => n[0]).join("")}
-                  </div>
-                  <div>
-                    <p className="font-medium">{client.name}</p>
-                    <p className="text-sm text-muted-foreground">{client.email}</p>
-                  </div>
-                </button>
-              ))}
-              {filteredClients.length === 0 && (
-                <p className="text-center text-muted-foreground py-4">
-                  Nenhum cliente encontrado
-                </p>
+          )}
+          <Button
+            variant="hero"
+            size="xl"
+            className="w-full h-14 text-base"
+            onClick={handleSend}
+            disabled={!proposal.clientName.trim() || !proposal.serviceType || proposal.items.length === 0}
+          >
+            <Send size={20} className="mr-2" />
+            Criar Orçamento
+          </Button>
+        </div>
+      </div>
+
+      {/* Catalog Modal */}
+      {showCatalog && (
+        <div className="fixed inset-0 z-50 bg-black/70 sm:flex sm:items-center sm:justify-center sm:p-4" onClick={() => setShowCatalog(false)}>
+          <div
+            className="fixed bottom-0 left-0 right-0 sm:relative sm:bottom-auto sm:left-auto sm:right-auto bg-background rounded-t-3xl sm:rounded-2xl max-h-[85vh] sm:max-h-[600px] sm:w-full sm:max-w-md flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="bg-background pt-2 px-4 pb-3 sm:pt-4 rounded-t-3xl sm:rounded-t-2xl">
+              <div className="w-12 h-1.5 bg-muted-foreground/30 rounded-full mx-auto mb-4 sm:hidden" />
+
+              {/* Search Bar */}
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                <Input
+                  placeholder="Buscar plantas ou serviços..."
+                  value={catalogSearch}
+                  onChange={(e) => setCatalogSearch(e.target.value)}
+                  className="pl-11 h-12 rounded-xl bg-muted border-0 text-base"
+                />
+                {catalogSearch && (
+                  <button
+                    onClick={() => setCatalogSearch("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-background rounded-full"
+                  >
+                    <X size={16} className="text-muted-foreground" />
+                  </button>
+                )}
+              </div>
+
+              {/* Filter Pills */}
+              <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
+                {(["Todos", "Plantas", "Serviços"] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setCatalogFilter(cat)}
+                    className={cn(
+                      "px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap",
+                      catalogFilter === cat
+                        ? "bg-primary text-white shadow-md"
+                        : "bg-muted text-muted-foreground hover:bg-muted/80"
+                    )}
+                  >
+                    {cat === "Plantas" && "🌱 "}{cat === "Serviços" && "🛠️ "}{cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Items List */}
+            <div className="flex-1 overflow-y-auto px-4 pb-4">
+              {filteredCatalogItems.length === 0 ? (
+                <div className="text-center py-12">
+                  <span className="text-4xl block mb-3">🔍</span>
+                  <p className="text-muted-foreground">Nenhum item encontrado</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {filteredCatalogItems.map((item) => {
+                    const qtyInProposal = getItemQuantityInProposal(item.name);
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => addItemFromCatalog(item)}
+                        className={cn(
+                          "w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left",
+                          qtyInProposal > 0
+                            ? "bg-verde-50 border-2 border-primary"
+                            : "bg-card border border-border hover:border-primary/50"
+                        )}
+                      >
+                        <span className="text-2xl w-10 text-center flex-shrink-0">{item.image}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm">{item.name}</p>
+                          <p className="text-primary font-bold">{formatCurrency(getPrice(item.id))}</p>
+                        </div>
+                        {qtyInProposal > 0 ? (
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                              <span className="text-white text-sm font-bold">{qtyInProposal}</span>
+                            </div>
+                            <Check size={18} className="text-primary" />
+                          </div>
+                        ) : (
+                          <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+                            <Plus size={18} className="text-muted-foreground" />
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
             </div>
-            <div className="pt-4 border-t">
-              <Button variant="outline" className="w-full" asChild>
-                <Link to="/clientes" onClick={() => setIsClientDialogOpen(false)}>
-                  <Plus size={18} className="mr-2" />
-                  Cadastrar novo cliente
-                </Link>
-              </Button>
-            </div>
+
+            {/* Modal Footer */}
+            {proposal.items.length > 0 && (
+              <div className="bg-background border-t p-4 safe-area-bottom">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm text-muted-foreground">
+                    {proposal.items.length} {proposal.items.length === 1 ? "item" : "itens"} selecionados
+                  </span>
+                  <span className="font-bold text-primary">{formatCurrency(calculateTotal())}</span>
+                </div>
+                <Button
+                  onClick={() => setShowCatalog(false)}
+                  className="w-full h-12"
+                  variant="hero"
+                >
+                  Continuar
+                </Button>
+              </div>
+            )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
     </div>
   );
 }
