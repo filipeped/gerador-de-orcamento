@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
 
 export default function AuthCallback() {
   const [status, setStatus] = useState<string>("Autenticando...");
   const [hasError, setHasError] = useState(false);
+  const processed = useRef(false);
 
   useEffect(() => {
+    // Prevent double execution
+    if (processed.current) return;
+    processed.current = true;
+
     const handleAuth = async () => {
       try {
         // Get code from URL
@@ -71,6 +76,16 @@ export default function AuthCallback() {
 
             if (error) {
               console.error("setSession error:", error);
+              // Ignore abort errors - try to continue
+              if (error.message.includes("abort")) {
+                console.log("Ignoring abort error, checking session...");
+                const { data: { session: checkSession } } = await supabase.auth.getSession();
+                if (checkSession) {
+                  setStatus("Login realizado! Redirecionando...");
+                  window.location.href = "/dashboard";
+                  return;
+                }
+              }
               setStatus(`Erro: ${error.message}`);
               setHasError(true);
               setTimeout(() => window.location.href = "/login", 3000);
