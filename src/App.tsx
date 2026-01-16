@@ -25,6 +25,7 @@ import Upgrade from "./pages/Upgrade";
 import Termos from "./pages/Termos";
 import Privacidade from "./pages/Privacidade";
 import NotFound from "./pages/NotFound";
+import AuthCallback from "./pages/AuthCallback";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +45,7 @@ const App = () => (
               <Route path="/esqueci-senha" element={<EsqueciSenha />} />
               <Route path="/termos" element={<Termos />} />
               <Route path="/privacidade" element={<Privacidade />} />
+              <Route path="/auth/callback" element={<AuthCallback />} />
 
               {/* Public Proposal View (for clients) */}
               <Route path="/p/:id" element={<PropostaPublica />} />
