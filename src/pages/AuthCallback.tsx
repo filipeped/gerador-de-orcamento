@@ -13,8 +13,8 @@ export default function AuthCallback() {
       try {
         setStatus("Verificando sessão...");
 
-        // Wait a moment for Supabase to process the OAuth callback
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        // Wait for Supabase to process the OAuth callback
+        await new Promise(resolve => setTimeout(resolve, 2000));
 
         // Check if session was created
         const { data: { session }, error } = await supabase.auth.getSession();
