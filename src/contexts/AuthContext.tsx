@@ -25,14 +25,20 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Convert Supabase user to our User type
 async function getUserData(supabaseUser: SupabaseUser): Promise<User> {
-  // Try to get profile from database
+  // Try to get profile from database (id is the user's id)
   const { data: profile } = await supabase
     .from("profiles")
     .select("*")
-    .eq("user_id", supabaseUser.id)
+    .eq("id", supabaseUser.id)
     .single();
 
-  const name = profile?.name || supabaseUser.user_metadata?.name || supabaseUser.email?.split("@")[0] || "Usuario";
+  // Get name from profile, user metadata (Google), or email
+  const name = profile?.full_name ||
+               supabaseUser.user_metadata?.full_name ||
+               supabaseUser.user_metadata?.name ||
+               supabaseUser.email?.split("@")[0] ||
+               "Usuario";
+
   const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
 
   return {
@@ -54,6 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const checkSession = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
+        console.log("Session check:", session ? "Found" : "None");
+
         if (session?.user) {
           const userData = await getUserData(session.user);
           setUser(userData);
@@ -67,13 +75,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     checkSession();
 
-    // Listen for auth changes
+    // Listen for auth changes (including OAuth redirects)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === "SIGNED_IN" && session?.user) {
-        const userData = await getUserData(session.user);
-        setUser(userData);
+      console.log("Auth state change:", event);
+
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        if (session?.user) {
+          const userData = await getUserData(session.user);
+          setUser(userData);
+          setIsLoading(false);
+        }
       } else if (event === "SIGNED_OUT") {
         setUser(null);
+        setIsLoading(false);
+      } else if (event === "INITIAL_SESSION") {
+        if (session?.user) {
+          const userData = await getUserData(session.user);
+          setUser(userData);
+        }
+        setIsLoading(false);
       }
     });
 
@@ -124,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password,
         options: {
           data: {
+            full_name: name,
             name,
           },
         },
@@ -140,11 +161,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (data.user) {
-        // Update profile with name
+        // Create or update profile with name
         await supabase
           .from("profiles")
-          .update({ name })
-          .eq("user_id", data.user.id);
+          .upsert({
+            id: data.user.id,
+            full_name: name
+          });
 
         const userData = await getUserData(data.user);
         setUser(userData);
