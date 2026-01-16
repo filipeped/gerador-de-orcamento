@@ -28,11 +28,11 @@ async function getUserData(supabaseUser: SupabaseUser): Promise<User> {
   let profile = null;
 
   try {
-    // Try to get profile from database (id is the user's id)
+    // Try to get profile from database (user_id is the foreign key to auth.users)
     const { data, error } = await supabase
       .from("profiles")
       .select("*")
-      .eq("id", supabaseUser.id)
+      .eq("user_id", supabaseUser.id)
       .single();
 
     if (!error) {
