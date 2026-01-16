@@ -97,7 +97,7 @@ export async function generateContractPDF(data: ContractData): Promise<void> {
         CLAUSULA PRIMEIRA - DO OBJETO
       </h2>
       <p style="text-align: justify;">
-        O presente contrato tem como objeto a prestacao dos seguintes servicos de paisagismo e jardinagem:
+        O presente contrato tem como objeto a prestacao dos seguintes servicos:
       </p>
       <p style="text-align: justify; font-weight: bold; color: #10b981;">
         ${proposal.title}

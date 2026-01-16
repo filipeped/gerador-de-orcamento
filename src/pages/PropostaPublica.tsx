@@ -155,7 +155,6 @@ export default function PropostaPublica() {
                     <h1 className="text-xl font-bold text-white tracking-tight">
                       {proposal.company?.name || "Empresa"}
                     </h1>
-                    <p className="text-sm text-emerald-100">Paisagismo & Jardinagem</p>
                   </div>
                 </div>
                 <div className="text-right">
