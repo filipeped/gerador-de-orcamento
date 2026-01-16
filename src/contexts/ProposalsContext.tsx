@@ -2,6 +2,13 @@ import { createContext, useContext, useState, useEffect, ReactNode } from "react
 import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "./AuthContext";
 
+// Limites de propostas por plano
+export const PLAN_LIMITS = {
+  free: { proposalsPerMonth: 5, clients: 10 },
+  essential: { proposalsPerMonth: 30, clients: 100 },
+  pro: { proposalsPerMonth: Infinity, clients: Infinity },
+};
+
 export interface ProposalItem {
   id: string;
   name: string;
@@ -57,6 +64,11 @@ interface ProposalsContextType {
   markAsViewed: (id: string) => Promise<void>;
   markAsApproved: (id: string, signature: string) => Promise<void>;
   refreshProposals: () => Promise<void>;
+  // Limites de plano
+  monthlyProposalsCount: number;
+  monthlyLimit: number;
+  canCreateProposal: boolean;
+  userPlan: "free" | "essential" | "pro";
 }
 
 const ProposalsContext = createContext<ProposalsContextType | undefined>(undefined);
@@ -70,6 +82,25 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Por enquanto, todos os usuários são "free" até implementar pagamento
+  // TODO: Buscar plano real do usuário do banco de dados
+  const userPlan: "free" | "essential" | "pro" = "free";
+  const monthlyLimit = PLAN_LIMITS[userPlan].proposalsPerMonth;
+
+  // Contar propostas criadas no mês atual
+  const getMonthlyProposalsCount = () => {
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    return proposals.filter((p) => {
+      const createdAt = new Date(p.createdAt);
+      return createdAt >= startOfMonth;
+    }).length;
+  };
+
+  const monthlyProposalsCount = getMonthlyProposalsCount();
+  const canCreateProposal = monthlyProposalsCount < monthlyLimit;
 
   // Fetch proposals from Supabase
   const fetchProposals = async () => {
@@ -147,6 +178,11 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   const createProposal = async (data: Omit<Proposal, "id" | "createdAt" | "status" | "total">): Promise<Proposal | null> => {
     if (!user) return null;
+
+    // Verificar limite de propostas do plano
+    if (!canCreateProposal) {
+      throw new Error(`Limite de ${monthlyLimit} propostas/mês atingido. Faça upgrade para criar mais propostas.`);
+    }
 
     try {
       const total = calculateTotal(data.items as ProposalItem[]);
@@ -416,6 +452,11 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
         markAsViewed,
         markAsApproved,
         refreshProposals,
+        // Limites de plano
+        monthlyProposalsCount,
+        monthlyLimit,
+        canCreateProposal,
+        userPlan,
       }}
     >
       {children}

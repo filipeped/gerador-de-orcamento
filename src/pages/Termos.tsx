@@ -20,7 +20,7 @@ export default function Termos() {
 
         <div className="bg-card rounded-2xl border border-border shadow-sm p-8 md:p-12">
           <h1 className="text-3xl font-display font-bold mb-2">Termos de Uso</h1>
-          <p className="text-muted-foreground mb-8">Última atualização: Janeiro de 2024</p>
+          <p className="text-muted-foreground mb-8">Última atualização: Janeiro de 2026</p>
 
           <div className="prose prose-sm max-w-none">
             <h2 className="text-xl font-semibold mt-8 mb-4">1. Aceitação dos Termos</h2>

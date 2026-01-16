@@ -13,6 +13,8 @@ import {
   Search,
   X,
   Minus,
+  AlertTriangle,
+  Crown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,8 +23,9 @@ import { cn } from "@/lib/utils";
 
 export default function NovaProposta() {
   const navigate = useNavigate();
-  const { createProposal, markAsSent } = useProposals();
+  const { createProposal, markAsSent, monthlyProposalsCount, monthlyLimit, canCreateProposal } = useProposals();
   const { items: catalogItems, getPrice } = useCatalog();
+  const remainingProposals = monthlyLimit - monthlyProposalsCount;
 
   const [proposal, setProposal] = useState({
     clientName: "",
@@ -200,6 +203,40 @@ export default function NovaProposta() {
           </div>
         </div>
       </header>
+
+      {/* Banner de limite de propostas */}
+      {!canCreateProposal ? (
+        <div className="bg-destructive/10 border-b border-destructive/20 px-4 py-3">
+          <div className="max-w-lg mx-auto flex items-center gap-3">
+            <AlertTriangle className="text-destructive flex-shrink-0" size={20} />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-destructive">
+                Limite de {monthlyLimit} propostas/mês atingido
+              </p>
+              <p className="text-xs text-destructive/80">
+                Faça upgrade para criar propostas ilimitadas
+              </p>
+            </div>
+            <Link to="/upgrade">
+              <Button size="sm" variant="destructive" className="gap-1">
+                <Crown size={14} />
+                Upgrade
+              </Button>
+            </Link>
+          </div>
+        </div>
+      ) : remainingProposals <= 2 ? (
+        <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2">
+          <div className="max-w-lg mx-auto flex items-center justify-between">
+            <p className="text-sm text-amber-700">
+              <span className="font-medium">{remainingProposals}</span> {remainingProposals === 1 ? "proposta restante" : "propostas restantes"} este mês
+            </p>
+            <Link to="/upgrade" className="text-xs text-amber-700 hover:underline font-medium">
+              Ver planos
+            </Link>
+          </div>
+        </div>
+      ) : null}
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto pb-32">
@@ -405,10 +442,10 @@ export default function NovaProposta() {
             size="xl"
             className="w-full h-14 text-base"
             onClick={handleSend}
-            disabled={isSending || !proposal.clientName.trim() || !proposal.serviceType || proposal.items.length === 0}
+            disabled={isSending || !canCreateProposal || !proposal.clientName.trim() || !proposal.serviceType || proposal.items.length === 0}
           >
             <Send size={20} className="mr-2" />
-            {isSending ? "Criando..." : "Criar Orcamento"}
+            {!canCreateProposal ? "Limite atingido" : isSending ? "Criando..." : "Criar Orcamento"}
           </Button>
         </div>
       </div>
