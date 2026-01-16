@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
@@ -7,8 +7,13 @@ export default function AuthCallback() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [error, setError] = useState<string | null>(null);
+  const processed = useRef(false);
 
   useEffect(() => {
+    // Prevent double processing in React StrictMode
+    if (processed.current) return;
+    processed.current = true;
+
     const handleAuth = async () => {
       try {
         // PKCE flow: code comes as query parameter
@@ -16,18 +21,22 @@ export default function AuthCallback() {
 
         if (code) {
           console.log("AuthCallback - Found code, exchanging for session...");
-          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+          const { data, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
 
-          if (error) {
-            console.error("Error exchanging code:", error);
+          if (exchangeError) {
+            console.error("Error exchanging code:", exchangeError);
             setError("Erro ao autenticar. Tente novamente.");
             setTimeout(() => navigate("/login"), 2000);
             return;
           }
 
           if (data.session) {
-            console.log("AuthCallback - Session created successfully!");
-            navigate("/dashboard", { replace: true });
+            console.log("AuthCallback - Session created! Waiting for auth state...");
+            // Wait a moment for AuthContext to pick up the session
+            setTimeout(() => {
+              console.log("AuthCallback - Navigating to dashboard...");
+              window.location.href = "/dashboard";
+            }, 500);
             return;
           }
         }
@@ -39,20 +48,22 @@ export default function AuthCallback() {
 
         if (accessToken && refreshToken) {
           console.log("AuthCallback - Found tokens in hash...");
-          const { data, error } = await supabase.auth.setSession({
+          const { data, error: sessionError } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken,
           });
 
-          if (error) {
-            console.error("Error setting session:", error);
+          if (sessionError) {
+            console.error("Error setting session:", sessionError);
             setError("Erro ao autenticar. Tente novamente.");
             setTimeout(() => navigate("/login"), 2000);
             return;
           }
 
           if (data.session) {
-            navigate("/dashboard", { replace: true });
+            setTimeout(() => {
+              window.location.href = "/dashboard";
+            }, 500);
             return;
           }
         }
@@ -61,12 +72,12 @@ export default function AuthCallback() {
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
           console.log("AuthCallback - Existing session found!");
-          navigate("/dashboard", { replace: true });
+          window.location.href = "/dashboard";
           return;
         }
 
         // No auth method worked
-        console.log("AuthCallback - No auth data found");
+        console.log("AuthCallback - No auth data found, URL:", window.location.href);
         setError("Sessão não encontrada. Redirecionando...");
         setTimeout(() => navigate("/login"), 2000);
 
