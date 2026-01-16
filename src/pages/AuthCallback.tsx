@@ -46,17 +46,36 @@ export default function AuthCallback() {
         // Check for tokens in hash (implicit flow)
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
 
         if (accessToken) {
           setStatus("Processando tokens...");
-          // Wait for Supabase to auto-process
-          await new Promise(resolve => setTimeout(resolve, 1000));
+          console.log("AuthCallback - Found access_token in hash");
 
-          const { data: { session } } = await supabase.auth.getSession();
-          if (session) {
-            setStatus("Login realizado! Redirecionando...");
-            window.location.href = "/dashboard";
-            return;
+          if (refreshToken) {
+            // Manually set the session
+            const { data, error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+
+            console.log("AuthCallback - setSession result:", data?.session ? "success" : "failed", error);
+
+            if (data?.session) {
+              setStatus("Login realizado! Redirecionando...");
+              setTimeout(() => {
+                window.location.href = "/dashboard";
+              }, 500);
+              return;
+            }
+
+            if (error) {
+              console.error("setSession error:", error);
+              setStatus(`Erro: ${error.message}`);
+              setHasError(true);
+              setTimeout(() => window.location.href = "/login", 3000);
+              return;
+            }
           }
         }
 
