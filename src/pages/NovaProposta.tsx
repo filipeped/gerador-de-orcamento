@@ -91,12 +91,12 @@ export default function NovaProposta() {
 
   // Aplicar template
   const applyTemplate = (template: ProposalTemplate) => {
-    const newItems: ProposalItem[] = template.items.map((item, index) => ({
+    const newItems: ProposalItem[] = template.items.map((item: any, index: number) => ({
       id: Date.now() + index,
-      name: item.name,
+      name: item.name || "",
       description: item.description || "",
-      quantity: item.quantity,
-      unitPrice: item.unit_price,
+      quantity: item.quantity || 1,
+      unitPrice: Number(item.unit_price) || Number(item.unitPrice) || 0,
       photos: [],
     }));
 

@@ -69,7 +69,10 @@ export default function Configuracoes() {
   const [payments, setPayments] = useState<Payment[]>(mockPayments);
   const [clientsCount, setClientsCount] = useState(0);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch clients count
   const fetchClientsCount = async () => {
@@ -171,6 +174,7 @@ export default function Configuracoes() {
           address: data.address || "",
         });
         setLogoUrl(data.logo_url || null);
+        setAvatarUrl(data.avatar_url || null);
       } else {
         // Use user data if no profile exists
         setProfile({
@@ -275,6 +279,54 @@ export default function Configuracoes() {
       toast.error("Erro ao remover logo");
     } finally {
       setIsUploadingLogo(false);
+    }
+  };
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    // Validate file
+    if (!file.type.startsWith("image/")) {
+      toast.error("Por favor, selecione uma imagem");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("A imagem deve ter no máximo 2MB");
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${user.id}/avatar.${fileExt}`;
+
+      // Upload to storage
+      const { error: uploadError } = await getSupabase().storage
+        .from("avatars")
+        .upload(fileName, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: urlData } = getSupabase().storage
+        .from("avatars")
+        .getPublicUrl(fileName);
+
+      const newAvatarUrl = urlData.publicUrl + "?t=" + Date.now();
+
+      // Update profile with avatar URL
+      await getSupabase()
+        .from("profiles")
+        .upsert({ user_id: user.id, avatar_url: newAvatarUrl }, { onConflict: "user_id" });
+
+      setAvatarUrl(newAvatarUrl);
+      toast.success("Foto atualizada com sucesso!");
+    } catch (error) {
+      console.error("Error uploading avatar:", error);
+      toast.error("Erro ao fazer upload da foto");
+    } finally {
+      setIsUploadingAvatar(false);
     }
   };
 
@@ -397,10 +449,38 @@ export default function Configuracoes() {
             <h2 className="text-lg font-semibold mb-6">Informações Pessoais</h2>
             <div className="flex flex-col sm:flex-row gap-6 mb-6">
               <div className="flex flex-col items-center gap-3">
-                <div className="w-24 h-24 rounded-full bg-verde-100 flex items-center justify-center text-primary text-2xl font-semibold">
-                  {user?.initials || "US"}
-                </div>
-                <Button variant="outline" size="sm" className="gap-2"><Camera size={14} />Alterar foto</Button>
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt="Foto de perfil"
+                    className="w-24 h-24 rounded-full object-cover border-2 border-verde-200"
+                  />
+                ) : (
+                  <div className="w-24 h-24 rounded-full bg-verde-100 flex items-center justify-center text-primary text-2xl font-semibold">
+                    {user?.initials || "US"}
+                  </div>
+                )}
+                <input
+                  type="file"
+                  ref={avatarInputRef}
+                  onChange={handleAvatarUpload}
+                  accept="image/png,image/jpeg,image/jpg"
+                  className="hidden"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => avatarInputRef.current?.click()}
+                  disabled={isUploadingAvatar}
+                >
+                  {isUploadingAvatar ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Camera size={14} />
+                  )}
+                  {isUploadingAvatar ? "Enviando..." : "Alterar foto"}
+                </Button>
               </div>
               <div className="flex-1 space-y-4">
                 <div className="space-y-2">
