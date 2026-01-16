@@ -61,8 +61,12 @@ export default function PropostaDetalhe() {
   useEffect(() => {
     const checkContract = async () => {
       if (proposal?.id && proposal.status === "approved") {
-        const contract = await getContractByProposal(proposal.id);
-        setHasContract(!!contract);
+        try {
+          const contract = await getContractByProposal(proposal.id);
+          setHasContract(!!contract);
+        } catch {
+          // Ignorar erro - tabela pode não existir ainda
+        }
       }
     };
     checkContract();
@@ -74,15 +78,19 @@ export default function PropostaDetalhe() {
 
     setIsGeneratingContract(true);
     try {
-      // Salvar contrato no banco de dados se ainda nao existe
+      // Tentar salvar contrato no banco (não bloqueia se falhar)
       if (!hasContract) {
-        await saveContract(
-          user.id,
-          proposal.id,
-          proposal.client.name,
-          proposal.total
-        );
-        setHasContract(true);
+        try {
+          await saveContract(
+            user.id,
+            proposal.id,
+            proposal.client.name,
+            proposal.total
+          );
+          setHasContract(true);
+        } catch {
+          // Ignorar erro do banco - PDF ainda será gerado
+        }
       }
 
       // Gerar PDF do contrato
