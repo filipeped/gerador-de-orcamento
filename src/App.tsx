@@ -20,6 +20,7 @@ import PropostaDetalhe from "./pages/PropostaDetalhe";
 import EditarProposta from "./pages/EditarProposta";
 import PropostaPublica from "./pages/PropostaPublica";
 import Clientes from "./pages/Clientes";
+import ClienteDetalhe from "./pages/ClienteDetalhe";
 import Agenda from "./pages/Agenda";
 import Configuracoes from "./pages/Configuracoes";
 import EsqueciSenha from "./pages/EsqueciSenha";
@@ -97,6 +98,7 @@ const App = () => (
               <Route path="/propostas/:id" element={<ProtectedRoute><PropostaDetalhe /></ProtectedRoute>} />
               <Route path="/propostas/:id/editar" element={<ProtectedRoute><EditarProposta /></ProtectedRoute>} />
               <Route path="/clientes" element={<ProtectedRoute><Clientes /></ProtectedRoute>} />
+              <Route path="/clientes/:id" element={<ProtectedRoute><ClienteDetalhe /></ProtectedRoute>} />
               <Route path="/catalogo" element={<ProtectedRoute><Catalogo /></ProtectedRoute>} />
               <Route path="/agenda" element={<ProtectedRoute><Agenda /></ProtectedRoute>} />
               <Route path="/configuracoes" element={<ProtectedRoute><Configuracoes /></ProtectedRoute>} />

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,6 +14,7 @@ import {
   Edit,
   Trash2,
   Loader2,
+  History,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -271,9 +273,10 @@ export default function Clientes() {
       {/* Clients Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {filteredClients.map((client) => (
-          <div
+          <Link
             key={client.id}
-            className="bg-card rounded-2xl border border-border shadow-sm p-6 hover:shadow-md transition-shadow"
+            to={`/clientes/${client.id}`}
+            className="bg-card rounded-2xl border border-border shadow-sm p-6 hover:shadow-md hover:border-primary/30 transition-all block"
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -286,17 +289,23 @@ export default function Clientes() {
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Mais opcoes">
+                  <Button variant="ghost" size="icon" aria-label="Mais opcoes" onClick={(e) => e.preventDefault()}>
                     <MoreVertical size={18} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => handleEditClient(client)}>
+                  <DropdownMenuItem asChild>
+                    <Link to={`/clientes/${client.id}`}>
+                      <History size={16} className="mr-2" />
+                      Ver Historico
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={(e) => { e.preventDefault(); handleEditClient(client); }}>
                     <Edit size={16} className="mr-2" />
                     Editar
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handleDeleteClient(client.id)}
+                    onClick={(e) => { e.preventDefault(); handleDeleteClient(client.id); }}
                     className="text-destructive"
                   >
                     <Trash2 size={16} className="mr-2" />
@@ -324,7 +333,7 @@ export default function Clientes() {
                 </div>
               )}
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 

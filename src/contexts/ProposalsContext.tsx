@@ -20,6 +20,7 @@ export interface ProposalItem {
   quantity: number;
   unitPrice: number;
   imageUrl?: string;
+  photos?: string[]; // Galeria de fotos do item
 }
 
 export interface ProposalClient {
@@ -149,6 +150,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
               quantity: item.quantity,
               unitPrice: Number(item.unit_price),
               imageUrl: item.image_url,
+              photos: item.photos || [],
             })),
             notes: p.notes || "",
             validUntil: p.valid_until,
@@ -221,6 +223,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           quantity: item.quantity,
           unit_price: item.unitPrice,
           image_url: item.imageUrl,
+          photos: item.photos || [],
         }));
 
         const { error: itemsError } = await getSupabase()
@@ -291,6 +294,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             quantity: item.quantity,
             unit_price: item.unitPrice,
             image_url: item.imageUrl,
+            photos: item.photos || [],
           }));
 
           await getSupabase().from("proposal_items").insert(itemsToInsert);
@@ -366,6 +370,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           quantity: item.quantity,
           unitPrice: Number(item.unit_price),
           imageUrl: item.image_url,
+          photos: item.photos || [],
         })),
         notes: p.notes || "",
         validUntil: p.valid_until,

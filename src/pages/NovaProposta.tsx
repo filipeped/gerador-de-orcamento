@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useProposals, ProposalItem, ServiceType, SERVICE_TYPES } from "@/contexts/ProposalsContext";
 import { useCatalog, CatalogItem } from "@/contexts/CatalogContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { getSupabase } from "@/lib/supabase";
 import {
   ArrowLeft,
   Plus,
@@ -15,7 +17,26 @@ import {
   Minus,
   AlertTriangle,
   Crown,
+  Camera,
+  Image,
+  Loader2,
+  FileStack,
+  Sparkles,
 } from "lucide-react";
+
+interface ProposalTemplate {
+  id: string;
+  name: string;
+  description: string | null;
+  service_type: ServiceType;
+  items: Array<{
+    name: string;
+    description: string;
+    quantity: number;
+    unit_price: number;
+  }>;
+  notes: string | null;
+}
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -23,9 +44,12 @@ import { cn } from "@/lib/utils";
 
 export default function NovaProposta() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { createProposal, markAsSent, monthlyProposalsCount, monthlyLimit, canCreateProposal } = useProposals();
   const { items: catalogItems, getPrice } = useCatalog();
   const remainingProposals = monthlyLimit - monthlyProposalsCount;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingItemId, setUploadingItemId] = useState<number | null>(null);
 
   const [proposal, setProposal] = useState({
     clientName: "",
@@ -39,6 +63,53 @@ export default function NovaProposta() {
   const [showCatalog, setShowCatalog] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState("");
   const [catalogFilter, setCatalogFilter] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
+  const [showPhotoGallery, setShowPhotoGallery] = useState<number | null>(null);
+  const [templates, setTemplates] = useState<ProposalTemplate[]>([]);
+  const [showTemplates, setShowTemplates] = useState(false);
+
+  // Buscar templates do banco de dados
+  useEffect(() => {
+    const fetchTemplates = async () => {
+      if (!user) return;
+
+      try {
+        const { data, error } = await getSupabase()
+          .from("proposal_templates")
+          .select("*")
+          .or(`user_id.eq.${user.id},is_default.eq.true`)
+          .order("is_default", { ascending: false });
+
+        if (error) throw error;
+        setTemplates(data || []);
+      } catch (error) {
+        console.error("Error fetching templates:", error);
+      }
+    };
+
+    fetchTemplates();
+  }, [user]);
+
+  // Aplicar template
+  const applyTemplate = (template: ProposalTemplate) => {
+    const newItems: ProposalItem[] = template.items.map((item, index) => ({
+      id: Date.now() + index,
+      name: item.name,
+      description: item.description || "",
+      quantity: item.quantity,
+      unitPrice: item.unit_price,
+      photos: [],
+    }));
+
+    setProposal({
+      ...proposal,
+      serviceType: template.service_type,
+      items: newItems,
+      notes: template.notes || "",
+    });
+
+    setShowTemplates(false);
+    toast.success(`Template "${template.name}" aplicado!`);
+  };
 
   // Filter and sort catalog items: plants alphabetically first, then services
   const filteredCatalogItems = catalogItems
@@ -79,6 +150,7 @@ export default function NovaProposta() {
         quantity: 1,
         unitPrice: getPrice(catalogItem.id),
         imageUrl: catalogItem.imageUrl,
+        photos: [],
       };
       setProposal({ ...proposal, items: [...proposal.items, newItem] });
     }
@@ -97,8 +169,78 @@ export default function NovaProposta() {
       description: "",
       quantity: 1,
       unitPrice: 0,
+      photos: [],
     };
     setProposal({ ...proposal, items: [...proposal.items, newItem] });
+  };
+
+  // Upload de foto para o item
+  const handlePhotoUpload = async (itemId: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    // Validar tipo de arquivo
+    if (!file.type.startsWith("image/")) {
+      toast.error("Selecione uma imagem válida");
+      return;
+    }
+
+    // Validar tamanho (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Imagem muito grande. Máximo 5MB");
+      return;
+    }
+
+    setUploadingItemId(itemId);
+
+    try {
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+
+      const { error: uploadError } = await getSupabase().storage
+        .from("proposal-photos")
+        .upload(fileName, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = getSupabase().storage
+        .from("proposal-photos")
+        .getPublicUrl(fileName);
+
+      // Adicionar foto ao item
+      setProposal((prev) => ({
+        ...prev,
+        items: prev.items.map((item) =>
+          item.id === itemId
+            ? { ...item, photos: [...(item.photos || []), publicUrl] }
+            : item
+        ),
+      }));
+
+      toast.success("Foto adicionada!");
+    } catch (error) {
+      console.error("Erro ao fazer upload:", error);
+      toast.error("Erro ao fazer upload da foto");
+    } finally {
+      setUploadingItemId(null);
+      // Limpar o input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  // Remover foto do item
+  const removePhoto = (itemId: number, photoUrl: string) => {
+    setProposal((prev) => ({
+      ...prev,
+      items: prev.items.map((item) =>
+        item.id === itemId
+          ? { ...item, photos: (item.photos || []).filter((p) => p !== photoUrl) }
+          : item
+      ),
+    }));
+    toast.success("Foto removida");
   };
 
   const updateItem = (id: number, field: keyof ProposalItem, value: string | number) => {
@@ -201,6 +343,17 @@ export default function NovaProposta() {
             </Link>
             <h1 className="text-lg font-semibold">Novo Orçamento</h1>
           </div>
+          {templates.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowTemplates(true)}
+              className="gap-2"
+            >
+              <FileStack size={16} />
+              <span className="hidden sm:inline">Templates</span>
+            </Button>
+          )}
         </div>
       </header>
 
@@ -346,6 +499,33 @@ export default function NovaProposta() {
                         onChange={(e) => updateItem(item.id, "name", e.target.value)}
                         className="h-9 text-sm font-medium flex-1"
                       />
+                      {/* Botão de adicionar foto */}
+                      <label className="relative cursor-pointer">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => handlePhotoUpload(item.id, e)}
+                          disabled={uploadingItemId === item.id}
+                        />
+                        <div className={cn(
+                          "p-2 rounded-lg transition-colors",
+                          (item.photos?.length || 0) > 0
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:bg-muted"
+                        )}>
+                          {uploadingItemId === item.id ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <Camera size={16} />
+                          )}
+                        </div>
+                        {(item.photos?.length || 0) > 0 && (
+                          <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-white text-[10px] rounded-full flex items-center justify-center font-bold">
+                            {item.photos?.length}
+                          </span>
+                        )}
+                      </label>
                       <button
                         onClick={() => removeItem(item.id)}
                         className="p-2 text-muted-foreground hover:text-destructive"
@@ -353,6 +533,28 @@ export default function NovaProposta() {
                         <Trash2 size={16} />
                       </button>
                     </div>
+
+                    {/* Galeria de fotos do item */}
+                    {(item.photos?.length || 0) > 0 && (
+                      <div className="flex gap-2 mb-2 overflow-x-auto pb-1">
+                        {item.photos?.map((photo, idx) => (
+                          <div key={idx} className="relative flex-shrink-0 group">
+                            <img
+                              src={photo}
+                              alt={`Foto ${idx + 1}`}
+                              className="w-14 h-14 object-cover rounded-lg border border-border"
+                            />
+                            <button
+                              onClick={() => removePhoto(item.id, photo)}
+                              className="absolute -top-1 -right-1 w-5 h-5 bg-destructive text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <X size={12} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     <div className="flex items-center gap-2">
                       <div className="flex items-center border rounded-lg bg-background">
                         <button
@@ -571,6 +773,79 @@ export default function NovaProposta() {
                 </Button>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Templates Modal */}
+      {showTemplates && (
+        <div className="fixed inset-0 z-50 bg-black/70 sm:flex sm:items-center sm:justify-center sm:p-4" onClick={() => setShowTemplates(false)}>
+          <div
+            className="fixed bottom-0 left-0 right-0 sm:relative sm:bottom-auto sm:left-auto sm:right-auto bg-background rounded-t-3xl sm:rounded-2xl max-h-[85vh] sm:max-h-[600px] sm:w-full sm:max-w-md flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="bg-background pt-2 px-4 pb-3 sm:pt-4 rounded-t-3xl sm:rounded-t-2xl border-b border-border">
+              <div className="w-12 h-1.5 bg-muted-foreground/30 rounded-full mx-auto mb-4 sm:hidden" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+                    <FileStack className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">Templates</h3>
+                    <p className="text-xs text-muted-foreground">Comece com um modelo pronto</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowTemplates(false)}
+                  className="p-2 hover:bg-muted rounded-lg"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </div>
+
+            {/* Templates List */}
+            <div className="flex-1 overflow-y-auto p-4">
+              {templates.length === 0 ? (
+                <div className="text-center py-12">
+                  <FileStack className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-muted-foreground">Nenhum template disponivel</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {templates.map((template) => (
+                    <button
+                      key={template.id}
+                      onClick={() => applyTemplate(template)}
+                      className="w-full text-left p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 bg-gradient-to-br from-primary/20 to-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <Sparkles className="w-5 h-5 text-primary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium mb-1">{template.name}</p>
+                          {template.description && (
+                            <p className="text-xs text-muted-foreground mb-2">{template.description}</p>
+                          )}
+                          <div className="flex flex-wrap gap-2">
+                            <span className="text-xs px-2 py-0.5 bg-muted rounded-full">
+                              {template.items.length} {template.items.length === 1 ? "item" : "itens"}
+                            </span>
+                            <span className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full">
+                              {SERVICE_TYPES[template.service_type]?.icon} {SERVICE_TYPES[template.service_type]?.label}
+                            </span>
+                          </div>
+                        </div>
+                        <Check size={18} className="text-muted-foreground/50" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

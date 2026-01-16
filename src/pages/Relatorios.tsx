@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
 import {
@@ -25,11 +25,17 @@ import {
   Clock,
   Eye,
   AlertTriangle,
+  Calculator,
+  Percent,
+  Wallet,
+  PiggyBank,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export default function Relatorios() {
   const { proposals } = useProposals();
+  const [costPercentage, setCostPercentage] = useState(40); // Custo medio padrao de 40%
 
   // Calculate metrics
   const metrics = useMemo(() => {
@@ -103,6 +109,38 @@ export default function Relatorios() {
       approvedCount: approvedProposals.length,
     };
   }, [proposals]);
+
+  // Calcular lucro estimado
+  const profitMetrics = useMemo(() => {
+    const approvedProposals = proposals.filter((p) => p.status === "approved");
+    const totalRevenue = approvedProposals.reduce((sum, p) => sum + p.total, 0);
+    const estimatedCost = totalRevenue * (costPercentage / 100);
+    const estimatedProfit = totalRevenue - estimatedCost;
+    const profitMargin = totalRevenue > 0 ? (estimatedProfit / totalRevenue) * 100 : 0;
+
+    // Calcular por proposta
+    const proposalsProfits = approvedProposals.map((p) => {
+      const cost = p.total * (costPercentage / 100);
+      const profit = p.total - cost;
+      return {
+        id: p.id,
+        title: p.title,
+        client: p.client.name,
+        revenue: p.total,
+        cost,
+        profit,
+        margin: ((p.total - cost) / p.total) * 100,
+      };
+    }).sort((a, b) => b.profit - a.profit);
+
+    return {
+      totalRevenue,
+      estimatedCost,
+      estimatedProfit,
+      profitMargin,
+      proposalsProfits: proposalsProfits.slice(0, 5), // Top 5 propostas mais lucrativas
+    };
+  }, [proposals, costPercentage]);
 
   // Monthly data for charts (last 6 months)
   const monthlyData = useMemo(() => {
@@ -358,6 +396,137 @@ export default function Relatorios() {
             </LineChart>
           </ResponsiveContainer>
         </div>
+      </div>
+
+      {/* Calculadora de Lucro */}
+      <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-6 mb-8">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+            <Calculator className="text-primary" size={24} />
+          </div>
+          <div>
+            <h2 className="font-semibold">Calculadora de Lucro</h2>
+            <p className="text-sm text-muted-foreground">Estime sua margem de lucro baseada no custo medio</p>
+          </div>
+        </div>
+
+        {/* Cost Slider */}
+        <div className="mb-6 p-4 bg-muted/50 rounded-xl">
+          <div className="flex items-center justify-between mb-3">
+            <label className="text-sm font-medium flex items-center gap-2">
+              <Percent size={16} className="text-muted-foreground" />
+              Custo Medio (% do valor)
+            </label>
+            <div className="flex items-center gap-2">
+              <Input
+                type="number"
+                value={costPercentage}
+                onChange={(e) => setCostPercentage(Math.min(100, Math.max(0, Number(e.target.value))))}
+                className="w-20 h-8 text-center font-bold"
+                min={0}
+                max={100}
+              />
+              <span className="text-sm text-muted-foreground">%</span>
+            </div>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={costPercentage}
+            onChange={(e) => setCostPercentage(Number(e.target.value))}
+            className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
+          />
+          <div className="flex justify-between text-xs text-muted-foreground mt-1">
+            <span>0%</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        {/* Profit Cards */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div className="p-4 bg-blue-50 rounded-xl">
+            <div className="flex items-center gap-2 mb-2">
+              <DollarSign size={18} className="text-blue-600" />
+              <span className="text-sm text-blue-600 font-medium">Faturamento</span>
+            </div>
+            <p className="text-xl font-bold text-blue-700">
+              {formatCurrency(profitMetrics.totalRevenue)}
+            </p>
+          </div>
+
+          <div className="p-4 bg-red-50 rounded-xl">
+            <div className="flex items-center gap-2 mb-2">
+              <Wallet size={18} className="text-red-600" />
+              <span className="text-sm text-red-600 font-medium">Custo Estimado</span>
+            </div>
+            <p className="text-xl font-bold text-red-700">
+              {formatCurrency(profitMetrics.estimatedCost)}
+            </p>
+          </div>
+
+          <div className="p-4 bg-green-50 rounded-xl">
+            <div className="flex items-center gap-2 mb-2">
+              <PiggyBank size={18} className="text-green-600" />
+              <span className="text-sm text-green-600 font-medium">Lucro Estimado</span>
+            </div>
+            <p className="text-xl font-bold text-green-700">
+              {formatCurrency(profitMetrics.estimatedProfit)}
+            </p>
+          </div>
+
+          <div className="p-4 bg-primary/10 rounded-xl">
+            <div className="flex items-center gap-2 mb-2">
+              <TrendingUp size={18} className="text-primary" />
+              <span className="text-sm text-primary font-medium">Margem de Lucro</span>
+            </div>
+            <p className="text-xl font-bold text-primary">
+              {profitMetrics.profitMargin.toFixed(1)}%
+            </p>
+          </div>
+        </div>
+
+        {/* Top Profitable Proposals */}
+        {profitMetrics.proposalsProfits.length > 0 && (
+          <div>
+            <h3 className="text-sm font-medium text-muted-foreground mb-3">
+              Top 5 Propostas Mais Lucrativas
+            </h3>
+            <div className="space-y-2">
+              {profitMetrics.proposalsProfits.map((p, index) => (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between p-3 bg-muted/30 rounded-lg"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className={cn(
+                      "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold",
+                      index === 0 ? "bg-yellow-400 text-yellow-900" :
+                      index === 1 ? "bg-gray-300 text-gray-700" :
+                      index === 2 ? "bg-amber-600 text-amber-100" :
+                      "bg-muted text-muted-foreground"
+                    )}>
+                      {index + 1}
+                    </span>
+                    <div>
+                      <p className="font-medium text-sm">{p.client}</p>
+                      <p className="text-xs text-muted-foreground truncate max-w-[200px]">
+                        {p.title}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-green-600">{formatCurrency(p.profit)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {p.margin.toFixed(1)}% de margem
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Summary Stats */}

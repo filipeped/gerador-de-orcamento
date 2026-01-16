@@ -234,57 +234,77 @@ export default function PropostaPublica() {
                 <div
                   key={item.id}
                   className={cn(
-                    "grid grid-cols-12 gap-4 items-center p-3 rounded-xl transition-colors print:p-2 print:rounded-lg",
+                    "p-3 rounded-xl transition-colors print:p-2 print:rounded-lg",
                     index % 2 === 0 ? "bg-slate-50/50 print:bg-slate-50" : "bg-white"
                   )}
                 >
-                  {/* Item Info */}
-                  <div className="col-span-12 sm:col-span-6 print:col-span-6 flex items-center gap-3">
-                    {item.imageUrl ? (
-                      <img
-                        src={item.imageUrl}
-                        alt={item.name}
-                        className="w-14 h-14 object-cover rounded-xl flex-shrink-0 shadow-sm print:w-10 print:h-10"
-                      />
-                    ) : (
-                      <div className="w-14 h-14 bg-gradient-to-br from-slate-100 to-slate-50 rounded-xl flex-shrink-0 flex items-center justify-center print:w-10 print:h-10">
-                        <Leaf className="w-6 h-6 text-slate-300" />
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <p className="font-semibold text-slate-800">{item.name}</p>
-                      {item.description && (
-                        <p className="text-sm text-slate-400 truncate">{item.description}</p>
+                  <div className="grid grid-cols-12 gap-4 items-center">
+                    {/* Item Info */}
+                    <div className="col-span-12 sm:col-span-6 print:col-span-6 flex items-center gap-3">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="w-14 h-14 object-cover rounded-xl flex-shrink-0 shadow-sm print:w-10 print:h-10"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 bg-gradient-to-br from-slate-100 to-slate-50 rounded-xl flex-shrink-0 flex items-center justify-center print:w-10 print:h-10">
+                          <Leaf className="w-6 h-6 text-slate-300" />
+                        </div>
                       )}
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-800">{item.name}</p>
+                        {item.description && (
+                          <p className="text-sm text-slate-400 truncate">{item.description}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Mobile: Qty x Price */}
+                    <div className="col-span-6 sm:hidden print:hidden text-sm text-slate-500">
+                      {item.quantity} × {formatCurrency(item.unitPrice)}
+                    </div>
+
+                    {/* Mobile: Total */}
+                    <div className="col-span-6 sm:hidden print:hidden text-right font-bold text-slate-800">
+                      {formatCurrency(item.quantity * item.unitPrice)}
+                    </div>
+
+                    {/* Desktop & Print: Qty */}
+                    <div className="hidden sm:flex print:flex col-span-2 justify-center">
+                      <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-lg text-sm font-medium">
+                        {item.quantity}
+                      </span>
+                    </div>
+
+                    {/* Desktop & Print: Unit Price */}
+                    <div className="hidden sm:block print:block col-span-2 text-right text-slate-500 text-sm">
+                      {formatCurrency(item.unitPrice)}
+                    </div>
+
+                    {/* Desktop & Print: Total */}
+                    <div className="hidden sm:block print:block col-span-2 text-right font-bold text-slate-800">
+                      {formatCurrency(item.quantity * item.unitPrice)}
                     </div>
                   </div>
 
-                  {/* Mobile: Qty x Price */}
-                  <div className="col-span-6 sm:hidden print:hidden text-sm text-slate-500">
-                    {item.quantity} × {formatCurrency(item.unitPrice)}
-                  </div>
-
-                  {/* Mobile: Total */}
-                  <div className="col-span-6 sm:hidden print:hidden text-right font-bold text-slate-800">
-                    {formatCurrency(item.quantity * item.unitPrice)}
-                  </div>
-
-                  {/* Desktop & Print: Qty */}
-                  <div className="hidden sm:flex print:flex col-span-2 justify-center">
-                    <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-lg text-sm font-medium">
-                      {item.quantity}
-                    </span>
-                  </div>
-
-                  {/* Desktop & Print: Unit Price */}
-                  <div className="hidden sm:block print:block col-span-2 text-right text-slate-500 text-sm">
-                    {formatCurrency(item.unitPrice)}
-                  </div>
-
-                  {/* Desktop & Print: Total */}
-                  <div className="hidden sm:block print:block col-span-2 text-right font-bold text-slate-800">
-                    {formatCurrency(item.quantity * item.unitPrice)}
-                  </div>
+                  {/* Galeria de Fotos do Item */}
+                  {item.photos && item.photos.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-slate-100/50">
+                      <p className="text-xs text-slate-400 mb-2">Fotos do serviço:</p>
+                      <div className="flex gap-2 overflow-x-auto pb-1">
+                        {item.photos.map((photo, idx) => (
+                          <img
+                            key={idx}
+                            src={photo}
+                            alt={`${item.name} - Foto ${idx + 1}`}
+                            className="w-20 h-20 object-cover rounded-lg flex-shrink-0 shadow-sm border border-slate-200 hover:scale-105 transition-transform cursor-pointer"
+                            onClick={() => window.open(photo, "_blank")}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

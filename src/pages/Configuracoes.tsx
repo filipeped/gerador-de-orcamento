@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { getSupabase, supabase } from "@/lib/supabase";
@@ -18,6 +18,8 @@ import {
   AlertCircle,
   Receipt,
   ExternalLink,
+  Upload,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,8 +65,11 @@ export default function Configuracoes() {
   const { monthlyProposalsCount, monthlyLimit, userPlan } = useProposals();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [payments, setPayments] = useState<Payment[]>(mockPayments);
   const [clientsCount, setClientsCount] = useState(0);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch clients count
   const fetchClientsCount = async () => {
@@ -165,6 +170,7 @@ export default function Configuracoes() {
           cnpj: data.cnpj || "",
           address: data.address || "",
         });
+        setLogoUrl(data.logo_url || null);
       } else {
         // Use user data if no profile exists
         setProfile({
@@ -198,6 +204,78 @@ export default function Configuracoes() {
       return numbers.replace(/^(\d{2})(\d)/g, "($1) $2").replace(/(\d)(\d{4})$/, "$1-$2");
     }
     return value;
+  };
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    // Validate file
+    if (!file.type.startsWith("image/")) {
+      toast.error("Por favor, selecione uma imagem");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("A imagem deve ter no máximo 2MB");
+      return;
+    }
+
+    setIsUploadingLogo(true);
+    try {
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${user.id}/logo.${fileExt}`;
+
+      // Upload to storage
+      const { error: uploadError } = await getSupabase().storage
+        .from("logos")
+        .upload(fileName, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: urlData } = getSupabase().storage
+        .from("logos")
+        .getPublicUrl(fileName);
+
+      const newLogoUrl = urlData.publicUrl + "?t=" + Date.now();
+
+      // Update profile with logo URL
+      await getSupabase()
+        .from("profiles")
+        .upsert({ user_id: user.id, logo_url: newLogoUrl }, { onConflict: "user_id" });
+
+      setLogoUrl(newLogoUrl);
+      toast.success("Logo atualizado com sucesso!");
+    } catch (error) {
+      console.error("Error uploading logo:", error);
+      toast.error("Erro ao fazer upload do logo");
+    } finally {
+      setIsUploadingLogo(false);
+    }
+  };
+
+  const handleRemoveLogo = async () => {
+    if (!user) return;
+
+    setIsUploadingLogo(true);
+    try {
+      // Remove from storage
+      await getSupabase().storage.from("logos").remove([`${user.id}/logo.png`, `${user.id}/logo.jpg`, `${user.id}/logo.jpeg`]);
+
+      // Update profile
+      await getSupabase()
+        .from("profiles")
+        .update({ logo_url: null })
+        .eq("user_id", user.id);
+
+      setLogoUrl(null);
+      toast.success("Logo removido!");
+    } catch (error) {
+      console.error("Error removing logo:", error);
+      toast.error("Erro ao remover logo");
+    } finally {
+      setIsUploadingLogo(false);
+    }
   };
 
   const handleSaveProfile = async () => {
@@ -365,12 +443,52 @@ export default function Configuracoes() {
               <div className="space-y-2">
                 <Label>Logo da empresa</Label>
                 <div className="flex items-center gap-4">
-                  <div className="w-20 h-20 rounded-xl border-2 border-dashed border-border flex items-center justify-center bg-muted/50">
-                    <Palette className="text-muted-foreground" size={24} />
+                  {logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt="Logo da empresa"
+                      className="w-20 h-20 rounded-xl object-contain border border-border bg-white"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-xl border-2 border-dashed border-border flex items-center justify-center bg-muted/50">
+                      <Palette className="text-muted-foreground" size={24} />
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-2">
+                    <input
+                      type="file"
+                      ref={logoInputRef}
+                      onChange={handleLogoUpload}
+                      accept="image/png,image/jpeg,image/jpg"
+                      className="hidden"
+                    />
+                    <Button
+                      variant="outline"
+                      onClick={() => logoInputRef.current?.click()}
+                      disabled={isUploadingLogo}
+                    >
+                      {isUploadingLogo ? (
+                        <Loader2 size={14} className="mr-2 animate-spin" />
+                      ) : (
+                        <Upload size={14} className="mr-2" />
+                      )}
+                      {logoUrl ? "Trocar Logo" : "Carregar Logo"}
+                    </Button>
+                    {logoUrl && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleRemoveLogo}
+                        disabled={isUploadingLogo}
+                        className="text-destructive hover:text-destructive"
+                      >
+                        <Trash2 size={14} className="mr-2" />
+                        Remover
+                      </Button>
+                    )}
                   </div>
-                  <Button variant="outline">Carregar Logo</Button>
                 </div>
-                <p className="text-xs text-muted-foreground">PNG ou JPG, máximo 2MB</p>
+                <p className="text-xs text-muted-foreground">PNG ou JPG, máximo 2MB. O logo aparecerá nas suas propostas.</p>
               </div>
             </div>
             <Button onClick={handleSaveCompany} className="mt-6" disabled={isSaving}>
