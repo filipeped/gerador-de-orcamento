@@ -22,29 +22,47 @@ export default function AuthCallback() {
         console.log("AuthCallback - Found tokens:", !!accessToken, !!refreshToken);
 
         if (accessToken && refreshToken) {
-          // Set session with tokens
-          const { data, error } = await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken,
-          });
+          try {
+            console.log("AuthCallback - Calling setSession...");
 
-          console.log("AuthCallback - setSession result:", data?.session?.user?.email, error?.message);
+            // Set session with tokens (with timeout)
+            const timeoutPromise = new Promise((_, reject) =>
+              setTimeout(() => reject(new Error("Timeout")), 10000)
+            );
 
-          if (data?.session) {
-            setStatus("Login realizado! Redirecionando...");
-            // Clear hash and redirect
-            window.location.replace("/dashboard");
-            return;
-          }
+            const sessionPromise = supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
 
-          if (error) {
-            console.error("AuthCallback - setSession error:", error);
-            // Even if error, check if session exists
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session) {
+            const result = await Promise.race([sessionPromise, timeoutPromise]) as any;
+            const { data, error } = result;
+
+            console.log("AuthCallback - setSession result:", data?.session?.user?.email, error?.message);
+
+            if (data?.session) {
               setStatus("Login realizado! Redirecionando...");
               window.location.replace("/dashboard");
               return;
+            }
+
+            if (error) {
+              console.error("AuthCallback - setSession error:", error);
+            }
+          } catch (err: any) {
+            console.error("AuthCallback - setSession exception:", err?.message);
+
+            // Try checking session anyway
+            try {
+              const { data: { session } } = await supabase.auth.getSession();
+              if (session) {
+                console.log("AuthCallback - Found session after error");
+                setStatus("Login realizado! Redirecionando...");
+                window.location.replace("/dashboard");
+                return;
+              }
+            } catch (e) {
+              console.error("AuthCallback - getSession also failed:", e);
             }
           }
         }
@@ -58,25 +76,33 @@ export default function AuthCallback() {
         setStatus("Processando código...");
         console.log("AuthCallback - Found code");
 
-        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+        try {
+          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
-        if (data?.session) {
-          setStatus("Login realizado! Redirecionando...");
-          window.location.replace("/dashboard");
-          return;
-        }
+          if (data?.session) {
+            setStatus("Login realizado! Redirecionando...");
+            window.location.replace("/dashboard");
+            return;
+          }
 
-        if (error) {
-          console.error("AuthCallback - exchangeCode error:", error);
+          if (error) {
+            console.error("AuthCallback - exchangeCode error:", error);
+          }
+        } catch (err) {
+          console.error("AuthCallback - exchangeCode exception:", err);
         }
       }
 
       // Check existing session
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        setStatus("Sessão encontrada! Redirecionando...");
-        window.location.replace("/dashboard");
-        return;
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+          setStatus("Sessão encontrada! Redirecionando...");
+          window.location.replace("/dashboard");
+          return;
+        }
+      } catch (err) {
+        console.error("AuthCallback - getSession exception:", err);
       }
 
       // Nothing worked
