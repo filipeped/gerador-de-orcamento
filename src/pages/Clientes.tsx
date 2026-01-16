@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Users,
@@ -62,7 +62,7 @@ export default function Clientes() {
     if (!user) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from("clients")
         .select("*")
         .eq("user_id", user.id)
@@ -107,7 +107,7 @@ export default function Clientes() {
 
     setIsSaving(true);
     try {
-      const { error } = await supabase.from("clients").insert({
+      const { error } = await getSupabase().from("clients").insert({
         user_id: user.id,
         name: newClient.name,
         email: newClient.email,
@@ -143,7 +143,7 @@ export default function Clientes() {
 
     setIsSaving(true);
     try {
-      const { error } = await supabase
+      const { error } = await getSupabase()
         .from("clients")
         .update({
           name: editingClient.name,
@@ -169,7 +169,7 @@ export default function Clientes() {
 
   const handleDeleteClient = async (id: string) => {
     try {
-      const { error } = await supabase.from("clients").delete().eq("id", id);
+      const { error } = await getSupabase().from("clients").delete().eq("id", id);
       if (error) throw error;
 
       setClients((prev) => prev.filter((c) => c.id !== id));

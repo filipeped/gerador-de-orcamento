@@ -35,33 +35,37 @@ export function clearStoredSession() {
   localStorage.removeItem(SESSION_STORAGE_KEY);
 }
 
-// Create authenticated client with stored token
-function createAuthenticatedClient() {
-  const session = getStoredSession();
-  const accessToken = session?.access_token;
+// Single authenticated client instance
+let authenticatedClient: ReturnType<typeof createClient> | null = null;
+let lastToken: string | null = null;
 
-  return createClient(
-    supabaseUrl || 'https://placeholder.supabase.co',
-    supabaseAnonKey || 'placeholder-key',
-    {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-        detectSessionInUrl: false,
-      },
-      global: {
-        headers: accessToken ? {
-          Authorization: `Bearer ${accessToken}`,
-        } : {},
-      },
-    }
-  );
-}
-
-// Export a getter function instead of a static client
-// This ensures fresh token is used on each request
+// Get or create authenticated client with current token
 export function getSupabase() {
-  return createAuthenticatedClient();
+  const session = getStoredSession();
+  const accessToken = session?.access_token || null;
+
+  // Create new client only if token changed or no client exists
+  if (!authenticatedClient || lastToken !== accessToken) {
+    lastToken = accessToken;
+    authenticatedClient = createClient(
+      supabaseUrl || 'https://placeholder.supabase.co',
+      supabaseAnonKey || 'placeholder-key',
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+          detectSessionInUrl: false,
+        },
+        global: {
+          headers: accessToken ? {
+            Authorization: `Bearer ${accessToken}`,
+          } : {},
+        },
+      }
+    );
+  }
+
+  return authenticatedClient;
 }
 
 // For backwards compatibility (login/register use this without token)

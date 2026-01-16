@@ -199,12 +199,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
 
         // Create or update profile with name
-        await supabase
+        await getSupabase()
           .from("profiles")
           .upsert({
-            id: data.user.id,
+            user_id: data.user.id,
             full_name: name
-          });
+          }, { onConflict: "user_id" });
 
         const userData = await getUserData(data.user);
         setUser(userData);

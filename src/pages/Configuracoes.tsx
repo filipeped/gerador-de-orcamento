@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { supabase } from "@/lib/supabase";
+import { getSupabase, supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   User,
@@ -82,10 +82,10 @@ export default function Configuracoes() {
     if (!user) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from("profiles")
         .select("*")
-        .eq("id", user.id)
+        .eq("user_id", user.id)
         .single();
 
       if (error && error.code !== "PGRST116") throw error;
@@ -139,13 +139,13 @@ export default function Configuracoes() {
 
     setIsSaving(true);
     try {
-      const { error } = await supabase
+      const { error } = await getSupabase()
         .from("profiles")
         .upsert({
-          id: user.id,
+          user_id: user.id,
           full_name: profile.name,
           phone: profile.phone,
-        });
+        }, { onConflict: "user_id" });
 
       if (error) throw error;
 
@@ -163,14 +163,14 @@ export default function Configuracoes() {
 
     setIsSaving(true);
     try {
-      const { error } = await supabase
+      const { error } = await getSupabase()
         .from("profiles")
         .upsert({
-          id: user.id,
+          user_id: user.id,
           company_name: company.name,
           cnpj: company.cnpj,
           address: company.address,
-        });
+        }, { onConflict: "user_id" });
 
       if (error) throw error;
 

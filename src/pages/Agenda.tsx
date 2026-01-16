@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Plus,
@@ -75,11 +75,11 @@ export default function Agenda() {
     if (!user) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from("events")
         .select("*")
         .eq("user_id", user.id)
-        .order("event_date", { ascending: true });
+        .order("date", { ascending: true });
 
       if (error) throw error;
 
@@ -87,11 +87,11 @@ export default function Agenda() {
         (data || []).map((e) => ({
           id: e.id,
           title: e.title,
-          client: e.client_name || "",
-          date: e.event_date,
-          time: e.event_time,
+          client: e.client || "",
+          date: e.date,
+          time: e.time,
           location: e.location || "",
-          type: e.event_type as EventType,
+          type: e.type as EventType,
         }))
       );
     } catch (error) {
@@ -164,14 +164,14 @@ export default function Agenda() {
 
     setIsSaving(true);
     try {
-      const { error } = await supabase.from("events").insert({
+      const { error } = await getSupabase().from("events").insert({
         user_id: user.id,
         title: newEvent.title,
-        client_name: newEvent.client || null,
-        event_date: newEvent.date,
-        event_time: newEvent.time,
+        client: newEvent.client || null,
+        date: newEvent.date,
+        time: newEvent.time,
         location: newEvent.location || null,
-        event_type: newEvent.type,
+        type: newEvent.type,
       });
 
       if (error) throw error;
@@ -202,15 +202,15 @@ export default function Agenda() {
 
     setIsSaving(true);
     try {
-      const { error } = await supabase
+      const { error } = await getSupabase()
         .from("events")
         .update({
           title: editingEvent.title,
-          client_name: editingEvent.client || null,
-          event_date: editingEvent.date,
-          event_time: editingEvent.time,
+          client: editingEvent.client || null,
+          date: editingEvent.date,
+          time: editingEvent.time,
           location: editingEvent.location || null,
-          event_type: editingEvent.type,
+          type: editingEvent.type,
         })
         .eq("id", editingEvent.id);
 
@@ -230,7 +230,7 @@ export default function Agenda() {
 
   const handleDeleteEvent = async (id: string) => {
     try {
-      const { error } = await supabase.from("events").delete().eq("id", id);
+      const { error } = await getSupabase().from("events").delete().eq("id", id);
       if (error) throw error;
 
       setEvents((prev) => prev.filter((e) => e.id !== id));

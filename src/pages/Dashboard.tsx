@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProposals } from "@/contexts/ProposalsContext";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 import {
   FileText,
   Plus,
@@ -45,18 +45,18 @@ export default function Dashboard() {
 
       try {
         // Fetch clients count
-        const { count: clients } = await supabase
+        const { count: clients } = await getSupabase()
           .from("clients")
           .select("*", { count: "exact", head: true })
           .eq("user_id", user.id);
 
         // Fetch upcoming events count
         const today = new Date().toISOString().split("T")[0];
-        const { count: events } = await supabase
+        const { count: events } = await getSupabase()
           .from("events")
           .select("*", { count: "exact", head: true })
           .eq("user_id", user.id)
-          .gte("event_date", today);
+          .gte("date", today);
 
         setClientsCount(clients || 0);
         setEventsCount(events || 0);
