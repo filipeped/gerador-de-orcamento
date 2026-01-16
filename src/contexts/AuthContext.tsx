@@ -25,12 +25,24 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Convert Supabase user to our User type
 async function getUserData(supabaseUser: SupabaseUser): Promise<User> {
-  // Try to get profile from database (id is the user's id)
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", supabaseUser.id)
-    .single();
+  let profile = null;
+
+  try {
+    // Try to get profile from database (id is the user's id)
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", supabaseUser.id)
+      .single();
+
+    if (!error) {
+      profile = data;
+    } else {
+      console.log("Profile fetch error (normal for new users):", error.message);
+    }
+  } catch (err) {
+    console.log("Profile fetch exception:", err);
+  }
 
   // Get name from profile, user metadata (Google), or email
   const name = profile?.full_name ||
@@ -59,17 +71,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Check current session
     const checkSession = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-        console.log("Session check:", session ? "Found" : "None");
+        console.log("AuthContext: Checking session...");
+        const { data: { session }, error } = await supabase.auth.getSession();
+
+        if (error) {
+          console.error("AuthContext: Session error:", error);
+          setIsLoading(false);
+          return;
+        }
+
+        console.log("AuthContext: Session check:", session ? session.user.email : "None");
 
         if (session?.user) {
-          const userData = await getUserData(session.user);
-          setUser(userData);
+          try {
+            const userData = await getUserData(session.user);
+            setUser(userData);
+            console.log("AuthContext: User set:", userData.email);
+          } catch (err) {
+            console.error("AuthContext: getUserData error:", err);
+            // Still set a basic user even if profile fetch fails
+            setUser({
+              id: session.user.id,
+              name: session.user.email?.split("@")[0] || "Usuario",
+              email: session.user.email || "",
+              initials: (session.user.email?.substring(0, 2) || "US").toUpperCase(),
+              plan: "Gratis",
+              company: "",
+            });
+          }
         }
       } catch (error) {
-        console.error("Error checking session:", error);
+        console.error("AuthContext: checkSession error:", error);
       } finally {
         setIsLoading(false);
+        console.log("AuthContext: Loading complete");
       }
     };
 
@@ -77,22 +112,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Listen for auth changes (including OAuth redirects)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("Auth state change:", event);
+      console.log("AuthContext: Auth state change:", event, session?.user?.email);
 
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
-        if (session?.user) {
-          const userData = await getUserData(session.user);
-          setUser(userData);
-          setIsLoading(false);
+      try {
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+          if (session?.user) {
+            const userData = await getUserData(session.user);
+            setUser(userData);
+          }
+        } else if (event === "SIGNED_OUT") {
+          setUser(null);
+        } else if (event === "INITIAL_SESSION") {
+          if (session?.user) {
+            const userData = await getUserData(session.user);
+            setUser(userData);
+          }
         }
-      } else if (event === "SIGNED_OUT") {
-        setUser(null);
-        setIsLoading(false);
-      } else if (event === "INITIAL_SESSION") {
-        if (session?.user) {
-          const userData = await getUserData(session.user);
-          setUser(userData);
-        }
+      } catch (err) {
+        console.error("AuthContext: onAuthStateChange error:", err);
+      } finally {
         setIsLoading(false);
       }
     });
