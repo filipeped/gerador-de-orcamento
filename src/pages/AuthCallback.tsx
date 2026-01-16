@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { SESSION_SESSION_STORAGE_KEY } from "@/lib/supabase";
+import { SESSION_STORAGE_KEY } from "@/lib/supabase";
 
 export default function AuthCallback() {
   const [status, setStatus] = useState<string>("Autenticando...");
