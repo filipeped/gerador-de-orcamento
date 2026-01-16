@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,6 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProposalsProvider } from "@/contexts/ProposalsContext";
 import { CatalogProvider } from "@/contexts/CatalogContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { supabase } from "@/lib/supabase";
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
 import Cadastro from "./pages/Cadastro";
@@ -29,16 +31,72 @@ import AuthCallback from "./pages/AuthCallback";
 
 const queryClient = new QueryClient();
 
+// Process OAuth tokens from URL hash before app renders
+function OAuthProcessor({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const processOAuth = async () => {
+      const hash = window.location.hash;
+
+      if (hash && hash.includes("access_token")) {
+        console.log("OAuthProcessor: Found tokens in hash, processing...");
+
+        const hashParams = new URLSearchParams(hash.substring(1));
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
+
+        if (accessToken && refreshToken) {
+          try {
+            const { data, error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+
+            if (error) {
+              console.error("OAuthProcessor: setSession error:", error);
+            } else {
+              console.log("OAuthProcessor: Session set for:", data.session?.user?.email);
+              // Clear the hash from URL
+              window.history.replaceState(null, "", window.location.pathname);
+            }
+          } catch (err) {
+            console.error("OAuthProcessor: Exception:", err);
+          }
+        }
+      }
+
+      setReady(true);
+    };
+
+    processOAuth();
+  }, []);
+
+  if (!ready) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-muted">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+          <p className="text-muted-foreground">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AuthProvider>
-          <ProposalsProvider>
-            <CatalogProvider>
-            <Routes>
+  <OAuthProcessor>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AuthProvider>
+            <ProposalsProvider>
+              <CatalogProvider>
+              <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<Login />} />
               <Route path="/cadastro" element={<Cadastro />} />
@@ -64,12 +122,13 @@ const App = () => (
 
               <Route path="*" element={<NotFound />} />
             </Routes>
-            </CatalogProvider>
-          </ProposalsProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+              </CatalogProvider>
+            </ProposalsProvider>
+          </AuthProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </OAuthProcessor>
 );
 
 export default App;
