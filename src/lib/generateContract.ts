@@ -214,7 +214,7 @@ export async function generateContractPDF(data: ContractData): Promise<void> {
       </div>
 
       <div style="margin-top: 40px; padding: 10px; background: #f1f5f9; font-size: 9pt; color: #666; text-align: center;">
-        Documento gerado automaticamente pelo sistema JARDINEI em ${formatDate(today.toISOString())}
+        Documento gerado em ${formatDate(today.toISOString())}
         <br/>
         Referente ao orcamento #${proposal.id.slice(-6).toUpperCase()} aprovado em ${proposal.approvedAt ? formatDate(proposal.approvedAt) : "N/A"}
       </div>

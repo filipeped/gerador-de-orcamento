@@ -38,6 +38,14 @@ export const SERVICE_TYPES: Record<ServiceType, { label: string; icon: string }>
   outro: { label: "Outro", icon: "📋" },
 };
 
+export interface CompanyInfo {
+  name: string;
+  logoUrl?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+}
+
 export interface Proposal {
   id: string;
   client: ProposalClient;
@@ -54,6 +62,7 @@ export interface Proposal {
   viewedAt?: string;
   approvedAt?: string;
   signature?: string;
+  company?: CompanyInfo;
 }
 
 interface ProposalsContextType {
@@ -161,6 +170,12 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             viewedAt: p.viewed_at,
             approvedAt: p.approved_at,
             signature: p.signature,
+            company: p.company_name ? {
+              name: p.company_name,
+              logoUrl: p.company_logo || undefined,
+              phone: p.company_phone || undefined,
+              email: p.company_email || undefined,
+            } : undefined,
           };
         })
       );
@@ -193,7 +208,14 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     try {
       const total = calculateTotal(data.items as ProposalItem[]);
 
-      // Insert proposal
+      // Fetch company info from user profile
+      const { data: profile } = await getSupabase()
+        .from("profiles")
+        .select("company_name, logo_url, phone, address")
+        .eq("user_id", user.id)
+        .single();
+
+      // Insert proposal with company info
       const { data: newProposal, error: proposalError } = await getSupabase()
         .from("proposals")
         .insert({
@@ -208,6 +230,10 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           valid_until: data.validUntil,
           status: "draft",
           total,
+          company_name: profile?.company_name || user.name || "Minha Empresa",
+          company_logo: profile?.logo_url || null,
+          company_phone: profile?.phone || null,
+          company_email: user.email || null,
         })
         .select()
         .single();
@@ -249,6 +275,12 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
         status: "draft",
         total,
         createdAt: newProposal.created_at,
+        company: {
+          name: profile?.company_name || user.name || "Minha Empresa",
+          logoUrl: profile?.logo_url || undefined,
+          phone: profile?.phone || undefined,
+          email: user.email || undefined,
+        },
       };
     } catch (error) {
       console.error("Error creating proposal:", error);
@@ -381,6 +413,12 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
         viewedAt: p.viewed_at,
         approvedAt: p.approved_at,
         signature: p.signature,
+        company: p.company_name ? {
+          name: p.company_name,
+          logoUrl: p.company_logo || undefined,
+          phone: p.company_phone || undefined,
+          email: p.company_email || undefined,
+        } : undefined,
       };
     } catch (error) {
       console.error("Error fetching proposal:", error);

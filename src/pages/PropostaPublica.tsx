@@ -140,11 +140,21 @@ export default function PropostaPublica() {
             <div className="relative p-6 sm:p-8">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                    <Leaf className="w-6 h-6 text-white" />
-                  </div>
+                  {proposal.company?.logoUrl ? (
+                    <img
+                      src={proposal.company.logoUrl}
+                      alt={proposal.company.name}
+                      className="w-12 h-12 rounded-xl object-contain bg-white/90 p-1"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                      <Leaf className="w-6 h-6 text-white" />
+                    </div>
+                  )}
                   <div>
-                    <h1 className="text-xl font-bold text-white tracking-tight">JARDINEI</h1>
+                    <h1 className="text-xl font-bold text-white tracking-tight">
+                      {proposal.company?.name || "Empresa"}
+                    </h1>
                     <p className="text-sm text-emerald-100">Paisagismo & Jardinagem</p>
                   </div>
                 </div>
@@ -372,20 +382,32 @@ export default function PropostaPublica() {
           <div className="bg-slate-800 text-white px-6 sm:px-8 py-6 print:py-4">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4 print:flex-row">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-emerald-500/20 rounded-lg flex items-center justify-center">
-                  <Leaf className="w-4 h-4 text-emerald-400" />
-                </div>
-                <span className="font-bold">JARDINEI</span>
+                {proposal.company?.logoUrl ? (
+                  <img
+                    src={proposal.company.logoUrl}
+                    alt={proposal.company.name}
+                    className="w-8 h-8 rounded-lg object-contain bg-white/10 p-0.5"
+                  />
+                ) : (
+                  <div className="w-8 h-8 bg-emerald-500/20 rounded-lg flex items-center justify-center">
+                    <Leaf className="w-4 h-4 text-emerald-400" />
+                  </div>
+                )}
+                <span className="font-bold">{proposal.company?.name || "Empresa"}</span>
               </div>
               <div className="flex flex-wrap justify-center gap-4 text-sm text-slate-400">
-                <span className="flex items-center gap-1.5">
-                  <Phone size={14} className="text-slate-500" />
-                  (11) 99999-9999
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Mail size={14} className="text-slate-500" />
-                  contato@jardinei.com
-                </span>
+                {proposal.company?.phone && (
+                  <span className="flex items-center gap-1.5">
+                    <Phone size={14} className="text-slate-500" />
+                    {proposal.company.phone}
+                  </span>
+                )}
+                {proposal.company?.email && (
+                  <span className="flex items-center gap-1.5">
+                    <Mail size={14} className="text-slate-500" />
+                    {proposal.company.email}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -393,7 +415,7 @@ export default function PropostaPublica() {
 
         {/* Bottom Info */}
         <p className="text-center text-slate-400 text-xs mt-5 print:hidden">
-          Documento gerado automaticamente por JARDINEI
+          Documento gerado automaticamente
         </p>
       </div>
     </div>
