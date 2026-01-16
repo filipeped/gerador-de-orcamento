@@ -17,6 +17,11 @@ const formatDate = (dateString: string) => {
 };
 
 export async function generateProposalPDF(proposal: Proposal): Promise<void> {
+  const companyName = proposal.company?.name || "Empresa";
+  const companyLogo = proposal.company?.logoUrl;
+  const companyPhone = proposal.company?.phone;
+  const companyEmail = proposal.company?.email;
+
   // Create HTML content for PDF
   const html = `
     <div id="pdf-content" style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; width: 100%; background: white;">
@@ -25,9 +30,11 @@ export async function generateProposalPDF(proposal: Proposal): Promise<void> {
         <table style="width: 100%;">
           <tr>
             <td style="vertical-align: middle;">
-              <span style="font-size: 28px; color: white; font-weight: bold;">🌿 JARDINEI</span>
-              <br/>
-              <span style="font-size: 12px; color: rgba(255,255,255,0.8);">Paisagismo & Jardinagem</span>
+              ${companyLogo
+                ? `<img src="${companyLogo}" alt="${companyName}" style="height: 40px; max-width: 150px; object-fit: contain; background: white; padding: 4px; border-radius: 6px;" />`
+                : `<span style="font-size: 28px; color: white; font-weight: bold;">🌿</span>`
+              }
+              <span style="font-size: 24px; color: white; font-weight: bold; margin-left: 8px;">${companyName}</span>
             </td>
             <td style="text-align: right; vertical-align: middle;">
               <span style="font-size: 10px; color: rgba(255,255,255,0.7); text-transform: uppercase;">Orçamento</span>
@@ -125,10 +132,10 @@ export async function generateProposalPDF(proposal: Proposal): Promise<void> {
         <table style="width: 100%;">
           <tr>
             <td>
-              <span style="font-weight: bold; color: white; font-size: 14px;">🌿 JARDINEI</span>
+              <span style="font-weight: bold; color: white; font-size: 14px;">${companyName}</span>
             </td>
             <td style="text-align: right; font-size: 12px; color: #94a3b8;">
-              contato@jardinei.com
+              ${companyPhone ? companyPhone : ""}${companyPhone && companyEmail ? " | " : ""}${companyEmail ? companyEmail : ""}
             </td>
           </tr>
         </table>

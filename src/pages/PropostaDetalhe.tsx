@@ -88,7 +88,7 @@ export default function PropostaDetalhe() {
       // Gerar PDF do contrato
       await generateContractPDF({
         proposal,
-        companyName: user.company || "JARDINEI",
+        companyName: proposal.company?.name || user.company || "Minha Empresa",
       });
       toast.success("Contrato gerado com sucesso!");
     } catch (error) {
