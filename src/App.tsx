@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProposalsProvider } from "@/contexts/ProposalsContext";
 import { CatalogProvider } from "@/contexts/CatalogContext";
+import { NotificationsProvider } from "@/contexts/NotificationsContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
@@ -23,6 +24,7 @@ import Agenda from "./pages/Agenda";
 import Configuracoes from "./pages/Configuracoes";
 import EsqueciSenha from "./pages/EsqueciSenha";
 import Upgrade from "./pages/Upgrade";
+import Relatorios from "./pages/Relatorios";
 import Termos from "./pages/Termos";
 import Privacidade from "./pages/Privacidade";
 import NotFound from "./pages/NotFound";
@@ -73,9 +75,10 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
-            <ProposalsProvider>
-              <CatalogProvider>
-              <Routes>
+            <NotificationsProvider>
+              <ProposalsProvider>
+                <CatalogProvider>
+                <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<Login />} />
               <Route path="/cadastro" element={<Cadastro />} />
@@ -97,12 +100,14 @@ const App = () => (
               <Route path="/catalogo" element={<ProtectedRoute><Catalogo /></ProtectedRoute>} />
               <Route path="/agenda" element={<ProtectedRoute><Agenda /></ProtectedRoute>} />
               <Route path="/configuracoes" element={<ProtectedRoute><Configuracoes /></ProtectedRoute>} />
+              <Route path="/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
               <Route path="/upgrade" element={<ProtectedRoute><Upgrade /></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
               </CatalogProvider>
-            </ProposalsProvider>
+              </ProposalsProvider>
+            </NotificationsProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

@@ -36,7 +36,9 @@ import {
   Link as LinkIcon,
   ExternalLink,
   AlertCircle,
+  Download,
 } from "lucide-react";
+import { generateProposalPDF } from "@/lib/generatePDF";
 import { cn } from "@/lib/utils";
 
 export default function PropostaDetalhe() {
@@ -45,6 +47,7 @@ export default function PropostaDetalhe() {
   const { getProposal, markAsSent, duplicateProposal, deleteProposal } = useProposals();
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
 
   const proposal = getProposal(id || "");
 
@@ -128,6 +131,19 @@ export default function PropostaDetalhe() {
     navigate("/propostas");
   };
 
+  const handleDownloadPDF = async () => {
+    setIsGeneratingPDF(true);
+    try {
+      await generateProposalPDF(proposal);
+      toast.success("PDF gerado com sucesso!");
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      toast.error("Erro ao gerar PDF. Tente novamente.");
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
+
   return (
     <DashboardLayout>
       {/* Header */}
@@ -172,6 +188,25 @@ export default function PropostaDetalhe() {
               </Link>
             </Button>
 
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDownloadPDF}
+              disabled={isGeneratingPDF}
+            >
+              {isGeneratingPDF ? (
+                <>
+                  <span className="animate-spin mr-2">⏳</span>
+                  Gerando...
+                </>
+              ) : (
+                <>
+                  <Download size={16} className="mr-2" />
+                  Baixar PDF
+                </>
+              )}
+            </Button>
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon">
@@ -179,6 +214,10 @@ export default function PropostaDetalhe() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={handleDownloadPDF} disabled={isGeneratingPDF}>
+                  <Download size={16} className="mr-2" />
+                  Baixar PDF
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleDuplicate}>
                   <Copy size={16} className="mr-2" />
                   Duplicar

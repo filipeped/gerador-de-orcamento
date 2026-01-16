@@ -12,11 +12,16 @@ import {
   Menu,
   X,
   Bell,
+  Eye,
+  CheckCircle,
+  AlertCircle,
+  BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNotifications } from "@/contexts/NotificationsContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,7 +38,33 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case "proposal_viewed":
+        return <Eye size={16} className="text-blue-500" />;
+      case "proposal_approved":
+        return <CheckCircle size={16} className="text-green-500" />;
+      default:
+        return <Bell size={16} className="text-muted-foreground" />;
+    }
+  };
+
+  const formatTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return "Agora";
+    if (diffMins < 60) return `${diffMins}min`;
+    if (diffHours < 24) return `${diffHours}h`;
+    return `${diffDays}d`;
+  };
 
   const navigation = [
     { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
@@ -41,6 +72,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: "Clientes", icon: Users, href: "/clientes" },
     { name: "Catálogo", icon: Sprout, href: "/catalogo" },
     { name: "Agenda", icon: Calendar, href: "/agenda" },
+    { name: "Relatórios", icon: BarChart3, href: "/relatorios" },
     { name: "Configurações", icon: Settings, href: "/configuracoes" },
   ];
 
@@ -190,14 +222,69 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               <DropdownMenuTrigger asChild>
                 <button className="relative p-2 text-muted-foreground hover:text-foreground">
                   <Bell size={20} />
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-destructive rounded-full text-[10px] text-white font-bold flex items-center justify-center">
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  )}
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-80">
-                <div className="p-4 text-center text-muted-foreground">
-                  <Bell size={24} className="mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">Nenhuma notificação</p>
-                </div>
+                {notifications.length === 0 ? (
+                  <div className="p-4 text-center text-muted-foreground">
+                    <Bell size={24} className="mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">Nenhuma notificação</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-border">
+                      <span className="font-semibold text-sm">Notificações</span>
+                      {unreadCount > 0 && (
+                        <button
+                          onClick={() => markAllAsRead()}
+                          className="text-xs text-primary hover:underline"
+                        >
+                          Marcar todas como lidas
+                        </button>
+                      )}
+                    </div>
+                    <div className="max-h-[300px] overflow-y-auto">
+                      {notifications.slice(0, 10).map((notification) => (
+                        <div
+                          key={notification.id}
+                          onClick={() => {
+                            if (!notification.read) markAsRead(notification.id);
+                            if (notification.metadata?.proposalId) {
+                              navigate(`/propostas/${notification.metadata.proposalId}`);
+                            }
+                          }}
+                          className={cn(
+                            "flex items-start gap-3 px-3 py-3 cursor-pointer hover:bg-muted transition-colors",
+                            !notification.read && "bg-primary/5"
+                          )}
+                        >
+                          <div className="flex-shrink-0 mt-0.5">
+                            {getNotificationIcon(notification.type)}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className={cn(
+                              "text-sm",
+                              !notification.read && "font-medium"
+                            )}>
+                              {notification.title}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {notification.message}
+                            </p>
+                          </div>
+                          <span className="text-[10px] text-muted-foreground flex-shrink-0">
+                            {formatTimeAgo(notification.createdAt)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
 

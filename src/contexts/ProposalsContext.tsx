@@ -1,6 +1,10 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "./AuthContext";
+import {
+  createProposalViewedNotification,
+  createProposalApprovedNotification,
+} from "./NotificationsContext";
 
 // Limites de propostas por plano
 export const PLAN_LIMITS = {
@@ -400,10 +404,10 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   const markAsViewed = async (id: string) => {
     try {
-      // First check current status
+      // First check current status and get proposal details for notification
       const { data: current } = await getSupabase()
         .from("proposals")
-        .select("status")
+        .select("status, user_id, title, client_name")
         .eq("id", id)
         .single();
 
@@ -414,6 +418,16 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           .eq("id", id);
 
         if (error) throw error;
+
+        // Create notification for proposal owner
+        if (current.user_id) {
+          await createProposalViewedNotification(
+            current.user_id,
+            id,
+            current.title,
+            current.client_name
+          );
+        }
       }
     } catch (error) {
       console.error("Error marking as viewed:", error);
@@ -422,6 +436,13 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   const markAsApproved = async (id: string, signature: string) => {
     try {
+      // First get proposal details for notification
+      const { data: proposal } = await getSupabase()
+        .from("proposals")
+        .select("user_id, title, client_name")
+        .eq("id", id)
+        .single();
+
       const { error } = await getSupabase()
         .from("proposals")
         .update({
@@ -432,6 +453,16 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
         .eq("id", id);
 
       if (error) throw error;
+
+      // Create notification for proposal owner
+      if (proposal?.user_id) {
+        await createProposalApprovedNotification(
+          proposal.user_id,
+          id,
+          proposal.title,
+          proposal.client_name
+        );
+      }
     } catch (error) {
       console.error("Error marking as approved:", error);
     }

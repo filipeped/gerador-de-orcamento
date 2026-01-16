@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { getSupabase, supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
+import { useProposals } from "@/contexts/ProposalsContext";
 import {
   User,
   Building,
@@ -12,6 +13,11 @@ import {
   Palette,
   Camera,
   Loader2,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  Receipt,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,10 +44,68 @@ const defaultNotifications: NotificationSettings = {
   serviceReminder: true,
 };
 
+// Mock payment history (in production, this would come from Supabase)
+interface Payment {
+  id: string;
+  date: string;
+  amount: number;
+  status: "paid" | "pending" | "failed";
+  plan: string;
+  invoiceUrl?: string;
+}
+
+const mockPayments: Payment[] = [
+  // Empty for free plan users - payments will appear when they subscribe
+];
+
 export default function Configuracoes() {
   const { user } = useAuth();
+  const { monthlyProposalsCount, monthlyLimit, userPlan } = useProposals();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [payments, setPayments] = useState<Payment[]>(mockPayments);
+  const [clientsCount, setClientsCount] = useState(0);
+
+  // Fetch clients count
+  const fetchClientsCount = async () => {
+    if (!user) return;
+    try {
+      const { count } = await getSupabase()
+        .from("clients")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id);
+      setClientsCount(count || 0);
+    } catch (error) {
+      console.error("Error fetching clients count:", error);
+    }
+  };
+
+  // Fetch payment history
+  const fetchPayments = async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await getSupabase()
+        .from("payments")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+
+      if (!error && data) {
+        setPayments(data.map(p => ({
+          id: p.id,
+          date: p.created_at,
+          amount: p.amount,
+          status: p.status,
+          plan: p.plan_name,
+          invoiceUrl: p.invoice_url,
+        })));
+      }
+    } catch (error) {
+      // Table might not exist yet - that's okay
+      console.log("Payments table not available yet");
+    }
+  };
 
   // Profile state
   const [profile, setProfile] = useState({
@@ -124,6 +188,8 @@ export default function Configuracoes() {
 
   useEffect(() => {
     fetchProfile();
+    fetchClientsCount();
+    fetchPayments();
   }, [user]);
 
   const formatPhone = (value: string) => {
@@ -395,31 +461,151 @@ export default function Configuracoes() {
         </TabsContent>
 
         <TabsContent value="billing">
-          <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-            <h2 className="text-lg font-semibold mb-6">Sua Assinatura</h2>
-            <div className="bg-verde-50 border border-verde-200 rounded-xl p-6 mb-6">
-              <div className="flex items-center justify-between flex-wrap gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Plano atual</p>
-                  <p className="text-2xl font-bold text-primary">{user?.plan || "Grátis"}</p>
-                  <p className="text-sm text-muted-foreground">R$ 0/mês</p>
-                </div>
-                <Button variant="hero" asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <h3 className="font-medium">Uso do plano</h3>
-              <div className="space-y-3">
-                <div>
-                  <div className="flex justify-between text-sm mb-1"><span>Propostas este mês</span><span>3 / 5</span></div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: "60%" }} /></div>
-                </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-1"><span>Clientes cadastrados</span><span>6 / 10</span></div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: "60%" }} /></div>
+          <div className="space-y-6">
+            {/* Current Plan */}
+            <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
+              <h2 className="text-lg font-semibold mb-6">Sua Assinatura</h2>
+              <div className="bg-verde-50 border border-verde-200 rounded-xl p-6 mb-6">
+                <div className="flex items-center justify-between flex-wrap gap-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Plano atual</p>
+                    <p className="text-2xl font-bold text-primary capitalize">
+                      {userPlan === "free" ? "Grátis" : userPlan === "essential" ? "Essencial" : "Profissional"}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? "R$ 39/mês" : "R$ 79/mês"}
+                    </p>
+                  </div>
+                  <Button variant="hero" asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>
                 </div>
               </div>
+              <div className="space-y-4">
+                <h3 className="font-medium">Uso do plano</h3>
+                <div className="space-y-3">
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span>Propostas este mês</span>
+                      <span>{monthlyProposalsCount} / {monthlyLimit === Infinity ? "∞" : monthlyLimit}</span>
+                    </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all"
+                        style={{ width: `${Math.min((monthlyProposalsCount / (monthlyLimit === Infinity ? 100 : monthlyLimit)) * 100, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span>Clientes cadastrados</span>
+                      <span>{clientsCount} / {userPlan === "pro" ? "∞" : userPlan === "essential" ? 100 : 10}</span>
+                    </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all"
+                        style={{ width: `${Math.min((clientsCount / (userPlan === "pro" ? 100 : userPlan === "essential" ? 100 : 10)) * 100, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            {/* Payment History */}
+            <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
+              <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
+                <Receipt size={20} />
+                Histórico de Pagamentos
+              </h2>
+              {payments.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <CreditCard className="mx-auto mb-3 opacity-50" size={40} />
+                  <p>Nenhum pagamento ainda</p>
+                  <p className="text-sm mt-1">Seus pagamentos aparecerão aqui quando você assinar um plano.</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {payments.map((payment) => (
+                    <div
+                      key={payment.id}
+                      className="flex items-center justify-between p-4 bg-muted/50 rounded-xl"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                          payment.status === "paid" ? "bg-green-100" :
+                          payment.status === "pending" ? "bg-amber-100" : "bg-red-100"
+                        }`}>
+                          {payment.status === "paid" ? (
+                            <CheckCircle className="text-green-600" size={20} />
+                          ) : payment.status === "pending" ? (
+                            <Clock className="text-amber-600" size={20} />
+                          ) : (
+                            <AlertCircle className="text-red-600" size={20} />
+                          )}
+                        </div>
+                        <div>
+                          <p className="font-medium">Plano {payment.plan}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {new Date(payment.date).toLocaleDateString("pt-BR", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <p className="font-semibold">
+                            {new Intl.NumberFormat("pt-BR", {
+                              style: "currency",
+                              currency: "BRL",
+                            }).format(payment.amount)}
+                          </p>
+                          <p className={`text-xs ${
+                            payment.status === "paid" ? "text-green-600" :
+                            payment.status === "pending" ? "text-amber-600" : "text-red-600"
+                          }`}>
+                            {payment.status === "paid" ? "Pago" :
+                             payment.status === "pending" ? "Pendente" : "Falhou"}
+                          </p>
+                        </div>
+                        {payment.invoiceUrl && (
+                          <a
+                            href={payment.invoiceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <ExternalLink size={18} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Subscription Management */}
+            {userPlan !== "free" && (
+              <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
+                <h2 className="text-lg font-semibold mb-4">Gerenciar Assinatura</h2>
+                <div className="flex flex-wrap gap-3">
+                  <Button variant="outline">
+                    Alterar forma de pagamento
+                  </Button>
+                  <Button variant="outline" className="text-amber-600 border-amber-200 hover:bg-amber-50">
+                    Pausar assinatura
+                  </Button>
+                  <Button variant="outline" className="text-destructive border-destructive/20 hover:bg-destructive/5">
+                    Cancelar assinatura
+                  </Button>
+                </div>
+                <p className="text-sm text-muted-foreground mt-4">
+                  Ao cancelar, você continuará tendo acesso até o fim do período pago.
+                </p>
+              </div>
+            )}
           </div>
         </TabsContent>
       </Tabs>
