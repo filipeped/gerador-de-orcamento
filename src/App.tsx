@@ -31,45 +31,25 @@ import AuthCallback from "./pages/AuthCallback";
 
 const queryClient = new QueryClient();
 
-// Process OAuth tokens from URL hash before app renders
-function OAuthProcessor({ children }: { children: React.ReactNode }) {
+// Redirect to /auth/callback if OAuth tokens are in URL
+function OAuthRedirector({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const processOAuth = async () => {
-      const hash = window.location.hash;
+    const hash = window.location.hash;
+    const search = window.location.search;
+    const path = window.location.pathname;
 
-      if (hash && hash.includes("access_token")) {
-        console.log("OAuthProcessor: Found tokens in hash, processing...");
-
-        const hashParams = new URLSearchParams(hash.substring(1));
-        const accessToken = hashParams.get("access_token");
-        const refreshToken = hashParams.get("refresh_token");
-
-        if (accessToken && refreshToken) {
-          try {
-            const { data, error } = await supabase.auth.setSession({
-              access_token: accessToken,
-              refresh_token: refreshToken,
-            });
-
-            if (error) {
-              console.error("OAuthProcessor: setSession error:", error);
-            } else {
-              console.log("OAuthProcessor: Session set for:", data.session?.user?.email);
-              // Clear the hash from URL
-              window.history.replaceState(null, "", window.location.pathname);
-            }
-          } catch (err) {
-            console.error("OAuthProcessor: Exception:", err);
-          }
-        }
+    // If we have OAuth params and we're NOT already on /auth/callback, redirect there
+    if (path !== "/auth/callback") {
+      if (hash.includes("access_token") || search.includes("code=")) {
+        console.log("OAuthRedirector: Found OAuth params, redirecting to /auth/callback");
+        window.location.href = "/auth/callback" + search + hash;
+        return;
       }
+    }
 
-      setReady(true);
-    };
-
-    processOAuth();
+    setReady(true);
   }, []);
 
   if (!ready) {
@@ -87,7 +67,7 @@ function OAuthProcessor({ children }: { children: React.ReactNode }) {
 }
 
 const App = () => (
-  <OAuthProcessor>
+  <OAuthRedirector>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
@@ -128,7 +108,7 @@ const App = () => (
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
-  </OAuthProcessor>
+  </OAuthRedirector>
 );
 
 export default App;

@@ -7,70 +7,87 @@ export default function AuthCallback() {
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    let isMounted = true;
-
     const handleAuth = async () => {
-      console.log("AuthCallback - Starting auth process");
       console.log("AuthCallback - URL:", window.location.href);
 
-      // Wait for Supabase to auto-process the URL (it has detectSessionInUrl: true)
-      if (isMounted) setStatus("Processando...");
+      // Get tokens from hash
+      const hash = window.location.hash;
+      if (hash && hash.includes("access_token")) {
+        setStatus("Processando tokens...");
 
-      // Listen for auth state change
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-        console.log("AuthCallback - Auth event:", event, session?.user?.email);
+        const hashParams = new URLSearchParams(hash.substring(1));
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
 
-        if (event === "SIGNED_IN" && session) {
-          if (isMounted) setStatus("Login realizado! Redirecionando...");
-          setTimeout(() => {
-            window.location.href = "/dashboard";
-          }, 500);
+        console.log("AuthCallback - Found tokens:", !!accessToken, !!refreshToken);
+
+        if (accessToken && refreshToken) {
+          // Set session with tokens
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+
+          console.log("AuthCallback - setSession result:", data?.session?.user?.email, error?.message);
+
+          if (data?.session) {
+            setStatus("Login realizado! Redirecionando...");
+            // Clear hash and redirect
+            window.location.replace("/dashboard");
+            return;
+          }
+
+          if (error) {
+            console.error("AuthCallback - setSession error:", error);
+            // Even if error, check if session exists
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+              setStatus("Login realizado! Redirecionando...");
+              window.location.replace("/dashboard");
+              return;
+            }
+          }
         }
-      });
+      }
 
-      // Give Supabase time to process the URL tokens/code
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Get code from query params (PKCE flow)
+      const urlParams = new URLSearchParams(window.location.search);
+      const code = urlParams.get("code");
 
-      // Check if we have a session now
+      if (code) {
+        setStatus("Processando código...");
+        console.log("AuthCallback - Found code");
+
+        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+
+        if (data?.session) {
+          setStatus("Login realizado! Redirecionando...");
+          window.location.replace("/dashboard");
+          return;
+        }
+
+        if (error) {
+          console.error("AuthCallback - exchangeCode error:", error);
+        }
+      }
+
+      // Check existing session
       const { data: { session } } = await supabase.auth.getSession();
-      console.log("AuthCallback - Session after wait:", session?.user?.email || "none");
-
       if (session) {
-        if (isMounted) setStatus("Login realizado! Redirecionando...");
-        window.location.href = "/dashboard";
+        setStatus("Sessão encontrada! Redirecionando...");
+        window.location.replace("/dashboard");
         return;
       }
 
-      // Still no session after 2s - try a bit more
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      const { data: { session: retrySession } } = await supabase.auth.getSession();
-
-      if (retrySession) {
-        if (isMounted) setStatus("Login realizado! Redirecionando...");
-        window.location.href = "/dashboard";
-        return;
-      }
-
-      // No session found
-      if (isMounted) {
-        setStatus("Não foi possível completar o login. Redirecionando...");
-        setHasError(true);
-        setTimeout(() => {
-          window.location.href = "/login";
-        }, 2000);
-      }
-
-      return () => {
-        subscription.unsubscribe();
-      };
+      // Nothing worked
+      setStatus("Erro na autenticação. Tente novamente.");
+      setHasError(true);
+      setTimeout(() => {
+        window.location.href = "/login";
+      }, 3000);
     };
 
     handleAuth();
-
-    return () => {
-      isMounted = false;
-    };
   }, []);
 
   return (
