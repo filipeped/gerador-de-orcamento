@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "./AuthContext";
 
 export interface ProposalItem {
@@ -80,7 +80,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const { data: proposalsData, error } = await supabase
+      const { data: proposalsData, error } = await getSupabase()
         .from("proposals")
         .select("*")
         .eq("user_id", user.id)
@@ -91,7 +91,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       // Fetch items for each proposal
       const proposalsWithItems: Proposal[] = await Promise.all(
         (proposalsData || []).map(async (p) => {
-          const { data: items } = await supabase
+          const { data: items } = await getSupabase()
             .from("proposal_items")
             .select("*")
             .eq("proposal_id", p.id);
@@ -152,7 +152,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       const total = calculateTotal(data.items as ProposalItem[]);
 
       // Insert proposal
-      const { data: newProposal, error: proposalError } = await supabase
+      const { data: newProposal, error: proposalError } = await getSupabase()
         .from("proposals")
         .insert({
           user_id: user.id,
@@ -183,7 +183,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           image_url: item.imageUrl,
         }));
 
-        const { error: itemsError } = await supabase
+        const { error: itemsError } = await getSupabase()
           .from("proposal_items")
           .insert(itemsToInsert);
 
@@ -230,7 +230,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       if (data.status) updateData.status = data.status;
       if (data.items) updateData.total = calculateTotal(data.items);
 
-      const { error } = await supabase
+      const { error } = await getSupabase()
         .from("proposals")
         .update(updateData)
         .eq("id", id);
@@ -240,7 +240,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       // Update items if provided
       if (data.items) {
         // Delete existing items
-        await supabase.from("proposal_items").delete().eq("proposal_id", id);
+        await getSupabase().from("proposal_items").delete().eq("proposal_id", id);
 
         // Insert new items
         if (data.items.length > 0) {
@@ -253,7 +253,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             image_url: item.imageUrl,
           }));
 
-          await supabase.from("proposal_items").insert(itemsToInsert);
+          await getSupabase().from("proposal_items").insert(itemsToInsert);
         }
       }
 
@@ -265,7 +265,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   const deleteProposal = async (id: string) => {
     try {
-      const { error } = await supabase.from("proposals").delete().eq("id", id);
+      const { error } = await getSupabase().from("proposals").delete().eq("id", id);
       if (error) throw error;
       setProposals((prev) => prev.filter((p) => p.id !== id));
     } catch (error) {
@@ -295,7 +295,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   // Get proposal by ID (for public page - doesn't require auth)
   const getProposalById = async (id: string): Promise<Proposal | null> => {
     try {
-      const { data: p, error } = await supabase
+      const { data: p, error } = await getSupabase()
         .from("proposals")
         .select("*")
         .eq("id", id)
@@ -303,7 +303,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
       if (error || !p) return null;
 
-      const { data: items } = await supabase
+      const { data: items } = await getSupabase()
         .from("proposal_items")
         .select("*")
         .eq("proposal_id", id);
@@ -345,7 +345,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   const markAsSent = async (id: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await getSupabase()
         .from("proposals")
         .update({ status: "sent", sent_at: new Date().toISOString() })
         .eq("id", id);
@@ -365,14 +365,14 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   const markAsViewed = async (id: string) => {
     try {
       // First check current status
-      const { data: current } = await supabase
+      const { data: current } = await getSupabase()
         .from("proposals")
         .select("status")
         .eq("id", id)
         .single();
 
       if (current?.status === "sent") {
-        const { error } = await supabase
+        const { error } = await getSupabase()
           .from("proposals")
           .update({ status: "viewed", viewed_at: new Date().toISOString() })
           .eq("id", id);
@@ -386,7 +386,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   const markAsApproved = async (id: string, signature: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await getSupabase()
         .from("proposals")
         .update({
           status: "approved",

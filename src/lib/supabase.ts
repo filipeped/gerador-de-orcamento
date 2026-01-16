@@ -13,19 +13,6 @@ if (!isSupabaseConfigured) {
 console.log('Supabase URL:', supabaseUrl ? supabaseUrl.substring(0, 30) + '...' : 'NOT SET');
 console.log('Supabase Key:', supabaseAnonKey ? 'SET (' + supabaseAnonKey.length + ' chars)' : 'NOT SET');
 
-export const supabase = createClient(
-  supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseAnonKey || 'placeholder-key',
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: true,
-      detectSessionInUrl: false,
-      flowType: 'implicit',
-    },
-  }
-);
-
 // Storage key for manual session management
 export const SUPABASE_PROJECT_REF = "nnqctrjvtacswjvdgred";
 export const SESSION_STORAGE_KEY = `sb-${SUPABASE_PROJECT_REF}-auth-token`;
@@ -47,6 +34,48 @@ export function getStoredSession() {
 export function clearStoredSession() {
   localStorage.removeItem(SESSION_STORAGE_KEY);
 }
+
+// Create authenticated client with stored token
+function createAuthenticatedClient() {
+  const session = getStoredSession();
+  const accessToken = session?.access_token;
+
+  return createClient(
+    supabaseUrl || 'https://placeholder.supabase.co',
+    supabaseAnonKey || 'placeholder-key',
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
+      global: {
+        headers: accessToken ? {
+          Authorization: `Bearer ${accessToken}`,
+        } : {},
+      },
+    }
+  );
+}
+
+// Export a getter function instead of a static client
+// This ensures fresh token is used on each request
+export function getSupabase() {
+  return createAuthenticatedClient();
+}
+
+// For backwards compatibility (login/register use this without token)
+export const supabase = createClient(
+  supabaseUrl || 'https://placeholder.supabase.co',
+  supabaseAnonKey || 'placeholder-key',
+  {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+  }
+);
 
 // Database types
 export interface DbProfile {

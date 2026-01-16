@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { supabase, getStoredSession, clearStoredSession, SESSION_STORAGE_KEY } from "@/lib/supabase";
+import { supabase, getSupabase, getStoredSession, clearStoredSession, SESSION_STORAGE_KEY } from "@/lib/supabase";
 
 interface User {
   id: string;
@@ -38,7 +38,7 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
 
   try {
     // Try to get profile from database (user_id is the foreign key to auth.users)
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from("profiles")
       .select("*")
       .eq("user_id", sessionUser.id)
