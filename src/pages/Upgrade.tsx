@@ -1,14 +1,25 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ArrowLeft, Zap, Crown, Rocket } from "lucide-react";
+import { Check, ArrowLeft, Zap, Crown, Rocket, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+
+// Links de pagamento do Mercado Pago (configurar no Vercel)
+const PAYMENT_LINKS = {
+  essential_monthly: import.meta.env.VITE_MP_ESSENTIAL_MONTHLY || "",
+  essential_annual: import.meta.env.VITE_MP_ESSENTIAL_ANNUAL || "",
+  pro_monthly: import.meta.env.VITE_MP_PRO_MONTHLY || "",
+  pro_annual: import.meta.env.VITE_MP_PRO_ANNUAL || "",
+};
 
 export default function Upgrade() {
+  const { user } = useAuth();
   const [isAnnual, setIsAnnual] = useState(true);
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const plans = [
     {
@@ -46,7 +57,7 @@ export default function Upgrade() {
         "Suporte prioritário",
       ],
       highlighted: true,
-      current: true,
+      current: false,
     },
     {
       id: "pro",
@@ -72,12 +83,36 @@ export default function Upgrade() {
   ];
 
   const handleSelectPlan = (planId: string) => {
-    if (planId === "essential") {
-      toast.info("Você já está no plano Essencial!");
+    // Plano gratuito - não precisa de pagamento
+    if (planId === "free") {
+      toast.info("Para fazer downgrade, entre em contato com o suporte.");
       return;
     }
+
+    // Determinar qual link usar baseado no plano e período
+    let paymentLink = "";
+    if (planId === "essential") {
+      paymentLink = isAnnual ? PAYMENT_LINKS.essential_annual : PAYMENT_LINKS.essential_monthly;
+    } else if (planId === "pro") {
+      paymentLink = isAnnual ? PAYMENT_LINKS.pro_annual : PAYMENT_LINKS.pro_monthly;
+    }
+
+    // Verificar se o link está configurado
+    if (!paymentLink) {
+      toast.error("Link de pagamento não configurado. Entre em contato com o suporte.");
+      return;
+    }
+
+    // Adicionar email do usuário ao link (para identificação)
+    const finalLink = user?.email
+      ? `${paymentLink}?email=${encodeURIComponent(user.email)}`
+      : paymentLink;
+
+    setIsLoading(true);
     setSelectedPlan(planId);
-    toast.success(`Plano ${plans.find(p => p.id === planId)?.name} selecionado!`);
+
+    // Redirecionar para o Mercado Pago
+    window.location.href = finalLink;
   };
 
   return (
@@ -203,9 +238,23 @@ export default function Upgrade() {
                 variant={plan.highlighted ? "hero" : "outline"}
                 className="w-full"
                 onClick={() => handleSelectPlan(plan.id)}
-                disabled={plan.current}
+                disabled={plan.current || (isLoading && selectedPlan === plan.id)}
               >
-                {plan.current ? "Plano atual" : plan.id === "free" ? "Fazer downgrade" : "Fazer upgrade"}
+                {isLoading && selectedPlan === plan.id ? (
+                  <>
+                    <span className="animate-spin mr-2">&#9696;</span>
+                    Redirecionando...
+                  </>
+                ) : plan.current ? (
+                  "Plano atual"
+                ) : plan.id === "free" ? (
+                  "Fazer downgrade"
+                ) : (
+                  <>
+                    <CreditCard className="mr-2" size={16} />
+                    Assinar agora
+                  </>
+                )}
               </Button>
             </div>
           ))}
