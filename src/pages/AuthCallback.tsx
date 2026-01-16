@@ -6,7 +6,8 @@ import { Loader2 } from "lucide-react";
 export default function AuthCallback() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string>("Autenticando...");
+  const [hasError, setHasError] = useState(false);
   const processed = useRef(false);
 
   useEffect(() => {
@@ -16,25 +17,39 @@ export default function AuthCallback() {
 
     const handleAuth = async () => {
       try {
+        // Check for error from OAuth provider
+        const errorParam = searchParams.get("error");
+        const errorDescription = searchParams.get("error_description");
+
+        if (errorParam) {
+          console.error("OAuth error:", errorParam, errorDescription);
+          setStatus(`Erro: ${errorDescription || errorParam}`);
+          setHasError(true);
+          setTimeout(() => navigate("/login"), 3000);
+          return;
+        }
+
         // PKCE flow: code comes as query parameter
         const code = searchParams.get("code");
 
         if (code) {
-          console.log("AuthCallback - Found code, exchanging for session...");
+          setStatus("Processando autenticação...");
+          console.log("AuthCallback - Found code:", code.substring(0, 20) + "...");
+
           const { data, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
 
           if (exchangeError) {
             console.error("Error exchanging code:", exchangeError);
-            setError("Erro ao autenticar. Tente novamente.");
-            setTimeout(() => navigate("/login"), 2000);
+            setStatus(`Erro: ${exchangeError.message}`);
+            setHasError(true);
+            setTimeout(() => navigate("/login"), 3000);
             return;
           }
 
           if (data.session) {
-            console.log("AuthCallback - Session created! Waiting for auth state...");
-            // Wait a moment for AuthContext to pick up the session
+            setStatus("Login realizado! Redirecionando...");
+            console.log("AuthCallback - Session created for:", data.session.user.email);
             setTimeout(() => {
-              console.log("AuthCallback - Navigating to dashboard...");
               window.location.href = "/dashboard";
             }, 500);
             return;
@@ -47,7 +62,7 @@ export default function AuthCallback() {
         const refreshToken = hashParams.get("refresh_token");
 
         if (accessToken && refreshToken) {
-          console.log("AuthCallback - Found tokens in hash...");
+          setStatus("Processando tokens...");
           const { data, error: sessionError } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken,
@@ -55,12 +70,14 @@ export default function AuthCallback() {
 
           if (sessionError) {
             console.error("Error setting session:", sessionError);
-            setError("Erro ao autenticar. Tente novamente.");
-            setTimeout(() => navigate("/login"), 2000);
+            setStatus(`Erro: ${sessionError.message}`);
+            setHasError(true);
+            setTimeout(() => navigate("/login"), 3000);
             return;
           }
 
           if (data.session) {
+            setStatus("Login realizado! Redirecionando...");
             setTimeout(() => {
               window.location.href = "/dashboard";
             }, 500);
@@ -71,20 +88,27 @@ export default function AuthCallback() {
         // Check for existing session
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
-          console.log("AuthCallback - Existing session found!");
+          setStatus("Sessão encontrada! Redirecionando...");
           window.location.href = "/dashboard";
           return;
         }
 
-        // No auth method worked
-        console.log("AuthCallback - No auth data found, URL:", window.location.href);
-        setError("Sessão não encontrada. Redirecionando...");
-        setTimeout(() => navigate("/login"), 2000);
+        // No auth method worked - show debug info
+        const fullUrl = window.location.href;
+        console.log("AuthCallback - No auth data found");
+        console.log("URL:", fullUrl);
+        console.log("Search params:", Object.fromEntries(searchParams));
+        console.log("Hash:", window.location.hash);
+
+        setStatus("Nenhum dado de autenticação encontrado");
+        setHasError(true);
+        setTimeout(() => navigate("/login"), 3000);
 
       } catch (err) {
         console.error("AuthCallback error:", err);
-        setError("Erro ao autenticar. Tente novamente.");
-        setTimeout(() => navigate("/login"), 2000);
+        setStatus(`Erro: ${err instanceof Error ? err.message : "Erro desconhecido"}`);
+        setHasError(true);
+        setTimeout(() => navigate("/login"), 3000);
       }
     };
 
@@ -94,9 +118,9 @@ export default function AuthCallback() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted">
       <div className="flex flex-col items-center gap-4">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        <p className="text-muted-foreground">
-          {error || "Autenticando..."}
+        {!hasError && <Loader2 className="w-8 h-8 animate-spin text-primary" />}
+        <p className={`text-center px-4 ${hasError ? "text-destructive" : "text-muted-foreground"}`}>
+          {status}
         </p>
       </div>
     </div>
