@@ -37,10 +37,8 @@ import {
   ExternalLink,
   AlertCircle,
   Download,
-  FileCheck,
 } from "lucide-react";
 import { generateProposalPDF } from "@/lib/generatePDF";
-import { generateContractPDF, saveContract, getContractByProposal } from "@/lib/generateContract";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -52,60 +50,8 @@ export default function PropostaDetalhe() {
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
-  const [isGeneratingContract, setIsGeneratingContract] = useState(false);
-  const [hasContract, setHasContract] = useState(false);
 
   const proposal = getProposal(id || "");
-
-  // Verificar se ja existe contrato para esta proposta
-  useEffect(() => {
-    const checkContract = async () => {
-      if (proposal?.id && proposal.status === "approved") {
-        try {
-          const contract = await getContractByProposal(proposal.id);
-          setHasContract(!!contract);
-        } catch {
-          // Ignorar erro - tabela pode não existir ainda
-        }
-      }
-    };
-    checkContract();
-  }, [proposal?.id, proposal?.status]);
-
-  // Funcao para gerar contrato
-  const handleGenerateContract = async () => {
-    if (!proposal || !user) return;
-
-    setIsGeneratingContract(true);
-    try {
-      // Tentar salvar contrato no banco (não bloqueia se falhar)
-      if (!hasContract) {
-        try {
-          await saveContract(
-            user.id,
-            proposal.id,
-            proposal.client.name,
-            proposal.total
-          );
-          setHasContract(true);
-        } catch {
-          // Ignorar erro do banco - PDF ainda será gerado
-        }
-      }
-
-      // Gerar PDF do contrato
-      await generateContractPDF({
-        proposal,
-        companyName: proposal.company?.name || user.company || "Minha Empresa",
-      });
-      toast.success("Contrato gerado com sucesso!");
-    } catch (error) {
-      console.error("Error generating contract:", error);
-      toast.error("Erro ao gerar contrato. Tente novamente.");
-    } finally {
-      setIsGeneratingContract(false);
-    }
-  };
 
   if (!proposal) {
     return (
@@ -234,27 +180,6 @@ export default function PropostaDetalhe() {
               <Button variant="outline" size="sm" onClick={() => setShowShareDialog(true)}>
                 <LinkIcon size={16} className="mr-2" />
                 Copiar Link
-              </Button>
-            )}
-
-            {proposal.status === "approved" && (
-              <Button
-                variant="hero"
-                size="sm"
-                onClick={handleGenerateContract}
-                disabled={isGeneratingContract}
-              >
-                {isGeneratingContract ? (
-                  <>
-                    <span className="animate-spin mr-2">⏳</span>
-                    Gerando...
-                  </>
-                ) : (
-                  <>
-                    <FileCheck size={16} className="mr-2" />
-                    {hasContract ? "Baixar Contrato" : "Gerar Contrato"}
-                  </>
-                )}
               </Button>
             )}
 
