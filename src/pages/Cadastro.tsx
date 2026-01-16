@@ -117,8 +117,7 @@ export default function Cadastro() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/dashboard`,
-          skipBrowserRedirect: false,
+          redirectTo: `${window.location.origin}/auth/callback`,
         },
       });
       if (error) throw error;

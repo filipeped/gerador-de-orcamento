@@ -1,68 +1,89 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
 
 export default function AuthCallback() {
-  const navigate = useNavigate();
   const [status, setStatus] = useState<string>("Autenticando...");
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     const handleAuth = async () => {
       try {
-        setStatus("Verificando sessão...");
+        // Get code from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get("code");
 
-        // Wait for Supabase to process the OAuth callback
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        console.log("AuthCallback - URL:", window.location.href);
+        console.log("AuthCallback - Code:", code ? "found" : "not found");
 
-        // Check if session was created
-        const { data: { session }, error } = await supabase.auth.getSession();
+        if (code) {
+          setStatus("Processando login...");
 
-        console.log("AuthCallback - Session check:", session ? session.user.email : "none", "Error:", error);
+          // Exchange code for session
+          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
-        if (error) {
-          console.error("Session error:", error);
-          setStatus(`Erro: ${error.message}`);
-          setHasError(true);
-          setTimeout(() => navigate("/login"), 3000);
-          return;
+          console.log("AuthCallback - Exchange result:", data?.session ? "success" : "no session", error);
+
+          if (error) {
+            console.error("Exchange error:", error);
+            setStatus(`Erro: ${error.message}`);
+            setHasError(true);
+            setTimeout(() => window.location.href = "/login", 3000);
+            return;
+          }
+
+          if (data.session) {
+            setStatus("Login realizado! Redirecionando...");
+            console.log("AuthCallback - Session user:", data.session.user.email);
+            // Small delay to ensure session is stored
+            setTimeout(() => {
+              window.location.href = "/dashboard";
+            }, 500);
+            return;
+          }
         }
+
+        // Check for tokens in hash (implicit flow)
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const accessToken = hashParams.get("access_token");
+
+        if (accessToken) {
+          setStatus("Processando tokens...");
+          // Wait for Supabase to auto-process
+          await new Promise(resolve => setTimeout(resolve, 1000));
+
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session) {
+            setStatus("Login realizado! Redirecionando...");
+            window.location.href = "/dashboard";
+            return;
+          }
+        }
+
+        // Check existing session
+        const { data: { session } } = await supabase.auth.getSession();
 
         if (session) {
-          setStatus("Login realizado! Redirecionando...");
-          // Use replace to avoid back button issues
-          window.location.replace("/dashboard");
+          setStatus("Sessão encontrada! Redirecionando...");
+          window.location.href = "/dashboard";
           return;
         }
 
-        // No session found - wait and try again
-        setStatus("Aguardando autenticação...");
-        await new Promise(resolve => setTimeout(resolve, 2000));
-
-        const { data: { session: retrySession } } = await supabase.auth.getSession();
-
-        if (retrySession) {
-          setStatus("Login realizado! Redirecionando...");
-          window.location.replace("/dashboard");
-          return;
-        }
-
-        // Still no session
-        setStatus("Sessão não encontrada. Redirecionando...");
+        // No auth data found
+        setStatus("Erro na autenticação. Redirecionando...");
         setHasError(true);
-        setTimeout(() => navigate("/login"), 2000);
+        setTimeout(() => window.location.href = "/login", 2000);
 
       } catch (err) {
         console.error("AuthCallback error:", err);
         setStatus(`Erro: ${err instanceof Error ? err.message : "Erro desconhecido"}`);
         setHasError(true);
-        setTimeout(() => navigate("/login"), 3000);
+        setTimeout(() => window.location.href = "/login", 3000);
       }
     };
 
     handleAuth();
-  }, [navigate]);
+  }, []);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted">
