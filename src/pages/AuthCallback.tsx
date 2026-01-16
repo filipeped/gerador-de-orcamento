@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-
-// Supabase project ref from URL
-const SUPABASE_PROJECT_REF = "nnqctrjvtacswjvdgred";
-const STORAGE_KEY = `sb-${SUPABASE_PROJECT_REF}-auth-token`;
+import { SESSION_SESSION_STORAGE_KEY } from "@/lib/supabase";
 
 export default function AuthCallback() {
   const [status, setStatus] = useState<string>("Autenticando...");
@@ -50,7 +47,7 @@ export default function AuthCallback() {
             };
 
             // Store in localStorage (Supabase format)
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
             console.log("AuthCallback - Session saved to localStorage");
 
             setStatus("Login realizado! Redirecionando...");

@@ -18,13 +18,35 @@ export const supabase = createClient(
   supabaseAnonKey || 'placeholder-key',
   {
     auth: {
-      autoRefreshToken: true,
+      autoRefreshToken: false,
       persistSession: true,
-      detectSessionInUrl: true,
+      detectSessionInUrl: false,
       flowType: 'implicit',
     },
   }
 );
+
+// Storage key for manual session management
+export const SUPABASE_PROJECT_REF = "nnqctrjvtacswjvdgred";
+export const SESSION_STORAGE_KEY = `sb-${SUPABASE_PROJECT_REF}-auth-token`;
+
+// Get session from localStorage (manual approach)
+export function getStoredSession() {
+  try {
+    const stored = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (stored) {
+      return JSON.parse(stored);
+    }
+  } catch (e) {
+    console.error("Error reading session from localStorage:", e);
+  }
+  return null;
+}
+
+// Clear session from localStorage
+export function clearStoredSession() {
+  localStorage.removeItem(SESSION_STORAGE_KEY);
+}
 
 // Database types
 export interface DbProfile {

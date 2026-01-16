@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { supabase } from "@/lib/supabase";
-import { User as SupabaseUser } from "@supabase/supabase-js";
+import { supabase, getStoredSession, clearStoredSession, SESSION_STORAGE_KEY } from "@/lib/supabase";
 
 interface User {
   id: string;
@@ -23,8 +22,18 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Convert Supabase user to our User type
-async function getUserData(supabaseUser: SupabaseUser): Promise<User> {
+// Session user from localStorage
+interface SessionUser {
+  id: string;
+  email?: string;
+  user_metadata?: {
+    full_name?: string;
+    name?: string;
+  };
+}
+
+// Convert session user to our User type
+async function getUserData(sessionUser: SessionUser): Promise<User> {
   let profile = null;
 
   try {
@@ -32,7 +41,7 @@ async function getUserData(supabaseUser: SupabaseUser): Promise<User> {
     const { data, error } = await supabase
       .from("profiles")
       .select("*")
-      .eq("user_id", supabaseUser.id)
+      .eq("user_id", sessionUser.id)
       .single();
 
     if (!error) {
@@ -46,17 +55,17 @@ async function getUserData(supabaseUser: SupabaseUser): Promise<User> {
 
   // Get name from profile, user metadata (Google), or email
   const name = profile?.full_name ||
-               supabaseUser.user_metadata?.full_name ||
-               supabaseUser.user_metadata?.name ||
-               supabaseUser.email?.split("@")[0] ||
+               sessionUser.user_metadata?.full_name ||
+               sessionUser.user_metadata?.name ||
+               sessionUser.email?.split("@")[0] ||
                "Usuario";
 
   const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
 
   return {
-    id: supabaseUser.id,
+    id: sessionUser.id,
     name,
-    email: supabaseUser.email || "",
+    email: sessionUser.email || "",
     initials,
     plan: "Gratis",
     company: profile?.company_name || "",
@@ -68,83 +77,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check current session
+    // Check session from localStorage (manual approach - bypasses broken Supabase APIs)
     const checkSession = async () => {
-      // Skip initial check if on auth callback page (it will handle auth)
+      // Skip check if on auth callback page (it will handle auth)
       if (window.location.pathname === "/auth/callback") {
-        console.log("AuthContext: On callback page, waiting for auth...");
-        // Don't set loading to false yet - wait for auth state change
+        console.log("AuthContext: On callback page, skipping check");
+        setIsLoading(false);
         return;
       }
 
-      try {
-        console.log("AuthContext: Checking session...");
-        const { data: { session }, error } = await supabase.auth.getSession();
+      console.log("AuthContext: Checking localStorage session...");
+      const session = getStoredSession();
 
-        if (error) {
-          console.error("AuthContext: Session error:", error);
-          setIsLoading(false);
-          return;
+      if (session?.user) {
+        console.log("AuthContext: Found session for:", session.user.email);
+        try {
+          const userData = await getUserData(session.user);
+          setUser(userData);
+          console.log("AuthContext: User loaded:", userData.email);
+        } catch (err) {
+          console.error("AuthContext: getUserData error:", err);
+          // Still set basic user
+          setUser({
+            id: session.user.id,
+            name: session.user.email?.split("@")[0] || "Usuario",
+            email: session.user.email || "",
+            initials: (session.user.email?.substring(0, 2) || "US").toUpperCase(),
+            plan: "Gratis",
+            company: "",
+          });
         }
-
-        console.log("AuthContext: Session check:", session ? session.user.email : "None");
-
-        if (session?.user) {
-          try {
-            const userData = await getUserData(session.user);
-            setUser(userData);
-            console.log("AuthContext: User set:", userData.email);
-          } catch (err) {
-            console.error("AuthContext: getUserData error:", err);
-            // Still set a basic user even if profile fetch fails
-            setUser({
-              id: session.user.id,
-              name: session.user.email?.split("@")[0] || "Usuario",
-              email: session.user.email || "",
-              initials: (session.user.email?.substring(0, 2) || "US").toUpperCase(),
-              plan: "Gratis",
-              company: "",
-            });
-          }
-        }
-      } catch (error) {
-        console.error("AuthContext: checkSession error:", error);
-      } finally {
-        setIsLoading(false);
-        console.log("AuthContext: Loading complete");
+      } else {
+        console.log("AuthContext: No session found");
       }
+
+      setIsLoading(false);
     };
 
     checkSession();
-
-    // Listen for auth changes (including OAuth redirects)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("AuthContext: Auth state change:", event, session?.user?.email);
-
-      try {
-        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
-          if (session?.user) {
-            const userData = await getUserData(session.user);
-            setUser(userData);
-          }
-        } else if (event === "SIGNED_OUT") {
-          setUser(null);
-        } else if (event === "INITIAL_SESSION") {
-          if (session?.user) {
-            const userData = await getUserData(session.user);
-            setUser(userData);
-          }
-        }
-      } catch (err) {
-        console.error("AuthContext: onAuthStateChange error:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
   }, []);
 
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
@@ -165,7 +135,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: errorMessage };
       }
 
-      if (data.user) {
+      if (data.user && data.session) {
+        // Save session to localStorage manually
+        const sessionData = {
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+          expires_at: data.session.expires_at,
+          expires_in: data.session.expires_in,
+          token_type: data.session.token_type,
+          user: data.user,
+        };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
+
         const userData = await getUserData(data.user);
         setUser(userData);
         return { success: true };
@@ -178,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    clearStoredSession();
     setUser(null);
   };
 
@@ -205,7 +186,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: errorMessage };
       }
 
-      if (data.user) {
+      if (data.user && data.session) {
+        // Save session to localStorage manually
+        const sessionData = {
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+          expires_at: data.session.expires_at,
+          expires_in: data.session.expires_in,
+          token_type: data.session.token_type,
+          user: data.user,
+        };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
+
         // Create or update profile with name
         await supabase
           .from("profiles")
