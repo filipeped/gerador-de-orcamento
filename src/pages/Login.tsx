@@ -26,7 +26,8 @@ export default function Login() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}/dashboard`,
+          skipBrowserRedirect: false,
         },
       });
       if (error) throw error;
