@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useCatalog } from "@/contexts/CatalogContext";
@@ -13,11 +13,14 @@ import {
   Pencil,
   AlertTriangle,
   ImageIcon,
+  Upload,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { uploadImage } from "@/lib/storage";
 
 export default function Catalogo() {
   const navigate = useNavigate();
@@ -30,6 +33,9 @@ export default function Catalogo() {
   const [showCart, setShowCart] = useState(false);
   const [showAddItem, setShowAddItem] = useState(false);
   const [newItem, setNewItem] = useState({ name: "", category: "Plantas", price: "", imageUrl: "" });
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const editFileInputRef = useRef<HTMLInputElement>(null);
 
   // Edit item state
   const [showEditItem, setShowEditItem] = useState(false);
@@ -99,6 +105,32 @@ export default function Catalogo() {
     addToCart(itemWithSize, 1);
     toast.success(`${item.name} (${size}) adicionado!`, { duration: 1000 });
     setSizeSelector(null);
+  };
+
+  const handleImageUpload = async (file: File, isEdit: boolean = false) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Selecione uma imagem valida");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Imagem deve ter no maximo 5MB");
+      return;
+    }
+
+    setIsUploading(true);
+    const url = await uploadImage(file, "catalog");
+    setIsUploading(false);
+
+    if (url) {
+      if (isEdit && editItem) {
+        setEditItem({ ...editItem, imageUrl: url });
+      } else {
+        setNewItem({ ...newItem, imageUrl: url });
+      }
+      toast.success("Imagem enviada!");
+    } else {
+      toast.error("Erro ao enviar imagem");
+    }
   };
 
   const handleAddCustomItem = () => {
@@ -547,23 +579,58 @@ export default function Catalogo() {
                 />
               </div>
 
-              {/* Image URL */}
-              <div className="relative">
-                <ImageIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  type="url"
-                  placeholder="Link da imagem (opcional)"
-                  value={newItem.imageUrl}
-                  onChange={(e) => setNewItem({ ...newItem, imageUrl: e.target.value })}
-                  className="h-12 pl-11 rounded-xl"
+              {/* Image Upload */}
+              <div className="space-y-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleImageUpload(file, false);
+                  }}
                 />
+                {newItem.imageUrl ? (
+                  <div className="flex items-center gap-3 p-3 bg-muted rounded-xl">
+                    <img
+                      src={newItem.imageUrl}
+                      alt="Preview"
+                      className="w-16 h-16 rounded-lg object-cover"
+                    />
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">Imagem enviada</p>
+                      <button
+                        onClick={() => setNewItem({ ...newItem, imageUrl: "" })}
+                        className="text-xs text-destructive hover:underline"
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="w-full h-24 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-verde-50/50 transition-colors"
+                  >
+                    {isUploading ? (
+                      <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                    ) : (
+                      <>
+                        <Upload className="w-6 h-6 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">Enviar foto (opcional)</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
 
               <Button
                 onClick={handleAddCustomItem}
                 className="w-full h-12"
                 variant="hero"
-                disabled={!newItem.name.trim() || !newItem.price}
+                disabled={!newItem.name.trim() || !newItem.price || isUploading}
               >
                 Adicionar ao Catálogo
               </Button>

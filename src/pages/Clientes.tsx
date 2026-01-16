@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Users,
   Plus,
@@ -10,6 +12,7 @@ import {
   MapPin,
   Edit,
   Trash2,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,19 +33,23 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
 interface Client {
-  id: number;
+  id: string;
   name: string;
   email: string;
   phone: string;
   address: string;
-  proposalsCount: number;
-  totalValue: number;
-  lastContact: string;
+  created_at: string;
 }
 
 export default function Clientes() {
+  const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [clients, setClients] = useState<Client[]>([]);
   const [newClient, setNewClient] = useState({
     name: "",
     email: "",
@@ -50,27 +57,36 @@ export default function Clientes() {
     address: "",
   });
 
-  const [clients, setClients] = useState<Client[]>([
-    { id: 1, name: "Carlos Silva", email: "carlos@email.com", phone: "(11) 99999-1234", address: "São Paulo, SP", proposalsCount: 5, totalValue: 12500, lastContact: "2024-01-13" },
-    { id: 2, name: "Maria Santos", email: "maria@email.com", phone: "(11) 98888-5678", address: "São Paulo, SP", proposalsCount: 3, totalValue: 4200, lastContact: "2024-01-12" },
-    { id: 3, name: "Pedro Almeida", email: "pedro@email.com", phone: "(21) 97777-9012", address: "Rio de Janeiro, RJ", proposalsCount: 2, totalValue: 3800, lastContact: "2024-01-10" },
-    { id: 4, name: "Ana Costa", email: "ana@email.com", phone: "(31) 96666-3456", address: "Belo Horizonte, MG", proposalsCount: 4, totalValue: 8900, lastContact: "2024-01-08" },
-    { id: 5, name: "João Oliveira", email: "joao@email.com", phone: "(41) 95555-7890", address: "Curitiba, PR", proposalsCount: 1, totalValue: 5000, lastContact: "2024-01-05" },
-    { id: 6, name: "Fernanda Lima", email: "fernanda@email.com", phone: "(51) 94444-2345", address: "Porto Alegre, RS", proposalsCount: 6, totalValue: 15800, lastContact: "2024-01-11" },
-  ]);
+  // Fetch clients from Supabase
+  const fetchClients = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("clients")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setClients(data || []);
+    } catch (error) {
+      console.error("Error fetching clients:", error);
+      toast.error("Erro ao carregar clientes");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchClients();
+  }, [user]);
 
   const filteredClients = clients.filter(
     (client) =>
       client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       client.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    }).format(value);
-  };
 
   const formatPhone = (value: string) => {
     const numbers = value.replace(/\D/g, "");
@@ -82,31 +98,97 @@ export default function Clientes() {
     return value;
   };
 
-  const handleAddClient = () => {
-    if (!newClient.name || !newClient.email || !newClient.phone) {
-      toast.error("Preencha todos os campos obrigatórios");
+  const handleAddClient = async () => {
+    if (!user) return;
+    if (!newClient.name || !newClient.phone) {
+      toast.error("Preencha nome e telefone");
       return;
     }
-    const client: Client = {
-      id: Date.now(),
-      name: newClient.name,
-      email: newClient.email,
-      phone: formatPhone(newClient.phone),
-      address: newClient.address || "Não informado",
-      proposalsCount: 0,
-      totalValue: 0,
-      lastContact: new Date().toISOString().split("T")[0],
-    };
-    setClients(prev => [client, ...prev]);
-    toast.success("Cliente adicionado com sucesso!");
-    setIsAddDialogOpen(false);
-    setNewClient({ name: "", email: "", phone: "", address: "" });
+
+    setIsSaving(true);
+    try {
+      const { error } = await supabase.from("clients").insert({
+        user_id: user.id,
+        name: newClient.name,
+        email: newClient.email,
+        phone: formatPhone(newClient.phone),
+        address: newClient.address || "",
+      });
+
+      if (error) throw error;
+
+      toast.success("Cliente adicionado!");
+      setIsAddDialogOpen(false);
+      setNewClient({ name: "", email: "", phone: "", address: "" });
+      fetchClients();
+    } catch (error) {
+      console.error("Error adding client:", error);
+      toast.error("Erro ao adicionar cliente");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleDeleteClient = (id: number) => {
-    setClients(prev => prev.filter(c => c.id !== id));
-    toast.success("Cliente excluído com sucesso!");
+  const handleEditClient = (client: Client) => {
+    setEditingClient(client);
+    setIsEditDialogOpen(true);
   };
+
+  const handleSaveEdit = async () => {
+    if (!editingClient) return;
+    if (!editingClient.name || !editingClient.phone) {
+      toast.error("Preencha nome e telefone");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const { error } = await supabase
+        .from("clients")
+        .update({
+          name: editingClient.name,
+          email: editingClient.email,
+          phone: formatPhone(editingClient.phone),
+          address: editingClient.address,
+        })
+        .eq("id", editingClient.id);
+
+      if (error) throw error;
+
+      toast.success("Cliente atualizado!");
+      setIsEditDialogOpen(false);
+      setEditingClient(null);
+      fetchClients();
+    } catch (error) {
+      console.error("Error updating client:", error);
+      toast.error("Erro ao atualizar cliente");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDeleteClient = async (id: string) => {
+    try {
+      const { error } = await supabase.from("clients").delete().eq("id", id);
+      if (error) throw error;
+
+      setClients((prev) => prev.filter((c) => c.id !== id));
+      toast.success("Cliente excluido!");
+    } catch (error) {
+      console.error("Error deleting client:", error);
+      toast.error("Erro ao excluir cliente");
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>
@@ -140,7 +222,7 @@ export default function Clientes() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="clientEmail">E-mail *</Label>
+                <Label htmlFor="clientEmail">E-mail</Label>
                 <Input
                   id="clientEmail"
                   type="email"
@@ -160,7 +242,7 @@ export default function Clientes() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="clientAddress">Endereço</Label>
+                <Label htmlFor="clientAddress">Endereco</Label>
                 <Input
                   id="clientAddress"
                   placeholder="Cidade, Estado"
@@ -168,8 +250,8 @@ export default function Clientes() {
                   onChange={(e) => setNewClient({ ...newClient, address: e.target.value })}
                 />
               </div>
-              <Button onClick={handleAddClient} className="w-full">
-                Adicionar Cliente
+              <Button onClick={handleAddClient} className="w-full" disabled={isSaving}>
+                {isSaving ? "Salvando..." : "Adicionar Cliente"}
               </Button>
             </div>
           </DialogContent>
@@ -196,21 +278,20 @@ export default function Clientes() {
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold text-lg">
-                  {client.name.split(" ").map((n) => n[0]).join("")}
+                  {client.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
                 </div>
                 <div>
                   <h3 className="font-semibold">{client.name}</h3>
-                  <p className="text-sm text-muted-foreground">{client.proposalsCount} propostas</p>
                 </div>
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Mais opções">
+                  <Button variant="ghost" size="icon" aria-label="Mais opcoes">
                     <MoreVertical size={18} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleEditClient(client)}>
                     <Edit size={16} className="mr-2" />
                     Editar
                   </DropdownMenuItem>
@@ -226,25 +307,22 @@ export default function Clientes() {
             </div>
 
             <div className="space-y-2 text-sm">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Mail size={14} />
-                <span className="truncate">{client.email}</span>
-              </div>
+              {client.email && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Mail size={14} />
+                  <span className="truncate">{client.email}</span>
+                </div>
+              )}
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Phone size={14} />
                 <span>{client.phone}</span>
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <MapPin size={14} />
-                <span>{client.address}</span>
-              </div>
-            </div>
-
-            <div className="mt-4 pt-4 border-t border-border">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Total faturado</span>
-                <span className="font-semibold text-primary">{formatCurrency(client.totalValue)}</span>
-              </div>
+              {client.address && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <MapPin size={14} />
+                  <span>{client.address}</span>
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -263,6 +341,60 @@ export default function Clientes() {
           </Button>
         </div>
       )}
+
+      {/* Edit Client Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar Cliente</DialogTitle>
+          </DialogHeader>
+          {editingClient && (
+            <div className="space-y-4 mt-4">
+              <div className="space-y-2">
+                <Label htmlFor="editClientName">Nome *</Label>
+                <Input
+                  id="editClientName"
+                  placeholder="Nome completo"
+                  value={editingClient.name}
+                  onChange={(e) => setEditingClient({ ...editingClient, name: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="editClientEmail">E-mail</Label>
+                <Input
+                  id="editClientEmail"
+                  type="email"
+                  placeholder="email@exemplo.com"
+                  value={editingClient.email}
+                  onChange={(e) => setEditingClient({ ...editingClient, email: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="editClientPhone">WhatsApp *</Label>
+                <Input
+                  id="editClientPhone"
+                  type="tel"
+                  placeholder="(11) 99999-9999"
+                  value={editingClient.phone}
+                  onChange={(e) => setEditingClient({ ...editingClient, phone: formatPhone(e.target.value) })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="editClientAddress">Endereco</Label>
+                <Input
+                  id="editClientAddress"
+                  placeholder="Cidade, Estado"
+                  value={editingClient.address}
+                  onChange={(e) => setEditingClient({ ...editingClient, address: e.target.value })}
+                />
+              </div>
+              <Button onClick={handleSaveEdit} className="w-full" disabled={isSaving}>
+                {isSaving ? "Salvando..." : "Salvar Alteracoes"}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/lib/supabase";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -19,6 +20,21 @@ export default function Login() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
   const from = location.state?.from?.pathname || "/dashboard";
+
+  const handleGoogleLogin = async () => {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+        },
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error("Google login error:", error);
+      toast.error("Erro ao entrar com Google. Tente novamente.");
+    }
+  };
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
@@ -46,15 +62,16 @@ export default function Login() {
 
     setIsLoading(true);
 
-    try {
-      await login(email, password);
+    const result = await login(email, password);
+
+    if (result.success) {
       toast.success("Login realizado com sucesso!");
       navigate(from, { replace: true });
-    } catch {
-      toast.error("Erro ao fazer login. Tente novamente.");
-    } finally {
-      setIsLoading(false);
+    } else {
+      toast.error(result.error || "Erro ao fazer login. Tente novamente.");
     }
+
+    setIsLoading(false);
   };
 
   return (
@@ -166,7 +183,7 @@ export default function Login() {
           </div>
 
           {/* Google Login */}
-          <Button variant="outline" className="w-full" size="lg">
+          <Button variant="outline" className="w-full" size="lg" onClick={handleGoogleLogin}>
             <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
               <path
                 fill="currentColor"

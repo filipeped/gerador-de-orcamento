@@ -30,6 +30,7 @@ export default function NovaProposta() {
     serviceType: null as ServiceType | null,
     customServiceType: "", // Campo para especificar "Outro"
     items: [] as ProposalItem[],
+    notes: "",
   });
 
   const [showCatalog, setShowCatalog] = useState(false);
@@ -124,13 +125,15 @@ export default function NovaProposta() {
     }).format(value);
   };
 
-  const handleSend = () => {
+  const [isSending, setIsSending] = useState(false);
+
+  const handleSend = async () => {
     if (!proposal.clientName.trim()) {
       toast.error("Digite o nome do cliente");
       return;
     }
     if (!proposal.serviceType) {
-      toast.error("Selecione o tipo de serviço");
+      toast.error("Selecione o tipo de servico");
       return;
     }
     if (proposal.items.length === 0) {
@@ -144,12 +147,15 @@ export default function NovaProposta() {
       return;
     }
 
+    setIsSending(true);
+
     const serviceLabel = proposal.serviceType === "outro" && proposal.customServiceType.trim()
       ? proposal.customServiceType.trim()
       : SERVICE_TYPES[proposal.serviceType].label;
-    const newProposal = createProposal({
+
+    const newProposal = await createProposal({
       client: {
-        id: Date.now(),
+        id: "",
         name: proposal.clientName.trim(),
         email: "",
         phone: proposal.clientPhone.trim(),
@@ -157,17 +163,23 @@ export default function NovaProposta() {
       serviceType: proposal.serviceType,
       title: `${serviceLabel} - ${proposal.clientName.trim()}`,
       description: "",
-      items: proposal.items,
-      notes: "",
+      items: proposal.items.map(item => ({ ...item, id: "" })),
+      notes: proposal.notes.trim(),
       validUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
     });
 
-    markAsSent(newProposal.id);
+    if (!newProposal) {
+      toast.error("Erro ao criar orcamento. Tente novamente.");
+      setIsSending(false);
+      return;
+    }
+
+    await markAsSent(newProposal.id);
 
     const link = `${window.location.origin}/p/${newProposal.id}`;
     navigator.clipboard.writeText(link);
 
-    toast.success("Orçamento criado! Link copiado.");
+    toast.success("Orcamento criado! Link copiado.");
     navigate(`/propostas/${newProposal.id}`);
   };
 
@@ -266,7 +278,7 @@ export default function NovaProposta() {
           {/* Step 3: Items */}
           <div className="bg-card rounded-xl border border-border p-4">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-              3. Itens do Orçamento
+              3. Itens do Orcamento
             </p>
 
             {proposal.items.length === 0 ? (
@@ -348,7 +360,7 @@ export default function NovaProposta() {
                     className="flex-1 h-10 border-2 border-dashed border-primary/50 rounded-lg flex items-center justify-center text-primary text-sm hover:bg-verde-50 transition-colors gap-1"
                   >
                     <Plus size={16} />
-                    Catálogo
+                    Catalogo
                   </button>
                   <button
                     onClick={addManualItem}
@@ -360,6 +372,19 @@ export default function NovaProposta() {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Step 4: Notes (optional) */}
+          <div className="bg-card rounded-xl border border-border p-4">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+              4. Observacoes (opcional)
+            </p>
+            <textarea
+              placeholder="Inclui preparacao do solo, adubacao inicial..."
+              value={proposal.notes}
+              onChange={(e) => setProposal({ ...proposal, notes: e.target.value })}
+              className="w-full h-24 px-3 py-2 text-base border border-border rounded-xl bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            />
           </div>
         </div>
       </main>
@@ -380,10 +405,10 @@ export default function NovaProposta() {
             size="xl"
             className="w-full h-14 text-base"
             onClick={handleSend}
-            disabled={!proposal.clientName.trim() || !proposal.serviceType || proposal.items.length === 0}
+            disabled={isSending || !proposal.clientName.trim() || !proposal.serviceType || proposal.items.length === 0}
           >
             <Send size={20} className="mr-2" />
-            Criar Orçamento
+            {isSending ? "Criando..." : "Criar Orcamento"}
           </Button>
         </div>
       </div>

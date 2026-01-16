@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Plus,
   ChevronLeft,
@@ -7,6 +9,10 @@ import {
   Clock,
   MapPin,
   Calendar,
+  MoreVertical,
+  Edit,
+  Trash2,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,38 +23,88 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
+type EventType = "service" | "visit" | "meeting";
+
 interface Event {
-  id: number;
+  id: string;
   title: string;
   client: string;
   date: string;
   time: string;
   location: string;
-  type: "service" | "visit" | "meeting";
+  type: EventType;
 }
 
 export default function Agenda() {
+  const { user } = useAuth();
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+  const [events, setEvents] = useState<Event[]>([]);
   const [newEvent, setNewEvent] = useState({
     title: "",
     client: "",
     date: "",
     time: "",
     location: "",
+    type: "service" as EventType,
   });
 
-  const [events, setEvents] = useState<Event[]>([
-    { id: 1, title: "Implantação de Jardim", client: "Carlos Silva", date: "2024-01-14", time: "09:00", location: "Rua das Flores, 123", type: "service" },
-    { id: 2, title: "Manutenção Mensal", client: "Maria Santos", date: "2024-01-15", time: "14:00", location: "Av. Principal, 456", type: "service" },
-    { id: 3, title: "Visita Técnica", client: "Pedro Almeida", date: "2024-01-16", time: "10:00", location: "Rua Nova, 789", type: "visit" },
-    { id: 4, title: "Poda de Árvores", client: "Roberto Lima", date: "2024-01-18", time: "08:00", location: "Condomínio Verde", type: "service" },
-    { id: 5, title: "Reunião - Projeto", client: "Ana Costa", date: "2024-01-19", time: "15:00", location: "Online", type: "meeting" },
-  ]);
+  // Fetch events from Supabase
+  const fetchEvents = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("events")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("event_date", { ascending: true });
+
+      if (error) throw error;
+
+      setEvents(
+        (data || []).map((e) => ({
+          id: e.id,
+          title: e.title,
+          client: e.client_name || "",
+          date: e.event_date,
+          time: e.event_time,
+          location: e.location || "",
+          type: e.event_type as EventType,
+        }))
+      );
+    } catch (error) {
+      console.error("Error fetching events:", error);
+      toast.error("Erro ao carregar eventos");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEvents();
+  }, [user]);
 
   const typeColors = {
     service: "bg-verde-100 text-verde-700 border-verde-200",
@@ -99,30 +155,106 @@ export default function Agenda() {
     setCurrentDate(newDate);
   };
 
-  const handleAddEvent = () => {
+  const handleAddEvent = async () => {
+    if (!user) return;
     if (!newEvent.title || !newEvent.date || !newEvent.time) {
-      toast.error("Preencha todos os campos obrigatórios");
+      toast.error("Preencha todos os campos obrigatorios");
       return;
     }
-    const event: Event = {
-      id: Date.now(),
-      title: newEvent.title,
-      client: newEvent.client,
-      date: newEvent.date,
-      time: newEvent.time,
-      location: newEvent.location,
-      type: "service",
-    };
-    setEvents(prev => [...prev, event]);
-    toast.success("Evento adicionado com sucesso!");
-    setIsAddDialogOpen(false);
-    setNewEvent({ title: "", client: "", date: "", time: "", location: "" });
+
+    setIsSaving(true);
+    try {
+      const { error } = await supabase.from("events").insert({
+        user_id: user.id,
+        title: newEvent.title,
+        client_name: newEvent.client || null,
+        event_date: newEvent.date,
+        event_time: newEvent.time,
+        location: newEvent.location || null,
+        event_type: newEvent.type,
+      });
+
+      if (error) throw error;
+
+      toast.success("Evento adicionado com sucesso!");
+      setIsAddDialogOpen(false);
+      setNewEvent({ title: "", client: "", date: "", time: "", location: "", type: "service" });
+      fetchEvents();
+    } catch (error) {
+      console.error("Error adding event:", error);
+      toast.error("Erro ao adicionar evento");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleEditEvent = (event: Event) => {
+    setEditingEvent(event);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingEvent) return;
+    if (!editingEvent.title || !editingEvent.date || !editingEvent.time) {
+      toast.error("Preencha todos os campos obrigatorios");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const { error } = await supabase
+        .from("events")
+        .update({
+          title: editingEvent.title,
+          client_name: editingEvent.client || null,
+          event_date: editingEvent.date,
+          event_time: editingEvent.time,
+          location: editingEvent.location || null,
+          event_type: editingEvent.type,
+        })
+        .eq("id", editingEvent.id);
+
+      if (error) throw error;
+
+      toast.success("Evento atualizado com sucesso!");
+      setIsEditDialogOpen(false);
+      setEditingEvent(null);
+      fetchEvents();
+    } catch (error) {
+      console.error("Error updating event:", error);
+      toast.error("Erro ao atualizar evento");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDeleteEvent = async (id: string) => {
+    try {
+      const { error } = await supabase.from("events").delete().eq("id", id);
+      if (error) throw error;
+
+      setEvents((prev) => prev.filter((e) => e.id !== id));
+      toast.success("Evento excluido com sucesso!");
+    } catch (error) {
+      console.error("Error deleting event:", error);
+      toast.error("Erro ao excluir evento");
+    }
   };
 
   const upcomingEvents = events
     .filter((event) => new Date(event.date) >= new Date())
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .slice(0, 5);
+
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>
@@ -164,6 +296,22 @@ export default function Agenda() {
                   onChange={(e) => setNewEvent({ ...newEvent, client: e.target.value })}
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="eventType">Tipo</Label>
+                <Select
+                  value={newEvent.type}
+                  onValueChange={(value: EventType) => setNewEvent({ ...newEvent, type: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o tipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="service">Serviço</SelectItem>
+                    <SelectItem value="visit">Visita</SelectItem>
+                    <SelectItem value="meeting">Reunião</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="eventDate">Data *</Label>
@@ -193,8 +341,8 @@ export default function Agenda() {
                   onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
                 />
               </div>
-              <Button onClick={handleAddEvent} className="w-full">
-                Adicionar Evento
+              <Button onClick={handleAddEvent} className="w-full" disabled={isSaving}>
+                {isSaving ? "Salvando..." : "Adicionar Evento"}
               </Button>
             </div>
           </DialogContent>
@@ -309,6 +457,26 @@ export default function Agenda() {
                         </span>
                       )}
                     </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="flex-shrink-0">
+                          <MoreVertical size={16} />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleEditEvent(event)}>
+                          <Edit size={14} className="mr-2" />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => handleDeleteEvent(event.id)}
+                          className="text-destructive"
+                        >
+                          <Trash2 size={14} className="mr-2" />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               ))}
@@ -340,6 +508,85 @@ export default function Agenda() {
           </div>
         </div>
       </div>
+
+      {/* Edit Event Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar Evento</DialogTitle>
+          </DialogHeader>
+          {editingEvent && (
+            <div className="space-y-4 mt-4">
+              <div className="space-y-2">
+                <Label htmlFor="editEventTitle">Titulo *</Label>
+                <Input
+                  id="editEventTitle"
+                  placeholder="Ex: Manutencao de jardim"
+                  value={editingEvent.title}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, title: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="editEventClient">Cliente</Label>
+                <Input
+                  id="editEventClient"
+                  placeholder="Nome do cliente"
+                  value={editingEvent.client}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, client: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="editEventType">Tipo</Label>
+                <Select
+                  value={editingEvent.type}
+                  onValueChange={(value: EventType) => setEditingEvent({ ...editingEvent, type: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o tipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="service">Serviço</SelectItem>
+                    <SelectItem value="visit">Visita</SelectItem>
+                    <SelectItem value="meeting">Reunião</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="editEventDate">Data *</Label>
+                  <Input
+                    id="editEventDate"
+                    type="date"
+                    value={editingEvent.date}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, date: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="editEventTime">Horario *</Label>
+                  <Input
+                    id="editEventTime"
+                    type="time"
+                    value={editingEvent.time}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, time: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="editEventLocation">Local</Label>
+                <Input
+                  id="editEventLocation"
+                  placeholder="Endereco ou local"
+                  value={editingEvent.location}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, location: e.target.value })}
+                />
+              </div>
+              <Button onClick={handleSaveEdit} className="w-full" disabled={isSaving}>
+                {isSaving ? "Salvando..." : "Salvar Alteracoes"}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

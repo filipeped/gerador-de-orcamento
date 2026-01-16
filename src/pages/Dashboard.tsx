@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProposals } from "@/contexts/ProposalsContext";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { supabase } from "@/lib/supabase";
 import {
   FileText,
   Plus,
@@ -13,6 +14,9 @@ import {
   CheckCircle,
   Send,
   Clock,
+  Users,
+  Calendar,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -21,8 +25,11 @@ type PeriodFilter = "hoje" | "7dias" | "30dias" | "total";
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { proposals } = useProposals();
-  const [period, setPeriod] = useState<PeriodFilter>("total");
+  const { proposals, isLoading: proposalsLoading } = useProposals();
+  const [period, setPeriod] = useState<PeriodFilter>("30dias");
+  const [clientsCount, setClientsCount] = useState(0);
+  const [eventsCount, setEventsCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   const periods: { value: PeriodFilter; label: string }[] = [
     { value: "hoje", label: "Hoje" },
@@ -30,6 +37,38 @@ export default function Dashboard() {
     { value: "30dias", label: "30 dias" },
     { value: "total", label: "Total" },
   ];
+
+  // Fetch additional stats
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!user) return;
+
+      try {
+        // Fetch clients count
+        const { count: clients } = await supabase
+          .from("clients")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", user.id);
+
+        // Fetch upcoming events count
+        const today = new Date().toISOString().split("T")[0];
+        const { count: events } = await supabase
+          .from("events")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .gte("event_date", today);
+
+        setClientsCount(clients || 0);
+        setEventsCount(events || 0);
+      } catch (error) {
+        console.error("Error fetching stats:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [user]);
 
   // Filter proposals by period
   const getFilteredProposals = () => {
@@ -95,7 +134,7 @@ export default function Dashboard() {
       bgColor: "bg-amber-100"
     },
     {
-      label: "Taxa de Aprovação",
+      label: "Taxa Aprovação",
       value: `${approvalRate}%`,
       subtitle: `${approvedProposals.length} de ${totalProposals}`,
       icon: TrendingUp,
@@ -109,6 +148,25 @@ export default function Dashboard() {
       icon: Eye,
       color: "text-purple-600",
       bgColor: "bg-purple-100"
+    },
+  ];
+
+  const quickStats = [
+    {
+      label: "Clientes",
+      value: clientsCount,
+      icon: Users,
+      link: "/clientes",
+      color: "text-verde-600",
+      bgColor: "bg-verde-100"
+    },
+    {
+      label: "Eventos",
+      value: eventsCount,
+      icon: Calendar,
+      link: "/agenda",
+      color: "text-orange-600",
+      bgColor: "bg-orange-100"
     },
   ];
 
@@ -136,6 +194,16 @@ export default function Dashboard() {
     if (diffDays < 7) return `${diffDays} dias atrás`;
     return date.toLocaleDateString("pt-BR");
   };
+
+  if (isLoading || proposalsLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>
@@ -170,7 +238,7 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
         {stats.map((stat, index) => (
           <div
             key={index}
@@ -187,6 +255,26 @@ export default function Dashboard() {
             <p className="text-2xl font-bold mb-0.5">{stat.value}</p>
             <p className="text-xs text-muted-foreground">{stat.subtitle}</p>
           </div>
+        ))}
+      </div>
+
+      {/* Quick Stats Row */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-6">
+        {quickStats.map((stat, index) => (
+          <Link
+            key={index}
+            to={stat.link}
+            className="bg-card rounded-lg p-4 border border-border shadow-sm hover:shadow-md transition-shadow flex items-center gap-4"
+          >
+            <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", stat.bgColor)}>
+              <stat.icon className={cn("w-6 h-6", stat.color)} />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">{stat.value}</p>
+              <p className="text-sm text-muted-foreground">{stat.label}</p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-muted-foreground ml-auto" />
+          </Link>
         ))}
       </div>
 
@@ -231,7 +319,7 @@ export default function Dashboard() {
                 className="flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors"
               >
                 <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold flex-shrink-0 text-sm">
-                  {proposal.client.name.split(" ").map((n) => n[0]).join("")}
+                  {proposal.client.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium truncate">{proposal.client.name}</p>

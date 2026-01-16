@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { supabase } from "@/lib/supabase";
+import { User as SupabaseUser } from "@supabase/supabase-js";
 
 interface User {
   id: string;
@@ -14,76 +15,162 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
-  logout: () => void;
-  register: (name: string, email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  logout: () => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const STORAGE_KEY = "jardinei_auth";
+// Convert Supabase user to our User type
+async function getUserData(supabaseUser: SupabaseUser): Promise<User> {
+  // Try to get profile from database
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("user_id", supabaseUser.id)
+    .single();
+
+  const name = profile?.name || supabaseUser.user_metadata?.name || supabaseUser.email?.split("@")[0] || "Usuario";
+  const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
+
+  return {
+    id: supabaseUser.id,
+    name,
+    email: supabaseUser.email || "",
+    initials,
+    plan: "Gratis",
+    company: profile?.company_name || "",
+  };
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
+    // Check current session
+    const checkSession = async () => {
       try {
-        const userData = JSON.parse(stored);
-        setUser(userData);
-      } catch {
-        localStorage.removeItem(STORAGE_KEY);
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          const userData = await getUserData(session.user);
+          setUser(userData);
+        }
+      } catch (error) {
+        console.error("Error checking session:", error);
+      } finally {
+        setIsLoading(false);
       }
-    }
-    setIsLoading(false);
+    };
+
+    checkSession();
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === "SIGNED_IN" && session?.user) {
+        const userData = await getUserData(session.user);
+        setUser(userData);
+      } else if (event === "SIGNED_OUT") {
+        setUser(null);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
-  const login = async (email: string, _password: string): Promise<boolean> => {
-    // Simula delay de API
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    // Demo: aceita qualquer email/senha válidos
-    const name = email.split("@")[0];
-    const initials = name.slice(0, 2).toUpperCase();
+      if (error) {
+        // Translate common errors to Portuguese
+        let errorMessage = error.message;
+        if (error.message.includes("Invalid login credentials")) {
+          errorMessage = "Email ou senha incorretos";
+        } else if (error.message.includes("Email not confirmed")) {
+          errorMessage = "Confirme seu email antes de fazer login";
+        }
+        return { success: false, error: errorMessage };
+      }
 
-    const userData: User = {
-      id: "1",
-      name: name.charAt(0).toUpperCase() + name.slice(1),
-      email,
-      initials,
-      plan: "Plano Essencial",
-      company: "Minha Empresa",
-    };
+      if (data.user) {
+        const userData = await getUserData(data.user);
+        setUser(userData);
+        return { success: true };
+      }
 
-    setUser(userData);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
-    return true;
+      return { success: false, error: "Erro ao fazer login" };
+    } catch (error) {
+      return { success: false, error: "Erro de conexao. Tente novamente." };
+    }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
   };
 
-  const register = async (name: string, email: string, _password: string): Promise<boolean> => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+  const register = async (name: string, email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            name,
+          },
+        },
+      });
 
-    const initials = name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+      if (error) {
+        let errorMessage = error.message;
+        if (error.message.includes("already registered")) {
+          errorMessage = "Este email ja esta cadastrado";
+        } else if (error.message.includes("Password should be")) {
+          errorMessage = "A senha deve ter pelo menos 6 caracteres";
+        }
+        return { success: false, error: errorMessage };
+      }
 
-    const userData: User = {
-      id: "1",
-      name,
-      email,
-      initials,
-      plan: "Plano Grátis",
-      company: "",
-    };
+      if (data.user) {
+        // Update profile with name
+        await supabase
+          .from("profiles")
+          .update({ name })
+          .eq("user_id", data.user.id);
 
-    setUser(userData);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
-    return true;
+        const userData = await getUserData(data.user);
+        setUser(userData);
+        return { success: true };
+      }
+
+      return { success: false, error: "Erro ao criar conta" };
+    } catch (error) {
+      return { success: false, error: "Erro de conexao. Tente novamente." };
+    }
+  };
+
+  const resetPassword = async (email: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: "Erro de conexao. Tente novamente." };
+    }
   };
 
   return (
@@ -95,6 +182,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         register,
+        resetPassword,
       }}
     >
       {children}

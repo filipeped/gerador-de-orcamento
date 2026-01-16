@@ -1,0 +1,103 @@
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error('Missing Supabase environment variables');
+}
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// Database types
+export interface DbProfile {
+  id: string;
+  user_id: string;
+  name: string;
+  email: string;
+  phone: string;
+  company_name: string;
+  company_cnpj: string;
+  company_address: string;
+  notifications_email: boolean;
+  notifications_whatsapp: boolean;
+  notifications_proposal_viewed: boolean;
+  notifications_proposal_approved: boolean;
+  notifications_service_reminder: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbClient {
+  id: string;
+  user_id: string;
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbCatalogItem {
+  id: string;
+  user_id: string;
+  name: string;
+  category: string;
+  image: string;
+  image_url: string | null;
+  prices: {
+    default?: number;
+    P?: number;
+    M?: number;
+    G?: number;
+  };
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbProposal {
+  id: string;
+  user_id: string;
+  client_id: string | null;
+  client_name: string;
+  client_email: string;
+  client_phone: string;
+  service_type: string;
+  title: string;
+  description: string;
+  notes: string;
+  valid_until: string;
+  status: 'draft' | 'sent' | 'viewed' | 'approved' | 'expired';
+  total: number;
+  sent_at: string | null;
+  viewed_at: string | null;
+  approved_at: string | null;
+  signature: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbProposalItem {
+  id: string;
+  proposal_id: string;
+  name: string;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  image_url: string | null;
+  created_at: string;
+}
+
+export interface DbEvent {
+  id: string;
+  user_id: string;
+  title: string;
+  client: string;
+  date: string;
+  time: string;
+  location: string;
+  type: 'service' | 'visit' | 'meeting';
+  created_at: string;
+  updated_at: string;
+}

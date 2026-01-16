@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/lib/supabase";
 
 interface FormErrors {
   name?: string;
@@ -82,15 +83,16 @@ export default function Cadastro() {
 
     setIsLoading(true);
 
-    try {
-      await register(formData.name, formData.email, formData.password);
+    const result = await register(formData.name, formData.email, formData.password);
+
+    if (result.success) {
       toast.success("Conta criada com sucesso! Bem-vindo ao JARDINEI!");
       navigate("/dashboard");
-    } catch {
-      toast.error("Erro ao criar conta. Tente novamente.");
-    } finally {
-      setIsLoading(false);
+    } else {
+      toast.error(result.error || "Erro ao criar conta. Tente novamente.");
     }
+
+    setIsLoading(false);
   };
 
   const updateField = (field: keyof typeof formData, value: string | boolean) => {
@@ -108,6 +110,21 @@ export default function Cadastro() {
         .replace(/(\d)(\d{4})$/, "$1-$2");
     }
     return value;
+  };
+
+  const handleGoogleSignup = async () => {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+        },
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error("Google signup error:", error);
+      toast.error("Erro ao cadastrar com Google. Tente novamente.");
+    }
   };
 
   return (
@@ -136,7 +153,7 @@ export default function Cadastro() {
           </p>
 
           {/* Google Signup */}
-          <Button variant="outline" className="w-full mb-6" size="lg">
+          <Button variant="outline" className="w-full mb-6" size="lg" onClick={handleGoogleSignup}>
             <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
               <path
                 fill="currentColor"

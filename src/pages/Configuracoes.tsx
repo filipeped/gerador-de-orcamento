@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   User,
@@ -10,6 +11,7 @@ import {
   Lock,
   Palette,
   Camera,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,29 +20,111 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+const NOTIFICATIONS_STORAGE_KEY = "jardinei_notifications";
+
+interface NotificationSettings {
+  email: boolean;
+  whatsapp: boolean;
+  proposalViewed: boolean;
+  proposalApproved: boolean;
+  serviceReminder: boolean;
+}
+
+const defaultNotifications: NotificationSettings = {
+  email: true,
+  whatsapp: true,
+  proposalViewed: true,
+  proposalApproved: true,
+  serviceReminder: true,
+};
+
 export default function Configuracoes() {
   const { user } = useAuth();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Profile state
   const [profile, setProfile] = useState({
-    name: user?.name || "Usuário",
-    email: user?.email || "usuario@email.com",
-    phone: "(11) 99999-1234",
+    name: "",
+    email: "",
+    phone: "",
   });
+
+  // Company state
   const [company, setCompany] = useState({
-    name: user?.company || "Minha Empresa",
+    name: "",
     cnpj: "",
     address: "",
   });
-  const [notifications, setNotifications] = useState({
-    email: true,
-    whatsapp: true,
-    proposalViewed: true,
-    proposalApproved: true,
-    serviceReminder: true,
+
+  // Password state
+  const [passwords, setPasswords] = useState({
+    current: "",
+    new: "",
+    confirm: "",
   });
 
-  const handleSaveProfile = () => toast.success("Perfil atualizado com sucesso!");
-  const handleSaveCompany = () => toast.success("Dados da empresa atualizados!");
-  const handleSaveNotifications = () => toast.success("Preferências de notificação salvas!");
+  // Notifications (localStorage)
+  const [notifications, setNotifications] = useState<NotificationSettings>(() => {
+    const stored = localStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return defaultNotifications;
+      }
+    }
+    return defaultNotifications;
+  });
+
+  // Fetch profile from Supabase
+  const fetchProfile = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (error && error.code !== "PGRST116") throw error;
+
+      if (data) {
+        setProfile({
+          name: data.full_name || user.name || "",
+          email: user.email || "",
+          phone: data.phone || "",
+        });
+        setCompany({
+          name: data.company_name || "",
+          cnpj: data.cnpj || "",
+          address: data.address || "",
+        });
+      } else {
+        // Use user data if no profile exists
+        setProfile({
+          name: user.name || "",
+          email: user.email || "",
+          phone: "",
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+      // Fallback to user data
+      setProfile({
+        name: user.name || "",
+        email: user.email || "",
+        phone: "",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProfile();
+  }, [user]);
 
   const formatPhone = (value: string) => {
     const numbers = value.replace(/\D/g, "");
@@ -49,6 +133,104 @@ export default function Configuracoes() {
     }
     return value;
   };
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+
+    setIsSaving(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .upsert({
+          id: user.id,
+          full_name: profile.name,
+          phone: profile.phone,
+        });
+
+      if (error) throw error;
+
+      toast.success("Perfil atualizado com sucesso!");
+    } catch (error) {
+      console.error("Error saving profile:", error);
+      toast.error("Erro ao salvar perfil");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveCompany = async () => {
+    if (!user) return;
+
+    setIsSaving(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .upsert({
+          id: user.id,
+          company_name: company.name,
+          cnpj: company.cnpj,
+          address: company.address,
+        });
+
+      if (error) throw error;
+
+      toast.success("Dados da empresa atualizados!");
+    } catch (error) {
+      console.error("Error saving company:", error);
+      toast.error("Erro ao salvar dados da empresa");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveNotifications = () => {
+    localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notifications));
+    toast.success("Preferencias de notificacao salvas!");
+  };
+
+  const handleChangePassword = async () => {
+    if (!passwords.current || !passwords.new || !passwords.confirm) {
+      toast.error("Preencha todos os campos");
+      return;
+    }
+
+    if (passwords.new.length < 8) {
+      toast.error("A nova senha deve ter pelo menos 8 caracteres");
+      return;
+    }
+
+    if (passwords.new !== passwords.confirm) {
+      toast.error("As senhas não coincidem");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: passwords.new,
+      });
+
+      if (error) throw error;
+
+      toast.success("Senha alterada com sucesso!");
+      setPasswords({ current: "", new: "", confirm: "" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      toast.error("Erro ao alterar senha. Verifique sua senha atual.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>
@@ -83,7 +265,8 @@ export default function Configuracoes() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="profileEmail">E-mail</Label>
-                  <Input id="profileEmail" type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} />
+                  <Input id="profileEmail" type="email" value={profile.email} disabled className="bg-muted" />
+                  <p className="text-xs text-muted-foreground">O e-mail não pode ser alterado</p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="profilePhone">WhatsApp</Label>
@@ -91,7 +274,9 @@ export default function Configuracoes() {
                 </div>
               </div>
             </div>
-            <Button onClick={handleSaveProfile}>Salvar Alterações</Button>
+            <Button onClick={handleSaveProfile} disabled={isSaving}>
+              {isSaving ? "Salvando..." : "Salvar Alterações"}
+            </Button>
           </div>
         </TabsContent>
 
@@ -122,7 +307,9 @@ export default function Configuracoes() {
                 <p className="text-xs text-muted-foreground">PNG ou JPG, máximo 2MB</p>
               </div>
             </div>
-            <Button onClick={handleSaveCompany} className="mt-6">Salvar Alterações</Button>
+            <Button onClick={handleSaveCompany} className="mt-6" disabled={isSaving}>
+              {isSaving ? "Salvando..." : "Salvar Alterações"}
+            </Button>
           </div>
         </TabsContent>
 
@@ -167,10 +354,36 @@ export default function Configuracoes() {
             <div className="space-y-6 max-w-xl">
               <div className="space-y-4">
                 <h3 className="font-medium">Alterar senha</h3>
-                <div className="space-y-2"><Label htmlFor="currentPassword">Senha atual</Label><Input id="currentPassword" type="password" /></div>
-                <div className="space-y-2"><Label htmlFor="newPassword">Nova senha</Label><Input id="newPassword" type="password" /></div>
-                <div className="space-y-2"><Label htmlFor="confirmNewPassword">Confirmar nova senha</Label><Input id="confirmNewPassword" type="password" /></div>
-                <Button>Alterar Senha</Button>
+                <div className="space-y-2">
+                  <Label htmlFor="currentPassword">Senha atual</Label>
+                  <Input
+                    id="currentPassword"
+                    type="password"
+                    value={passwords.current}
+                    onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="newPassword">Nova senha</Label>
+                  <Input
+                    id="newPassword"
+                    type="password"
+                    value={passwords.new}
+                    onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirmNewPassword">Confirmar nova senha</Label>
+                  <Input
+                    id="confirmNewPassword"
+                    type="password"
+                    value={passwords.confirm}
+                    onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
+                  />
+                </div>
+                <Button onClick={handleChangePassword} disabled={isSaving}>
+                  {isSaving ? "Alterando..." : "Alterar Senha"}
+                </Button>
               </div>
               <div className="pt-6 border-t">
                 <h3 className="font-medium text-destructive mb-2">Zona de Perigo</h3>
