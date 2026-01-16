@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
+
+// Supabase project ref from URL
+const SUPABASE_PROJECT_REF = "nnqctrjvtacswjvdgred";
+const STORAGE_KEY = `sb-${SUPABASE_PROJECT_REF}-auth-token`;
 
 export default function AuthCallback() {
   const [status, setStatus] = useState<string>("Autenticando...");
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    const handleAuth = async () => {
+    const handleAuth = () => {
       console.log("AuthCallback - URL:", window.location.href);
 
       // Get tokens from hash
@@ -18,91 +21,50 @@ export default function AuthCallback() {
         const hashParams = new URLSearchParams(hash.substring(1));
         const accessToken = hashParams.get("access_token");
         const refreshToken = hashParams.get("refresh_token");
+        const expiresAt = hashParams.get("expires_at");
+        const expiresIn = hashParams.get("expires_in");
 
         console.log("AuthCallback - Found tokens:", !!accessToken, !!refreshToken);
 
         if (accessToken && refreshToken) {
+          // Decode JWT to get user info
           try {
-            console.log("AuthCallback - Calling setSession...");
+            const payload = JSON.parse(atob(accessToken.split('.')[1]));
+            console.log("AuthCallback - Token payload:", payload.email);
 
-            // Set session with tokens (with timeout)
-            const timeoutPromise = new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("Timeout")), 10000)
-            );
-
-            const sessionPromise = supabase.auth.setSession({
+            // Build session object in Supabase format
+            const session = {
               access_token: accessToken,
               refresh_token: refreshToken,
-            });
-
-            const result = await Promise.race([sessionPromise, timeoutPromise]) as any;
-            const { data, error } = result;
-
-            console.log("AuthCallback - setSession result:", data?.session?.user?.email, error?.message);
-
-            if (data?.session) {
-              setStatus("Login realizado! Redirecionando...");
-              window.location.replace("/dashboard");
-              return;
-            }
-
-            if (error) {
-              console.error("AuthCallback - setSession error:", error);
-            }
-          } catch (err: any) {
-            console.error("AuthCallback - setSession exception:", err?.message);
-
-            // Try checking session anyway
-            try {
-              const { data: { session } } = await supabase.auth.getSession();
-              if (session) {
-                console.log("AuthCallback - Found session after error");
-                setStatus("Login realizado! Redirecionando...");
-                window.location.replace("/dashboard");
-                return;
+              expires_at: parseInt(expiresAt || "0"),
+              expires_in: parseInt(expiresIn || "3600"),
+              token_type: "bearer",
+              user: {
+                id: payload.sub,
+                email: payload.email,
+                app_metadata: payload.app_metadata,
+                user_metadata: payload.user_metadata,
+                aud: payload.aud,
+                role: payload.role,
               }
-            } catch (e) {
-              console.error("AuthCallback - getSession also failed:", e);
-            }
-          }
-        }
-      }
+            };
 
-      // Get code from query params (PKCE flow)
-      const urlParams = new URLSearchParams(window.location.search);
-      const code = urlParams.get("code");
+            // Store in localStorage (Supabase format)
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+            console.log("AuthCallback - Session saved to localStorage");
 
-      if (code) {
-        setStatus("Processando código...");
-        console.log("AuthCallback - Found code");
-
-        try {
-          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-
-          if (data?.session) {
             setStatus("Login realizado! Redirecionando...");
-            window.location.replace("/dashboard");
+
+            // Redirect without hash (clean URL)
+            setTimeout(() => {
+              window.location.href = "/dashboard";
+            }, 500);
             return;
-          }
 
-          if (error) {
-            console.error("AuthCallback - exchangeCode error:", error);
+          } catch (err) {
+            console.error("AuthCallback - Error parsing token:", err);
           }
-        } catch (err) {
-          console.error("AuthCallback - exchangeCode exception:", err);
         }
-      }
-
-      // Check existing session
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session) {
-          setStatus("Sessão encontrada! Redirecionando...");
-          window.location.replace("/dashboard");
-          return;
-        }
-      } catch (err) {
-        console.error("AuthCallback - getSession exception:", err);
       }
 
       // Nothing worked
