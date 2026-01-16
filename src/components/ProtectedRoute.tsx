@@ -9,22 +9,27 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading, user } = useAuth();
   const location = useLocation();
-  const [timedOut, setTimedOut] = useState(false);
+  const [waiting, setWaiting] = useState(true);
 
-  // Timeout after 5 seconds to prevent infinite loading
+  // Check if URL has OAuth tokens/code that need processing
+  const hasAuthParams = window.location.hash.includes("access_token") ||
+                        window.location.search.includes("code=");
+
   useEffect(() => {
+    // If there are auth params in URL, wait longer for processing
+    const delay = hasAuthParams ? 4000 : 2000;
+
     const timer = setTimeout(() => {
-      if (isLoading) {
-        console.log("ProtectedRoute: Timeout - isLoading still true after 5s");
-        setTimedOut(true);
-      }
-    }, 5000);
+      setWaiting(false);
+    }, delay);
+
     return () => clearTimeout(timer);
-  }, [isLoading]);
+  }, [hasAuthParams]);
 
-  console.log("ProtectedRoute:", { isLoading, isAuthenticated, user: user?.email, timedOut });
+  console.log("ProtectedRoute:", { isLoading, isAuthenticated, user: user?.email, waiting, hasAuthParams });
 
-  if (isLoading && !timedOut) {
+  // Still loading or waiting for auth params to be processed
+  if (isLoading || (waiting && hasAuthParams)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted">
         <div className="flex flex-col items-center gap-4">
