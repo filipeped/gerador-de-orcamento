@@ -70,6 +70,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Check current session
     const checkSession = async () => {
+      // Skip initial check if on auth callback page (it will handle auth)
+      if (window.location.pathname === "/auth/callback") {
+        console.log("AuthContext: On callback page, waiting for auth...");
+        // Don't set loading to false yet - wait for auth state change
+        return;
+      }
+
       try {
         console.log("AuthContext: Checking session...");
         const { data: { session }, error } = await supabase.auth.getSession();
