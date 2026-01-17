@@ -12,7 +12,7 @@ import { Footer } from "@/components/landing/Footer";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen w-full overflow-x-hidden overflow-y-auto">
       <Header />
       <main>
         <HeroSection />

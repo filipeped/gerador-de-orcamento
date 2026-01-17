@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
@@ -17,9 +16,21 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Close menu when clicking outside
+  useEffect(() => {
+    if (isMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMenuOpen]);
+
   const navItems = [
     { label: "Funcionalidades", href: "#funcionalidades" },
-    { label: "Preços", href: "#precos" },
+    { label: "Precos", href: "#precos" },
     { label: "Depoimentos", href: "#depoimentos" },
   ];
 
@@ -27,13 +38,13 @@ export function Header() {
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-        isScrolled
-          ? "bg-background/95 backdrop-blur-lg border-b border-border shadow-sm"
+        isScrolled || isMenuOpen
+          ? "bg-white/95 backdrop-blur-xl border-b border-neutral-200/50 shadow-sm"
           : "bg-transparent"
       )}
     >
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16 md:h-20">
+        <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex-shrink-0">
             <Logo size="md" />
@@ -45,78 +56,91 @@ export function Header() {
               <a
                 key={item.label}
                 href={item.href}
-                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors relative group"
+                className="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
               >
                 {item.label}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full" />
               </a>
             ))}
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden lg:flex items-center gap-4">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/login">Entrar</Link>
-            </Button>
-            <Button size="sm" className="gap-2" asChild>
-              <Link to="/cadastro">
-                Começar Grátis
-                <ArrowRight size={16} />
-              </Link>
-            </Button>
+          <div className="hidden lg:flex items-center gap-3">
+            <Link
+              to="/login"
+              className="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors px-4 py-2"
+            >
+              Entrar
+            </Link>
+            <Link
+              to="/cadastro"
+              className="text-sm font-medium text-white bg-neutral-900 hover:bg-neutral-800 px-4 py-2 rounded-full transition-colors"
+            >
+              Comecar Gratis
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
           <button
-            className="lg:hidden p-2 -mr-2 text-foreground hover:bg-muted rounded-lg transition-colors"
+            className="lg:hidden p-2 -mr-2 text-neutral-700 hover:bg-neutral-100 rounded-full transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
           >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu - Dropdown style */}
       <div
         className={cn(
-          "lg:hidden fixed inset-0 top-16 bg-background/98 backdrop-blur-lg transition-all duration-300 z-40",
-          isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
+          "lg:hidden absolute top-full left-0 right-0 transition-all duration-200 ease-out",
+          isMenuOpen
+            ? "opacity-100 visible translate-y-0"
+            : "opacity-0 invisible -translate-y-2 pointer-events-none"
         )}
       >
-        <nav className="container mx-auto px-4 py-8 flex flex-col h-full">
-          <div className="flex-1 space-y-2">
-            {navItems.map((item, index) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className={cn(
-                  "block py-4 px-4 text-lg font-medium text-foreground hover:bg-verde-50 hover:text-primary rounded-xl transition-all",
-                  isMenuOpen && "animate-fade-in"
-                )}
-                style={{ animationDelay: `${index * 50}ms` }}
+        <div className="bg-neutral-900/90 backdrop-blur-xl shadow-2xl mx-4 rounded-2xl mt-2 overflow-hidden">
+          <nav className="px-4 py-4">
+            <div className="space-y-1 mb-4">
+              {navItems.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="block py-3 px-3 text-base font-medium text-white hover:bg-white/10 active:bg-white/20 rounded-xl transition-colors"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+
+            <div className="pt-4 border-t border-neutral-700 space-y-2">
+              <Link
+                to="/login"
+                className="block w-full text-center py-2.5 text-white font-medium bg-neutral-800 rounded-full hover:bg-neutral-700 active:bg-neutral-600 transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
-                {item.label}
-              </a>
-            ))}
-          </div>
-
-          <div className="space-y-3 pt-6 border-t border-border">
-            <Button variant="outline" size="lg" asChild className="w-full">
-              <Link to="/login" onClick={() => setIsMenuOpen(false)}>
                 Entrar
               </Link>
-            </Button>
-            <Button size="lg" className="w-full gap-2" asChild>
-              <Link to="/cadastro" onClick={() => setIsMenuOpen(false)}>
-                Começar Grátis
-                <ArrowRight size={18} />
+              <Link
+                to="/cadastro"
+                className="block w-full text-center py-2.5 text-white font-medium bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 rounded-full transition-colors"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Comecar Gratis
               </Link>
-            </Button>
-          </div>
-        </nav>
+            </div>
+          </nav>
+        </div>
       </div>
+
+      {/* Backdrop */}
+      {isMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-0 top-16 bg-black/50 z-[-1]"
+          onClick={() => setIsMenuOpen(false)}
+        />
+      )}
     </header>
   );
 }

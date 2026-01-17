@@ -1,72 +1,71 @@
 import { Link } from "react-router-dom";
 import { UserPlus, FileEdit, Send, CheckCircle, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export function HowItWorksSection() {
   const steps = [
     {
       number: "01",
       icon: UserPlus,
-      title: "Crie sua conta grátis",
-      description: "Em menos de 2 minutos. Sem cartão de crédito, sem compromisso.",
+      title: "Crie sua conta gratis",
+      description: "Em menos de 2 minutos. Sem cartao de credito, sem compromisso.",
     },
     {
       number: "02",
       icon: FileEdit,
       title: "Monte sua proposta",
-      description: "Use nossos templates prontos e adicione plantas do catálogo com fotos profissionais.",
+      description: "Use nossos templates prontos e adicione plantas do catalogo com fotos profissionais.",
     },
     {
       number: "03",
       icon: Send,
       title: "Envie pelo WhatsApp",
-      description: "Gere um link bonito e mande direto pro cliente. Receba notificação quando ele abrir.",
+      description: "Gere um link bonito e mande direto pro cliente. Receba notificacao quando ele abrir.",
     },
     {
       number: "04",
       icon: CheckCircle,
-      title: "Feche o orçamento",
-      description: "Cliente aceita com assinatura digital. Você acompanha tudo pelo dashboard.",
+      title: "Feche o orcamento",
+      description: "Cliente aceita com assinatura digital. Voce acompanha tudo pelo dashboard.",
     },
   ];
 
   return (
-    <section className="py-16 md:py-24 lg:py-32 bg-muted/50">
+    <section className="py-20 md:py-28 bg-white overflow-hidden">
       <div className="container mx-auto px-4">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-10 md:mb-16">
-          <span className="inline-block text-primary font-semibold text-xs sm:text-sm uppercase tracking-wider mb-3 md:mb-4">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-3">
             Como Funciona
-          </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4 md:mb-6 leading-tight">
+          </p>
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
             Do cadastro ao fechamento em{" "}
-            <span className="text-gradient">4 passos simples</span>
+            <span className="text-emerald-600">4 passos simples</span>
           </h2>
-          <p className="text-base md:text-lg text-muted-foreground">
-            Comece a criar propostas profissionais em minutos, não em horas.
+          <p className="text-neutral-500 text-lg">
+            Comece a criar propostas profissionais em minutos, nao em horas.
           </p>
         </div>
 
         {/* Steps */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 lg:gap-8 mb-8 sm:mb-10 md:mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12 max-w-5xl mx-auto">
           {steps.map((step, index) => (
             <div key={index} className="relative">
               {/* Connector line */}
               {index < steps.length - 1 && (
-                <div className="hidden lg:block absolute top-10 left-[60%] w-full h-0.5 bg-gradient-to-r from-verde-300 to-transparent" />
+                <div className="hidden lg:block absolute top-10 left-[60%] w-full h-0.5 bg-gradient-to-r from-emerald-200 to-transparent" />
               )}
 
-              <div className="bg-card rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 border border-border/50 hover:border-verde-200 hover:shadow-card-hover transition-all duration-300 relative z-10">
+              <div className="bg-neutral-50 rounded-2xl p-6 border border-neutral-200/80 hover:border-neutral-300 hover:shadow-lg transition-all duration-300 relative z-10">
                 {/* Step number */}
-                <div className="flex items-center justify-between mb-3 sm:mb-4">
-                  <span className="text-2xl sm:text-3xl md:text-4xl font-bold text-verde-200">{step.number}</span>
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-verde-100 flex items-center justify-center">
-                    <step.icon className="text-primary w-5 h-5 sm:w-6 sm:h-6" />
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-3xl font-semibold text-neutral-200">{step.number}</span>
+                  <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center">
+                    <step.icon className="text-emerald-600 w-5 h-5" />
                   </div>
                 </div>
 
-                <h3 className="text-base sm:text-lg font-bold mb-1.5 sm:mb-2">{step.title}</h3>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                <h3 className="text-lg font-semibold text-neutral-900 mb-2">{step.title}</h3>
+                <p className="text-sm text-neutral-500 leading-relaxed">
                   {step.description}
                 </p>
               </div>
@@ -76,13 +75,14 @@ export function HowItWorksSection() {
 
         {/* CTA */}
         <div className="text-center">
-          <Button variant="hero" size="xl" className="shadow-lg" asChild>
-            <Link to="/cadastro">
-              Começar Agora - É Grátis
-              <ArrowRight className="ml-2" size={20} />
-            </Link>
-          </Button>
-          <p className="text-sm text-muted-foreground mt-4">
+          <Link
+            to="/cadastro"
+            className="inline-flex items-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors shadow-lg shadow-emerald-500/20"
+          >
+            Comecar Agora - E Gratis
+            <ArrowRight size={18} />
+          </Link>
+          <p className="text-sm text-neutral-400 mt-4">
             Leva menos de 2 minutos para criar sua conta
           </p>
         </div>

@@ -8,19 +8,17 @@ import {
   Sprout,
   Calendar,
   Settings,
-  Rocket,
   LogOut,
   Menu,
   X,
   Bell,
   Eye,
   CheckCircle,
-  AlertCircle,
   BarChart3,
+  Leaf,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/Logo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNotifications } from "@/contexts/NotificationsContext";
 import {
@@ -65,11 +63,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "proposal_viewed":
-        return <Eye size={16} className="text-blue-500" />;
+        return <Eye className="w-4 h-4 text-blue-500" />;
       case "proposal_approved":
-        return <CheckCircle size={16} className="text-green-500" />;
+        return <CheckCircle className="w-4 h-4 text-emerald-500" />;
       default:
-        return <Bell size={16} className="text-muted-foreground" />;
+        return <Bell className="w-4 h-4 text-neutral-400" />;
     }
   };
 
@@ -92,9 +90,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: "Propostas", icon: FileText, href: "/propostas" },
     { name: "Clientes", icon: Users, href: "/clientes" },
     { name: "Agenda", icon: Calendar, href: "/agenda" },
-    { name: "Relatórios", icon: BarChart3, href: "/relatorios" },
+    { name: "Relatorios", icon: BarChart3, href: "/relatorios" },
     { name: "Meus Itens", icon: Sprout, href: "/catalogo" },
-    { name: "Configurações", icon: Settings, href: "/configuracoes" },
+    { name: "Configuracoes", icon: Settings, href: "/configuracoes" },
   ];
 
   const handleLogout = () => {
@@ -103,75 +101,67 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-muted flex w-full">
+    <div className="min-h-screen bg-neutral-50 flex w-full overflow-x-hidden">
       {/* Sidebar - Desktop */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-card border-r border-border">
-        <div className="flex items-center h-16 px-6 border-b border-border">
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:fixed lg:inset-y-0 bg-white border-r border-neutral-200/80">
+        {/* Logo */}
+        <div className="flex items-center h-14 px-4 border-b border-neutral-200/80">
           <Link to="/dashboard">
-            <Logo size="md" />
+            <Logo size="sm" />
           </Link>
         </div>
 
-        <nav className="flex-1 px-4 py-6 space-y-1">
-          {navigation.map((item) => (
-            <Link
-              key={item.name}
-              to={item.href}
-              className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors",
-                location.pathname === item.href
-                  ? "bg-verde-100 text-primary"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              <item.icon size={20} />
-              {item.name}
-            </Link>
-          ))}
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+          {navigation.map((item) => {
+            const isActive = location.pathname === item.href ||
+              (item.href !== "/dashboard" && location.pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.name}
+                to={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+                  isActive
+                    ? "bg-emerald-50 text-emerald-600"
+                    : "text-neutral-600 hover:bg-neutral-100 active:bg-neutral-200"
+                )}
+              >
+                <item.icon className={cn("w-5 h-5", isActive ? "text-emerald-600" : "text-neutral-400")} />
+                {item.name}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="p-4 border-t border-border">
-          <div className="bg-gradient-to-br from-primary to-secondary rounded-xl p-4 text-primary-foreground">
-            <div className="flex items-center gap-2 mb-2">
-              <Rocket size={18} />
-              <span className="font-semibold text-sm">Fazer Upgrade</span>
-            </div>
-            <p className="text-xs text-verde-200 mb-3">
-              Desbloqueie propostas ilimitadas e mais recursos.
-            </p>
-            <Button variant="heroWhite" size="sm" className="w-full" asChild>
-              <Link to="/upgrade">Ver Planos</Link>
-            </Button>
-          </div>
-        </div>
-
-        <div className="p-4 border-t border-border">
+        {/* User Profile */}
+        <div className="p-3 border-t border-neutral-200/80">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-3 w-full px-4 py-2 rounded-xl hover:bg-muted transition-colors">
+              <button className="flex items-center gap-3 w-full p-2 rounded-xl hover:bg-neutral-100 active:bg-neutral-200 transition-colors">
                 {avatarUrl ? (
-                  <img src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover border-2 border-verde-200 bg-verde-50" />
+                  <img src={avatarUrl} alt="Avatar" className="w-9 h-9 rounded-full object-cover" />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white text-sm font-semibold">
                     {user?.initials || "US"}
                   </div>
                 )}
-                <div className="flex-1 text-left">
-                  <p className="text-sm font-medium">{user?.name || "Usuário"}</p>
-                  <p className="text-xs text-muted-foreground">{user?.plan || "Plano Grátis"}</p>
+                <div className="flex-1 text-left min-w-0">
+                  <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
+                  <p className="text-[11px] text-neutral-500">{user?.plan || "Plano Gratis"}</p>
                 </div>
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem asChild>
+            <DropdownMenuContent align="end" className="w-52 rounded-xl">
+              <DropdownMenuItem asChild className="rounded-lg">
                 <Link to="/configuracoes" className="cursor-pointer">
-                  <Settings size={16} className="mr-2" />
-                  Configurações
+                  <Settings className="w-4 h-4 mr-2" />
+                  Configuracoes
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
-                <LogOut size={16} className="mr-2" />
+              <DropdownMenuItem onClick={handleLogout} className="text-red-500 rounded-lg cursor-pointer">
+                <LogOut className="w-4 h-4 mr-2" />
                 Sair
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -182,7 +172,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       {/* Mobile Sidebar Overlay */}
       <div
         className={cn(
-          "lg:hidden fixed inset-0 z-50 bg-foreground/50 transition-opacity",
+          "lg:hidden fixed inset-0 z-50 bg-black/40 transition-opacity",
           isSidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
         onClick={() => setIsSidebarOpen(false)}
@@ -191,89 +181,119 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       {/* Mobile Sidebar */}
       <aside
         className={cn(
-          "lg:hidden fixed inset-y-0 left-0 z-50 w-64 sm:w-72 bg-card transform transition-transform",
+          "lg:hidden fixed inset-y-0 left-0 z-50 w-72 bg-white transform transition-transform duration-300 ease-out",
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex items-center justify-between h-16 px-6 border-b border-border">
-          <Logo size="md" />
-          <button onClick={() => setIsSidebarOpen(false)}>
-            <X size={24} />
+        {/* Header */}
+        <div className="flex items-center justify-between h-14 px-4 border-b border-neutral-200/80">
+          <Logo size="sm" />
+          <button
+            onClick={() => setIsSidebarOpen(false)}
+            className="p-2 rounded-full hover:bg-neutral-100 transition-colors"
+          >
+            <X className="w-5 h-5 text-neutral-600" />
           </button>
         </div>
 
-        <nav className="flex-1 px-4 py-6 space-y-1">
-          {navigation.map((item) => (
-            <Link
-              key={item.name}
-              to={item.href}
-              onClick={() => setIsSidebarOpen(false)}
-              className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors",
-                location.pathname === item.href
-                  ? "bg-verde-100 text-primary"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              <item.icon size={20} />
-              {item.name}
-            </Link>
-          ))}
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+          {navigation.map((item) => {
+            const isActive = location.pathname === item.href ||
+              (item.href !== "/dashboard" && location.pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.name}
+                to={item.href}
+                onClick={() => setIsSidebarOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all",
+                  isActive
+                    ? "bg-emerald-50 text-emerald-600"
+                    : "text-neutral-600 active:bg-neutral-100"
+                )}
+              >
+                <item.icon className={cn("w-5 h-5", isActive ? "text-emerald-600" : "text-neutral-400")} />
+                {item.name}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="p-4 border-t border-border">
-          <Button variant="outline" className="w-full justify-start" onClick={handleLogout}>
-            <LogOut size={18} className="mr-2" />
-            Sair
-          </Button>
+        {/* User Section */}
+        <div className="p-3 border-t border-neutral-200/80">
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-neutral-50 mb-3">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover" />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white text-sm font-semibold">
+                {user?.initials || "US"}
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
+              <p className="text-xs text-neutral-500">{user?.plan || "Plano Gratis"}</p>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 active:bg-red-100 transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Sair da Conta
+          </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 lg:pl-64">
+      <div className="flex-1 lg:pl-60">
         {/* Top Bar */}
-        <header className="sticky top-0 z-40 bg-card border-b border-border h-16 flex items-center justify-between px-4 lg:px-8">
+        <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-lg border-b border-neutral-200/80 h-14 flex items-center justify-between px-4 lg:px-6">
+          {/* Mobile Menu Button */}
           <button
-            className="lg:hidden p-2 -ml-2 text-foreground"
+            className="lg:hidden p-2 -ml-2 rounded-full hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
             onClick={() => setIsSidebarOpen(true)}
           >
-            <Menu size={24} />
+            <Menu className="w-5 h-5 text-neutral-700" />
           </button>
 
           <div className="flex-1" />
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            {/* Notifications */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="relative p-2 text-muted-foreground hover:text-foreground">
-                  <Bell size={20} />
+                <button className="relative p-2 rounded-full hover:bg-neutral-100 active:bg-neutral-200 transition-colors">
+                  <Bell className="w-5 h-5 text-neutral-600" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-destructive rounded-full text-[10px] text-white font-bold flex items-center justify-center">
+                    <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-red-500 rounded-full text-[10px] text-white font-bold flex items-center justify-center">
                       {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                   )}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-80">
+              <DropdownMenuContent align="end" className="w-80 rounded-xl">
                 {notifications.length === 0 ? (
-                  <div className="p-4 text-center text-muted-foreground">
-                    <Bell size={24} className="mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">Nenhuma notificação</p>
+                  <div className="p-6 text-center">
+                    <div className="w-10 h-10 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-2">
+                      <Bell className="w-5 h-5 text-neutral-400" />
+                    </div>
+                    <p className="text-sm text-neutral-500">Nenhuma notificacao</p>
                   </div>
                 ) : (
                   <>
-                    <div className="flex items-center justify-between px-3 py-2 border-b border-border">
-                      <span className="font-semibold text-sm">Notificações</span>
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-100">
+                      <span className="text-sm font-semibold text-neutral-900">Notificacoes</span>
                       {unreadCount > 0 && (
                         <button
                           onClick={() => markAllAsRead()}
-                          className="text-xs text-primary hover:underline"
+                          className="text-xs text-blue-500 font-medium"
                         >
-                          Marcar todas como lidas
+                          Marcar como lidas
                         </button>
                       )}
                     </div>
-                    <div className="max-h-[300px] overflow-y-auto">
+                    <div className="max-h-[280px] overflow-y-auto">
                       {notifications.slice(0, 10).map((notification) => (
                         <div
                           key={notification.id}
@@ -284,8 +304,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                             }
                           }}
                           className={cn(
-                            "flex items-start gap-3 px-3 py-3 cursor-pointer hover:bg-muted transition-colors",
-                            !notification.read && "bg-primary/5"
+                            "flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-neutral-50 transition-colors",
+                            !notification.read && "bg-blue-50/50"
                           )}
                         >
                           <div className="flex-shrink-0 mt-0.5">
@@ -293,16 +313,16 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className={cn(
-                              "text-sm",
+                              "text-sm text-neutral-900",
                               !notification.read && "font-medium"
                             )}>
                               {notification.title}
                             </p>
-                            <p className="text-xs text-muted-foreground truncate">
+                            <p className="text-xs text-neutral-500 truncate">
                               {notification.message}
                             </p>
                           </div>
-                          <span className="text-[10px] text-muted-foreground flex-shrink-0">
+                          <span className="text-[10px] text-neutral-400 flex-shrink-0">
                             {formatTimeAgo(notification.createdAt)}
                           </span>
                         </div>
@@ -313,21 +333,22 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-border">
+            {/* User Avatar - Desktop */}
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-neutral-200/80 ml-2">
               {avatarUrl ? (
-                <img src={avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover border-2 border-verde-200 bg-verde-50" />
+                <img src={avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover" />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-verde-100 flex items-center justify-center text-primary text-sm font-semibold">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white text-xs font-semibold">
                   {user?.initials || "US"}
                 </div>
               )}
-              <span className="text-sm font-medium">{user?.name || "Usuário"}</span>
+              <span className="text-sm font-medium text-neutral-900">{user?.name?.split(" ")[0] || "Usuario"}</span>
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="p-4 lg:p-8">
+        <main className="p-4 lg:p-6">
           {children}
         </main>
       </div>

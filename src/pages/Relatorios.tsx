@@ -245,10 +245,14 @@ export default function Relatorios() {
 
   return (
     <DashboardLayout>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Relatórios</h1>
-        <p className="text-muted-foreground">Acompanhe o desempenho do seu negócio</p>
-      </div>
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <header className="pb-6">
+          <p className="text-xs font-medium text-emerald-600 mb-0.5">Relatorios</p>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
+            Seu Desempenho
+          </h1>
+        </header>
 
       {/* Metrics Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -570,6 +574,9 @@ export default function Relatorios() {
             <p className="text-xl font-bold">{formatCurrency(metrics.avgTicket)}</p>
           </div>
         </div>
+      </div>
+
+      <div className="h-6" />
       </div>
     </DashboardLayout>
   );

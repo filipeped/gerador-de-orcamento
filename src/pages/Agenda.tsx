@@ -14,7 +14,6 @@ import {
   Trash2,
   Loader2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -70,7 +69,6 @@ export default function Agenda() {
     type: "service" as EventType,
   });
 
-  // Fetch events from Supabase
   const fetchEvents = async () => {
     if (!user) return;
 
@@ -106,16 +104,10 @@ export default function Agenda() {
     fetchEvents();
   }, [user]);
 
-  const typeColors = {
-    service: "bg-verde-100 text-verde-700 border-verde-200",
-    visit: "bg-blue-100 text-blue-700 border-blue-200",
-    meeting: "bg-purple-100 text-purple-700 border-purple-200",
-  };
-
-  const typeLabels = {
-    service: "Serviço",
-    visit: "Visita",
-    meeting: "Reunião",
+  const typeConfig = {
+    service: { label: "Servico", bg: "bg-emerald-100", text: "text-emerald-600", dot: "bg-emerald-500" },
+    visit: { label: "Visita", bg: "bg-blue-100", text: "text-blue-600", dot: "bg-blue-500" },
+    meeting: { label: "Reuniao", bg: "bg-purple-100", text: "text-purple-600", dot: "bg-purple-500" },
   };
 
   const getDaysInMonth = (date: Date) => {
@@ -143,11 +135,11 @@ export default function Agenda() {
   };
 
   const monthNames = [
-    "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+    "Janeiro", "Fevereiro", "Marco", "Abril", "Maio", "Junho",
     "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
   ];
 
-  const weekDays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const weekDays = ["D", "S", "T", "Q", "Q", "S", "S"];
 
   const navigateMonth = (direction: number) => {
     const newDate = new Date(currentDate);
@@ -176,7 +168,7 @@ export default function Agenda() {
 
       if (error) throw error;
 
-      toast.success("Evento adicionado com sucesso!");
+      toast.success("Evento adicionado!");
       setIsAddDialogOpen(false);
       setNewEvent({ title: "", client: "", date: "", time: "", location: "", type: "service" });
       fetchEvents();
@@ -216,7 +208,7 @@ export default function Agenda() {
 
       if (error) throw error;
 
-      toast.success("Evento atualizado com sucesso!");
+      toast.success("Evento atualizado!");
       setIsEditDialogOpen(false);
       setEditingEvent(null);
       fetchEvents();
@@ -234,7 +226,7 @@ export default function Agenda() {
       if (error) throw error;
 
       setEvents((prev) => prev.filter((e) => e.id !== id));
-      toast.success("Evento excluido com sucesso!");
+      toast.success("Evento excluido!");
     } catch (error) {
       console.error("Error deleting event:", error);
       toast.error("Erro ao excluir evento");
@@ -249,8 +241,8 @@ export default function Agenda() {
   if (isLoading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <div className="flex items-center justify-center h-[60vh]">
+          <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
         </div>
       </DashboardLayout>
     );
@@ -258,119 +250,129 @@ export default function Agenda() {
 
   return (
     <DashboardLayout>
-      {/* Page Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Agenda</h1>
-        <p className="text-muted-foreground">Gerencie seus compromissos</p>
-      </div>
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <header className="pb-6">
+          <p className="text-xs font-medium text-blue-500 mb-0.5">Agenda</p>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
+            Seus Eventos
+          </h1>
+        </header>
 
-      {/* Actions Bar */}
-      <div className="flex justify-between items-center mb-6">
+        {/* Actions */}
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>
-            <Button variant="hero" size="lg">
-              <Plus size={20} />
+            <button className="flex items-center justify-center gap-2 py-3 px-5 bg-blue-500 active:bg-blue-600 text-white rounded-full transition-colors text-sm font-medium mb-6">
+              <Plus className="w-4 h-4" />
               Novo Evento
-            </Button>
+            </button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="rounded-2xl">
             <DialogHeader>
-              <DialogTitle>Adicionar Evento</DialogTitle>
+              <DialogTitle className="text-lg font-semibold">Adicionar Evento</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 mt-4">
-              <div className="space-y-2">
-                <Label htmlFor="eventTitle">Título *</Label>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-neutral-500">Titulo *</Label>
                 <Input
-                  id="eventTitle"
-                  placeholder="Ex: Manutenção de jardim"
+                  placeholder="Ex: Manutencao de jardim"
                   value={newEvent.title}
                   onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
+                  className="rounded-xl border-neutral-200"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="eventClient">Cliente</Label>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-neutral-500">Cliente</Label>
                 <Input
-                  id="eventClient"
                   placeholder="Nome do cliente"
                   value={newEvent.client}
                   onChange={(e) => setNewEvent({ ...newEvent, client: e.target.value })}
+                  className="rounded-xl border-neutral-200"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="eventType">Tipo</Label>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-neutral-500">Tipo</Label>
                 <Select
                   value={newEvent.type}
                   onValueChange={(value: EventType) => setNewEvent({ ...newEvent, type: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="rounded-xl border-neutral-200">
                     <SelectValue placeholder="Selecione o tipo" />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="service">Serviço</SelectItem>
+                  <SelectContent className="rounded-xl">
+                    <SelectItem value="service">Servico</SelectItem>
                     <SelectItem value="visit">Visita</SelectItem>
-                    <SelectItem value="meeting">Reunião</SelectItem>
+                    <SelectItem value="meeting">Reuniao</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="eventDate">Data *</Label>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-neutral-500">Data *</Label>
                   <Input
-                    id="eventDate"
                     type="date"
                     value={newEvent.date}
                     onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
+                    className="rounded-xl border-neutral-200"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="eventTime">Horário *</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-neutral-500">Horario *</Label>
                   <Input
-                    id="eventTime"
                     type="time"
                     value={newEvent.time}
                     onChange={(e) => setNewEvent({ ...newEvent, time: e.target.value })}
+                    className="rounded-xl border-neutral-200"
                   />
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="eventLocation">Local</Label>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-neutral-500">Local</Label>
                 <Input
-                  id="eventLocation"
-                  placeholder="Endereço ou local"
+                  placeholder="Endereco ou local"
                   value={newEvent.location}
                   onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
+                  className="rounded-xl border-neutral-200"
                 />
               </div>
-              <Button onClick={handleAddEvent} className="w-full" disabled={isSaving}>
+              <button
+                onClick={handleAddEvent}
+                disabled={isSaving}
+                className="w-full py-3 bg-blue-500 active:bg-blue-600 disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-colors"
+              >
                 {isSaving ? "Salvando..." : "Adicionar Evento"}
-              </Button>
+              </button>
             </div>
           </DialogContent>
         </Dialog>
-      </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
         {/* Calendar */}
-        <div className="lg:col-span-2 bg-card rounded-2xl border border-border shadow-sm p-6">
+        <div className="bg-white rounded-xl border border-neutral-200/80 p-4 mb-6">
           {/* Calendar Header */}
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-semibold">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-semibold text-neutral-900">
               {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
             </h2>
-            <div className="flex gap-2">
-              <Button variant="outline" size="icon" onClick={() => navigateMonth(-1)} aria-label="Mês anterior">
-                <ChevronLeft size={18} />
-              </Button>
-              <Button variant="outline" size="icon" onClick={() => navigateMonth(1)} aria-label="Próximo mês">
-                <ChevronRight size={18} />
-              </Button>
+            <div className="flex gap-1">
+              <button
+                onClick={() => navigateMonth(-1)}
+                className="p-2 rounded-full hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4 text-neutral-600" />
+              </button>
+              <button
+                onClick={() => navigateMonth(1)}
+                className="p-2 rounded-full hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
+              >
+                <ChevronRight className="w-4 h-4 text-neutral-600" />
+              </button>
             </div>
           </div>
 
           {/* Calendar Grid */}
           <div className="grid grid-cols-7 gap-1">
-            {weekDays.map((day) => (
-              <div key={day} className="text-center text-sm font-medium text-muted-foreground py-2">
+            {weekDays.map((day, i) => (
+              <div key={i} className="text-center text-[11px] font-medium text-neutral-400 py-2">
                 {day}
               </div>
             ))}
@@ -385,26 +387,27 @@ export default function Agenda() {
                 <div
                   key={index}
                   className={cn(
-                    "min-h-[80px] p-1 border border-border rounded-lg",
-                    day ? "bg-background" : "bg-muted/30",
-                    isToday && "ring-2 ring-primary"
+                    "min-h-[60px] sm:min-h-[70px] p-1 rounded-lg",
+                    day ? "bg-neutral-50" : "",
+                    isToday && "ring-2 ring-blue-500"
                   )}
                 >
                   {day && (
                     <>
                       <span className={cn(
-                        "text-sm font-medium",
-                        isToday && "text-primary"
+                        "text-xs font-medium",
+                        isToday ? "text-blue-500" : "text-neutral-900"
                       )}>
                         {day}
                       </span>
-                      <div className="mt-1 space-y-1">
+                      <div className="mt-0.5 space-y-0.5">
                         {dayEvents.slice(0, 2).map((event) => (
                           <div
                             key={event.id}
                             className={cn(
-                              "text-xs px-1 py-0.5 rounded truncate border",
-                              typeColors[event.type]
+                              "text-[10px] px-1 py-0.5 rounded truncate",
+                              typeConfig[event.type].bg,
+                              typeConfig[event.type].text
                             )}
                             title={event.title}
                           >
@@ -412,8 +415,8 @@ export default function Agenda() {
                           </div>
                         ))}
                         {dayEvents.length > 2 && (
-                          <span className="text-xs text-muted-foreground">
-                            +{dayEvents.length - 2} mais
+                          <span className="text-[10px] text-neutral-400">
+                            +{dayEvents.length - 2}
                           </span>
                         )}
                       </div>
@@ -426,167 +429,167 @@ export default function Agenda() {
         </div>
 
         {/* Upcoming Events */}
-        <div className="space-y-6">
-          <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-border">
-              <h2 className="font-semibold">Próximos Eventos</h2>
-            </div>
-            <div className="divide-y divide-border">
-              {upcomingEvents.map((event) => (
-                <div key={event.id} className="p-4">
-                  <div className="flex items-start gap-3">
+        <section className="mb-6">
+          <h2 className="text-sm font-semibold text-neutral-900 mb-3">Proximos Eventos</h2>
+          <div className="bg-white rounded-xl border border-neutral-200/80 overflow-hidden">
+            {upcomingEvents.length === 0 ? (
+              <div className="py-12 text-center">
+                <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-3">
+                  <Calendar className="w-5 h-5 text-neutral-400" />
+                </div>
+                <p className="text-sm font-medium text-neutral-900 mb-0.5">Nenhum evento</p>
+                <p className="text-xs text-neutral-500">Adicione seu primeiro evento</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-neutral-100">
+                {upcomingEvents.map((event) => (
+                  <div key={event.id} className="flex items-center gap-3 p-3">
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0",
-                      typeColors[event.type]
+                      typeConfig[event.type].bg
                     )}>
-                      <Calendar size={18} />
+                      <Calendar className={cn("w-4 h-4", typeConfig[event.type].text)} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">{event.title}</p>
-                      <p className="text-sm text-muted-foreground">{event.client}</p>
-                      <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                      <p className="text-sm font-medium text-neutral-900 truncate">{event.title}</p>
+                      <div className="flex items-center gap-2 text-xs text-neutral-500">
                         <span className="flex items-center gap-1">
-                          <Clock size={12} />
-                          {new Date(event.date).toLocaleDateString("pt-BR")} às {event.time}
+                          <Clock className="w-3 h-3" />
+                          {new Date(event.date).toLocaleDateString("pt-BR")} {event.time}
                         </span>
+                        {event.location && (
+                          <span className="flex items-center gap-1 truncate">
+                            <MapPin className="w-3 h-3" />
+                            {event.location}
+                          </span>
+                        )}
                       </div>
-                      {event.location && (
-                        <span className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                          <MapPin size={12} />
-                          {event.location}
-                        </span>
-                      )}
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="flex-shrink-0">
-                          <MoreVertical size={16} />
-                        </Button>
+                        <button className="p-2 rounded-full hover:bg-neutral-100 transition-colors">
+                          <MoreVertical className="w-4 h-4 text-neutral-400" />
+                        </button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEditEvent(event)}>
-                          <Edit size={14} className="mr-2" />
+                      <DropdownMenuContent align="end" className="rounded-xl">
+                        <DropdownMenuItem onClick={() => handleEditEvent(event)} className="rounded-lg">
+                          <Edit className="w-4 h-4 mr-2" />
                           Editar
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => handleDeleteEvent(event.id)}
-                          className="text-destructive"
+                          className="text-red-500 rounded-lg"
                         >
-                          <Trash2 size={14} className="mr-2" />
+                          <Trash2 className="w-4 h-4 mr-2" />
                           Excluir
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
-                </div>
-              ))}
-              {upcomingEvents.length === 0 && (
-                <div className="p-8 text-center text-muted-foreground">
-                  <Calendar className="mx-auto h-8 w-8 mb-2 opacity-50" />
-                  <p className="text-sm">Nenhum evento agendado</p>
-                </div>
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
+        </section>
 
-          {/* Legend */}
-          <div className="bg-card rounded-2xl border border-border shadow-sm p-5">
-            <h3 className="font-semibold mb-3">Legenda</h3>
-            <div className="space-y-2">
-              {Object.entries(typeLabels).map(([type, label]) => (
-                <div key={type} className="flex items-center gap-2">
-                  <div className={cn(
-                    "w-3 h-3 rounded-full",
-                    type === "service" && "bg-verde-500",
-                    type === "visit" && "bg-blue-500",
-                    type === "meeting" && "bg-purple-500"
-                  )} />
-                  <span className="text-sm text-muted-foreground">{label}</span>
-                </div>
-              ))}
-            </div>
+        {/* Legend */}
+        <div className="bg-white rounded-xl border border-neutral-200/80 p-4">
+          <h3 className="text-xs font-semibold text-neutral-900 mb-3">Legenda</h3>
+          <div className="flex flex-wrap gap-4">
+            {Object.entries(typeConfig).map(([type, config]) => (
+              <div key={type} className="flex items-center gap-2">
+                <div className={cn("w-2.5 h-2.5 rounded-full", config.dot)} />
+                <span className="text-xs text-neutral-500">{config.label}</span>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
 
-      {/* Edit Event Dialog */}
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Editar Evento</DialogTitle>
-          </DialogHeader>
-          {editingEvent && (
-            <div className="space-y-4 mt-4">
-              <div className="space-y-2">
-                <Label htmlFor="editEventTitle">Titulo *</Label>
-                <Input
-                  id="editEventTitle"
-                  placeholder="Ex: Manutencao de jardim"
-                  value={editingEvent.title}
-                  onChange={(e) => setEditingEvent({ ...editingEvent, title: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="editEventClient">Cliente</Label>
-                <Input
-                  id="editEventClient"
-                  placeholder="Nome do cliente"
-                  value={editingEvent.client}
-                  onChange={(e) => setEditingEvent({ ...editingEvent, client: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="editEventType">Tipo</Label>
-                <Select
-                  value={editingEvent.type}
-                  onValueChange={(value: EventType) => setEditingEvent({ ...editingEvent, type: value })}
+        {/* Edit Event Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="rounded-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-lg font-semibold">Editar Evento</DialogTitle>
+            </DialogHeader>
+            {editingEvent && (
+              <div className="space-y-4 mt-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-neutral-500">Titulo *</Label>
+                  <Input
+                    placeholder="Ex: Manutencao de jardim"
+                    value={editingEvent.title}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, title: e.target.value })}
+                    className="rounded-xl border-neutral-200"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-neutral-500">Cliente</Label>
+                  <Input
+                    placeholder="Nome do cliente"
+                    value={editingEvent.client}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, client: e.target.value })}
+                    className="rounded-xl border-neutral-200"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-neutral-500">Tipo</Label>
+                  <Select
+                    value={editingEvent.type}
+                    onValueChange={(value: EventType) => setEditingEvent({ ...editingEvent, type: value })}
+                  >
+                    <SelectTrigger className="rounded-xl border-neutral-200">
+                      <SelectValue placeholder="Selecione o tipo" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl">
+                      <SelectItem value="service">Servico</SelectItem>
+                      <SelectItem value="visit">Visita</SelectItem>
+                      <SelectItem value="meeting">Reuniao</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium text-neutral-500">Data *</Label>
+                    <Input
+                      type="date"
+                      value={editingEvent.date}
+                      onChange={(e) => setEditingEvent({ ...editingEvent, date: e.target.value })}
+                      className="rounded-xl border-neutral-200"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium text-neutral-500">Horario *</Label>
+                    <Input
+                      type="time"
+                      value={editingEvent.time}
+                      onChange={(e) => setEditingEvent({ ...editingEvent, time: e.target.value })}
+                      className="rounded-xl border-neutral-200"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-neutral-500">Local</Label>
+                  <Input
+                    placeholder="Endereco ou local"
+                    value={editingEvent.location}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, location: e.target.value })}
+                    className="rounded-xl border-neutral-200"
+                  />
+                </div>
+                <button
+                  onClick={handleSaveEdit}
+                  disabled={isSaving}
+                  className="w-full py-3 bg-blue-500 active:bg-blue-600 disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-colors"
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione o tipo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="service">Serviço</SelectItem>
-                    <SelectItem value="visit">Visita</SelectItem>
-                    <SelectItem value="meeting">Reunião</SelectItem>
-                  </SelectContent>
-                </Select>
+                  {isSaving ? "Salvando..." : "Salvar Alteracoes"}
+                </button>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="editEventDate">Data *</Label>
-                  <Input
-                    id="editEventDate"
-                    type="date"
-                    value={editingEvent.date}
-                    onChange={(e) => setEditingEvent({ ...editingEvent, date: e.target.value })}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="editEventTime">Horario *</Label>
-                  <Input
-                    id="editEventTime"
-                    type="time"
-                    value={editingEvent.time}
-                    onChange={(e) => setEditingEvent({ ...editingEvent, time: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="editEventLocation">Local</Label>
-                <Input
-                  id="editEventLocation"
-                  placeholder="Endereco ou local"
-                  value={editingEvent.location}
-                  onChange={(e) => setEditingEvent({ ...editingEvent, location: e.target.value })}
-                />
-              </div>
-              <Button onClick={handleSaveEdit} className="w-full" disabled={isSaving}>
-                {isSaving ? "Salvando..." : "Salvar Alteracoes"}
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        <div className="h-6" />
+      </div>
     </DashboardLayout>
   );
 }
