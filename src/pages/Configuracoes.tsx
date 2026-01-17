@@ -291,8 +291,8 @@ export default function Configuracoes() {
       toast.error("Por favor, selecione uma imagem");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("A imagem deve ter no máximo 2MB");
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("A imagem deve ter no máximo 10MB");
       return;
     }
 
@@ -436,12 +436,12 @@ export default function Configuracoes() {
       </div>
 
       <Tabs defaultValue="profile" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5 gap-2 h-auto p-1">
-          <TabsTrigger value="profile" className="gap-2 py-2"><User size={16} /><span className="hidden sm:inline">Perfil</span></TabsTrigger>
-          <TabsTrigger value="company" className="gap-2 py-2"><Building size={16} /><span className="hidden sm:inline">Empresa</span></TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-2 py-2"><Bell size={16} /><span className="hidden sm:inline">Notificações</span></TabsTrigger>
-          <TabsTrigger value="security" className="gap-2 py-2"><Lock size={16} /><span className="hidden sm:inline">Segurança</span></TabsTrigger>
-          <TabsTrigger value="billing" className="gap-2 py-2"><CreditCard size={16} /><span className="hidden sm:inline">Assinatura</span></TabsTrigger>
+        <TabsList className="flex w-full overflow-x-auto gap-1 h-auto p-1 justify-start sm:justify-center">
+          <TabsTrigger value="profile" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><User size={16} />Perfil</TabsTrigger>
+          <TabsTrigger value="company" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><Building size={16} />Empresa</TabsTrigger>
+          <TabsTrigger value="notifications" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><Bell size={16} />Notif.</TabsTrigger>
+          <TabsTrigger value="security" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><Lock size={16} />Segurança</TabsTrigger>
+          <TabsTrigger value="billing" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><CreditCard size={16} />Plano</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile">
