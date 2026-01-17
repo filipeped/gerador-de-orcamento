@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { getSupabase } from "./supabase";
 
 /**
  * Upload an image to Supabase Storage
@@ -15,8 +15,8 @@ export async function uploadImage(
     const fileExt = file.name.split(".").pop();
     const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
 
-    // Upload file
-    const { error: uploadError } = await supabase.storage
+    // Upload file using authenticated client
+    const { error: uploadError } = await getSupabase().storage
       .from("images")
       .upload(fileName, file, {
         cacheControl: "3600",
@@ -26,7 +26,7 @@ export async function uploadImage(
     if (uploadError) throw uploadError;
 
     // Get public URL
-    const { data } = supabase.storage.from("images").getPublicUrl(fileName);
+    const { data } = getSupabase().storage.from("images").getPublicUrl(fileName);
 
     return data.publicUrl;
   } catch (error) {
@@ -47,7 +47,7 @@ export async function deleteImage(url: string): Promise<boolean> {
 
     const filePath = urlParts[1];
 
-    const { error } = await supabase.storage.from("images").remove([filePath]);
+    const { error } = await getSupabase().storage.from("images").remove([filePath]);
 
     if (error) throw error;
 

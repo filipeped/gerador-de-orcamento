@@ -111,11 +111,11 @@ export default function Catalogo() {
 
   const handleImageUpload = async (file: File, isEdit: boolean = false) => {
     if (!file.type.startsWith("image/")) {
-      toast.error("Selecione uma imagem valida");
+      toast.error("Selecione uma imagem válida");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Imagem deve ter no maximo 5MB");
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Imagem deve ter no máximo 2MB");
       return;
     }
 
@@ -729,32 +729,63 @@ export default function Catalogo() {
                 </div>
               )}
 
-              {/* Image URL */}
-              <div className="relative">
-                <ImageIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  type="url"
-                  placeholder="Link da imagem (opcional)"
-                  value={editItem.imageUrl}
-                  onChange={(e) => setEditItem({ ...editItem, imageUrl: e.target.value })}
-                  className="h-12 pl-11 rounded-xl"
+              {/* Image Upload */}
+              <div className="space-y-2">
+                <input
+                  ref={editFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleImageUpload(file, true);
+                  }}
                 />
+                {editItem.imageUrl ? (
+                  <div className="flex items-center gap-3 p-3 bg-muted rounded-xl">
+                    <img
+                      src={editItem.imageUrl}
+                      alt="Preview"
+                      className="w-16 h-16 rounded-lg object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = "none";
+                      }}
+                    />
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">Imagem atual</p>
+                      <div className="flex gap-2 mt-1">
+                        <button
+                          onClick={() => editFileInputRef.current?.click()}
+                          className="text-xs text-primary hover:underline"
+                        >
+                          Trocar
+                        </button>
+                        <button
+                          onClick={() => setEditItem({ ...editItem, imageUrl: "" })}
+                          className="text-xs text-destructive hover:underline"
+                        >
+                          Remover
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => editFileInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="w-full h-24 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-verde-50/50 transition-colors"
+                  >
+                    {isUploading ? (
+                      <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                    ) : (
+                      <>
+                        <Upload className="w-6 h-6 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">Enviar foto (máx. 2MB)</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
-
-              {/* Image Preview */}
-              {editItem.imageUrl && (
-                <div className="flex items-center gap-3 p-3 bg-muted rounded-xl">
-                  <img
-                    src={editItem.imageUrl}
-                    alt="Preview"
-                    className="w-16 h-16 rounded-lg object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = "none";
-                    }}
-                  />
-                  <span className="text-sm text-muted-foreground">Preview da imagem</span>
-                </div>
-              )}
 
               <Button
                 onClick={handleSaveEdit}
