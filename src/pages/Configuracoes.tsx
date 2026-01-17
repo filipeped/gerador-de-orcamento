@@ -436,13 +436,15 @@ export default function Configuracoes() {
       </div>
 
       <Tabs defaultValue="profile" className="space-y-6">
-        <TabsList className="flex w-full overflow-x-auto gap-1 h-auto p-1 justify-start sm:justify-center">
-          <TabsTrigger value="profile" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><User size={16} />Perfil</TabsTrigger>
-          <TabsTrigger value="company" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><Building size={16} />Empresa</TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><Bell size={16} />Notif.</TabsTrigger>
-          <TabsTrigger value="security" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><Lock size={16} />Segurança</TabsTrigger>
-          <TabsTrigger value="billing" className="gap-1.5 py-2 px-3 text-xs sm:text-sm whitespace-nowrap flex-shrink-0"><CreditCard size={16} />Plano</TabsTrigger>
-        </TabsList>
+        <div className="w-full overflow-x-auto -mx-1 px-1">
+          <TabsList className="inline-flex min-w-full sm:w-full h-auto p-1 gap-1">
+            <TabsTrigger value="profile" className="flex-1 gap-1 py-2 px-2 text-[11px] sm:text-sm"><User size={14} className="sm:w-4 sm:h-4" />Perfil</TabsTrigger>
+            <TabsTrigger value="company" className="flex-1 gap-1 py-2 px-2 text-[11px] sm:text-sm"><Building size={14} className="sm:w-4 sm:h-4" />Empresa</TabsTrigger>
+            <TabsTrigger value="notifications" className="flex-1 gap-1 py-2 px-2 text-[11px] sm:text-sm"><Bell size={14} className="sm:w-4 sm:h-4" />Notif.</TabsTrigger>
+            <TabsTrigger value="security" className="flex-1 gap-1 py-2 px-2 text-[11px] sm:text-sm"><Lock size={14} className="sm:w-4 sm:h-4" />Segurança</TabsTrigger>
+            <TabsTrigger value="billing" className="flex-1 gap-1 py-2 px-2 text-[11px] sm:text-sm"><CreditCard size={14} className="sm:w-4 sm:h-4" />Plano</TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="profile">
           <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
