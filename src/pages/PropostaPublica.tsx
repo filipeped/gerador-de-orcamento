@@ -94,7 +94,7 @@ export default function PropostaPublica() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-white py-8 px-4 print:bg-white print:py-0 print:px-0">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-white py-8 px-4 print:bg-white print:py-0 print:px-0 overflow-x-hidden">
       {/* Print Styles - margin:0 removes browser headers/footers */}
       <style>{`
         @media print {
