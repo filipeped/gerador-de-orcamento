@@ -16,7 +16,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
 }
 
@@ -163,7 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  const register = async (name: string, email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const register = async (name: string, email: string, password: string): Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }> => {
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -184,6 +184,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           errorMessage = "A senha deve ter pelo menos 6 caracteres";
         }
         return { success: false, error: errorMessage };
+      }
+
+      // User created but needs email confirmation
+      if (data.user && !data.session) {
+        return { success: true, needsConfirmation: true };
       }
 
       if (data.user && data.session) {

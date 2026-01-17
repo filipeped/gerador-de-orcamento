@@ -86,8 +86,13 @@ export default function Cadastro() {
     const result = await register(formData.name, formData.email, formData.password);
 
     if (result.success) {
-      toast.success("Conta criada com sucesso! Bem-vindo ao JARDINEI!");
-      navigate("/dashboard");
+      if (result.needsConfirmation) {
+        toast.success("Conta criada! Verifique seu email para confirmar o cadastro.");
+        navigate("/login");
+      } else {
+        toast.success("Conta criada com sucesso! Bem-vindo!");
+        navigate("/dashboard");
+      }
     } else {
       toast.error(result.error || "Erro ao criar conta. Tente novamente.");
     }
