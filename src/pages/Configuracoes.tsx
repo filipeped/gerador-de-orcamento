@@ -31,16 +31,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const NOTIFICATIONS_STORAGE_KEY = "jardinei_notifications";
 
 interface NotificationSettings {
-  email: boolean;
-  whatsapp: boolean;
   proposalViewed: boolean;
   proposalApproved: boolean;
   serviceReminder: boolean;
 }
 
 const defaultNotifications: NotificationSettings = {
-  email: true,
-  whatsapp: true,
   proposalViewed: true,
   proposalApproved: true,
   serviceReminder: true,
@@ -584,17 +580,6 @@ export default function Configuracoes() {
             <h2 className="text-lg font-semibold mb-6">Preferências de Notificação</h2>
             <div className="space-y-6 max-w-xl">
               <div className="space-y-4">
-                <h3 className="font-medium">Canais de comunicação</h3>
-                <div className="flex items-center justify-between">
-                  <div><p className="font-medium">E-mail</p><p className="text-sm text-muted-foreground">Receber notificações por e-mail</p></div>
-                  <Switch checked={notifications.email} onCheckedChange={(checked) => setNotifications({ ...notifications, email: checked })} />
-                </div>
-                <div className="flex items-center justify-between">
-                  <div><p className="font-medium">WhatsApp</p><p className="text-sm text-muted-foreground">Receber notificações por WhatsApp</p></div>
-                  <Switch checked={notifications.whatsapp} onCheckedChange={(checked) => setNotifications({ ...notifications, whatsapp: checked })} />
-                </div>
-              </div>
-              <div className="space-y-4 pt-4 border-t">
                 <h3 className="font-medium">Tipos de notificação</h3>
                 <div className="flex items-center justify-between">
                   <div><p className="font-medium">Proposta visualizada</p><p className="text-sm text-muted-foreground">Quando um cliente visualizar sua proposta</p></div>
