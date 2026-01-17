@@ -20,6 +20,8 @@ import {
   ExternalLink,
   Upload,
   Trash2,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -131,6 +133,7 @@ export default function Configuracoes() {
     new: "",
     confirm: "",
   });
+  const [showPasswords, setShowPasswords] = useState(false);
 
   // Notifications (localStorage)
   const [notifications, setNotifications] = useState<NotificationSettings>(() => {
@@ -398,6 +401,19 @@ export default function Configuracoes() {
 
     setIsSaving(true);
     try {
+      // Primeiro verifica a senha atual fazendo login
+      const { error: loginError } = await supabase.auth.signInWithPassword({
+        email: user?.email || "",
+        password: passwords.current,
+      });
+
+      if (loginError) {
+        toast.error("Senha atual incorreta");
+        setIsSaving(false);
+        return;
+      }
+
+      // Agora altera a senha
       const { error } = await supabase.auth.updateUser({
         password: passwords.new,
       });
@@ -408,7 +424,7 @@ export default function Configuracoes() {
       setPasswords({ current: "", new: "", confirm: "" });
     } catch (error) {
       console.error("Error changing password:", error);
-      toast.error("Erro ao alterar senha. Verifique sua senha atual.");
+      toast.error("Erro ao alterar senha. Tente novamente.");
     } finally {
       setIsSaving(false);
     }
@@ -607,30 +623,60 @@ export default function Configuracoes() {
                 <h3 className="font-medium">Alterar senha</h3>
                 <div className="space-y-2">
                   <Label htmlFor="currentPassword">Senha atual</Label>
-                  <Input
-                    id="currentPassword"
-                    type="password"
-                    value={passwords.current}
-                    onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
-                  />
+                  <div className="relative">
+                    <Input
+                      id="currentPassword"
+                      type={showPasswords ? "text" : "password"}
+                      value={passwords.current}
+                      onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswords(!showPasswords)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="newPassword">Nova senha</Label>
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    value={passwords.new}
-                    onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
-                  />
+                  <div className="relative">
+                    <Input
+                      id="newPassword"
+                      type={showPasswords ? "text" : "password"}
+                      value={passwords.new}
+                      onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswords(!showPasswords)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="confirmNewPassword">Confirmar nova senha</Label>
-                  <Input
-                    id="confirmNewPassword"
-                    type="password"
-                    value={passwords.confirm}
-                    onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
-                  />
+                  <div className="relative">
+                    <Input
+                      id="confirmNewPassword"
+                      type={showPasswords ? "text" : "password"}
+                      value={passwords.confirm}
+                      onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswords(!showPasswords)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </div>
                 <Button onClick={handleChangePassword} disabled={isSaving}>
                   {isSaving ? "Alterando..." : "Alterar Senha"}

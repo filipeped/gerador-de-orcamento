@@ -172,71 +172,83 @@ export default function Upgrade() {
         </div>
 
         {/* Plans Grid */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-12 md:items-stretch">
           {plans.map((plan) => (
             <div
               key={plan.id}
               className={cn(
-                "relative bg-card rounded-2xl border-2 p-6 transition-all",
+                "relative bg-card rounded-2xl border-2 p-5 md:p-6 transition-all flex flex-col",
                 plan.highlighted
-                  ? "border-primary shadow-lg scale-105"
-                  : "border-border hover:border-primary/50",
+                  ? "border-primary shadow-xl md:scale-[1.02] z-10"
+                  : "border-border hover:border-primary/50 hover:shadow-md",
                 plan.current && "ring-2 ring-accent ring-offset-2"
               )}
             >
               {plan.highlighted && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                  <span className="bg-primary text-primary-foreground text-xs font-semibold px-4 py-1 rounded-full">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <span className="bg-primary text-primary-foreground text-xs font-semibold px-4 py-1.5 rounded-full shadow-md whitespace-nowrap">
                     Mais popular
                   </span>
                 </div>
               )}
 
               {plan.current && (
-                <div className="absolute -top-4 right-4">
-                  <span className="bg-accent text-accent-foreground text-xs font-semibold px-3 py-1 rounded-full">
+                <div className="absolute -top-3 right-4">
+                  <span className="bg-accent text-accent-foreground text-xs font-semibold px-3 py-1.5 rounded-full shadow-md">
                     Seu plano
                   </span>
                 </div>
               )}
 
-              <div className="text-center mb-6">
+              <div className={cn("text-center mb-5", plan.highlighted && "mt-2")}>
                 <div className={cn(
-                  "w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4",
+                  "w-12 h-12 md:w-14 md:h-14 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-3",
                   plan.highlighted ? "bg-primary/10" : "bg-muted"
                 )}>
-                  <plan.icon className={plan.highlighted ? "text-primary" : "text-muted-foreground"} size={28} />
+                  <plan.icon className={plan.highlighted ? "text-primary" : "text-muted-foreground"} size={24} />
                 </div>
-                <h3 className="text-xl font-semibold mb-1">{plan.name}</h3>
-                <p className="text-sm text-muted-foreground">{plan.description}</p>
+                <h3 className="text-lg md:text-xl font-semibold mb-1">{plan.name}</h3>
+                <p className="text-xs md:text-sm text-muted-foreground">{plan.description}</p>
               </div>
 
-              <div className="text-center mb-6">
+              <div className="text-center mb-5 pb-5 border-b border-border">
                 <div className="flex items-baseline justify-center gap-1">
-                  <span className="text-4xl font-bold">
+                  <span className="text-3xl md:text-4xl font-bold">
                     R$ {isAnnual ? plan.annualPrice : plan.monthlyPrice}
                   </span>
-                  <span className="text-muted-foreground">/mês</span>
+                  <span className="text-muted-foreground text-sm">/mês</span>
                 </div>
                 {isAnnual && plan.monthlyPrice > 0 && (
-                  <p className="text-sm text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Cobrado anualmente (R$ {plan.annualPrice * 12}/ano)
+                  </p>
+                )}
+                {plan.monthlyPrice === 0 && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Grátis para sempre
                   </p>
                 )}
               </div>
 
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-2.5 mb-6 flex-1">
                 {plan.features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-3 text-sm">
-                    <Check className="text-primary flex-shrink-0 mt-0.5" size={16} />
-                    <span>{feature}</span>
+                  <li key={index} className="flex items-start gap-2.5 text-sm">
+                    <Check className={cn(
+                      "flex-shrink-0 mt-0.5",
+                      plan.highlighted ? "text-primary" : "text-verde-500"
+                    )} size={16} />
+                    <span className="text-muted-foreground">{feature}</span>
                   </li>
                 ))}
               </ul>
 
               <Button
                 variant={plan.highlighted ? "hero" : "outline"}
-                className="w-full"
+                className={cn(
+                  "w-full mt-auto",
+                  plan.highlighted && "shadow-md"
+                )}
+                size="lg"
                 onClick={() => handleSelectPlan(plan.id)}
                 disabled={plan.current || (isLoading && selectedPlan === plan.id)}
               >
@@ -248,7 +260,7 @@ export default function Upgrade() {
                 ) : plan.current ? (
                   "Plano atual"
                 ) : plan.id === "free" ? (
-                  "Fazer downgrade"
+                  "Plano atual"
                 ) : (
                   <>
                     <CreditCard className="mr-2" size={16} />
@@ -260,21 +272,19 @@ export default function Upgrade() {
           ))}
         </div>
 
-        {/* FAQ or Additional Info */}
-        <div className="bg-card rounded-2xl border border-border p-8 text-center">
-          <h2 className="text-xl font-semibold mb-4">Precisa de ajuda para escolher?</h2>
-          <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-            Nossa equipe está pronta para ajudar você a encontrar o plano perfeito
-            para o seu negócio. Agende uma demonstração gratuita!
+        {/* Help Section */}
+        <div className="bg-card rounded-2xl border border-border p-6 md:p-8 text-center">
+          <h2 className="text-lg md:text-xl font-semibold mb-3">Dúvidas sobre os planos?</h2>
+          <p className="text-muted-foreground mb-5 max-w-xl mx-auto text-sm md:text-base">
+            Estamos aqui para ajudar. Entre em contato pelo WhatsApp e tire todas as suas dúvidas.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button variant="outline" size="lg">
-              Falar com especialista
-            </Button>
-            <Button variant="hero" size="lg">
-              Agendar demonstração
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => window.open("https://wa.me/5551992185607?text=Olá! Tenho dúvidas sobre os planos.", "_blank")}
+          >
+            Falar pelo WhatsApp
+          </Button>
         </div>
 
         {/* Guarantee */}

@@ -15,6 +15,8 @@ import {
   ImageIcon,
   Upload,
   Loader2,
+  Sprout,
+  Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -258,8 +260,8 @@ export default function Catalogo() {
                   : "bg-muted text-muted-foreground"
               )}
             >
-              {cat === "Plantas" && "🌱 "}
-              {cat === "Serviços" && "🛠️ "}
+              {cat === "Plantas" && <Sprout size={14} className="inline mr-1" />}
+              {cat === "Serviços" && <Wrench size={14} className="inline mr-1" />}
               {cat}
             </button>
           ))}
@@ -542,7 +544,7 @@ export default function Catalogo() {
                       : "border-border"
                   )}
                 >
-                  <span className="text-2xl block mb-1">🌱</span>
+                  <Sprout size={24} className="mx-auto mb-1 text-verde-600" />
                   <span className="font-medium text-sm">Planta</span>
                 </button>
                 <button
@@ -554,7 +556,7 @@ export default function Catalogo() {
                       : "border-border"
                   )}
                 >
-                  <span className="text-2xl block mb-1">🛠️</span>
+                  <Wrench size={24} className="mx-auto mb-1 text-muted-foreground" />
                   <span className="font-medium text-sm">Serviço</span>
                 </button>
               </div>

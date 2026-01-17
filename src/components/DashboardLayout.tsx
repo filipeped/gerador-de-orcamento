@@ -91,9 +91,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
     { name: "Propostas", icon: FileText, href: "/propostas" },
     { name: "Clientes", icon: Users, href: "/clientes" },
-    { name: "Catálogo", icon: Sprout, href: "/catalogo" },
     { name: "Agenda", icon: Calendar, href: "/agenda" },
     { name: "Relatórios", icon: BarChart3, href: "/relatorios" },
+    { name: "Meus Itens", icon: Sprout, href: "/catalogo" },
     { name: "Configurações", icon: Settings, href: "/configuracoes" },
   ];
 
@@ -150,7 +150,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             <DropdownMenuTrigger asChild>
               <button className="flex items-center gap-3 w-full px-4 py-2 rounded-xl hover:bg-muted transition-colors">
                 {avatarUrl ? (
-                  <img src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover" />
+                  <img src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover border-2 border-verde-200 bg-verde-50" />
                 ) : (
                   <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold">
                     {user?.initials || "US"}
@@ -315,7 +315,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
             <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-border">
               {avatarUrl ? (
-                <img src={avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover" />
+                <img src={avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover border-2 border-verde-200 bg-verde-50" />
               ) : (
                 <div className="w-8 h-8 rounded-full bg-verde-100 flex items-center justify-center text-primary text-sm font-semibold">
                   {user?.initials || "US"}
