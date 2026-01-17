@@ -187,11 +187,11 @@ export default function Relatorios() {
     });
 
     return [
-      { name: "Rascunho", value: statusCount.draft, color: "#94a3b8" },
-      { name: "Enviada", value: statusCount.sent, color: "#f59e0b" },
-      { name: "Visualizada", value: statusCount.viewed, color: "#3b82f6" },
-      { name: "Aprovada", value: statusCount.approved, color: "#10b981" },
-      { name: "Expirada", value: statusCount.expired, color: "#ef4444" },
+      { name: "Rascunho", value: statusCount.draft, color: "#a3a3a3" },
+      { name: "Enviada", value: statusCount.sent, color: "#86efac" },
+      { name: "Visualizada", value: statusCount.viewed, color: "#4ade80" },
+      { name: "Aprovada", value: statusCount.approved, color: "#16a34a" },
+      { name: "Expirada", value: statusCount.expired, color: "#d4d4d4" },
     ].filter((s) => s.value > 0);
   }, [proposals]);
 
@@ -301,7 +301,7 @@ export default function Relatorios() {
                     borderRadius: "8px",
                   }}
                 />
-                <Bar dataKey="faturamento" fill="#10b981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="faturamento" fill="#16a34a" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -381,17 +381,17 @@ export default function Relatorios() {
                 type="monotone"
                 dataKey="propostas"
                 name="Enviadas"
-                stroke="#3b82f6"
+                stroke="#86efac"
                 strokeWidth={2}
-                dot={{ fill: "#3b82f6", strokeWidth: 2 }}
+                dot={{ fill: "#86efac", strokeWidth: 2 }}
               />
               <Line
                 type="monotone"
                 dataKey="aprovadas"
                 name="Aprovadas"
-                stroke="#10b981"
+                stroke="#16a34a"
                 strokeWidth={2}
-                dot={{ fill: "#10b981", strokeWidth: 2 }}
+                dot={{ fill: "#16a34a", strokeWidth: 2 }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -446,37 +446,37 @@ export default function Relatorios() {
 
         {/* Profit Cards */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="p-4 bg-blue-50 rounded-xl">
+          <div className="p-4 bg-verde-50 rounded-xl border border-verde-100">
             <div className="flex items-center gap-2 mb-2">
-              <DollarSign size={18} className="text-blue-600" />
-              <span className="text-sm text-blue-600 font-medium">Faturamento</span>
+              <DollarSign size={18} className="text-verde-600" />
+              <span className="text-sm text-verde-600 font-medium">Faturamento</span>
             </div>
-            <p className="text-xl font-bold text-blue-700">
+            <p className="text-xl font-bold text-verde-700">
               {formatCurrency(profitMetrics.totalRevenue)}
             </p>
           </div>
 
-          <div className="p-4 bg-red-50 rounded-xl">
+          <div className="p-4 bg-muted rounded-xl border border-border">
             <div className="flex items-center gap-2 mb-2">
-              <Wallet size={18} className="text-red-600" />
-              <span className="text-sm text-red-600 font-medium">Custo Estimado</span>
+              <Wallet size={18} className="text-muted-foreground" />
+              <span className="text-sm text-muted-foreground font-medium">Custo Estimado</span>
             </div>
-            <p className="text-xl font-bold text-red-700">
+            <p className="text-xl font-bold text-foreground">
               {formatCurrency(profitMetrics.estimatedCost)}
             </p>
           </div>
 
-          <div className="p-4 bg-green-50 rounded-xl">
+          <div className="p-4 bg-verde-100 rounded-xl border border-verde-200">
             <div className="flex items-center gap-2 mb-2">
-              <PiggyBank size={18} className="text-green-600" />
-              <span className="text-sm text-green-600 font-medium">Lucro Estimado</span>
+              <PiggyBank size={18} className="text-verde-700" />
+              <span className="text-sm text-verde-700 font-medium">Lucro Estimado</span>
             </div>
-            <p className="text-xl font-bold text-green-700">
+            <p className="text-xl font-bold text-verde-800">
               {formatCurrency(profitMetrics.estimatedProfit)}
             </p>
           </div>
 
-          <div className="p-4 bg-primary/10 rounded-xl">
+          <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp size={18} className="text-primary" />
               <span className="text-sm text-primary font-medium">Margem de Lucro</span>
@@ -532,8 +532,8 @@ export default function Relatorios() {
       {/* Summary Stats */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-card rounded-xl border border-border p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center">
-            <FileText className="text-slate-600" size={20} />
+          <div className="w-10 h-10 rounded-lg bg-verde-50 flex items-center justify-center">
+            <FileText className="text-verde-600" size={20} />
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Total de Propostas</p>
@@ -542,8 +542,8 @@ export default function Relatorios() {
         </div>
 
         <div className="bg-card rounded-xl border border-border p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-            <CheckCircle className="text-green-600" size={20} />
+          <div className="w-10 h-10 rounded-lg bg-verde-100 flex items-center justify-center">
+            <CheckCircle className="text-verde-700" size={20} />
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Aprovadas</p>
@@ -552,8 +552,8 @@ export default function Relatorios() {
         </div>
 
         <div className="bg-card rounded-xl border border-border p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-            <DollarSign className="text-blue-600" size={20} />
+          <div className="w-10 h-10 rounded-lg bg-verde-100 flex items-center justify-center">
+            <DollarSign className="text-verde-700" size={20} />
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Faturamento Total</p>
@@ -562,8 +562,8 @@ export default function Relatorios() {
         </div>
 
         <div className="bg-card rounded-xl border border-border p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
-            <TrendingUp className="text-amber-600" size={20} />
+          <div className="w-10 h-10 rounded-lg bg-verde-50 flex items-center justify-center">
+            <TrendingUp className="text-verde-600" size={20} />
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Ticket Médio</p>

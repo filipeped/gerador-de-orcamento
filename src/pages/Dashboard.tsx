@@ -122,32 +122,32 @@ export default function Dashboard() {
       value: formatCurrency(totalApproved),
       subtitle: `${approvedProposals.length} aprovadas`,
       icon: DollarSign,
-      color: "text-green-600",
-      bgColor: "bg-green-100"
+      color: "text-verde-700",
+      bgColor: "bg-verde-100"
     },
     {
       label: "Em Aberto",
       value: formatCurrency(totalPending),
       subtitle: `${pendingProposals.length} aguardando`,
       icon: Clock,
-      color: "text-amber-600",
-      bgColor: "bg-amber-100"
+      color: "text-verde-600",
+      bgColor: "bg-verde-50"
     },
     {
       label: "Taxa Aprovação",
       value: `${approvalRate}%`,
       subtitle: `${approvedProposals.length} de ${totalProposals}`,
       icon: TrendingUp,
-      color: "text-blue-600",
-      bgColor: "bg-blue-100"
+      color: "text-verde-700",
+      bgColor: "bg-verde-100"
     },
     {
       label: "Visualizadas",
       value: viewedProposals.length.toString(),
       subtitle: "aguardando decisão",
       icon: Eye,
-      color: "text-purple-600",
-      bgColor: "bg-purple-100"
+      color: "text-verde-600",
+      bgColor: "bg-verde-50"
     },
   ];
 
@@ -157,7 +157,7 @@ export default function Dashboard() {
       value: clientsCount,
       icon: Users,
       link: "/clientes",
-      color: "text-verde-600",
+      color: "text-verde-700",
       bgColor: "bg-verde-100"
     },
     {
@@ -165,8 +165,8 @@ export default function Dashboard() {
       value: eventsCount,
       icon: Calendar,
       link: "/agenda",
-      color: "text-orange-600",
-      bgColor: "bg-orange-100"
+      color: "text-verde-700",
+      bgColor: "bg-verde-100"
     },
   ];
 
@@ -242,17 +242,17 @@ export default function Dashboard() {
         {stats.map((stat, index) => (
           <div
             key={index}
-            className="bg-card rounded-lg p-4 border border-border shadow-sm"
+            className="bg-card rounded-xl p-4 border border-border hover:border-verde-200 transition-colors"
           >
-            <div className="flex items-center gap-3 mb-3">
-              <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", stat.bgColor)}>
-                <stat.icon className={cn("w-5 h-5", stat.color)} />
+            <div className="flex items-center gap-2 mb-3">
+              <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", stat.bgColor)}>
+                <stat.icon className={cn("w-4 h-4", stat.color)} />
               </div>
-              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+              <span className="text-xs text-muted-foreground font-medium">
                 {stat.label}
               </span>
             </div>
-            <p className="text-2xl font-bold mb-0.5">{stat.value}</p>
+            <p className="text-xl sm:text-2xl font-bold mb-0.5">{stat.value}</p>
             <p className="text-xs text-muted-foreground">{stat.subtitle}</p>
           </div>
         ))}
@@ -264,16 +264,16 @@ export default function Dashboard() {
           <Link
             key={index}
             to={stat.link}
-            className="bg-card rounded-lg p-4 border border-border shadow-sm hover:shadow-md transition-shadow flex items-center gap-4"
+            className="bg-card rounded-xl p-4 border border-border hover:border-verde-200 transition-all flex items-center gap-3"
           >
-            <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", stat.bgColor)}>
-              <stat.icon className={cn("w-6 h-6", stat.color)} />
+            <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", stat.bgColor)}>
+              <stat.icon className={cn("w-5 h-5", stat.color)} />
             </div>
-            <div>
-              <p className="text-2xl font-bold">{stat.value}</p>
-              <p className="text-sm text-muted-foreground">{stat.label}</p>
+            <div className="flex-1">
+              <p className="text-xl font-bold">{stat.value}</p>
+              <p className="text-xs text-muted-foreground">{stat.label}</p>
             </div>
-            <ChevronRight className="w-5 h-5 text-muted-foreground ml-auto" />
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </Link>
         ))}
       </div>

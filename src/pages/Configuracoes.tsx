@@ -218,8 +218,8 @@ export default function Configuracoes() {
       toast.error("Por favor, selecione uma imagem");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("A imagem deve ter no máximo 2MB");
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("A imagem deve ter no máximo 10MB");
       return;
     }
 
@@ -582,7 +582,7 @@ export default function Configuracoes() {
                     )}
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">PNG ou JPG, máximo 2MB. O logo aparecerá nas suas propostas.</p>
+                <p className="text-xs text-muted-foreground">PNG ou JPG, máximo 10MB. O logo aparecerá nas suas propostas.</p>
               </div>
             </div>
             <Button onClick={handleSaveCompany} className="mt-6" disabled={isSaving}>
