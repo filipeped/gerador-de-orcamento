@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { getSupabase } from "@/lib/supabase";
 import {
   LayoutDashboard,
   FileText,
@@ -40,6 +41,26 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchAvatar = async () => {
+      if (!user) return;
+      try {
+        const { data } = await getSupabase()
+          .from("profiles")
+          .select("avatar_url")
+          .eq("user_id", user.id)
+          .single();
+        if (data?.avatar_url) {
+          setAvatarUrl(data.avatar_url);
+        }
+      } catch (error) {
+        console.error("Error fetching avatar:", error);
+      }
+    };
+    fetchAvatar();
+  }, [user]);
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
@@ -128,9 +149,13 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="flex items-center gap-3 w-full px-4 py-2 rounded-xl hover:bg-muted transition-colors">
-                <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold">
-                  {user?.initials || "US"}
-                </div>
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover" />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold">
+                    {user?.initials || "US"}
+                  </div>
+                )}
                 <div className="flex-1 text-left">
                   <p className="text-sm font-medium">{user?.name || "Usuário"}</p>
                   <p className="text-xs text-muted-foreground">{user?.plan || "Plano Grátis"}</p>
@@ -289,9 +314,13 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             </DropdownMenu>
 
             <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-border">
-              <div className="w-8 h-8 rounded-full bg-verde-100 flex items-center justify-center text-primary text-sm font-semibold">
-                {user?.initials || "US"}
-              </div>
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover" />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-verde-100 flex items-center justify-center text-primary text-sm font-semibold">
+                  {user?.initials || "US"}
+                </div>
+              )}
               <span className="text-sm font-medium">{user?.name || "Usuário"}</span>
             </div>
           </div>
