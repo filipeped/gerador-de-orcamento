@@ -162,63 +162,56 @@ export default function PropostaDetalhe() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className={cn(status.color, "flex items-center gap-1.5")}>
             <status.icon size={14} />
             {status.label}
           </span>
 
-          <div className="flex items-center gap-2 ml-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {proposal.status === "draft" && (
-              <Button variant="hero" size="sm" onClick={handleSend}>
-                <Send size={16} className="mr-2" />
-                Enviar
+              <Button variant="hero" size="sm" onClick={handleSend} className="text-xs sm:text-sm">
+                <Send size={14} className="sm:mr-2" />
+                <span className="hidden sm:inline">Enviar</span>
               </Button>
             )}
 
             {proposal.status !== "draft" && (
-              <Button variant="outline" size="sm" onClick={() => setShowShareDialog(true)}>
-                <LinkIcon size={16} className="mr-2" />
-                Copiar Link
+              <Button variant="outline" size="sm" onClick={() => setShowShareDialog(true)} className="text-xs sm:text-sm px-2 sm:px-3">
+                <LinkIcon size={14} className="sm:mr-2" />
+                <span className="hidden sm:inline">Copiar Link</span>
               </Button>
             )}
 
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm px-2 sm:px-3">
               <Link to={`/propostas/${proposal.id}/editar`}>
-                <Edit size={16} className="mr-2" />
-                Editar
+                <Edit size={14} className="sm:mr-2" />
+                <span className="hidden sm:inline">Editar</span>
               </Link>
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDownloadPDF}
-              disabled={isGeneratingPDF}
-            >
-              {isGeneratingPDF ? (
-                <>
-                  <span className="animate-spin mr-2">⏳</span>
-                  Gerando...
-                </>
-              ) : (
-                <>
-                  <Download size={16} className="mr-2" />
-                  Baixar PDF
-                </>
-              )}
             </Button>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <MoreVertical size={20} />
+                <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9">
+                  <MoreVertical size={18} />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={handleDownloadPDF} disabled={isGeneratingPDF}>
                   <Download size={16} className="mr-2" />
                   Baixar PDF
+                </DropdownMenuItem>
+                {proposal.status !== "draft" && (
+                  <DropdownMenuItem onClick={() => setShowShareDialog(true)}>
+                    <LinkIcon size={16} className="mr-2" />
+                    Copiar Link
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem asChild>
+                  <Link to={`/propostas/${proposal.id}/editar`}>
+                    <Edit size={16} className="mr-2" />
+                    Editar
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleDuplicate}>
                   <Copy size={16} className="mr-2" />
