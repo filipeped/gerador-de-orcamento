@@ -270,16 +270,42 @@ export default function PropostaDetalhe() {
           </div>
 
           {/* Items Card */}
-          <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-6">
+          <div className="bg-card rounded-xl sm:rounded-2xl border border-border p-4 sm:p-6 overflow-hidden">
             <h2 className="font-semibold mb-4 flex items-center gap-2">
               <FileText size={18} className="text-primary" />
               Itens e Serviços
             </h2>
-            <div className="overflow-x-auto -mx-4 sm:mx-0">
+
+            {/* Mobile Layout */}
+            <div className="sm:hidden space-y-3">
+              {proposal.items.map((item) => (
+                <div key={item.id} className="bg-muted/30 rounded-xl p-3">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm truncate">{item.name}</p>
+                      {item.description && (
+                        <p className="text-xs text-muted-foreground truncate">{item.description}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">{item.quantity}x {formatCurrency(item.unitPrice)}</span>
+                    <span className="font-semibold">{formatCurrency(item.quantity * item.unitPrice)}</span>
+                  </div>
+                </div>
+              ))}
+              <div className="bg-primary/10 rounded-xl p-4 flex justify-between items-center">
+                <span className="font-semibold">Total</span>
+                <span className="text-xl font-bold text-primary">{formatCurrency(proposal.total)}</span>
+              </div>
+            </div>
+
+            {/* Desktop Layout */}
+            <div className="hidden sm:block">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-3 px-4 sm:px-0 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    <th className="text-left py-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                       Item
                     </th>
                     <th className="text-center py-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">
@@ -288,7 +314,7 @@ export default function PropostaDetalhe() {
                     <th className="text-right py-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                       Unit.
                     </th>
-                    <th className="text-right py-3 px-4 sm:px-0 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    <th className="text-right py-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                       Total
                     </th>
                   </tr>
@@ -296,7 +322,7 @@ export default function PropostaDetalhe() {
                 <tbody>
                   {proposal.items.map((item) => (
                     <tr key={item.id} className="border-b border-border last:border-0">
-                      <td className="py-3 px-4 sm:px-0">
+                      <td className="py-3">
                         <p className="font-medium text-sm">{item.name}</p>
                         {item.description && (
                           <p className="text-xs text-muted-foreground">{item.description}</p>
@@ -304,7 +330,7 @@ export default function PropostaDetalhe() {
                       </td>
                       <td className="py-3 text-center text-sm">{item.quantity}</td>
                       <td className="py-3 text-right text-sm">{formatCurrency(item.unitPrice)}</td>
-                      <td className="py-3 px-4 sm:px-0 text-right font-medium text-sm">
+                      <td className="py-3 text-right font-medium text-sm">
                         {formatCurrency(item.quantity * item.unitPrice)}
                       </td>
                     </tr>
@@ -312,10 +338,10 @@ export default function PropostaDetalhe() {
                 </tbody>
                 <tfoot>
                   <tr className="bg-muted/50">
-                    <td colSpan={3} className="py-4 px-4 sm:px-0 text-right font-semibold">
+                    <td colSpan={3} className="py-4 text-right font-semibold">
                       Total
                     </td>
-                    <td className="py-4 px-4 sm:px-0 text-right text-xl font-bold text-primary">
+                    <td className="py-4 text-right text-xl font-bold text-primary">
                       {formatCurrency(proposal.total)}
                     </td>
                   </tr>
