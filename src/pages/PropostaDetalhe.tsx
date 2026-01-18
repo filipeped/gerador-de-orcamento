@@ -270,7 +270,7 @@ export default function PropostaDetalhe() {
             </h2>
 
             {/* Mobile Layout */}
-            <div className="sm:hidden space-y-3">
+            <div className="md:hidden space-y-3">
               {proposal.items.map((item) => (
                 <div key={item.id} className="bg-muted/30 rounded-xl p-3">
                   <div className="flex justify-between items-start mb-2">
@@ -294,7 +294,7 @@ export default function PropostaDetalhe() {
             </div>
 
             {/* Desktop Layout */}
-            <div className="hidden sm:block">
+            <div className="hidden md:block">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border">
