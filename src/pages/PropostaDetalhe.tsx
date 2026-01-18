@@ -269,18 +269,14 @@ export default function PropostaDetalhe() {
               Itens e Serviços
             </h2>
 
-            {/* Mobile Layout */}
-            <div className="md:hidden space-y-3">
+            {/* Mobile/Tablet Layout */}
+            <div className="lg:hidden space-y-3">
               {proposal.items.map((item) => (
                 <div key={item.id} className="bg-muted/30 rounded-xl p-3">
-                  <div className="flex justify-between items-start mb-2">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{item.name}</p>
-                      {item.description && (
-                        <p className="text-xs text-muted-foreground truncate">{item.description}</p>
-                      )}
-                    </div>
-                  </div>
+                  <p className="font-medium text-sm mb-1">{item.name}</p>
+                  {item.description && (
+                    <p className="text-xs text-muted-foreground mb-2">{item.description}</p>
+                  )}
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">{item.quantity}x {formatCurrency(item.unitPrice)}</span>
                     <span className="font-semibold">{formatCurrency(item.quantity * item.unitPrice)}</span>
@@ -294,7 +290,7 @@ export default function PropostaDetalhe() {
             </div>
 
             {/* Desktop Layout */}
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border">
