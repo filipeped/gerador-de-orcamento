@@ -87,7 +87,9 @@ export default function Cadastro() {
 
     if (result.success) {
       if (result.needsConfirmation) {
-        toast.success("Conta criada! Verifique seu email para confirmar o cadastro.");
+        toast.success("Conta criada! Verifique seu email (inclusive a pasta de spam) para confirmar o cadastro.", {
+          duration: 8000,
+        });
         navigate("/login");
       } else {
         toast.success("Conta criada com sucesso! Bem-vindo!");

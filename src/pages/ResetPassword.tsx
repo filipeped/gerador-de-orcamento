@@ -14,30 +14,65 @@ export default function ResetPassword() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isReady, setIsReady] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Process the recovery token from URL hash
-    const hash = window.location.hash;
-    if (hash) {
-      const hashParams = new URLSearchParams(hash.substring(1));
-      const accessToken = hashParams.get("access_token");
-      const refreshToken = hashParams.get("refresh_token");
-      const type = hashParams.get("type");
+    const processToken = async () => {
+      // Process the recovery token from URL hash
+      const hash = window.location.hash;
+      if (hash) {
+        const hashParams = new URLSearchParams(hash.substring(1));
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
+        const type = hashParams.get("type");
 
-      if (type === "recovery" && accessToken && refreshToken) {
-        console.log("Recovery token found, setting session");
-        supabase.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken,
-        });
+        if (type === "recovery" && accessToken && refreshToken) {
+          console.log("Recovery token found, setting session");
+          const { error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+
+          if (error) {
+            console.error("Error setting session:", error);
+            setError("Link expirado ou invalido. Solicite um novo link de recuperacao.");
+          } else {
+            setIsReady(true);
+          }
+        } else {
+          // No token in URL, check if there's an existing session
+          const { data } = await supabase.auth.getSession();
+          if (data.session) {
+            setIsReady(true);
+          } else {
+            setError("Link expirado ou invalido. Solicite um novo link de recuperacao.");
+          }
+        }
+      } else {
+        // No hash, check existing session
+        const { data } = await supabase.auth.getSession();
+        if (data.session) {
+          setIsReady(true);
+        } else {
+          setError("Link expirado ou invalido. Solicite um novo link de recuperacao.");
+        }
       }
-    }
+      setIsProcessing(false);
+    };
+
+    processToken();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!isReady) {
+      setError("Sessao invalida. Solicite um novo link de recuperacao.");
+      return;
+    }
 
     if (!password) {
       setError("Senha e obrigatoria");
@@ -78,6 +113,15 @@ export default function ResetPassword() {
       setIsLoading(false);
     }
   };
+
+  if (isProcessing) {
+    return (
+      <div className="min-h-screen bg-muted flex flex-col justify-center items-center py-12 px-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Verificando link...</p>
+      </div>
+    );
+  }
 
   if (isSuccess) {
     return (
