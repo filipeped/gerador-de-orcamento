@@ -7,6 +7,7 @@ interface User {
   email: string;
   initials: string;
   plan: string;
+  planStatus: string;
   company: string;
 }
 
@@ -62,12 +63,20 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
 
   const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
 
+  // Mapear plano para nome amigável
+  const planNames: Record<string, string> = {
+    free: "Gratis",
+    essential: "Essencial",
+    pro: "Profissional",
+  };
+
   return {
     id: sessionUser.id,
     name,
     email: sessionUser.email || "",
     initials,
-    plan: "Gratis",
+    plan: planNames[profile?.plan || "free"] || "Gratis",
+    planStatus: profile?.plan_status || "active",
     company: profile?.company_name || "",
   };
 }
