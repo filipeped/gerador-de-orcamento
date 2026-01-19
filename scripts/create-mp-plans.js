@@ -22,6 +22,16 @@ async function createPlan(planData) {
 async function main() {
   console.log('Criando planos de assinatura no Mercado Pago...\n');
 
+  // Métodos de pagamento permitidos (cartão, boleto e PIX)
+  const paymentMethods = {
+    allowed: [
+      { type: 'credit_card' },
+      { type: 'debit_card' },
+      { type: 'ticket' },      // Boleto
+      { type: 'bank_transfer' } // PIX
+    ]
+  };
+
   // Plano Essencial Mensal - R$ 49,90/mês
   const essentialMonthly = await createPlan({
     reason: 'JARDINEI Essencial - Mensal',
@@ -31,6 +41,7 @@ async function main() {
       transaction_amount: 49.90,
       currency_id: 'BRL',
     },
+    payment_methods_allowed: paymentMethods,
     back_url: 'https://www.jardinei.com/dashboard?payment=success',
   });
   console.log('Essencial Mensal:', essentialMonthly);
@@ -44,6 +55,7 @@ async function main() {
       transaction_amount: 468.00,
       currency_id: 'BRL',
     },
+    payment_methods_allowed: paymentMethods,
     back_url: 'https://www.jardinei.com/dashboard?payment=success',
   });
   console.log('Essencial Anual:', essentialAnnual);
@@ -57,6 +69,7 @@ async function main() {
       transaction_amount: 99.00,
       currency_id: 'BRL',
     },
+    payment_methods_allowed: paymentMethods,
     back_url: 'https://www.jardinei.com/dashboard?payment=success',
   });
   console.log('Pro Mensal:', proMonthly);
@@ -70,6 +83,7 @@ async function main() {
       transaction_amount: 948.00,
       currency_id: 'BRL',
     },
+    payment_methods_allowed: paymentMethods,
     back_url: 'https://www.jardinei.com/dashboard?payment=success',
   });
   console.log('Pro Anual:', proAnnual);
