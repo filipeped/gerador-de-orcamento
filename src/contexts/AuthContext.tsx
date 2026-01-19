@@ -101,6 +101,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) {
         console.log("AuthContext: Found session for:", session.user.email);
         try {
+          // Ensure profile exists for this user
+          const fullName = session.user.user_metadata?.full_name ||
+                          session.user.user_metadata?.name ||
+                          session.user.email?.split("@")[0] || "Usuario";
+          await getSupabase()
+            .from("profiles")
+            .upsert({
+              user_id: session.user.id,
+              email: session.user.email,
+              full_name: fullName,
+              plan: "free",
+              plan_status: "active",
+            }, { onConflict: "user_id", ignoreDuplicates: true });
+
           const userData = await getUserData(session.user);
           setUser(userData);
           console.log("AuthContext: User loaded:", userData.email);
@@ -113,6 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             email: session.user.email || "",
             initials: (session.user.email?.substring(0, 2) || "US").toUpperCase(),
             plan: "Gratis",
+            planStatus: "active",
             company: "",
           });
         }
@@ -161,6 +176,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           user: data.user,
         };
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
+
+        // Create profile if it doesn't exist (for users who confirmed email)
+        const fullName = data.user.user_metadata?.full_name ||
+                        data.user.user_metadata?.name ||
+                        data.user.email?.split("@")[0] || "Usuario";
+        await getSupabase()
+          .from("profiles")
+          .upsert({
+            user_id: data.user.id,
+            email: data.user.email,
+            full_name: fullName,
+            plan: "free",
+            plan_status: "active",
+          }, { onConflict: "user_id" });
 
         const userData = await getUserData(data.user);
         setUser(userData);
