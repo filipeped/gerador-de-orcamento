@@ -64,18 +64,23 @@ export default async function handler(req, res) {
         planStatus = 'pending';
       }
 
-      // Buscar usuário pelo email
-      const { data: users, error: userError } = await supabase
-        .from('profiles')
-        .select('id, user_id')
-        .eq('email', payerEmail);
+      // Buscar usuário pelo email na tabela auth.users
+      const { data: authData, error: authError } = await supabase.auth.admin.listUsers();
 
-      if (userError || !users || users.length === 0) {
+      if (authError) {
+        console.error('Erro ao buscar usuários:', authError);
+        return res.status(200).json({ received: true, warning: 'auth error' });
+      }
+
+      // Encontrar usuário pelo email
+      const authUser = authData.users.find(u => u.email === payerEmail);
+
+      if (!authUser) {
         console.error('Usuário não encontrado:', payerEmail);
         return res.status(200).json({ received: true, warning: 'user not found' });
       }
 
-      const profile = users[0];
+      const profile = { user_id: authUser.id };
 
       // Atualizar perfil do usuário
       const { error: updateError } = await supabase
@@ -138,15 +143,21 @@ export default async function handler(req, res) {
         const payerEmail = payment.payer?.email;
 
         if (payerEmail) {
-          await supabase
-            .from('profiles')
-            .update({
-              plan_status: 'expired',
-              updated_at: new Date().toISOString(),
-            })
-            .eq('email', payerEmail);
+          // Buscar usuário pelo email
+          const { data: authData } = await supabase.auth.admin.listUsers();
+          const authUser = authData?.users?.find(u => u.email === payerEmail);
 
-          console.log('Plano expirado por pagamento recusado:', payerEmail);
+          if (authUser) {
+            await supabase
+              .from('profiles')
+              .update({
+                plan_status: 'expired',
+                updated_at: new Date().toISOString(),
+              })
+              .eq('user_id', authUser.id);
+
+            console.log('Plano expirado por pagamento recusado:', payerEmail);
+          }
         }
       }
 
