@@ -6,12 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function EsqueciSenha() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const { resetPassword } = useAuth();
 
   const validateEmail = (email: string) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -34,10 +36,13 @@ export default function EsqueciSenha() {
     setError("");
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      setIsSubmitted(true);
-      toast.success("E-mail enviado com sucesso!");
+      const result = await resetPassword(email);
+      if (result.success) {
+        setIsSubmitted(true);
+        toast.success("E-mail enviado com sucesso!");
+      } else {
+        toast.error(result.error || "Erro ao enviar e-mail. Tente novamente.");
+      }
     } catch {
       toast.error("Erro ao enviar e-mail. Tente novamente.");
     } finally {

@@ -24,6 +24,7 @@ import ClienteDetalhe from "./pages/ClienteDetalhe";
 import Agenda from "./pages/Agenda";
 import Configuracoes from "./pages/Configuracoes";
 import EsqueciSenha from "./pages/EsqueciSenha";
+import ResetPassword from "./pages/ResetPassword";
 import Upgrade from "./pages/Upgrade";
 import Relatorios from "./pages/Relatorios";
 import Termos from "./pages/Termos";
@@ -43,7 +44,13 @@ function OAuthRedirector({ children }: { children: React.ReactNode }) {
     const path = window.location.pathname;
 
     // If we have OAuth params and we're NOT already on /auth/callback, redirect there
-    if (path !== "/auth/callback") {
+    if (path !== "/auth/callback" && path !== "/reset-password") {
+      // Check if it's a password recovery token
+      if (hash.includes("type=recovery")) {
+        console.log("OAuthRedirector: Found recovery token, redirecting to /reset-password");
+        window.location.href = "/reset-password" + hash;
+        return;
+      }
       if (hash.includes("access_token") || search.includes("code=")) {
         console.log("OAuthRedirector: Found OAuth params, redirecting to /auth/callback");
         window.location.href = "/auth/callback" + search + hash;
@@ -84,6 +91,7 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/cadastro" element={<Cadastro />} />
               <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/termos" element={<Termos />} />
               <Route path="/privacidade" element={<Privacidade />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
