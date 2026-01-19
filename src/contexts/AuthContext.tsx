@@ -119,7 +119,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .from("profiles")
               .insert({
                 user_id: session.user.id,
-                email: session.user.email,
                 full_name: fullName,
                 plan: "free",
                 plan_status: "active",
@@ -209,7 +208,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .from("profiles")
             .insert({
               user_id: data.user.id,
-              email: data.user.email,
               full_name: fullName,
               plan: "free",
               plan_status: "active",
