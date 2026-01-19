@@ -16,6 +16,8 @@ import {
   CheckCircle,
   BarChart3,
   Leaf,
+  Crown,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -132,6 +134,22 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               </Link>
             );
           })}
+
+          {/* Plan Upgrade Card */}
+          <div className="mt-4 pt-4 border-t border-neutral-200/80">
+            <Link
+              to="/upgrade"
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+                location.pathname === "/upgrade"
+                  ? "bg-emerald-50 text-emerald-600"
+                  : "text-neutral-600 hover:bg-neutral-100 active:bg-neutral-200"
+              )}
+            >
+              <Crown className={cn("w-5 h-5", location.pathname === "/upgrade" ? "text-emerald-600" : "text-neutral-400")} />
+              Meu Plano
+            </Link>
+          </div>
         </nav>
 
         {/* User Profile */}
@@ -218,6 +236,23 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               </Link>
             );
           })}
+
+          {/* Plan Upgrade Card - Mobile */}
+          <div className="mt-4 pt-4 border-t border-neutral-200/80">
+            <Link
+              to="/upgrade"
+              onClick={() => setIsSidebarOpen(false)}
+              className={cn(
+                "flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all",
+                location.pathname === "/upgrade"
+                  ? "bg-emerald-50 text-emerald-600"
+                  : "text-neutral-600 active:bg-neutral-100"
+              )}
+            >
+              <Crown className={cn("w-5 h-5", location.pathname === "/upgrade" ? "text-emerald-600" : "text-neutral-400")} />
+              Meu Plano
+            </Link>
+          </div>
         </nav>
 
         {/* User Section */}

@@ -17,8 +17,6 @@ import {
   Loader2,
   ArrowRight,
   TrendingUp,
-  Crown,
-  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -258,32 +256,6 @@ export default function Dashboard() {
             </div>
             <ChevronRight className="w-4 h-4 text-neutral-300" />
           </Link>
-        </div>
-
-        {/* Plan Card */}
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-200 p-4 mb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-amber-200 flex items-center justify-center">
-                <Crown className="w-5 h-5 text-amber-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-neutral-900">Plano {user?.plan || "Grátis"}</p>
-                <p className="text-xs text-neutral-500">
-                  {user?.plan === "Gratis" || !user?.plan
-                    ? "Faça upgrade para mais recursos"
-                    : "Seu plano está ativo"}
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/upgrade"
-              className="flex items-center gap-1.5 px-4 py-2 bg-amber-500 active:bg-amber-600 text-white text-xs font-medium rounded-full transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              {user?.plan === "Gratis" || !user?.plan ? "Upgrade" : "Ver planos"}
-            </Link>
-          </div>
         </div>
 
         {/* CTA */}
