@@ -130,7 +130,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error.message.includes("Invalid login credentials")) {
           errorMessage = "Email ou senha incorretos";
         } else if (error.message.includes("Email not confirmed")) {
-          errorMessage = "Confirme seu email antes de fazer login";
+          errorMessage = "Confirme seu email antes de fazer login. Verifique sua caixa de entrada e spam.";
+        } else if (error.message.includes("Too many requests")) {
+          errorMessage = "Muitas tentativas. Aguarde alguns minutos.";
+        } else if (error.message.includes("User not found")) {
+          errorMessage = "Usuario nao encontrado";
+        } else if (error.message.includes("network")) {
+          errorMessage = "Erro de conexao. Verifique sua internet.";
         }
         return { success: false, error: errorMessage };
       }
@@ -182,6 +188,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           errorMessage = "Este email ja esta cadastrado";
         } else if (error.message.includes("Password should be")) {
           errorMessage = "A senha deve ter pelo menos 6 caracteres";
+        } else if (error.message.includes("Invalid email")) {
+          errorMessage = "Email invalido";
+        } else if (error.message.includes("rate limit") || error.message.includes("Too many")) {
+          errorMessage = "Muitas tentativas. Aguarde alguns minutos.";
+        } else if (error.message.includes("security purposes")) {
+          errorMessage = "Aguarde alguns segundos antes de tentar novamente.";
         }
         return { success: false, error: errorMessage };
       }
@@ -229,7 +241,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (error) {
-        return { success: false, error: error.message };
+        let errorMessage = error.message;
+        if (error.message.includes("rate limit") || error.message.includes("security purposes")) {
+          errorMessage = "Aguarde alguns segundos antes de tentar novamente.";
+        } else if (error.message.includes("User not found")) {
+          errorMessage = "Email nao encontrado";
+        } else if (error.message.includes("Invalid email")) {
+          errorMessage = "Email invalido";
+        }
+        return { success: false, error: errorMessage };
       }
 
       return { success: true };

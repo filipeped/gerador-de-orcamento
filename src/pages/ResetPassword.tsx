@@ -28,6 +28,16 @@ export default function ResetPassword() {
         const accessToken = hashParams.get("access_token");
         const refreshToken = hashParams.get("refresh_token");
         const type = hashParams.get("type");
+        const errorCode = hashParams.get("error_code");
+        const errorDesc = hashParams.get("error_description");
+
+        // Check for error in URL (expired link)
+        if (errorCode || errorDesc) {
+          console.error("Error in URL:", errorCode, errorDesc);
+          setError("O link expirou. Solicite um novo link de recuperacao.");
+          setIsProcessing(false);
+          return;
+        }
 
         if (type === "recovery" && accessToken && refreshToken) {
           console.log("Recovery token found, setting session");
@@ -98,8 +108,17 @@ export default function ResetPassword() {
       });
 
       if (error) {
-        toast.error(error.message);
-        setError(error.message);
+        // Traduzir mensagens de erro do Supabase
+        let errorMessage = error.message;
+        if (error.message.includes("same as your old password")) {
+          errorMessage = "A nova senha deve ser diferente da senha atual";
+        } else if (error.message.includes("Password should be")) {
+          errorMessage = "A senha deve ter pelo menos 6 caracteres";
+        } else if (error.message.includes("session")) {
+          errorMessage = "Sessao expirada. Solicite um novo link de recuperacao.";
+        }
+        toast.error(errorMessage);
+        setError(errorMessage);
       } else {
         setIsSuccess(true);
         toast.success("Senha alterada com sucesso!");
