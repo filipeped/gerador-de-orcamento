@@ -105,15 +105,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const fullName = session.user.user_metadata?.full_name ||
                           session.user.user_metadata?.name ||
                           session.user.email?.split("@")[0] || "Usuario";
-          await getSupabase()
+
+          // Check if profile exists first
+          const { data: existingProfile } = await getSupabase()
             .from("profiles")
-            .upsert({
-              user_id: session.user.id,
-              email: session.user.email,
-              full_name: fullName,
-              plan: "free",
-              plan_status: "active",
-            }, { onConflict: "user_id", ignoreDuplicates: true });
+            .select("user_id")
+            .eq("user_id", session.user.id)
+            .maybeSingle();
+
+          // Only insert if profile doesn't exist
+          if (!existingProfile) {
+            const { error: insertError } = await getSupabase()
+              .from("profiles")
+              .insert({
+                user_id: session.user.id,
+                email: session.user.email,
+                full_name: fullName,
+                plan: "free",
+                plan_status: "active",
+              });
+            if (insertError) {
+              console.log("Profile insert error:", insertError.message);
+            }
+          }
 
           const userData = await getUserData(session.user);
           setUser(userData);
@@ -181,15 +195,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const fullName = data.user.user_metadata?.full_name ||
                         data.user.user_metadata?.name ||
                         data.user.email?.split("@")[0] || "Usuario";
-        await getSupabase()
+
+        // Check if profile exists first
+        const { data: existingProfile } = await getSupabase()
           .from("profiles")
-          .upsert({
-            user_id: data.user.id,
-            email: data.user.email,
-            full_name: fullName,
-            plan: "free",
-            plan_status: "active",
-          }, { onConflict: "user_id" });
+          .select("user_id")
+          .eq("user_id", data.user.id)
+          .maybeSingle();
+
+        // Only insert if profile doesn't exist
+        if (!existingProfile) {
+          const { error: insertError } = await getSupabase()
+            .from("profiles")
+            .insert({
+              user_id: data.user.id,
+              email: data.user.email,
+              full_name: fullName,
+              plan: "free",
+              plan_status: "active",
+            });
+          if (insertError) {
+            console.log("Profile insert error on login:", insertError.message);
+          }
+        }
 
         const userData = await getUserData(data.user);
         setUser(userData);
