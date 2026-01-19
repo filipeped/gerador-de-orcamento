@@ -104,8 +104,9 @@ export default function Upgrade() {
     }
 
     // Adicionar email do usuário ao link (para identificação)
+    // Usar & porque o link já tem ?preapproval_plan_id=
     const finalLink = user?.email
-      ? `${paymentLink}?email=${encodeURIComponent(user.email)}`
+      ? `${paymentLink}&payer_email=${encodeURIComponent(user.email)}`
       : paymentLink;
 
     setIsLoading(true);
