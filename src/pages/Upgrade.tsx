@@ -276,19 +276,18 @@ export default function Upgrade() {
 
         {/* CPF/CNPJ Input - Mostra se não tiver cadastrado */}
         {!checkingProfile && !hasCpfCnpj && (
-          <div className="bg-card rounded-2xl border border-amber-200 bg-amber-50 p-6 mb-8 max-w-md mx-auto">
-            <h3 className="font-semibold text-amber-800 mb-2">CPF ou CNPJ necessário</h3>
-            <p className="text-sm text-amber-700 mb-4">
+          <div className="bg-card rounded-2xl border border-primary/30 p-6 mb-8 max-w-md mx-auto shadow-sm">
+            <h3 className="font-semibold text-foreground mb-2">Informe seu CPF ou CNPJ</h3>
+            <p className="text-sm text-muted-foreground mb-4">
               Para assinar um plano, precisamos do seu CPF ou CNPJ.
             </p>
             <div className="space-y-2">
-              <Label htmlFor="cpfCnpj" className="text-amber-800">CPF ou CNPJ</Label>
+              <Label htmlFor="cpfCnpj">CPF ou CNPJ</Label>
               <Input
                 id="cpfCnpj"
                 value={cpfCnpj}
                 onChange={handleCpfCnpjChange}
                 placeholder="000.000.000-00 ou 00.000.000/0000-00"
-                className="bg-white"
               />
             </div>
           </div>
