@@ -20,12 +20,15 @@ export default function Upgrade() {
 
   // Mapear nome do plano para ID
   const planNameToId: Record<string, string> = {
-    "Iniciante": "free",
-    "Crescimento": "essential",
-    "Empresarial": "pro",
+    "Start": "free",
+    "Plus": "essential",
+    "Pro": "pro",
     // Fallbacks para nomes antigos
     "Gratis": "free",
+    "Iniciante": "free",
+    "Crescimento": "essential",
     "Essencial": "essential",
+    "Empresarial": "pro",
     "Profissional": "pro",
   };
 
@@ -89,7 +92,7 @@ export default function Upgrade() {
   const plans = [
     {
       id: "free",
-      name: "Iniciante",
+      name: "Start",
       description: "Comece a impressionar seus clientes",
       monthlyPrice: 0,
       annualPrice: 0,
@@ -105,7 +108,7 @@ export default function Upgrade() {
     },
     {
       id: "essential",
-      name: "Crescimento",
+      name: "Plus",
       description: "Ideal para quem quer fechar mais negócios",
       monthlyPrice: 49,
       annualPrice: 39,
@@ -124,8 +127,8 @@ export default function Upgrade() {
     },
     {
       id: "pro",
-      name: "Empresarial",
-      description: "Para empresas que querem escalar",
+      name: "Pro",
+      description: "Para quem quer o máximo do JARDINEI",
       monthlyPrice: 99,
       annualPrice: 79,
       icon: Rocket,

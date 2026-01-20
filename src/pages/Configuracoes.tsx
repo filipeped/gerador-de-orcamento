@@ -116,7 +116,7 @@ export default function Configuracoes() {
           date: p.created_at,
           amount: p.amount,
           status: p.status === "approved" ? "paid" : p.status === "pending" ? "pending" : "failed",
-          plan: p.plan === "essential" ? "Essencial" : p.plan === "pro" ? "Profissional" : "Grátis",
+          plan: p.plan === "essential" ? "Plus" : p.plan === "pro" ? "Pro" : "Start",
           invoiceUrl: undefined,
         })));
       }
@@ -740,7 +740,7 @@ export default function Configuracoes() {
                   <div>
                     <p className="text-sm text-muted-foreground">Plano atual</p>
                     <p className="text-2xl font-bold text-primary capitalize">
-                      {userPlan === "free" ? "Grátis" : userPlan === "essential" ? "Essencial" : "Profissional"}
+                      {userPlan === "free" ? "Start" : userPlan === "essential" ? "Plus" : "Pro"}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? "R$ 39/mês" : "R$ 79/mês"}
@@ -869,7 +869,7 @@ export default function Configuracoes() {
                       <div>
                         <p className="font-medium text-amber-800">Assinatura cancelada</p>
                         <p className="text-sm text-amber-700 mt-1">
-                          Você ainda tem acesso ao plano {userPlan === "essential" ? "Essencial" : "Profissional"} até{" "}
+                          Você ainda tem acesso ao plano {userPlan === "essential" ? "Plus" : "Pro"} até{" "}
                           <strong>
                             {new Date(planExpiresAt).toLocaleDateString("pt-BR", {
                               day: "2-digit",

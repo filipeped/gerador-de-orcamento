@@ -4,7 +4,7 @@ import { Check, X, Sparkles, Crown } from "lucide-react";
 export function PricingSection() {
   const plans = [
     {
-      name: "Iniciante",
+      name: "Start",
       description: "Comece a impressionar seus clientes",
       price: "R$ 0",
       period: "para sempre",
@@ -21,7 +21,7 @@ export function PricingSection() {
       ],
     },
     {
-      name: "Crescimento",
+      name: "Plus",
       description: "Ideal para fechar mais negócios",
       price: "R$ 39",
       originalPrice: "R$ 49",
@@ -40,15 +40,15 @@ export function PricingSection() {
       ],
     },
     {
-      name: "Empresarial",
-      description: "Para empresas que querem escalar",
+      name: "Pro",
+      description: "Para quem quer o máximo",
       price: "R$ 79",
       originalPrice: "R$ 99",
       period: "/mês",
       cta: "Testar 7 Dias Grátis",
       popular: false,
       features: [
-        { text: "Tudo do Crescimento +", included: true },
+        { text: "Tudo do Plus +", included: true },
         { text: "Propostas ilimitadas", included: true },
         { text: "Equipe com até 5 usuários", included: true },
         { text: "Relatórios e métricas avançadas", included: true },
