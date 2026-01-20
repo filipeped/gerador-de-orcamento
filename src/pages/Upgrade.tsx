@@ -111,7 +111,7 @@ export default function Upgrade() {
     setIsLoading(true);
     setSelectedPlan(planId);
 
-    // Redirecionar para o Mercado Pago
+    // Redirecionar para o Asaas
     window.location.href = finalLink;
   };
 
