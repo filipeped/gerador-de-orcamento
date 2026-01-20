@@ -12,11 +12,13 @@ import {
   ShoppingBag,
   Pencil,
   AlertTriangle,
-  ImageIcon,
   Upload,
   Loader2,
   Sprout,
   Wrench,
+  Package,
+  MoreVertical,
+  Leaf,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,6 +61,9 @@ export default function Catalogo() {
   // Size selector state
   const [sizeSelector, setSizeSelector] = useState<typeof items[0] | null>(null);
 
+  // Item menu state
+  const [openMenu, setOpenMenu] = useState<number | null>(null);
+
   // Filter items
   const filteredItems = items.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -87,7 +92,6 @@ export default function Catalogo() {
   };
 
   const handleAddToCart = (item: typeof items[0]) => {
-    // Se tem tamanhos, mostra seletor
     if (item.sizePrices) {
       setSizeSelector(item);
       return;
@@ -98,7 +102,6 @@ export default function Catalogo() {
 
   const handleAddWithSize = (item: typeof items[0], size: "P" | "M" | "G") => {
     const price = item.sizePrices![size];
-    // Cria uma cópia do item com o tamanho e preço selecionado
     const itemWithSize = {
       ...item,
       size,
@@ -164,6 +167,7 @@ export default function Catalogo() {
       priceG: item.sizePrices?.G.toString() || "",
     });
     setShowEditItem(true);
+    setOpenMenu(null);
   };
 
   const handleSaveEdit = () => {
@@ -218,211 +222,238 @@ export default function Catalogo() {
 
   const totalCartItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+  const categories = [
+    { id: "Todos", label: "Todos", icon: Package, count: items.length },
+    { id: "Plantas", label: "Plantas", icon: Sprout, count: items.filter(i => i.category !== "Serviços").length },
+    { id: "Serviços", label: "Serviços", icon: Wrench, count: items.filter(i => i.category === "Serviços").length },
+  ];
+
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <header className="pb-4">
-          <p className="text-xs font-medium text-emerald-600 mb-0.5">Catalogo</p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
-            Meus Itens
-          </h1>
+        <header className="flex items-center justify-between pb-4">
+          <div>
+            <p className="text-xs font-medium text-emerald-600 mb-0.5">Catálogo</p>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
+              Meus Itens
+            </h1>
+          </div>
+          <Button
+            onClick={() => setShowAddItem(true)}
+            className="h-10 px-4 bg-emerald-500 hover:bg-emerald-600"
+          >
+            <Plus size={18} className="mr-2" />
+            <span className="hidden sm:inline">Novo Item</span>
+            <span className="sm:hidden">Novo</span>
+          </Button>
         </header>
 
-        {/* Search Header */}
-        <div className="sticky top-14 z-10 bg-neutral-50 -mx-4 px-4 pt-1 pb-3">
-        <div className="relative mb-3">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
-          <Input
-            placeholder="Buscar no catalogo..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-11 pr-12 h-11 rounded-xl bg-white border border-neutral-200 text-sm"
-          />
-          {searchTerm ? (
-            <button
-              onClick={() => setSearchTerm("")}
-              className="absolute right-4 top-1/2 -translate-y-1/2 p-1 hover:bg-neutral-100 rounded-full"
-            >
-              <X size={16} className="text-neutral-400" />
-            </button>
-          ) : (
-            <button
-              onClick={() => setShowAddItem(true)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg flex items-center justify-center transition-colors"
-            >
-              <Plus size={18} />
-            </button>
-          )}
-        </div>
-
-        {/* Filter Pills */}
-        <div className="flex gap-2">
-          {(["Todos", "Plantas", "Serviços"] as const).map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-medium transition-all",
-                selectedCategory === cat
-                  ? "bg-emerald-500 text-white"
-                  : "text-neutral-500 hover:bg-neutral-100 active:bg-neutral-200"
-              )}
-            >
-              {cat === "Plantas" && <Sprout size={12} className="inline mr-1" />}
-              {cat === "Serviços" && <Wrench size={12} className="inline mr-1" />}
-              {cat}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Items List */}
-      <div className="space-y-2 pb-28 mt-2">
-        {filteredItems.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-xl border border-neutral-200/80">
-            <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-3">
-              <Search className="w-5 h-5 text-neutral-400" />
-            </div>
-            <p className="text-sm font-medium text-neutral-900 mb-1">Nenhum item encontrado</p>
-            <p className="text-xs text-neutral-500 mb-4">Adicione itens ao seu catalogo</p>
-            <button
-              onClick={() => setShowAddItem(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full text-sm font-medium transition-colors"
-            >
-              <Plus size={16} />
-              Adicionar Item
-            </button>
+        {/* Search & Filters */}
+        <div className="sticky top-14 z-10 bg-neutral-50 -mx-4 px-4 pt-1 pb-4 space-y-3">
+          {/* Search */}
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
+            <Input
+              placeholder="Buscar plantas, serviços..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-11 pr-10 h-12 rounded-xl bg-white border-neutral-200 text-base shadow-sm"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 hover:bg-neutral-100 rounded-full transition-colors"
+              >
+                <X size={18} className="text-neutral-400" />
+              </button>
+            )}
           </div>
-        ) : (
-          filteredItems.map((item) => {
-            const inCart = getCartItemQuantity(item.id);
-            const price = getPrice(item.id);
-            const isEditing = editingPrice === item.id;
 
-            return (
-              <div
-                key={item.id}
+          {/* Category Pills */}
+          <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.id as typeof selectedCategory)}
                 className={cn(
-                  "flex items-center gap-3 p-3 rounded-xl transition-all",
-                  inCart > 0
-                    ? "bg-emerald-50 border-2 border-emerald-500"
-                    : "bg-white border border-neutral-200/80"
+                  "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap",
+                  selectedCategory === cat.id
+                    ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
+                    : "bg-white text-neutral-600 hover:bg-neutral-100 border border-neutral-200"
                 )}
               >
-                {/* Image or Emoji */}
-                {item.imageUrl ? (
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
-                  />
-                ) : (
-                  <span className="text-2xl w-12 h-12 flex items-center justify-center flex-shrink-0">{item.image}</span>
-                )}
+                <cat.icon size={16} />
+                {cat.label}
+                <span className={cn(
+                  "text-xs px-1.5 py-0.5 rounded-full",
+                  selectedCategory === cat.id
+                    ? "bg-white/20"
+                    : "bg-neutral-100"
+                )}>
+                  {cat.count}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
 
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">
-                    {item.name}
-                    {item.size && <span className="ml-1 text-xs text-neutral-500">({item.size})</span>}
-                  </p>
-
-                  {/* Price */}
-                  {isEditing ? (
-                    <div className="flex items-center gap-1 mt-1">
-                      <div className="relative flex-1 max-w-[100px]">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-neutral-500">R$</span>
-                        <Input
-                          type="number"
-                          value={tempPrice}
-                          onChange={(e) => setTempPrice(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && handleSavePrice(item.id)}
-                          className="h-8 pl-7 text-sm font-semibold"
-                          autoFocus
-                        />
-                      </div>
-                      <button
-                        onClick={() => handleSavePrice(item.id)}
-                        className="w-8 h-8 bg-emerald-500 text-white rounded-lg flex items-center justify-center"
-                      >
-                        <Check size={14} />
-                      </button>
-                      <button
-                        onClick={() => setEditingPrice(null)}
-                        className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center"
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => {
-                        if (!item.sizePrices) {
-                          setEditingPrice(item.id);
-                          setTempPrice(price.toString());
-                        }
-                      }}
-                      className={cn(
-                        "text-emerald-600 font-bold text-sm",
-                        !item.sizePrices && "hover:underline"
-                      )}
-                    >
-                      {formatCurrency(item.sizePrices?.P ?? price)}
-                      {item.unit && <span className="text-xs font-normal text-neutral-500">/{item.unit}</span>}
-                    </button>
-                  )}
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-1">
-                  {inCart === 0 && (
-                    <>
-                      <button
-                        onClick={() => handleOpenEdit(item)}
-                        className="w-8 h-8 rounded-lg text-neutral-500 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-colors"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        onClick={() => setDeleteConfirm({ id: item.id, name: item.name })}
-                        className="w-8 h-8 rounded-lg text-neutral-500 hover:bg-destructive hover:text-white flex items-center justify-center transition-colors"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </>
-                  )}
-
-                  {inCart > 0 ? (
-                    <div className="flex items-center bg-emerald-500 rounded-lg">
-                      <button
-                        onClick={() => updateCartQuantity(item.id, inCart - 1)}
-                        className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/10 rounded-l-lg"
-                      >
-                        <Minus size={16} />
-                      </button>
-                      <span className="w-8 text-center text-white font-bold text-sm">{inCart}</span>
-                      <button
-                        onClick={() => updateCartQuantity(item.id, inCart + 1)}
-                        className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/10 rounded-r-lg"
-                      >
-                        <Plus size={16} />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => handleAddToCart(item)}
-                      className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center hover:bg-primary/90 transition-colors"
-                    >
-                      <Plus size={20} />
-                    </button>
-                  )}
-                </div>
+        {/* Items Grid */}
+        <div className="pb-32 mt-2">
+          {filteredItems.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-2xl border border-neutral-200/80">
+              <div className="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-4">
+                <Leaf className="w-8 h-8 text-emerald-500" />
               </div>
-            );
-          })
-        )}
-      </div>
+              <p className="text-lg font-semibold text-neutral-900 mb-1">Nenhum item encontrado</p>
+              <p className="text-sm text-neutral-500 mb-6">Adicione itens ao seu catálogo</p>
+              <Button
+                onClick={() => setShowAddItem(true)}
+                className="bg-emerald-500 hover:bg-emerald-600"
+              >
+                <Plus size={18} className="mr-2" />
+                Adicionar Primeiro Item
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {filteredItems.map((item) => {
+                const inCart = getCartItemQuantity(item.id);
+                const price = getPrice(item.id);
+
+                return (
+                  <div
+                    key={item.id}
+                    className={cn(
+                      "group relative bg-white rounded-2xl overflow-hidden transition-all",
+                      inCart > 0
+                        ? "ring-2 ring-emerald-500 shadow-lg shadow-emerald-500/10"
+                        : "border border-neutral-200/80 hover:shadow-lg hover:shadow-neutral-200/50"
+                    )}
+                  >
+                    {/* Image */}
+                    <div className="relative aspect-square bg-neutral-100">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-5xl">
+                          {item.image}
+                        </div>
+                      )}
+
+                      {/* Category Badge */}
+                      <div className={cn(
+                        "absolute top-2 left-2 px-2 py-1 rounded-full text-[10px] font-medium",
+                        item.category === "Serviços"
+                          ? "bg-blue-500 text-white"
+                          : "bg-emerald-500 text-white"
+                      )}>
+                        {item.category === "Serviços" ? "Serviço" : "Planta"}
+                      </div>
+
+                      {/* Menu Button */}
+                      <div className="absolute top-2 right-2">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenMenu(openMenu === item.id ? null : item.id);
+                          }}
+                          className="w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center hover:bg-white transition-colors"
+                        >
+                          <MoreVertical size={16} className="text-neutral-600" />
+                        </button>
+
+                        {/* Dropdown Menu */}
+                        {openMenu === item.id && (
+                          <>
+                            <div
+                              className="fixed inset-0 z-10"
+                              onClick={() => setOpenMenu(null)}
+                            />
+                            <div className="absolute right-0 top-10 z-20 w-36 bg-white rounded-xl shadow-xl border border-neutral-200 py-1 animate-in fade-in zoom-in-95 duration-150">
+                              <button
+                                onClick={() => handleOpenEdit(item)}
+                                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50"
+                              >
+                                <Pencil size={14} />
+                                Editar
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setDeleteConfirm({ id: item.id, name: item.name });
+                                  setOpenMenu(null);
+                                }}
+                                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                              >
+                                <Trash2 size={14} />
+                                Excluir
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Cart Badge */}
+                      {inCart > 0 && (
+                        <div className="absolute bottom-2 right-2 w-7 h-7 bg-emerald-500 text-white rounded-full flex items-center justify-center text-xs font-bold shadow-lg">
+                          {inCart}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-3">
+                      <h3 className="font-semibold text-sm text-neutral-900 truncate mb-1">
+                        {item.name}
+                      </h3>
+
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-lg font-bold text-emerald-600">
+                            {formatCurrency(item.sizePrices?.P ?? price)}
+                          </p>
+                          {item.unit && (
+                            <p className="text-xs text-neutral-400">por {item.unit}</p>
+                          )}
+                        </div>
+
+                        {/* Add/Remove Button */}
+                        {inCart > 0 ? (
+                          <div className="flex items-center gap-1 bg-emerald-500 rounded-lg">
+                            <button
+                              onClick={() => updateCartQuantity(item.id, inCart - 1)}
+                              className="w-8 h-8 flex items-center justify-center text-white hover:bg-white/10 rounded-l-lg"
+                            >
+                              <Minus size={16} />
+                            </button>
+                            <span className="w-6 text-center text-white font-bold text-sm">{inCart}</span>
+                            <button
+                              onClick={() => updateCartQuantity(item.id, inCart + 1)}
+                              className="w-8 h-8 flex items-center justify-center text-white hover:bg-white/10 rounded-r-lg"
+                            >
+                              <Plus size={16} />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => handleAddToCart(item)}
+                            className="w-10 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors shadow-md shadow-emerald-500/20"
+                          >
+                            <Plus size={20} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Floating Cart Button */}
@@ -431,16 +462,16 @@ export default function Catalogo() {
           <div className="max-w-lg mx-auto">
             <button
               onClick={() => setShowCart(true)}
-              className="w-full h-14 bg-emerald-500 text-white rounded-2xl shadow-lg flex items-center justify-between px-5 hover:bg-primary/90 transition-colors"
+              className="w-full h-14 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl shadow-xl shadow-emerald-500/30 flex items-center justify-between px-5 transition-all active:scale-[0.98]"
             >
               <div className="flex items-center gap-3">
                 <div className="relative">
                   <ShoppingBag size={22} />
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-white text-primary text-xs font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-white text-emerald-600 text-xs font-bold rounded-full flex items-center justify-center">
                     {totalCartItems}
                   </span>
                 </div>
-                <span className="font-medium">Ver orçamento</span>
+                <span className="font-semibold">Ver orçamento</span>
               </div>
               <span className="font-bold text-lg">{formatCurrency(getCartTotal())}</span>
             </button>
@@ -452,18 +483,18 @@ export default function Catalogo() {
       {showCart && (
         <div className="fixed inset-0 z-50 bg-black/70" onClick={() => setShowCart(false)}>
           <div
-            className="fixed bottom-0 left-0 right-0 bg-background rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300"
+            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="pt-2 px-4 pb-3">
-              <div className="w-12 h-1.5 bg-neutral-300/30 rounded-full mx-auto mb-4" />
+              <div className="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4" />
               <div className="flex items-center justify-between">
-                <h2 className="font-bold text-lg">Seu Orçamento</h2>
+                <h2 className="font-bold text-xl">Seu Orçamento</h2>
                 <button
                   onClick={() => setShowCart(false)}
-                  className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center"
+                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
                 >
-                  <X size={20} />
+                  <X size={22} />
                 </button>
               </div>
             </div>
@@ -473,14 +504,14 @@ export default function Catalogo() {
                 {cart.map((item) => (
                   <div key={`${item.catalogId}-${item.size || ''}`} className="flex items-center gap-3 bg-neutral-50 rounded-xl p-3">
                     {item.imageUrl ? (
-                      <img src={item.imageUrl} alt={item.name} className="w-10 h-10 rounded-lg object-cover" />
+                      <img src={item.imageUrl} alt={item.name} className="w-12 h-12 rounded-lg object-cover" />
                     ) : (
-                      <span className="text-xl">{item.image}</span>
+                      <span className="text-2xl w-12 h-12 flex items-center justify-center">{item.image}</span>
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">
+                      <p className="font-semibold text-sm truncate">
                         {item.name}
-                        {item.size && <span className="ml-1 text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">{item.size}</span>}
+                        {item.size && <span className="ml-1.5 text-xs bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">{item.size}</span>}
                       </p>
                       <p className="text-xs text-neutral-500">
                         {item.quantity}{item.unit ? item.unit : 'x'} {formatCurrency(item.price)}
@@ -489,27 +520,26 @@ export default function Catalogo() {
                     <p className="font-bold text-sm">{formatCurrency(item.price * item.quantity)}</p>
                     <button
                       onClick={() => removeFromCart(item.catalogId)}
-                      className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-neutral-500 hover:text-destructive flex items-center justify-center transition-colors"
+                      className="w-8 h-8 rounded-lg hover:bg-red-50 text-neutral-400 hover:text-red-500 flex items-center justify-center transition-colors"
                     >
-                      <X size={16} />
+                      <X size={18} />
                     </button>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="border-t p-4 space-y-3 bg-background">
+            <div className="border-t border-neutral-100 p-4 space-y-3 bg-white">
               <div className="flex items-center justify-between">
                 <span className="text-neutral-500">Total</span>
-                <span className="text-2xl font-bold text-primary">{formatCurrency(getCartTotal())}</span>
+                <span className="text-2xl font-bold text-emerald-600">{formatCurrency(getCartTotal())}</span>
               </div>
               <Button
                 onClick={() => {
                   setShowCart(false);
                   navigate("/propostas/nova", { state: { fromCatalog: true } });
                 }}
-                className="w-full h-12"
-                variant="hero"
+                className="w-full h-12 bg-emerald-500 hover:bg-emerald-600 text-base font-semibold"
               >
                 Criar Orçamento
               </Button>
@@ -519,7 +549,7 @@ export default function Catalogo() {
                   setShowCart(false);
                   toast.success("Carrinho limpo");
                 }}
-                className="w-full text-sm text-neutral-500 hover:text-destructive transition-colors"
+                className="w-full text-sm text-neutral-500 hover:text-red-500 transition-colors py-2"
               >
                 Limpar tudo
               </button>
@@ -532,48 +562,48 @@ export default function Catalogo() {
       {showAddItem && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={() => setShowAddItem(false)}>
           <div
-            className="bg-background rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="pt-2 px-4 pb-3 sm:pt-4">
-              <div className="w-12 h-1.5 bg-neutral-300/30 rounded-full mx-auto mb-4 sm:hidden" />
+            <div className="pt-2 px-5 pb-3 sm:pt-5">
+              <div className="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
               <div className="flex items-center justify-between">
-                <h2 className="font-bold text-lg">Novo Item</h2>
+                <h2 className="font-bold text-xl">Novo Item</h2>
                 <button
                   onClick={() => setShowAddItem(false)}
-                  className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center"
+                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
                 >
-                  <X size={20} />
+                  <X size={22} />
                 </button>
               </div>
             </div>
 
-            <div className="px-4 pb-4 space-y-4">
+            <div className="px-5 pb-6 space-y-4">
               {/* Category */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => setNewItem({ ...newItem, category: "Plantas" })}
                   className={cn(
                     "p-4 rounded-xl border-2 transition-all text-center",
                     newItem.category === "Plantas"
                       ? "border-emerald-500 bg-emerald-50"
-                      : "border-border"
+                      : "border-neutral-200 hover:border-neutral-300"
                   )}
                 >
-                  <Sprout size={24} className="mx-auto mb-1 text-emerald-600" />
-                  <span className="font-medium text-sm">Planta</span>
+                  <Sprout size={28} className={cn("mx-auto mb-2", newItem.category === "Plantas" ? "text-emerald-600" : "text-neutral-400")} />
+                  <span className="font-medium">Planta</span>
                 </button>
                 <button
                   onClick={() => setNewItem({ ...newItem, category: "Serviços" })}
                   className={cn(
                     "p-4 rounded-xl border-2 transition-all text-center",
                     newItem.category === "Serviços"
-                      ? "border-emerald-500 bg-emerald-50"
-                      : "border-border"
+                      ? "border-blue-500 bg-blue-50"
+                      : "border-neutral-200 hover:border-neutral-300"
                   )}
                 >
-                  <Wrench size={24} className="mx-auto mb-1 text-neutral-500" />
-                  <span className="font-medium text-sm">Serviço</span>
+                  <Wrench size={28} className={cn("mx-auto mb-2", newItem.category === "Serviços" ? "text-blue-600" : "text-neutral-400")} />
+                  <span className="font-medium">Serviço</span>
                 </button>
               </div>
 
@@ -582,23 +612,23 @@ export default function Catalogo() {
                 placeholder={newItem.category === "Plantas" ? "Nome da planta..." : "Nome do serviço..."}
                 value={newItem.name}
                 onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                className="h-12 rounded-xl"
+                className="h-12 rounded-xl text-base"
               />
 
               {/* Price */}
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500">R$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-medium">R$</span>
                 <Input
                   type="number"
                   placeholder="0,00"
                   value={newItem.price}
                   onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
-                  className="h-12 pl-11 rounded-xl font-semibold"
+                  className="h-12 pl-12 rounded-xl font-semibold text-base"
                 />
               </div>
 
               {/* Image Upload */}
-              <div className="space-y-2">
+              <div>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -610,17 +640,17 @@ export default function Catalogo() {
                   }}
                 />
                 {newItem.imageUrl ? (
-                  <div className="flex items-center gap-3 p-3 bg-muted rounded-xl">
+                  <div className="flex items-center gap-4 p-3 bg-neutral-50 rounded-xl">
                     <img
                       src={newItem.imageUrl}
                       alt="Preview"
-                      className="w-16 h-16 rounded-lg object-cover"
+                      className="w-20 h-20 rounded-lg object-cover"
                     />
                     <div className="flex-1">
-                      <p className="text-sm font-medium">Imagem enviada</p>
+                      <p className="font-medium text-sm">Imagem enviada</p>
                       <button
                         onClick={() => setNewItem({ ...newItem, imageUrl: "" })}
-                        className="text-xs text-destructive hover:underline"
+                        className="text-sm text-red-500 hover:underline mt-1"
                       >
                         Remover
                       </button>
@@ -630,13 +660,13 @@ export default function Catalogo() {
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="w-full h-24 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-emerald-500 hover:bg-emerald-50/50 transition-colors"
+                    className="w-full h-28 border-2 border-dashed border-neutral-200 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-emerald-500 hover:bg-emerald-50/50 transition-all"
                   >
                     {isUploading ? (
-                      <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                      <Loader2 className="w-7 h-7 animate-spin text-emerald-500" />
                     ) : (
                       <>
-                        <Upload className="w-6 h-6 text-neutral-500" />
+                        <Upload className="w-7 h-7 text-neutral-400" />
                         <span className="text-sm text-neutral-500">Enviar foto (opcional)</span>
                       </>
                     )}
@@ -646,8 +676,7 @@ export default function Catalogo() {
 
               <Button
                 onClick={handleAddCustomItem}
-                className="w-full h-12"
-                variant="hero"
+                className="w-full h-12 bg-emerald-500 hover:bg-emerald-600 text-base font-semibold"
                 disabled={!newItem.name.trim() || !newItem.price || isUploading}
               >
                 Adicionar ao Catálogo
@@ -661,92 +690,68 @@ export default function Catalogo() {
       {showEditItem && editItem && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={() => { setShowEditItem(false); setEditItem(null); }}>
           <div
-            className="bg-background rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="pt-2 px-4 pb-3 sm:pt-4">
-              <div className="w-12 h-1.5 bg-neutral-300/30 rounded-full mx-auto mb-4 sm:hidden" />
+            <div className="pt-2 px-5 pb-3 sm:pt-5">
+              <div className="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
               <div className="flex items-center justify-between">
-                <h2 className="font-bold text-lg">Editar Item</h2>
+                <h2 className="font-bold text-xl">Editar Item</h2>
                 <button
                   onClick={() => { setShowEditItem(false); setEditItem(null); }}
-                  className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center"
+                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
                 >
-                  <X size={20} />
+                  <X size={22} />
                 </button>
               </div>
             </div>
 
-            <div className="px-4 pb-4 space-y-4">
+            <div className="px-5 pb-6 space-y-4">
               {/* Name */}
               <Input
                 placeholder="Nome do item..."
                 value={editItem.name}
                 onChange={(e) => setEditItem({ ...editItem, name: e.target.value })}
-                className="h-12 rounded-xl"
+                className="h-12 rounded-xl text-base"
               />
 
               {/* Price */}
               {editItem.hasSizes ? (
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-neutral-500">Preços por tamanho</p>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="text-xs text-neutral-500 mb-1 block text-center">P</label>
-                      <div className="relative">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-neutral-500">R$</span>
-                        <Input
-                          type="number"
-                          placeholder="0"
-                          value={editItem.priceP}
-                          onChange={(e) => setEditItem({ ...editItem, priceP: e.target.value })}
-                          className="h-10 pl-7 rounded-lg font-semibold text-center"
-                        />
+                  <p className="text-sm font-medium text-neutral-600">Preços por tamanho</p>
+                  <div className="grid grid-cols-3 gap-3">
+                    {(["P", "M", "G"] as const).map((size) => (
+                      <div key={size}>
+                        <label className="text-xs text-neutral-500 mb-1 block text-center font-medium">{size}</label>
+                        <div className="relative">
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-neutral-500">R$</span>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            value={editItem[`price${size}` as keyof typeof editItem] as string}
+                            onChange={(e) => setEditItem({ ...editItem, [`price${size}`]: e.target.value })}
+                            className="h-11 pl-8 rounded-lg font-semibold text-center"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <label className="text-xs text-neutral-500 mb-1 block text-center">M</label>
-                      <div className="relative">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-neutral-500">R$</span>
-                        <Input
-                          type="number"
-                          placeholder="0"
-                          value={editItem.priceM}
-                          onChange={(e) => setEditItem({ ...editItem, priceM: e.target.value })}
-                          className="h-10 pl-7 rounded-lg font-semibold text-center"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-xs text-neutral-500 mb-1 block text-center">G</label>
-                      <div className="relative">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-neutral-500">R$</span>
-                        <Input
-                          type="number"
-                          placeholder="0"
-                          value={editItem.priceG}
-                          onChange={(e) => setEditItem({ ...editItem, priceG: e.target.value })}
-                          className="h-10 pl-7 rounded-lg font-semibold text-center"
-                        />
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
               ) : (
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500">R$</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-medium">R$</span>
                   <Input
                     type="number"
                     placeholder="0,00"
                     value={editItem.price}
                     onChange={(e) => setEditItem({ ...editItem, price: e.target.value })}
-                    className="h-12 pl-11 rounded-xl font-semibold"
+                    className="h-12 pl-12 rounded-xl font-semibold text-base"
                   />
                 </div>
               )}
 
               {/* Image Upload */}
-              <div className="space-y-2">
+              <div>
                 <input
                   ref={editFileInputRef}
                   type="file"
@@ -758,27 +763,27 @@ export default function Catalogo() {
                   }}
                 />
                 {editItem.imageUrl ? (
-                  <div className="flex items-center gap-3 p-3 bg-muted rounded-xl">
+                  <div className="flex items-center gap-4 p-3 bg-neutral-50 rounded-xl">
                     <img
                       src={editItem.imageUrl}
                       alt="Preview"
-                      className="w-16 h-16 rounded-lg object-cover"
+                      className="w-20 h-20 rounded-lg object-cover"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = "none";
                       }}
                     />
                     <div className="flex-1">
-                      <p className="text-sm font-medium">Imagem atual</p>
-                      <div className="flex gap-2 mt-1">
+                      <p className="font-medium text-sm">Imagem atual</p>
+                      <div className="flex gap-3 mt-1">
                         <button
                           onClick={() => editFileInputRef.current?.click()}
-                          className="text-xs text-primary hover:underline"
+                          className="text-sm text-emerald-600 hover:underline"
                         >
                           Trocar
                         </button>
                         <button
                           onClick={() => setEditItem({ ...editItem, imageUrl: "" })}
-                          className="text-xs text-destructive hover:underline"
+                          className="text-sm text-red-500 hover:underline"
                         >
                           Remover
                         </button>
@@ -789,13 +794,13 @@ export default function Catalogo() {
                   <button
                     onClick={() => editFileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="w-full h-24 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-emerald-500 hover:bg-emerald-50/50 transition-colors"
+                    className="w-full h-28 border-2 border-dashed border-neutral-200 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-emerald-500 hover:bg-emerald-50/50 transition-all"
                   >
                     {isUploading ? (
-                      <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                      <Loader2 className="w-7 h-7 animate-spin text-emerald-500" />
                     ) : (
                       <>
-                        <Upload className="w-6 h-6 text-neutral-500" />
+                        <Upload className="w-7 h-7 text-neutral-400" />
                         <span className="text-sm text-neutral-500">Enviar foto (máx. 2MB)</span>
                       </>
                     )}
@@ -805,9 +810,8 @@ export default function Catalogo() {
 
               <Button
                 onClick={handleSaveEdit}
-                className="w-full h-12"
-                variant="hero"
-                disabled={!editItem.name.trim() || !editItem.price}
+                className="w-full h-12 bg-emerald-500 hover:bg-emerald-600 text-base font-semibold"
+                disabled={!editItem.name.trim() || (!editItem.hasSizes && !editItem.price)}
               >
                 Salvar Alterações
               </Button>
@@ -820,14 +824,14 @@ export default function Catalogo() {
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setDeleteConfirm(null)}>
           <div
-            className="bg-background rounded-2xl w-full max-w-sm animate-in zoom-in-95 duration-200"
+            className="bg-white rounded-2xl w-full max-w-sm animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6 text-center">
-              <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <AlertTriangle className="w-8 h-8 text-destructive" />
+              <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertTriangle className="w-8 h-8 text-red-500" />
               </div>
-              <h2 className="font-bold text-lg mb-2">Excluir Item?</h2>
+              <h2 className="font-bold text-xl mb-2">Excluir Item?</h2>
               <p className="text-neutral-500 mb-6">
                 Tem certeza que deseja excluir <strong>"{deleteConfirm.name}"</strong> do catálogo?
               </p>
@@ -856,33 +860,33 @@ export default function Catalogo() {
       {sizeSelector && sizeSelector.sizePrices && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={() => setSizeSelector(null)}>
           <div
-            className="bg-background rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="pt-2 px-4 pb-3 sm:pt-4">
-              <div className="w-12 h-1.5 bg-neutral-300/30 rounded-full mx-auto mb-4 sm:hidden" />
+            <div className="pt-2 px-5 pb-3 sm:pt-5">
+              <div className="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
               <div className="flex items-center justify-between">
-                <h2 className="font-bold text-lg">Escolha o Tamanho</h2>
+                <h2 className="font-bold text-xl">Escolha o Tamanho</h2>
                 <button
                   onClick={() => setSizeSelector(null)}
-                  className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center"
+                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
                 >
-                  <X size={20} />
+                  <X size={22} />
                 </button>
               </div>
             </div>
 
-            <div className="px-4 pb-6">
+            <div className="px-5 pb-6">
               {/* Item Info */}
-              <div className="flex items-center gap-3 mb-4 p-3 bg-muted rounded-xl">
+              <div className="flex items-center gap-4 mb-5 p-4 bg-neutral-50 rounded-xl">
                 {sizeSelector.imageUrl ? (
-                  <img src={sizeSelector.imageUrl} alt={sizeSelector.name} className="w-14 h-14 rounded-lg object-cover" />
+                  <img src={sizeSelector.imageUrl} alt={sizeSelector.name} className="w-16 h-16 rounded-lg object-cover" />
                 ) : (
-                  <span className="text-3xl w-14 h-14 flex items-center justify-center">{sizeSelector.image}</span>
+                  <span className="text-4xl w-16 h-16 flex items-center justify-center">{sizeSelector.image}</span>
                 )}
                 <div>
-                  <p className="font-semibold">{sizeSelector.name}</p>
-                  <p className="text-sm text-neutral-500">Selecione o tamanho</p>
+                  <p className="font-bold text-lg">{sizeSelector.name}</p>
+                  <p className="text-sm text-neutral-500">Selecione o tamanho desejado</p>
                 </div>
               </div>
 
@@ -892,9 +896,9 @@ export default function Catalogo() {
                   <button
                     key={size}
                     onClick={() => handleAddWithSize(sizeSelector, size)}
-                    className="flex flex-col items-center p-4 rounded-xl border-2 border-border hover:border-emerald-500 hover:bg-emerald-50 transition-all"
+                    className="flex flex-col items-center p-4 rounded-xl border-2 border-neutral-200 hover:border-emerald-500 hover:bg-emerald-50 transition-all active:scale-95"
                   >
-                    <span className="text-2xl font-bold text-primary mb-1">{size}</span>
+                    <span className="text-2xl font-bold text-emerald-600 mb-1">{size}</span>
                     <span className="text-xs text-neutral-500 mb-2">
                       {size === "P" ? "Pequeno" : size === "M" ? "Médio" : "Grande"}
                     </span>
