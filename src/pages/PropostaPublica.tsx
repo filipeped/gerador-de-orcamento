@@ -57,10 +57,10 @@ export default function PropostaPublica() {
   // Loading
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-stone-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 text-stone-400 animate-spin mx-auto mb-3" />
-          <p className="text-stone-500 text-sm">Carregando documento...</p>
+          <Loader2 className="w-8 h-8 text-emerald-500 animate-spin mx-auto mb-3" />
+          <p className="text-slate-500 text-sm">Carregando orçamento...</p>
         </div>
       </div>
     );
@@ -68,11 +68,11 @@ export default function PropostaPublica() {
 
   if (!proposal) {
     return (
-      <div className="min-h-screen bg-stone-100 flex items-center justify-center p-6">
-        <div className="text-center bg-white border border-stone-200 p-8 max-w-md">
-          <AlertCircle className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-          <h1 className="text-lg font-medium text-stone-900 mb-2">Documento não encontrado</h1>
-          <p className="text-stone-500 text-sm">Este link pode estar incorreto ou o documento foi removido.</p>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-6">
+        <div className="text-center bg-white rounded-2xl shadow-sm border border-slate-200 p-8 max-w-md">
+          <AlertCircle className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+          <h1 className="text-lg font-semibold text-slate-900 mb-2">Orçamento não encontrado</h1>
+          <p className="text-slate-500 text-sm">Este link pode estar incorreto ou o orçamento foi removido.</p>
         </div>
       </div>
     );
@@ -84,7 +84,7 @@ export default function PropostaPublica() {
 
   const whatsappNumber = proposal.company?.phone?.replace(/\D/g, '') || '';
   const whatsappLink = whatsappNumber
-    ? `https://wa.me/55${whatsappNumber}?text=${encodeURIComponent(`Olá! Tenho interesse na proposta #${proposal.id.slice(-6).toUpperCase()}`)}`
+    ? `https://wa.me/55${whatsappNumber}?text=${encodeURIComponent(`Olá! Tenho interesse no orçamento #${proposal.id.slice(-6).toUpperCase()}`)}`
     : '';
 
   const handleAccept = async () => {
@@ -115,225 +115,212 @@ export default function PropostaPublica() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-100 py-8 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-6 px-4">
       {/* Print styles */}
       <style>{`
         @media print {
-          @page { margin: 15mm; size: A4; }
+          @page { margin: 10mm; size: A4; }
           body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
           .no-print { display: none !important; }
+          .print-shadow { box-shadow: none !important; }
         }
       `}</style>
 
       {/* Documento */}
-      <div className="max-w-[800px] mx-auto">
-        {/* Papel */}
-        <div className="bg-white shadow-lg border border-stone-200">
+      <div className="max-w-[820px] mx-auto">
 
-          {/* Cabeçalho */}
-          <div className="border-b-2 border-stone-800 p-8">
+        {/* Papel */}
+        <div className="bg-white rounded-2xl shadow-xl print-shadow overflow-hidden">
+
+          {/* Header com cor */}
+          <div className="bg-gradient-to-r from-emerald-600 to-emerald-500 px-8 py-6">
             <div className="flex justify-between items-start">
-              {/* Empresa */}
-              <div className="flex items-start gap-4">
+              {/* Logo e Empresa */}
+              <div className="flex items-center gap-4">
                 {proposal.company?.logoUrl ? (
                   <img
                     src={proposal.company.logoUrl}
                     alt={proposal.company.name}
-                    className="w-16 h-16 object-contain"
+                    className="w-14 h-14 rounded-xl object-contain bg-white/10 p-1"
                   />
                 ) : (
-                  <div className="w-16 h-16 bg-stone-100 border border-stone-200 flex items-center justify-center">
-                    <Leaf className="w-8 h-8 text-stone-400" />
+                  <div className="w-14 h-14 bg-white/10 rounded-xl flex items-center justify-center">
+                    <Leaf className="w-7 h-7 text-white" />
                   </div>
                 )}
                 <div>
-                  <h1 className="text-xl font-bold text-stone-900 uppercase tracking-wide">
+                  <h1 className="text-xl font-bold text-white">
                     {proposal.company?.name || "Empresa"}
                   </h1>
                   {proposal.company?.phone && (
-                    <p className="text-stone-600 text-sm mt-1">{proposal.company.phone}</p>
-                  )}
-                  {proposal.company?.email && (
-                    <p className="text-stone-600 text-sm">{proposal.company.email}</p>
+                    <p className="text-emerald-100 text-sm">{proposal.company.phone}</p>
                   )}
                 </div>
               </div>
 
-              {/* Número e Status */}
+              {/* Número */}
               <div className="text-right">
-                <p className="text-2xl font-bold text-stone-900">ORÇAMENTO</p>
-                <p className="text-stone-600 mt-1">Nº {proposal.id.slice(-6).toUpperCase()}</p>
-                {showApproved && (
-                  <div className="mt-3 inline-block border-2 border-emerald-600 text-emerald-600 px-4 py-1 text-sm font-bold uppercase">
-                    ✓ Aprovado
-                  </div>
-                )}
-                {isExpired && !showApproved && (
-                  <div className="mt-3 inline-block border-2 border-red-500 text-red-500 px-4 py-1 text-sm font-bold uppercase">
-                    Expirado
-                  </div>
-                )}
+                <p className="text-emerald-100 text-xs uppercase tracking-wider">Orçamento</p>
+                <p className="text-2xl font-bold text-white">#{proposal.id.slice(-6).toUpperCase()}</p>
               </div>
             </div>
           </div>
 
-          {/* Info Cliente e Datas */}
-          <div className="grid grid-cols-2 border-b border-stone-200">
-            <div className="p-6 border-r border-stone-200">
-              <p className="text-xs text-stone-400 uppercase tracking-wider mb-2">Cliente</p>
-              <p className="font-semibold text-stone-900">{proposal.client.name}</p>
+          {/* Status Badge */}
+          {(showApproved || isExpired) && (
+            <div className={cn(
+              "px-8 py-3 text-center text-sm font-medium",
+              showApproved && "bg-emerald-50 text-emerald-700 border-b border-emerald-100",
+              isExpired && !showApproved && "bg-red-50 text-red-600 border-b border-red-100"
+            )}>
+              {showApproved ? (
+                <span className="flex items-center justify-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Orçamento Aprovado
+                </span>
+              ) : (
+                <span className="flex items-center justify-center gap-2">
+                  <AlertCircle className="w-4 h-4" />
+                  Orçamento Expirado
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Info Grid */}
+          <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+            <div className="px-8 py-5">
+              <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium mb-1">Cliente</p>
+              <p className="font-semibold text-slate-900">{proposal.client.name}</p>
               {proposal.client.phone && (
-                <p className="text-stone-600 text-sm mt-1">{proposal.client.phone}</p>
-              )}
-              {proposal.client.email && (
-                <p className="text-stone-600 text-sm">{proposal.client.email}</p>
+                <p className="text-slate-500 text-sm">{proposal.client.phone}</p>
               )}
             </div>
-            <div className="p-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-stone-400 uppercase tracking-wider mb-2">Data</p>
-                  <p className="text-stone-900">{formatDate(proposal.createdAt)}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-stone-400 uppercase tracking-wider mb-2">Validade</p>
-                  <p className={cn(
-                    isExpired ? "text-red-500" : "text-stone-900"
-                  )}>
-                    {formatDate(proposal.validUntil)}
-                  </p>
-                </div>
-              </div>
+            <div className="px-8 py-5">
+              <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium mb-1">Data de Emissão</p>
+              <p className="text-slate-900">{formatDate(proposal.createdAt)}</p>
+            </div>
+            <div className="px-8 py-5">
+              <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium mb-1">Válido até</p>
+              <p className={cn(isExpired ? "text-red-500 font-medium" : "text-slate-900")}>
+                {formatDate(proposal.validUntil)}
+              </p>
             </div>
           </div>
 
-          {/* Título do Serviço */}
-          <div className="px-6 py-4 bg-stone-50 border-b border-stone-200">
-            <p className="text-xs text-stone-400 uppercase tracking-wider mb-1">Referente a</p>
-            <p className="font-semibold text-stone-900">{proposal.title}</p>
+          {/* Serviço */}
+          <div className="px-8 py-4 bg-slate-50 border-y border-slate-100">
+            <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium mb-1">Serviço</p>
+            <p className="font-semibold text-slate-900 text-lg">{proposal.title}</p>
           </div>
 
-          {/* Tabela de Itens */}
-          <div className="p-6">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b-2 border-stone-300">
-                  <th className="text-left py-3 text-xs text-stone-500 uppercase tracking-wider font-medium">Item</th>
-                  <th className="text-center py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-20">Qtd</th>
-                  <th className="text-right py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-28">Unit.</th>
-                  <th className="text-right py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-28">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {proposal.items.map((item, index) => (
-                  <tr key={item.id} className="border-b border-stone-100">
-                    <td className="py-4">
-                      <div className="flex items-center gap-3">
-                        {item.imageUrl ? (
-                          <img
-                            src={item.imageUrl}
-                            alt={item.name}
-                            className="w-12 h-12 object-cover border border-stone-200"
-                          />
-                        ) : (
-                          <div className="w-12 h-12 bg-stone-100 border border-stone-200 flex items-center justify-center">
-                            <Leaf className="w-5 h-5 text-stone-400" />
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-medium text-stone-900">{item.name}</p>
-                          {item.description && (
-                            <p className="text-sm text-stone-500 mt-0.5">{item.description}</p>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-4 text-center text-stone-700">{item.quantity}</td>
-                    <td className="py-4 text-right text-stone-700">{formatCurrency(item.unitPrice)}</td>
-                    <td className="py-4 text-right font-medium text-stone-900">
+          {/* Itens */}
+          <div className="px-8 py-6">
+            <div className="space-y-3">
+              {proposal.items.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-4 p-4 bg-slate-50 rounded-xl"
+                >
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-16 h-16 rounded-lg object-cover"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 bg-emerald-100 rounded-lg flex items-center justify-center">
+                      <Leaf className="w-6 h-6 text-emerald-500" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-slate-900">{item.name}</p>
+                    {item.description && (
+                      <p className="text-sm text-slate-500 truncate">{item.description}</p>
+                    )}
+                    <p className="text-sm text-slate-400 mt-1">
+                      {item.quantity}x {formatCurrency(item.unitPrice)}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-slate-900 text-lg">
                       {formatCurrency(item.quantity * item.unitPrice)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
 
             {/* Total */}
-            <div className="mt-6 flex justify-end">
-              <div className="w-64">
-                <div className="flex justify-between py-2 border-b border-stone-200">
-                  <span className="text-stone-600">Subtotal</span>
-                  <span className="text-stone-900">{formatCurrency(proposal.total)}</span>
-                </div>
-                <div className="flex justify-between py-3 border-b-2 border-stone-800">
-                  <span className="font-bold text-stone-900 text-lg">TOTAL</span>
-                  <span className="font-bold text-stone-900 text-lg">{formatCurrency(proposal.total)}</span>
-                </div>
+            <div className="mt-6 pt-6 border-t border-slate-200">
+              <div className="flex justify-between items-center">
+                <span className="text-slate-600">Total do Orçamento</span>
+                <span className="text-3xl font-bold text-slate-900">{formatCurrency(proposal.total)}</span>
               </div>
             </div>
           </div>
 
-          {/* Condições */}
-          <div className="px-6 py-5 bg-stone-50 border-t border-stone-200">
-            <p className="text-xs text-stone-400 uppercase tracking-wider mb-3">Condições de Pagamento</p>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+          {/* Pagamento */}
+          <div className="px-8 py-5 bg-emerald-50 border-t border-emerald-100">
+            <p className="text-[11px] text-emerald-700 uppercase tracking-wider font-medium mb-3">Condições de Pagamento</p>
+            <div className="flex gap-6">
               <div className="flex items-center gap-2">
-                <span className="w-6 h-6 bg-stone-200 rounded-full flex items-center justify-center text-xs font-bold text-stone-600">1</span>
-                <span className="text-stone-700"><strong>50%</strong> no fechamento</span>
+                <span className="w-7 h-7 bg-emerald-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                <span className="text-slate-700 text-sm"><strong>50%</strong> no fechamento</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-6 h-6 bg-stone-200 rounded-full flex items-center justify-center text-xs font-bold text-stone-600">2</span>
-                <span className="text-stone-700"><strong>50%</strong> na conclusão</span>
+                <span className="w-7 h-7 bg-emerald-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                <span className="text-slate-700 text-sm"><strong>50%</strong> na conclusão</span>
               </div>
             </div>
-            <p className="text-xs text-stone-500 mt-3">
-              Formas: PIX, transferência bancária ou dinheiro
-            </p>
+            <p className="text-xs text-slate-500 mt-3">PIX • Transferência • Dinheiro</p>
           </div>
 
           {/* Observações */}
           {proposal.notes && (
-            <div className="px-6 py-5 border-t border-stone-200">
-              <p className="text-xs text-stone-400 uppercase tracking-wider mb-2">Observações</p>
-              <p className="text-stone-700 text-sm">{proposal.notes}</p>
+            <div className="px-8 py-5 border-t border-slate-100">
+              <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium mb-2">Observações</p>
+              <p className="text-slate-600 text-sm">{proposal.notes}</p>
             </div>
           )}
 
           {/* Termos */}
-          <div className="px-6 py-5 border-t border-stone-200">
-            <p className="text-xs text-stone-400 uppercase tracking-wider mb-3">Termos</p>
-            <ul className="text-xs text-stone-600 space-y-1">
-              <li>• Proposta válida até {formatDateLong(proposal.validUntil)}</li>
-              <li>• Garantia de 30 dias após a conclusão do serviço</li>
-              <li>• Materiais inclusos conforme especificado acima</li>
-              <li>• Prazo de execução a combinar após aprovação</li>
-            </ul>
+          <div className="px-8 py-5 border-t border-slate-100">
+            <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium mb-3">Termos</p>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
+              <span className="flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                Válido até {formatDateLong(proposal.validUntil)}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                Garantia de 30 dias
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                Materiais inclusos
+              </span>
+            </div>
           </div>
 
-          {/* Assinatura / Aprovação */}
-          <div className="px-6 py-6 border-t-2 border-stone-800">
+          {/* Ação */}
+          <div className="px-8 py-8 bg-slate-50 border-t border-slate-200">
             {showApproved ? (
               <div className="text-center">
-                <div className="inline-block border-2 border-emerald-600 px-8 py-4">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-                  <p className="font-bold text-emerald-700 uppercase tracking-wide">Proposta Aprovada</p>
-                  <p className="text-sm text-emerald-600 mt-1">
-                    Aprovado por {proposal.client.name.split(' ')[0]}
-                  </p>
+                <div className="inline-flex items-center gap-3 bg-emerald-100 text-emerald-700 px-6 py-3 rounded-full">
+                  <CheckCircle2 className="w-5 h-5" />
+                  <span className="font-semibold">Aprovado por {proposal.client.name.split(' ')[0]}</span>
                 </div>
-                <p className="text-xs text-stone-500 mt-4">
-                  Entraremos em contato para dar início ao projeto
+                <p className="text-sm text-slate-500 mt-3">
+                  Entraremos em contato em breve para iniciar o projeto
                 </p>
               </div>
             ) : !isExpired ? (
               <div className="text-center">
-                <p className="text-sm text-stone-600 mb-4">
-                  Para aprovar esta proposta, clique no botão abaixo:
-                </p>
                 <button
                   onClick={handleAccept}
                   disabled={isAccepting}
-                  className="inline-flex items-center gap-2 px-8 py-3 bg-stone-900 hover:bg-stone-800 disabled:bg-stone-400 text-white font-medium transition-colors no-print"
+                  className="inline-flex items-center gap-2 px-10 py-4 bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-300 text-white font-semibold rounded-xl transition-all shadow-lg shadow-emerald-500/25 no-print"
                 >
                   {isAccepting ? (
                     <>
@@ -347,22 +334,25 @@ export default function PropostaPublica() {
                     </>
                   )}
                 </button>
+                <p className="text-xs text-slate-400 mt-3">
+                  Ao aprovar, você confirma o interesse nos serviços descritos
+                </p>
               </div>
             ) : (
               <div className="text-center">
-                <p className="text-red-500 font-medium">Esta proposta expirou</p>
-                <p className="text-sm text-stone-500 mt-1">Entre em contato para solicitar uma nova</p>
+                <p className="text-red-500 font-medium">Este orçamento expirou</p>
+                <p className="text-sm text-slate-500 mt-1">Entre em contato para solicitar um novo</p>
               </div>
             )}
           </div>
         </div>
 
-        {/* Rodapé com contatos */}
-        <div className="mt-6 flex justify-center gap-4 no-print">
+        {/* Rodapé */}
+        <div className="mt-6 flex justify-center gap-3 no-print">
           {proposal.company?.phone && (
             <a
               href={`tel:${proposal.company.phone}`}
-              className="flex items-center gap-2 px-5 py-2.5 bg-white border border-stone-300 hover:border-stone-400 text-stone-700 text-sm transition-colors"
+              className="flex items-center gap-2 px-5 py-2.5 bg-white rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 text-sm transition-all shadow-sm"
             >
               <Phone className="w-4 h-4" />
               Ligar
@@ -373,7 +363,7 @@ export default function PropostaPublica() {
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-5 py-2.5 bg-white border border-stone-300 hover:border-stone-400 text-stone-700 text-sm transition-colors"
+              className="flex items-center gap-2 px-5 py-2.5 bg-white rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 text-sm transition-all shadow-sm"
             >
               <MessageCircle className="w-4 h-4" />
               WhatsApp
@@ -381,7 +371,7 @@ export default function PropostaPublica() {
           )}
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-stone-300 hover:border-stone-400 text-stone-700 text-sm transition-colors"
+            className="flex items-center gap-2 px-5 py-2.5 bg-white rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 text-sm transition-all shadow-sm"
           >
             <Download className="w-4 h-4" />
             Salvar PDF
