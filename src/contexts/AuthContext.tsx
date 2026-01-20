@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { supabase, getSupabase, getStoredSession, clearStoredSession, SESSION_STORAGE_KEY } from "@/lib/supabase";
+import { supabase, getSupabase, getStoredSession, clearStoredSession, SESSION_STORAGE_KEY, isTokenExpired, refreshSession } from "@/lib/supabase";
 
 interface User {
   id: string;
@@ -96,7 +96,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       console.log("AuthContext: Checking localStorage session...");
-      const session = getStoredSession();
+      let session = getStoredSession();
+
+      // Check if token is expired and try to refresh
+      if (session && isTokenExpired(session)) {
+        console.log("AuthContext: Token expired, attempting refresh...");
+        const refreshedSession = await refreshSession();
+        if (refreshedSession) {
+          session = refreshedSession;
+          console.log("AuthContext: Token refreshed successfully");
+        } else {
+          console.log("AuthContext: Token refresh failed, user needs to re-login");
+          setIsLoading(false);
+          return;
+        }
+      }
 
       if (session?.user) {
         console.log("AuthContext: Found session for:", session.user.email);

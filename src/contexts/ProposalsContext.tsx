@@ -33,9 +33,9 @@ export interface ProposalClient {
 export type ServiceType = "manutencao" | "paisagismo" | "outro";
 
 export const SERVICE_TYPES: Record<ServiceType, { label: string; icon: string }> = {
-  manutencao: { label: "Manutencao", icon: "🌿" },
-  paisagismo: { label: "Paisagismo", icon: "🎨" },
-  outro: { label: "Outro", icon: "📋" },
+  manutencao: { label: "Manutenção", icon: "scissors" },
+  paisagismo: { label: "Paisagismo", icon: "palette" },
+  outro: { label: "Outro", icon: "clipboard-list" },
 };
 
 export interface CompanyInfo {

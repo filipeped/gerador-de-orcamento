@@ -30,9 +30,88 @@ export function getStoredSession() {
   return null;
 }
 
+// Update stored session
+export function updateStoredSession(session: any) {
+  try {
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+  } catch (e) {
+    console.error("Error saving session to localStorage:", e);
+  }
+}
+
 // Clear session from localStorage
 export function clearStoredSession() {
   localStorage.removeItem(SESSION_STORAGE_KEY);
+}
+
+// Check if token is expired (with 60 second buffer)
+export function isTokenExpired(session: any): boolean {
+  if (!session?.expires_at) return true;
+  const expiresAt = session.expires_at * 1000; // Convert to milliseconds
+  const now = Date.now();
+  const buffer = 60 * 1000; // 60 second buffer
+  return now >= (expiresAt - buffer);
+}
+
+// Refresh the access token using refresh_token
+let isRefreshing = false;
+let refreshPromise: Promise<any> | null = null;
+
+export async function refreshSession(): Promise<any | null> {
+  const session = getStoredSession();
+  if (!session?.refresh_token) {
+    console.log("No refresh token available");
+    clearStoredSession();
+    return null;
+  }
+
+  // If already refreshing, wait for that to complete
+  if (isRefreshing && refreshPromise) {
+    return refreshPromise;
+  }
+
+  isRefreshing = true;
+  refreshPromise = (async () => {
+    try {
+      console.log("Refreshing token...");
+      const { data, error } = await supabase.auth.refreshSession({
+        refresh_token: session.refresh_token,
+      });
+
+      if (error || !data.session) {
+        console.error("Token refresh failed:", error?.message);
+        clearStoredSession();
+        return null;
+      }
+
+      // Update stored session with new tokens
+      const newSession = {
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+        expires_at: data.session.expires_at,
+        expires_in: data.session.expires_in,
+        token_type: data.session.token_type,
+        user: data.session.user,
+      };
+      updateStoredSession(newSession);
+
+      // Reset the authenticated client so it picks up the new token
+      authenticatedClient = null;
+      lastToken = null;
+
+      console.log("Token refreshed successfully");
+      return newSession;
+    } catch (e) {
+      console.error("Token refresh exception:", e);
+      clearStoredSession();
+      return null;
+    } finally {
+      isRefreshing = false;
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
 }
 
 // Single authenticated client instance

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useProposals } from "@/contexts/ProposalsContext";
+import { useProposals, Proposal } from "@/contexts/ProposalsContext";
 import { Button } from "@/components/ui/button";
 import {
   Check,
@@ -11,22 +11,165 @@ import {
   Clock,
   Download,
   Leaf,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function PropostaPublica() {
   const { id } = useParams<{ id: string }>();
-  const { getProposal, markAsViewed, markAsApproved } = useProposals();
+  const { getProposal, getProposalById, markAsViewed, markAsApproved } = useProposals();
   const [isAccepting, setIsAccepting] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [proposal, setProposal] = useState<Proposal | null>(null);
 
-  const proposal = getProposal(id || "");
+  // Buscar proposta - primeiro tenta local, depois do banco
+  useEffect(() => {
+    const fetchProposal = async () => {
+      if (!id) {
+        setIsLoading(false);
+        return;
+      }
 
+      // Tenta buscar da memória local primeiro
+      const localProposal = getProposal(id);
+      if (localProposal) {
+        setProposal(localProposal);
+        setIsLoading(false);
+        return;
+      }
+
+      // Se não encontrou, busca do banco de dados
+      try {
+        const dbProposal = await getProposalById(id);
+        setProposal(dbProposal);
+      } catch (error) {
+        console.error("Erro ao buscar proposta:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProposal();
+  }, [id, getProposal, getProposalById]);
+
+  // Marcar como visualizado
   useEffect(() => {
     if (proposal && proposal.status === "sent") {
       markAsViewed(proposal.id);
     }
-  }, [proposal?.id]);
+  }, [proposal?.id, proposal?.status, markAsViewed]);
+
+  // Loading state - Skeleton com animação
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-white py-8 px-4">
+        <div className="max-w-2xl mx-auto">
+          {/* Skeleton do documento */}
+          <div className="bg-white shadow-xl shadow-slate-200/40 border border-slate-200/60 overflow-hidden rounded-2xl">
+
+            {/* Header Skeleton */}
+            <div className="relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-teal-600" />
+              <div className="relative p-6 sm:p-8">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-white/20 rounded-xl animate-pulse" />
+                    <div className="space-y-2">
+                      <div className="h-5 w-32 bg-white/30 rounded-lg animate-pulse" />
+                    </div>
+                  </div>
+                  <div className="text-right space-y-2">
+                    <div className="h-3 w-16 bg-white/20 rounded animate-pulse ml-auto" />
+                    <div className="h-5 w-20 bg-white/30 rounded-lg animate-pulse" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Client Section Skeleton */}
+            <div className="p-6 sm:p-8 border-b border-slate-100">
+              <div className="grid sm:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                  <div className="h-3 w-12 bg-slate-200 rounded animate-pulse" />
+                  <div className="h-6 w-40 bg-slate-200 rounded-lg animate-pulse" />
+                  <div className="h-4 w-32 bg-slate-100 rounded animate-pulse" />
+                </div>
+                <div className="sm:text-right space-y-3">
+                  <div className="h-3 w-16 bg-slate-200 rounded animate-pulse sm:ml-auto" />
+                  <div className="h-8 w-36 bg-slate-100 rounded-lg animate-pulse sm:ml-auto" />
+                </div>
+              </div>
+            </div>
+
+            {/* Service Title Skeleton */}
+            <div className="px-6 sm:px-8 py-4 bg-gradient-to-r from-emerald-50/80 to-teal-50/50 border-b border-emerald-100/50">
+              <div className="flex items-center gap-3">
+                <div className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
+                <div className="h-5 w-48 bg-emerald-200/50 rounded-lg animate-pulse" />
+              </div>
+            </div>
+
+            {/* Items Skeleton */}
+            <div className="p-6 sm:p-8">
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="p-4 rounded-xl bg-slate-50/50"
+                    style={{ animationDelay: `${i * 150}ms` }}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="w-14 h-14 bg-slate-200 rounded-xl animate-pulse" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-5 w-3/4 bg-slate-200 rounded-lg animate-pulse" />
+                        <div className="h-4 w-1/2 bg-slate-100 rounded animate-pulse" />
+                      </div>
+                      <div className="h-6 w-24 bg-slate-200 rounded-lg animate-pulse" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Total Skeleton */}
+              <div className="mt-6 pt-6 border-t-2 border-slate-100">
+                <div className="flex justify-between items-center bg-gradient-to-r from-emerald-50 to-teal-50 p-4 rounded-xl">
+                  <div className="h-4 w-12 bg-emerald-200 rounded animate-pulse" />
+                  <div className="h-8 w-32 bg-emerald-200 rounded-lg animate-pulse" />
+                </div>
+              </div>
+            </div>
+
+            {/* Button Skeleton */}
+            <div className="p-6 sm:p-8 bg-white border-t border-slate-100">
+              <div className="h-14 w-full bg-gradient-to-r from-emerald-200 to-teal-200 rounded-xl animate-pulse" />
+            </div>
+
+            {/* Footer Skeleton */}
+            <div className="bg-slate-800 px-6 sm:px-8 py-6">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-slate-700 rounded-lg animate-pulse" />
+                  <div className="h-5 w-28 bg-slate-700 rounded animate-pulse" />
+                </div>
+                <div className="h-4 w-36 bg-slate-700 rounded animate-pulse" />
+              </div>
+            </div>
+          </div>
+
+          {/* Loading indicator */}
+          <div className="flex items-center justify-center gap-3 mt-6">
+            <div className="flex gap-1">
+              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+            </div>
+            <span className="text-slate-400 text-sm">Carregando orçamento</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!proposal) {
     return (

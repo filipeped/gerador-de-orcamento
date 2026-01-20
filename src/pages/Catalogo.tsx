@@ -523,8 +523,22 @@ export default function Catalogo() {
               </div>
               <Button
                 onClick={() => {
+                  // Passar os itens do carrinho para a nova proposta
+                  const cartItems = cart.map(cartItem => {
+                    const catalogItem = items.find(i => i.id === cartItem.id);
+                    return {
+                      id: Date.now() + cartItem.id,
+                      name: catalogItem?.name || "",
+                      description: "",
+                      quantity: cartItem.quantity,
+                      unitPrice: cartItem.price,
+                      imageUrl: catalogItem?.imageUrl,
+                      photos: [],
+                    };
+                  });
                   setShowCart(false);
-                  navigate("/propostas/nova", { state: { fromCatalog: true } });
+                  clearCart();
+                  navigate("/propostas/nova", { state: { items: cartItems } });
                 }}
                 className="w-full h-12 bg-emerald-500 hover:bg-emerald-600 text-base font-semibold"
               >
