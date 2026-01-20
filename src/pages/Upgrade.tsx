@@ -104,7 +104,9 @@ export default function Upgrade() {
     }
 
     // Adicionar email do usuário ao link (para identificação no Asaas)
-    const finalLink = paymentLink;
+    const finalLink = user?.email
+      ? `${paymentLink}?email=${encodeURIComponent(user.email)}`
+      : paymentLink;
 
     setIsLoading(true);
     setSelectedPlan(planId);
