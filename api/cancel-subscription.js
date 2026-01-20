@@ -43,23 +43,23 @@ export default async function handler(req, res) {
 
     console.log('Assinaturas encontradas:', searchData);
 
-    if (!searchData.data || searchData.data.length === 0) {
-      return res.status(404).json({ error: 'Nenhuma assinatura ativa encontrada' });
-    }
+    // Cancelar assinaturas no Asaas se existirem (opcional)
+    if (searchData.data && searchData.data.length > 0) {
+      for (const subscription of searchData.data) {
+        console.log('Cancelando assinatura no Asaas:', subscription.id);
 
-    // Cancelar todas as assinaturas ativas
-    for (const subscription of searchData.data) {
-      console.log('Cancelando assinatura:', subscription.id);
+        const cancelResponse = await fetch(`${ASAAS_URL}/subscriptions/${subscription.id}`, {
+          method: 'DELETE',
+          headers: { 'access_token': asaasToken },
+        });
 
-      const cancelResponse = await fetch(`${ASAAS_URL}/subscriptions/${subscription.id}`, {
-        method: 'DELETE',
-        headers: { 'access_token': asaasToken },
-      });
-
-      if (!cancelResponse.ok) {
-        const errorData = await cancelResponse.json();
-        console.error('Erro ao cancelar:', errorData);
+        if (!cancelResponse.ok) {
+          const errorData = await cancelResponse.json();
+          console.error('Erro ao cancelar no Asaas:', errorData);
+        }
       }
+    } else {
+      console.log('Nenhuma assinatura no Asaas, cancelando apenas localmente');
     }
 
     // Buscar dados do perfil para calcular data de expiração
