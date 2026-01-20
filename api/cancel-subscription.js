@@ -62,18 +62,36 @@ export default async function handler(req, res) {
       }
     }
 
-    // Atualizar perfil no Supabase
+    // Buscar dados do perfil para calcular data de expiração
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('plan_started_at')
+      .eq('user_id', userId)
+      .single();
+
+    // Calcular data de expiração (1 ano para anual, assumindo plano anual)
+    let planExpiresAt = new Date();
+    if (profile?.plan_started_at) {
+      const startDate = new Date(profile.plan_started_at);
+      planExpiresAt = new Date(startDate);
+      planExpiresAt.setFullYear(planExpiresAt.getFullYear() + 1); // Adiciona 1 ano
+    } else {
+      // Se não tem data de início, expira em 30 dias
+      planExpiresAt.setDate(planExpiresAt.getDate() + 30);
+    }
+
+    // Atualizar perfil - mantém o plano mas marca como cancelado
     await supabase
       .from('profiles')
       .update({
-        plan: 'free',
         plan_status: 'cancelled',
+        plan_expires_at: planExpiresAt.toISOString(),
         updated_at: new Date().toISOString(),
       })
       .eq('user_id', userId);
 
-    console.log('Assinatura cancelada com sucesso!');
+    console.log('Assinatura cancelada! Acesso até:', planExpiresAt);
 
     return res.status(200).json({
       success: true,

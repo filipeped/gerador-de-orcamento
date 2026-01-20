@@ -69,6 +69,9 @@ export default function Configuracoes() {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [planStatus, setPlanStatus] = useState<string | null>(null);
+  const [planExpiresAt, setPlanExpiresAt] = useState<string | null>(null);
+  const [isReactivating, setIsReactivating] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
@@ -174,6 +177,8 @@ export default function Configuracoes() {
         });
         setLogoUrl(data.logo_url || null);
         setAvatarUrl(data.avatar_url || null);
+        setPlanStatus(data.plan_status || null);
+        setPlanExpiresAt(data.plan_expires_at || null);
       } else {
         // Use user data if no profile exists
         setProfile({
@@ -845,45 +850,114 @@ export default function Configuracoes() {
             {userPlan !== "free" && (
               <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
                 <h2 className="text-lg font-semibold mb-4">Gerenciar Assinatura</h2>
+
+                {/* Cancelled subscription notice */}
+                {planStatus === "cancelled" && planExpiresAt && (
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="text-amber-600 mt-0.5" size={20} />
+                      <div>
+                        <p className="font-medium text-amber-800">Assinatura cancelada</p>
+                        <p className="text-sm text-amber-700 mt-1">
+                          Você ainda tem acesso ao plano {userPlan === "essential" ? "Essencial" : "Profissional"} até{" "}
+                          <strong>
+                            {new Date(planExpiresAt).toLocaleDateString("pt-BR", {
+                              day: "2-digit",
+                              month: "long",
+                              year: "numeric",
+                            })}
+                          </strong>
+                          . Após essa data, você voltará para o plano gratuito.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-4">
                   <div className="flex flex-wrap gap-3">
-                    <Button
-                      variant="outline"
-                      onClick={() => window.open("https://wa.me/5551992185607?text=Olá! Quero alterar minha forma de pagamento.", "_blank")}
-                    >
-                      Alterar forma de pagamento
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="text-destructive border-destructive/30 hover:bg-destructive/5"
-                      onClick={async () => {
-                        if (!confirm("Tem certeza que deseja cancelar sua assinatura? Você voltará para o plano gratuito.")) {
-                          return;
-                        }
-                        try {
-                          const response = await fetch("/api/cancel-subscription", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ userId: user?.id }),
-                          });
-                          const data = await response.json();
-                          if (response.ok) {
-                            toast.success("Assinatura cancelada com sucesso!");
-                            window.location.reload();
-                          } else {
-                            toast.error(data.error || "Erro ao cancelar assinatura");
+                    {planStatus === "cancelled" ? (
+                      <Button
+                        variant="hero"
+                        disabled={isReactivating}
+                        onClick={async () => {
+                          setIsReactivating(true);
+                          try {
+                            const response = await fetch("/api/reactivate-subscription", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                userId: user?.id,
+                                plan: userPlan,
+                                period: "monthly",
+                                customerEmail: user?.email,
+                              }),
+                            });
+                            const data = await response.json();
+                            if (response.ok && data.paymentUrl) {
+                              window.location.href = data.paymentUrl;
+                            } else {
+                              toast.error(data.error || "Erro ao reativar assinatura");
+                            }
+                          } catch (error) {
+                            toast.error("Erro ao reativar assinatura");
+                          } finally {
+                            setIsReactivating(false);
                           }
-                        } catch (error) {
-                          toast.error("Erro ao cancelar assinatura");
-                        }
-                      }}
-                    >
-                      Cancelar assinatura
-                    </Button>
+                        }}
+                      >
+                        {isReactivating ? (
+                          <>
+                            <Loader2 size={16} className="animate-spin mr-2" />
+                            Reativando...
+                          </>
+                        ) : (
+                          "Reativar Assinatura"
+                        )}
+                      </Button>
+                    ) : (
+                      <>
+                        <Button
+                          variant="outline"
+                          onClick={() => window.open("https://wa.me/5551992185607?text=Olá! Quero alterar minha forma de pagamento.", "_blank")}
+                        >
+                          Alterar forma de pagamento
+                        </Button>
+                        <Button
+                          variant="outline"
+                          className="text-destructive border-destructive/30 hover:bg-destructive/5"
+                          onClick={async () => {
+                            if (!confirm("Tem certeza que deseja cancelar sua assinatura? Você continuará com acesso até o final do período pago.")) {
+                              return;
+                            }
+                            try {
+                              const response = await fetch("/api/cancel-subscription", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ userId: user?.id }),
+                              });
+                              const data = await response.json();
+                              if (response.ok) {
+                                toast.success("Assinatura cancelada. Você ainda tem acesso até o final do período pago.");
+                                window.location.reload();
+                              } else {
+                                toast.error(data.error || "Erro ao cancelar assinatura");
+                              }
+                            } catch (error) {
+                              toast.error("Erro ao cancelar assinatura");
+                            }
+                          }}
+                        >
+                          Cancelar assinatura
+                        </Button>
+                      </>
+                    )}
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    Ao cancelar, você voltará para o plano gratuito imediatamente.
-                  </p>
+                  {planStatus !== "cancelled" && (
+                    <p className="text-sm text-muted-foreground">
+                      Ao cancelar, você continuará com acesso até o final do período pago.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
