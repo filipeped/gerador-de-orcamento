@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { useProposals, Proposal } from "@/contexts/ProposalsContext";
 import {
   Check,
-  Phone,
   AlertCircle,
   CheckCircle2,
   Download,
@@ -115,7 +114,7 @@ export default function PropostaPublica() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-100 py-8 px-4">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
       {/* Print styles */}
       <style>{`
         @media print {
@@ -128,10 +127,13 @@ export default function PropostaPublica() {
       {/* Documento */}
       <div className="max-w-[800px] mx-auto">
         {/* Papel */}
-        <div className="bg-white shadow-lg border border-stone-200">
+        <div className="bg-white shadow-xl rounded-sm border border-slate-200 overflow-hidden">
+
+          {/* Barra verde */}
+          <div className="h-1 bg-emerald-500" />
 
           {/* Cabeçalho */}
-          <div className="border-b-2 border-stone-800 p-8">
+          <div className="border-b border-slate-200 p-8">
             <div className="flex justify-between items-start">
               {/* Empresa */}
               <div className="flex items-start gap-4">
@@ -142,8 +144,8 @@ export default function PropostaPublica() {
                     className="w-16 h-16 object-contain"
                   />
                 ) : (
-                  <div className="w-16 h-16 bg-stone-100 border border-stone-200 flex items-center justify-center">
-                    <Leaf className="w-8 h-8 text-stone-400" />
+                  <div className="w-16 h-16 bg-emerald-50 rounded-lg flex items-center justify-center">
+                    <Leaf className="w-8 h-8 text-emerald-500" />
                   </div>
                 )}
                 <div>
@@ -164,14 +166,16 @@ export default function PropostaPublica() {
                 <p className="text-2xl font-bold text-stone-900">ORÇAMENTO</p>
                 <p className="text-stone-600 mt-1">Nº {proposal.id.slice(-6).toUpperCase()}</p>
                 {showApproved && (
-                  <div className="mt-3 inline-block border-2 border-emerald-600 text-emerald-600 px-4 py-1 text-sm font-bold uppercase">
-                    ✓ Aprovado
-                  </div>
+                  <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-xs font-semibold">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Aprovado
+                  </span>
                 )}
                 {isExpired && !showApproved && (
-                  <div className="mt-3 inline-block border-2 border-red-500 text-red-500 px-4 py-1 text-sm font-bold uppercase">
+                  <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 bg-red-50 text-red-600 rounded-full text-xs font-semibold">
+                    <AlertCircle className="w-3.5 h-3.5" />
                     Expirado
-                  </div>
+                  </span>
                 )}
               </div>
             </div>
@@ -236,8 +240,8 @@ export default function PropostaPublica() {
                             className="w-12 h-12 object-cover border border-stone-200"
                           />
                         ) : (
-                          <div className="w-12 h-12 bg-stone-100 border border-stone-200 flex items-center justify-center">
-                            <Leaf className="w-5 h-5 text-stone-400" />
+                          <div className="w-12 h-12 bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+                            <Leaf className="w-5 h-5 text-emerald-400" />
                           </div>
                         )}
                         <div>
@@ -276,19 +280,11 @@ export default function PropostaPublica() {
           {/* Condições */}
           <div className="px-6 py-5 bg-stone-50 border-t border-stone-200">
             <p className="text-xs text-stone-400 uppercase tracking-wider mb-3">Condições de Pagamento</p>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 bg-stone-200 rounded-full flex items-center justify-center text-xs font-bold text-stone-600">1</span>
-                <span className="text-stone-700"><strong>50%</strong> no fechamento</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 bg-stone-200 rounded-full flex items-center justify-center text-xs font-bold text-stone-600">2</span>
-                <span className="text-stone-700"><strong>50%</strong> na conclusão</span>
-              </div>
-            </div>
-            <p className="text-xs text-stone-500 mt-3">
-              Formas: PIX, transferência bancária ou dinheiro
-            </p>
+            <ul className="text-xs text-stone-600 space-y-1">
+              <li>• 50% no fechamento do contrato</li>
+              <li>• 50% na conclusão do serviço</li>
+              <li>• Formas: PIX, transferência ou dinheiro</li>
+            </ul>
           </div>
 
           {/* Observações */}
@@ -311,7 +307,7 @@ export default function PropostaPublica() {
           </div>
 
           {/* Assinatura / Aprovação */}
-          <div className="px-6 py-6 border-t-2 border-stone-800">
+          <div className="px-6 py-6 border-t border-slate-200">
             {showApproved ? (
               <div className="text-center">
                 <div className="inline-block border-2 border-emerald-600 px-8 py-4">
@@ -333,7 +329,7 @@ export default function PropostaPublica() {
                 <button
                   onClick={handleAccept}
                   disabled={isAccepting}
-                  className="inline-flex items-center gap-2 px-8 py-3 bg-stone-900 hover:bg-stone-800 disabled:bg-stone-400 text-white font-medium transition-colors no-print"
+                  className="inline-flex items-center gap-2 px-8 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white font-medium transition-colors no-print"
                 >
                   {isAccepting ? (
                     <>
@@ -358,22 +354,13 @@ export default function PropostaPublica() {
         </div>
 
         {/* Rodapé com contatos */}
-        <div className="mt-6 flex justify-center gap-4 no-print">
-          {proposal.company?.phone && (
-            <a
-              href={`tel:${proposal.company.phone}`}
-              className="flex items-center gap-2 px-5 py-2.5 bg-white border border-stone-300 hover:border-stone-400 text-stone-700 text-sm transition-colors"
-            >
-              <Phone className="w-4 h-4" />
-              Ligar
-            </a>
-          )}
+        <div className="mt-6 flex justify-center gap-3 no-print">
           {whatsappLink && (
             <a
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-5 py-2.5 bg-white border border-stone-300 hover:border-stone-400 text-stone-700 text-sm transition-colors"
+              className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-sm rounded-md transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
               WhatsApp
@@ -381,7 +368,7 @@ export default function PropostaPublica() {
           )}
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-stone-300 hover:border-stone-400 text-stone-700 text-sm transition-colors"
+            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-sm rounded-md transition-colors"
           >
             <Download className="w-4 h-4" />
             Salvar PDF
