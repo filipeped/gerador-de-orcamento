@@ -16,7 +16,7 @@ Single test file: `npx vitest run src/path/to/file.test.tsx`
 
 ## Architecture
 
-**VerdePro Proposals** - SaaS for Brazilian landscapers/gardeners to create professional proposals.
+**JARDINEI** - SaaS para jardineiros e paisagistas brasileiros criarem propostas profissionais.
 
 ### Stack
 - React 18 + TypeScript + Vite

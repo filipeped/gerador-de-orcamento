@@ -65,9 +65,9 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
 
   // Mapear plano para nome amigável
   const planNames: Record<string, string> = {
-    free: "Gratis",
-    essential: "Essencial",
-    pro: "Profissional",
+    free: "Iniciante",
+    essential: "Crescimento",
+    pro: "Empresarial",
   };
 
   return {

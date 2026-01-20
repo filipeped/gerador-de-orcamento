@@ -18,6 +18,23 @@ export default function Upgrade() {
   const [cpfCnpj, setCpfCnpj] = useState("");
   const [showCpfInput, setShowCpfInput] = useState(false);
 
+  // Mapear nome do plano para ID
+  const planNameToId: Record<string, string> = {
+    "Iniciante": "free",
+    "Crescimento": "essential",
+    "Empresarial": "pro",
+    // Fallbacks para nomes antigos
+    "Gratis": "free",
+    "Essencial": "essential",
+    "Profissional": "pro",
+  };
+
+  // Ordem dos planos (para saber qual é upgrade)
+  const planOrder = ["free", "essential", "pro"];
+
+  const currentPlanId = planNameToId[user?.plan || "Gratis"] || "free";
+  const currentPlanIndex = planOrder.indexOf(currentPlanId);
+
   // Formatar CPF/CNPJ
   const formatCpfCnpj = (value: string) => {
     const numbers = value.replace(/\D/g, "");
@@ -72,63 +89,64 @@ export default function Upgrade() {
   const plans = [
     {
       id: "free",
-      name: "Grátis",
-      description: "Para começar",
+      name: "Iniciante",
+      description: "Comece a impressionar seus clientes",
       monthlyPrice: 0,
       annualPrice: 0,
       icon: Zap,
       features: [
-        "5 propostas/mês",
-        "10 clientes",
-        "Catálogo básico (100 plantas)",
-        "Envio por WhatsApp",
+        "5 propostas por mês",
+        "Até 10 clientes cadastrados",
+        "Catálogo com 100 plantas",
+        "Envio direto por WhatsApp",
         "Suporte por e-mail",
       ],
       highlighted: false,
-      current: false,
     },
     {
       id: "essential",
-      name: "Essencial",
-      description: "Mais popular",
+      name: "Crescimento",
+      description: "Ideal para quem quer fechar mais negócios",
       monthlyPrice: 49,
       annualPrice: 39,
       icon: Crown,
       features: [
-        "30 propostas/mês",
-        "100 clientes",
+        "30 propostas por mês",
+        "Até 100 clientes cadastrados",
         "Catálogo completo (500+ plantas)",
         "Envio por WhatsApp e E-mail",
-        "Notificações de visualização",
-        "Assinatura digital",
-        "Personalização de marca",
-        "Suporte prioritário",
+        "Saiba quando o cliente visualizou",
+        "Assinatura digital integrada",
+        "Sua marca nas propostas",
+        "Suporte prioritário via WhatsApp",
       ],
-      highlighted: true,
-      current: false,
+      highlighted: currentPlanId === "free",
     },
     {
       id: "pro",
-      name: "Profissional",
-      description: "Para equipes",
+      name: "Empresarial",
+      description: "Para empresas que querem escalar",
       monthlyPrice: 99,
       annualPrice: 79,
       icon: Rocket,
       features: [
         "Propostas ilimitadas",
         "Clientes ilimitados",
-        "Catálogo completo + customização",
-        "Múltiplos usuários (até 5)",
-        "Relatórios avançados",
-        "API de integração",
-        "Domínio personalizado",
+        "Catálogo completo + plantas personalizadas",
+        "Equipe com até 5 usuários",
+        "Relatórios e métricas avançadas",
+        "Integração via API",
         "Gerente de sucesso dedicado",
         "Onboarding personalizado",
       ],
-      highlighted: false,
-      current: false,
+      highlighted: currentPlanId === "essential",
     },
-  ];
+  ].map(plan => ({
+    ...plan,
+    current: plan.id === currentPlanId,
+    isUpgrade: planOrder.indexOf(plan.id) > currentPlanIndex,
+    isDowngrade: planOrder.indexOf(plan.id) < currentPlanIndex,
+  }));
 
   const handleSelectPlan = async (planId: string) => {
     // Plano gratuito - não precisa de pagamento
@@ -184,9 +202,9 @@ export default function Upgrade() {
 
       // Redirecionar para o Asaas
       window.location.href = data.paymentUrl;
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao criar pagamento:", error);
-      toast.error("Erro ao processar pagamento. Tente novamente.");
+      toast.error(error?.message || "Erro ao processar pagamento. Tente novamente.");
       setIsLoading(false);
       setSelectedPlan(null);
     }
@@ -211,11 +229,18 @@ export default function Upgrade() {
 
           <div className="text-center">
             <h1 className="text-3xl md:text-4xl font-display font-bold mb-4">
-              Escolha o plano ideal para você
+              {currentPlanId === "free"
+                ? "Escolha o plano ideal para você"
+                : currentPlanId === "pro"
+                ? "Você está no melhor plano!"
+                : "Gerencie seu plano"}
             </h1>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Desbloqueie todo o potencial do JARDINEI e leve seu negócio de jardinagem
-              para o próximo nível.
+              {currentPlanId === "free"
+                ? "Desbloqueie todo o potencial do JARDINEI e leve seu negócio de jardinagem para o próximo nível."
+                : currentPlanId === "pro"
+                ? "Você já tem acesso a todos os recursos do JARDINEI. Aproveite!"
+                : `Você está no plano ${user?.plan}. Faça upgrade para desbloquear mais recursos.`}
             </p>
 
             {/* Billing Toggle */}
@@ -275,34 +300,34 @@ export default function Upgrade() {
               key={plan.id}
               className={cn(
                 "relative bg-card rounded-2xl border-2 p-5 md:p-6 transition-all flex flex-col",
-                plan.highlighted
-                  ? "border-primary shadow-xl md:scale-[1.02] z-10"
+                plan.current
+                  ? "border-primary shadow-xl md:scale-[1.02] z-10 bg-primary/5"
+                  : plan.highlighted
+                  ? "border-accent shadow-lg"
                   : "border-border hover:border-primary/50 hover:shadow-md",
-                plan.current && "ring-2 ring-accent ring-offset-2"
+                plan.isDowngrade && "opacity-60"
               )}
             >
-              {plan.highlighted && (
+              {plan.current ? (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="bg-primary text-primary-foreground text-xs font-semibold px-4 py-1.5 rounded-full shadow-md whitespace-nowrap">
-                    Mais popular
+                    Seu plano atual
+                  </span>
+                </div>
+              ) : plan.highlighted && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <span className="bg-accent text-accent-foreground text-xs font-semibold px-4 py-1.5 rounded-full shadow-md whitespace-nowrap">
+                    Recomendado
                   </span>
                 </div>
               )}
 
-              {plan.current && (
-                <div className="absolute -top-3 right-4">
-                  <span className="bg-accent text-accent-foreground text-xs font-semibold px-3 py-1.5 rounded-full shadow-md">
-                    Seu plano
-                  </span>
-                </div>
-              )}
-
-              <div className={cn("text-center mb-5", plan.highlighted && "mt-2")}>
+              <div className={cn("text-center mb-5", (plan.highlighted || plan.current) && "mt-2")}>
                 <div className={cn(
                   "w-12 h-12 md:w-14 md:h-14 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-3",
-                  plan.highlighted ? "bg-primary/10" : "bg-muted"
+                  plan.current ? "bg-primary/20" : plan.highlighted ? "bg-accent/10" : "bg-muted"
                 )}>
-                  <plan.icon className={plan.highlighted ? "text-primary" : "text-muted-foreground"} size={24} />
+                  <plan.icon className={plan.current ? "text-primary" : plan.highlighted ? "text-accent" : "text-muted-foreground"} size={24} />
                 </div>
                 <h3 className="text-lg md:text-xl font-semibold mb-1">{plan.name}</h3>
                 <p className="text-xs md:text-sm text-muted-foreground">{plan.description}</p>
@@ -332,22 +357,23 @@ export default function Upgrade() {
                   <li key={index} className="flex items-start gap-2.5 text-sm">
                     <Check className={cn(
                       "flex-shrink-0 mt-0.5",
-                      plan.highlighted ? "text-primary" : "text-verde-500"
+                      plan.current ? "text-primary" : plan.highlighted ? "text-accent" : "text-verde-500"
                     )} size={16} />
-                    <span className="text-muted-foreground">{feature}</span>
+                    <span className={cn("text-muted-foreground", plan.isDowngrade && "line-through")}>{feature}</span>
                   </li>
                 ))}
               </ul>
 
               <Button
-                variant={plan.highlighted ? "hero" : "outline"}
+                variant={plan.current ? "outline" : plan.highlighted ? "hero" : "outline"}
                 className={cn(
                   "w-full mt-auto",
-                  plan.highlighted && "shadow-md"
+                  plan.highlighted && !plan.current && "shadow-md",
+                  plan.current && "border-primary bg-primary/5 cursor-default"
                 )}
                 size="lg"
-                onClick={() => handleSelectPlan(plan.id)}
-                disabled={plan.current || (isLoading && selectedPlan === plan.id) || (showCpfInput && !cpfCnpj && plan.id !== "free")}
+                onClick={() => !plan.current && !plan.isDowngrade && handleSelectPlan(plan.id)}
+                disabled={plan.current || plan.isDowngrade || (isLoading && selectedPlan === plan.id) || (showCpfInput && !cpfCnpj && plan.id !== "free")}
               >
                 {isLoading && selectedPlan === plan.id ? (
                   <>
@@ -355,13 +381,16 @@ export default function Upgrade() {
                     Redirecionando...
                   </>
                 ) : plan.current ? (
-                  "Plano atual"
-                ) : plan.id === "free" ? (
-                  "Plano atual"
+                  <>
+                    <Check className="mr-2" size={16} />
+                    Seu plano atual
+                  </>
+                ) : plan.isDowngrade ? (
+                  "Plano inferior"
                 ) : (
                   <>
                     <CreditCard className="mr-2" size={16} />
-                    Assinar agora
+                    {plan.isUpgrade ? "Fazer upgrade" : "Assinar agora"}
                   </>
                 )}
               </Button>
