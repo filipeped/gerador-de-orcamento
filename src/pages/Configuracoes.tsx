@@ -929,12 +929,6 @@ export default function Configuracoes() {
                       <>
                         <Button
                           variant="outline"
-                          onClick={() => window.open("https://wa.me/5551992185607?text=Olá! Quero alterar minha forma de pagamento.", "_blank")}
-                        >
-                          Alterar forma de pagamento
-                        </Button>
-                        <Button
-                          variant="outline"
                           className="text-destructive border-destructive/30 hover:bg-destructive/5"
                           onClick={async () => {
                             if (!confirm("Tem certeza que deseja cancelar sua assinatura? Você continuará com acesso até o final do período pago.")) {
