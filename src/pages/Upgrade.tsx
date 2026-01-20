@@ -1,17 +1,100 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Check, ArrowLeft, Zap, Crown, Rocket, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Upgrade() {
   const { user } = useAuth();
   const [isAnnual, setIsAnnual] = useState(true);
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [cpfCnpj, setCpfCnpj] = useState("");
+  const [hasCpfCnpj, setHasCpfCnpj] = useState(false);
+  const [checkingProfile, setCheckingProfile] = useState(true);
+
+  // Verificar se usuário já tem CPF/CNPJ
+  useEffect(() => {
+    async function checkProfile() {
+      if (!user?.id) return;
+
+      try {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("cnpj")
+          .eq("user_id", user.id)
+          .single();
+
+        if (profile?.cnpj) {
+          setHasCpfCnpj(true);
+          setCpfCnpj(profile.cnpj);
+        }
+      } catch (error) {
+        console.error("Erro ao verificar perfil:", error);
+      } finally {
+        setCheckingProfile(false);
+      }
+    }
+
+    checkProfile();
+  }, [user?.id]);
+
+  // Formatar CPF/CNPJ
+  const formatCpfCnpj = (value: string) => {
+    const numbers = value.replace(/\D/g, "");
+    if (numbers.length <= 11) {
+      // CPF: 000.000.000-00
+      return numbers
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    } else {
+      // CNPJ: 00.000.000/0000-00
+      return numbers
+        .replace(/(\d{2})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d)/, "$1/$2")
+        .replace(/(\d{4})(\d{1,2})$/, "$1-$2");
+    }
+  };
+
+  const handleCpfCnpjChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatCpfCnpj(e.target.value);
+    setCpfCnpj(formatted.slice(0, 18)); // Limitar tamanho
+  };
+
+  // Salvar CPF/CNPJ no perfil
+  const saveCpfCnpj = async () => {
+    if (!user?.id || !cpfCnpj) return false;
+
+    const numbers = cpfCnpj.replace(/\D/g, "");
+    if (numbers.length < 11) {
+      toast.error("CPF/CNPJ inválido");
+      return false;
+    }
+
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ cnpj: cpfCnpj })
+        .eq("user_id", user.id);
+
+      if (error) throw error;
+
+      setHasCpfCnpj(true);
+      return true;
+    } catch (error) {
+      console.error("Erro ao salvar CPF/CNPJ:", error);
+      toast.error("Erro ao salvar CPF/CNPJ");
+      return false;
+    }
+  };
 
   const plans = [
     {
@@ -86,6 +169,12 @@ export default function Upgrade() {
       return;
     }
 
+    // Se não tem CPF/CNPJ, salvar primeiro
+    if (!hasCpfCnpj) {
+      const saved = await saveCpfCnpj();
+      if (!saved) return;
+    }
+
     setIsLoading(true);
     setSelectedPlan(planId);
 
@@ -108,9 +197,10 @@ export default function Upgrade() {
       if (!response.ok || !data.paymentUrl) {
         // Verificar se precisa preencher CPF/CNPJ
         if (data.needsCpfCnpj) {
-          toast.error("Por favor, preencha seu CPF ou CNPJ nas configurações antes de assinar.");
+          toast.error("Por favor, preencha seu CPF ou CNPJ antes de assinar.");
           setIsLoading(false);
           setSelectedPlan(null);
+          setHasCpfCnpj(false);
           return;
         }
         throw new Error(data.error || "Erro ao criar pagamento");
@@ -181,6 +271,26 @@ export default function Upgrade() {
             </div>
           </div>
         </div>
+
+        {/* CPF/CNPJ Input - Mostra se não tiver cadastrado */}
+        {!checkingProfile && !hasCpfCnpj && (
+          <div className="bg-card rounded-2xl border border-amber-200 bg-amber-50 p-6 mb-8 max-w-md mx-auto">
+            <h3 className="font-semibold text-amber-800 mb-2">CPF ou CNPJ necessário</h3>
+            <p className="text-sm text-amber-700 mb-4">
+              Para assinar um plano, precisamos do seu CPF ou CNPJ.
+            </p>
+            <div className="space-y-2">
+              <Label htmlFor="cpfCnpj" className="text-amber-800">CPF ou CNPJ</Label>
+              <Input
+                id="cpfCnpj"
+                value={cpfCnpj}
+                onChange={handleCpfCnpjChange}
+                placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                className="bg-white"
+              />
+            </div>
+          </div>
+        )}
 
         {/* Plans Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-12 md:items-stretch">
@@ -261,7 +371,7 @@ export default function Upgrade() {
                 )}
                 size="lg"
                 onClick={() => handleSelectPlan(plan.id)}
-                disabled={plan.current || (isLoading && selectedPlan === plan.id)}
+                disabled={plan.current || (isLoading && selectedPlan === plan.id) || (!hasCpfCnpj && !cpfCnpj && plan.id !== "free")}
               >
                 {isLoading && selectedPlan === plan.id ? (
                   <>
