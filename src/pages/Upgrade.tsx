@@ -19,7 +19,7 @@ export default function Upgrade() {
   const [hasCpfCnpj, setHasCpfCnpj] = useState(false);
   const [checkingProfile, setCheckingProfile] = useState(true);
 
-  // Verificar se usuário já tem CPF/CNPJ
+  // Verificar se usuário já tem CPF/CNPJ válido
   useEffect(() => {
     async function checkProfile() {
       if (!user?.id) return;
@@ -31,9 +31,13 @@ export default function Upgrade() {
           .eq("user_id", user.id)
           .single();
 
-        if (profile?.cnpj) {
+        // Verificar se tem CPF (11 dígitos) ou CNPJ (14 dígitos) válido
+        const numbers = profile?.cnpj?.replace(/\D/g, "") || "";
+        if (numbers.length === 11 || numbers.length === 14) {
           setHasCpfCnpj(true);
           setCpfCnpj(profile.cnpj);
+        } else {
+          setHasCpfCnpj(false);
         }
       } catch (error) {
         console.error("Erro ao verificar perfil:", error);
