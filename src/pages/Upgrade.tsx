@@ -8,7 +8,7 @@ import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 export default function Upgrade() {
   const { user } = useAuth();
@@ -197,10 +197,12 @@ export default function Upgrade() {
       if (!response.ok || !data.paymentUrl) {
         // Verificar se precisa preencher CPF/CNPJ
         if (data.needsCpfCnpj) {
-          toast.error("Por favor, preencha seu CPF ou CNPJ antes de assinar.");
+          setHasCpfCnpj(false);
+          setCpfCnpj("");
           setIsLoading(false);
           setSelectedPlan(null);
-          setHasCpfCnpj(false);
+          // Scroll para o campo de CPF/CNPJ
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
         throw new Error(data.error || "Erro ao criar pagamento");
