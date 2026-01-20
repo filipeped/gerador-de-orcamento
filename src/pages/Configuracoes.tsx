@@ -845,20 +845,15 @@ export default function Configuracoes() {
             {userPlan !== "free" && (
               <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
                 <h2 className="text-lg font-semibold mb-4">Gerenciar Assinatura</h2>
-                <div className="flex flex-wrap gap-3">
-                  <Button variant="outline">
-                    Alterar forma de pagamento
-                  </Button>
-                  <Button variant="outline" className="text-amber-600 border-amber-200 hover:bg-amber-50">
-                    Pausar assinatura
-                  </Button>
-                  <Button variant="outline" className="text-destructive border-destructive/20 hover:bg-destructive/5">
-                    Cancelar assinatura
-                  </Button>
-                </div>
-                <p className="text-sm text-muted-foreground mt-4">
-                  Ao cancelar, você continuará tendo acesso até o fim do período pago.
+                <p className="text-sm text-muted-foreground mb-4">
+                  Para alterar forma de pagamento, pausar ou cancelar sua assinatura, entre em contato com nosso suporte.
                 </p>
+                <Button
+                  variant="outline"
+                  onClick={() => window.open("https://wa.me/5551992185607?text=Olá! Preciso de ajuda com minha assinatura.", "_blank")}
+                >
+                  Falar com Suporte
+                </Button>
               </div>
             )}
           </div>
