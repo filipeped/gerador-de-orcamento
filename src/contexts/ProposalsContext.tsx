@@ -44,6 +44,10 @@ export interface CompanyInfo {
   phone?: string;
   email?: string;
   address?: string;
+  instagram?: string;
+  bio?: string;
+  ownerName?: string;
+  ownerPhoto?: string;
 }
 
 export interface Proposal {

@@ -138,6 +138,8 @@ export default function Configuracoes() {
     name: "",
     cnpj: "",
     address: "",
+    instagram: "",
+    bio: "",
   });
 
   // Password state
@@ -184,6 +186,8 @@ export default function Configuracoes() {
           name: data.company_name || "",
           cnpj: data.cnpj || "",
           address: data.address || "",
+          instagram: data.instagram || "",
+          bio: data.bio || "",
         });
         setLogoUrl(data.logo_url || null);
         setAvatarUrl(data.avatar_url || null);
@@ -392,6 +396,8 @@ export default function Configuracoes() {
           company_name: company.name,
           cnpj: company.cnpj,
           address: company.address,
+          instagram: company.instagram,
+          bio: company.bio,
         })
         .eq("user_id", user.id);
 
@@ -405,6 +411,8 @@ export default function Configuracoes() {
             company_name: company.name,
             cnpj: company.cnpj,
             address: company.address,
+            instagram: company.instagram,
+            bio: company.bio,
           });
       }
 
@@ -572,6 +580,23 @@ export default function Configuracoes() {
               <div className="space-y-2">
                 <Label htmlFor="companyAddress">Endereço</Label>
                 <Input id="companyAddress" value={company.address} onChange={(e) => setCompany({ ...company, address: e.target.value })} placeholder="Cidade, Estado" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="companyInstagram">Instagram</Label>
+                <Input id="companyInstagram" value={company.instagram} onChange={(e) => setCompany({ ...company, instagram: e.target.value })} placeholder="@seuinstagram" />
+                <p className="text-xs text-muted-foreground">Aparece na proposta para o cliente ver seus trabalhos</p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="companyBio">Apresentação</Label>
+                <textarea
+                  id="companyBio"
+                  value={company.bio}
+                  onChange={(e) => setCompany({ ...company, bio: e.target.value })}
+                  placeholder="Ex: Jardineiro há 10 anos, especialista em paisagismo residencial..."
+                  className="w-full min-h-[80px] px-3 py-2 text-sm rounded-md border border-input bg-background resize-none"
+                  maxLength={200}
+                />
+                <p className="text-xs text-muted-foreground">{company.bio.length}/200 caracteres • Aparece na proposta</p>
               </div>
               <div className="space-y-2">
                 <Label>Logo da empresa</Label>
