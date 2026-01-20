@@ -67,6 +67,15 @@ export default async function handler(req, res) {
 
     console.log('Dados do perfil:', { name, cpfCnpj, phone });
 
+    // Verificar se tem CPF/CNPJ cadastrado
+    if (!cpfCnpj) {
+      return res.status(400).json({
+        error: 'CPF ou CNPJ não cadastrado',
+        message: 'Por favor, preencha seu CPF ou CNPJ nas configurações antes de assinar.',
+        needsCpfCnpj: true
+      });
+    }
+
     // 1. Criar ou buscar cliente no Asaas
     let customerId;
 

@@ -106,6 +106,13 @@ export default function Upgrade() {
       const data = await response.json();
 
       if (!response.ok || !data.paymentUrl) {
+        // Verificar se precisa preencher CPF/CNPJ
+        if (data.needsCpfCnpj) {
+          toast.error("Por favor, preencha seu CPF ou CNPJ nas configurações antes de assinar.");
+          setIsLoading(false);
+          setSelectedPlan(null);
+          return;
+        }
         throw new Error(data.error || "Erro ao criar pagamento");
       }
 
