@@ -116,29 +116,7 @@ export default function PropostaPublica() {
 
   const daysLeft = Math.max(0, Math.ceil((new Date(proposal.validUntil).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)));
 
-  // Aprovado
-  if (accepted || isApproved) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center p-6">
-        <div className="text-center max-w-lg">
-          <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-8 shadow-2xl">
-            <CheckCircle2 className="w-12 h-12 text-emerald-500" />
-          </div>
-          <h1 className="text-4xl font-bold text-white mb-4">Proposta Aprovada!</h1>
-          <p className="text-xl text-emerald-100 mb-10">
-            Parabéns, {proposal.client.name.split(' ')[0]}! Seu projeto está confirmado.
-          </p>
-          <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 mb-8">
-            <p className="text-emerald-100 mb-2">Investimento total</p>
-            <p className="text-5xl font-bold text-white">{formatCurrency(proposal.total)}</p>
-          </div>
-          <p className="text-emerald-100">
-            Entraremos em contato em breve para dar início ao seu projeto.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const showApprovedBanner = accepted || isApproved;
 
   return (
     <div className="min-h-screen bg-neutral-100">
@@ -151,6 +129,16 @@ export default function PropostaPublica() {
           .print-break { page-break-before: always; }
         }
       `}</style>
+
+      {/* Banner Aprovado */}
+      {showApprovedBanner && (
+        <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white py-4 no-print">
+          <div className="max-w-3xl mx-auto px-4 flex items-center justify-center gap-3">
+            <CheckCircle2 className="w-6 h-6" />
+            <span className="text-lg font-semibold">Proposta Aprovada!</span>
+          </div>
+        </div>
+      )}
 
       {/* Documento */}
       <div className="max-w-3xl mx-auto py-8 px-4">
@@ -182,6 +170,12 @@ export default function PropostaPublica() {
               <div className="text-right">
                 <p className="text-emerald-100 text-sm">Proposta Nº</p>
                 <p className="text-2xl font-bold text-white">#{proposal.id.slice(-6).toUpperCase()}</p>
+                {showApprovedBanner && (
+                  <div className="mt-2 inline-flex items-center gap-1 bg-white/20 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                    <CheckCircle2 className="w-4 h-4" />
+                    APROVADA
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -360,8 +354,21 @@ export default function PropostaPublica() {
         </div>
 
         {/* Ações */}
-        {!isExpired && (
-          <div className="bg-white rounded-b-3xl shadow-xl px-8 py-8 no-print">
+        <div className="bg-white rounded-b-3xl shadow-xl px-8 py-8 no-print">
+          {/* Se aprovado, mostra confirmação */}
+          {showApprovedBanner ? (
+            <div className="max-w-md mx-auto text-center">
+              <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 className="w-8 h-8 text-emerald-600" />
+              </div>
+              <h3 className="text-xl font-bold text-neutral-900 mb-2">
+                Projeto Confirmado!
+              </h3>
+              <p className="text-neutral-500 mb-6">
+                Parabéns, {proposal.client.name.split(' ')[0]}! Entraremos em contato em breve para dar início ao seu projeto.
+              </p>
+            </div>
+          ) : !isExpired ? (
             <div className="max-w-md mx-auto">
               <button
                 onClick={handleAccept}
@@ -384,32 +391,35 @@ export default function PropostaPublica() {
                 Ao aprovar, você confirma o interesse nos serviços descritos
               </p>
             </div>
+          ) : null}
 
-            {/* Contato */}
-            <div className="flex justify-center gap-4 mt-8 pt-6 border-t border-neutral-100">
-              {proposal.company?.phone && (
-                <a
-                  href={`tel:${proposal.company.phone}`}
-                  className="flex items-center gap-2 px-6 py-3 bg-neutral-100 hover:bg-neutral-200 rounded-full text-neutral-700 transition-colors"
-                >
-                  <Phone className="w-5 h-5" />
-                  Ligar
-                </a>
-              )}
-              {whatsappLink && (
-                <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-6 py-3 bg-emerald-100 hover:bg-emerald-200 rounded-full text-emerald-700 transition-colors"
-                >
-                  <MessageCircle className="w-5 h-5" />
-                  WhatsApp
-                </a>
-              )}
-            </div>
+          {/* Contato */}
+          <div className={cn(
+            "flex justify-center gap-4",
+            (showApprovedBanner || !isExpired) && "mt-8 pt-6 border-t border-neutral-100"
+          )}>
+            {proposal.company?.phone && (
+              <a
+                href={`tel:${proposal.company.phone}`}
+                className="flex items-center gap-2 px-6 py-3 bg-neutral-100 hover:bg-neutral-200 rounded-full text-neutral-700 transition-colors"
+              >
+                <Phone className="w-5 h-5" />
+                Ligar
+              </a>
+            )}
+            {whatsappLink && (
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-6 py-3 bg-emerald-100 hover:bg-emerald-200 rounded-full text-emerald-700 transition-colors"
+              >
+                <MessageCircle className="w-5 h-5" />
+                WhatsApp
+              </a>
+            )}
           </div>
-        )}
+        </div>
 
         {/* Footer */}
         <div className="text-center py-6 no-print">
