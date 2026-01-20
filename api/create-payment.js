@@ -1,0 +1,133 @@
+/**
+ * Criar pagamento no Asaas com externalReference (user_id)
+ * POST /api/create-payment
+ * Body: { plan: "essential" | "pro", period: "monthly" | "annual", userId: "xxx" }
+ */
+
+const asaasToken = process.env.ASAAS_API_KEY;
+const ASAAS_URL = 'https://api.asaas.com/v3';
+
+// Preços dos planos (teste)
+const PLANS = {
+  essential_monthly: { value: 5, name: 'JARDINEI Essencial - Mensal', cycle: 'MONTHLY' },
+  essential_annual: { value: 6, name: 'JARDINEI Essencial - Anual', cycle: 'YEARLY' },
+  pro_monthly: { value: 7, name: 'JARDINEI Pro - Mensal', cycle: 'MONTHLY' },
+  pro_annual: { value: 8, name: 'JARDINEI Pro - Anual', cycle: 'YEARLY' },
+};
+
+export default async function handler(req, res) {
+  // CORS
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  try {
+    const { plan, period, userId, customerEmail, customerName } = req.body;
+
+    console.log('Criando pagamento:', { plan, period, userId, customerEmail });
+
+    if (!plan || !period || !userId) {
+      return res.status(400).json({ error: 'Missing required fields: plan, period, userId' });
+    }
+
+    const planKey = `${plan}_${period}`;
+    const planConfig = PLANS[planKey];
+
+    if (!planConfig) {
+      return res.status(400).json({ error: 'Invalid plan' });
+    }
+
+    // 1. Criar ou buscar cliente no Asaas
+    let customerId;
+
+    // Buscar cliente pelo email
+    const searchResponse = await fetch(`${ASAAS_URL}/customers?email=${encodeURIComponent(customerEmail)}`, {
+      headers: { 'access_token': asaasToken },
+    });
+    const searchData = await searchResponse.json();
+
+    if (searchData.data && searchData.data.length > 0) {
+      customerId = searchData.data[0].id;
+      console.log('Cliente encontrado:', customerId);
+    } else {
+      // Criar novo cliente
+      const createCustomerResponse = await fetch(`${ASAAS_URL}/customers`, {
+        method: 'POST',
+        headers: {
+          'access_token': asaasToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: customerName || 'Cliente JARDINEI',
+          email: customerEmail,
+          externalReference: userId,
+        }),
+      });
+      const customerData = await createCustomerResponse.json();
+
+      if (customerData.errors) {
+        console.error('Erro ao criar cliente:', customerData.errors);
+        return res.status(400).json({ error: 'Failed to create customer', details: customerData.errors });
+      }
+
+      customerId = customerData.id;
+      console.log('Cliente criado:', customerId);
+    }
+
+    // 2. Criar assinatura com externalReference
+    const subscriptionResponse = await fetch(`${ASAAS_URL}/subscriptions`, {
+      method: 'POST',
+      headers: {
+        'access_token': asaasToken,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        customer: customerId,
+        billingType: 'UNDEFINED', // PIX, Cartão ou Boleto
+        value: planConfig.value,
+        nextDueDate: new Date().toISOString().split('T')[0], // Hoje
+        cycle: planConfig.cycle,
+        description: planConfig.name,
+        externalReference: userId, // User ID do JARDINEI
+      }),
+    });
+
+    const subscriptionData = await subscriptionResponse.json();
+
+    if (subscriptionData.errors) {
+      console.error('Erro ao criar assinatura:', subscriptionData.errors);
+      return res.status(400).json({ error: 'Failed to create subscription', details: subscriptionData.errors });
+    }
+
+    console.log('Assinatura criada:', subscriptionData.id);
+
+    // 3. Buscar o primeiro pagamento da assinatura para pegar a URL
+    const paymentsResponse = await fetch(`${ASAAS_URL}/subscriptions/${subscriptionData.id}/payments`, {
+      headers: { 'access_token': asaasToken },
+    });
+    const paymentsData = await paymentsResponse.json();
+
+    let paymentUrl = null;
+    if (paymentsData.data && paymentsData.data.length > 0) {
+      paymentUrl = paymentsData.data[0].invoiceUrl;
+    }
+
+    return res.status(200).json({
+      success: true,
+      subscriptionId: subscriptionData.id,
+      paymentUrl: paymentUrl || `https://www.asaas.com/c/${subscriptionData.id}`,
+    });
+
+  } catch (error) {
+    console.error('Erro ao criar pagamento:', error);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+}

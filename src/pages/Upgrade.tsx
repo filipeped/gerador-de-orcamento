@@ -7,14 +7,6 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 
-// Links de pagamento do Asaas (configurar no Vercel)
-const PAYMENT_LINKS = {
-  essential_monthly: import.meta.env.VITE_ASAAS_ESSENTIAL_MONTHLY || "",
-  essential_annual: import.meta.env.VITE_ASAAS_ESSENTIAL_ANNUAL || "",
-  pro_monthly: import.meta.env.VITE_ASAAS_PRO_MONTHLY || "",
-  pro_annual: import.meta.env.VITE_ASAAS_PRO_ANNUAL || "",
-};
-
 export default function Upgrade() {
   const { user } = useAuth();
   const [isAnnual, setIsAnnual] = useState(true);
@@ -82,38 +74,49 @@ export default function Upgrade() {
     },
   ];
 
-  const handleSelectPlan = (planId: string) => {
+  const handleSelectPlan = async (planId: string) => {
     // Plano gratuito - não precisa de pagamento
     if (planId === "free") {
       toast.info("Para fazer downgrade, entre em contato com o suporte.");
       return;
     }
 
-    // Determinar qual link usar baseado no plano e período
-    let paymentLink = "";
-    if (planId === "essential") {
-      paymentLink = isAnnual ? PAYMENT_LINKS.essential_annual : PAYMENT_LINKS.essential_monthly;
-    } else if (planId === "pro") {
-      paymentLink = isAnnual ? PAYMENT_LINKS.pro_annual : PAYMENT_LINKS.pro_monthly;
-    }
-
-    // Verificar se o link está configurado
-    if (!paymentLink) {
-      toast.error("Link de pagamento não configurado. Entre em contato com o suporte.");
+    if (!user?.id || !user?.email) {
+      toast.error("Erro: usuário não identificado. Faça login novamente.");
       return;
     }
-
-    // Adicionar user_id ao link (para identificação no webhook)
-    // externalReference é retornado pelo Asaas no webhook
-    const finalLink = user?.id
-      ? `${paymentLink}?externalReference=${user.id}`
-      : paymentLink;
 
     setIsLoading(true);
     setSelectedPlan(planId);
 
-    // Redirecionar para o Asaas
-    window.location.href = finalLink;
+    try {
+      // Criar pagamento via API com user_id
+      const response = await fetch("/api/create-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: planId,
+          period: isAnnual ? "annual" : "monthly",
+          userId: user.id,
+          customerEmail: user.email,
+          customerName: user.name || user.email,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.paymentUrl) {
+        throw new Error(data.error || "Erro ao criar pagamento");
+      }
+
+      // Redirecionar para o Asaas
+      window.location.href = data.paymentUrl;
+    } catch (error) {
+      console.error("Erro ao criar pagamento:", error);
+      toast.error("Erro ao processar pagamento. Tente novamente.");
+      setIsLoading(false);
+      setSelectedPlan(null);
+    }
   };
 
   return (
