@@ -357,15 +357,38 @@ export default function PropostaPublica() {
         <div className="bg-white rounded-b-3xl shadow-xl px-8 py-8 no-print">
           {/* Se aprovado, mostra confirmação */}
           {showApprovedBanner ? (
-            <div className="max-w-md mx-auto text-center">
-              <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="w-8 h-8 text-emerald-600" />
+            <div className="max-w-lg mx-auto">
+              <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl p-6 border border-emerald-200">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <CheckCircle2 className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-emerald-900 mb-1">
+                      Projeto Confirmado!
+                    </h3>
+                    <p className="text-emerald-700 mb-4">
+                      {proposal.client.name.split(' ')[0]}, sua proposta foi aprovada com sucesso.
+                    </p>
+                    <div className="space-y-2 text-sm text-emerald-800">
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4" />
+                        <span>Entraremos em contato em até 24 horas</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CreditCard className="w-4 h-4" />
+                        <span>Entrada de {formatCurrency(proposal.total * 0.5)} para iniciar</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Shield className="w-4 h-4" />
+                        <span>Garantia de 30 dias após conclusão</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-neutral-900 mb-2">
-                Projeto Confirmado!
-              </h3>
-              <p className="text-neutral-500 mb-6">
-                Parabéns, {proposal.client.name.split(' ')[0]}! Entraremos em contato em breve para dar início ao seu projeto.
+              <p className="text-center text-sm text-neutral-400 mt-4">
+                Guarde este link para acompanhar sua proposta
               </p>
             </div>
           ) : !isExpired ? (
