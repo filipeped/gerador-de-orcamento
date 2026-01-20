@@ -16,38 +16,7 @@ export default function Upgrade() {
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [cpfCnpj, setCpfCnpj] = useState("");
-  const [hasCpfCnpj, setHasCpfCnpj] = useState(false);
-  const [checkingProfile, setCheckingProfile] = useState(true);
-
-  // Verificar se usuário já tem CPF/CNPJ válido
-  useEffect(() => {
-    async function checkProfile() {
-      if (!user?.id) return;
-
-      try {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("cnpj")
-          .eq("user_id", user.id)
-          .single();
-
-        // Verificar se tem CPF (11 dígitos) ou CNPJ (14 dígitos) válido
-        const numbers = profile?.cnpj?.replace(/\D/g, "") || "";
-        if (numbers.length === 11 || numbers.length === 14) {
-          setHasCpfCnpj(true);
-          setCpfCnpj(profile.cnpj);
-        } else {
-          setHasCpfCnpj(false);
-        }
-      } catch (error) {
-        console.error("Erro ao verificar perfil:", error);
-      } finally {
-        setCheckingProfile(false);
-      }
-    }
-
-    checkProfile();
-  }, [user?.id]);
+  const [showCpfInput, setShowCpfInput] = useState(false);
 
   // Formatar CPF/CNPJ
   const formatCpfCnpj = (value: string) => {
@@ -78,8 +47,8 @@ export default function Upgrade() {
     if (!user?.id || !cpfCnpj) return false;
 
     const numbers = cpfCnpj.replace(/\D/g, "");
-    if (numbers.length < 11) {
-      toast.error("CPF/CNPJ inválido");
+    if (numbers.length !== 11 && numbers.length !== 14) {
+      toast.error("CPF deve ter 11 dígitos ou CNPJ deve ter 14 dígitos");
       return false;
     }
 
@@ -91,7 +60,7 @@ export default function Upgrade() {
 
       if (error) throw error;
 
-      setHasCpfCnpj(true);
+      setShowCpfInput(false);
       return true;
     } catch (error) {
       console.error("Erro ao salvar CPF/CNPJ:", error);
@@ -173,8 +142,8 @@ export default function Upgrade() {
       return;
     }
 
-    // Se não tem CPF/CNPJ, salvar primeiro
-    if (!hasCpfCnpj) {
+    // Se está mostrando o input de CPF/CNPJ, salvar primeiro
+    if (showCpfInput) {
       const saved = await saveCpfCnpj();
       if (!saved) return;
     }
@@ -201,7 +170,7 @@ export default function Upgrade() {
       if (!response.ok || !data.paymentUrl) {
         // Verificar se precisa preencher CPF/CNPJ
         if (data.needsCpfCnpj) {
-          setHasCpfCnpj(false);
+          setShowCpfInput(true);
           setCpfCnpj("");
           setIsLoading(false);
           setSelectedPlan(null);
@@ -278,8 +247,8 @@ export default function Upgrade() {
           </div>
         </div>
 
-        {/* CPF/CNPJ Input - Mostra se não tiver cadastrado */}
-        {!checkingProfile && !hasCpfCnpj && (
+        {/* CPF/CNPJ Input - Mostra só depois de clicar em Assinar */}
+        {showCpfInput && (
           <div className="bg-card rounded-2xl border border-primary/30 p-6 mb-8 max-w-md mx-auto shadow-sm">
             <h3 className="font-semibold text-foreground mb-2">Informe seu CPF ou CNPJ</h3>
             <p className="text-sm text-muted-foreground mb-4">
@@ -292,6 +261,7 @@ export default function Upgrade() {
                 value={cpfCnpj}
                 onChange={handleCpfCnpjChange}
                 placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                autoFocus
               />
             </div>
           </div>
@@ -376,7 +346,7 @@ export default function Upgrade() {
                 )}
                 size="lg"
                 onClick={() => handleSelectPlan(plan.id)}
-                disabled={plan.current || (isLoading && selectedPlan === plan.id) || (!hasCpfCnpj && !cpfCnpj && plan.id !== "free")}
+                disabled={plan.current || (isLoading && selectedPlan === plan.id) || (showCpfInput && !cpfCnpj && plan.id !== "free")}
               >
                 {isLoading && selectedPlan === plan.id ? (
                   <>
