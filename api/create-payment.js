@@ -78,6 +78,18 @@ export default async function handler(req, res) {
       });
     }
 
+    // Salvar CPF/CNPJ no perfil do Supabase se veio do formulário (para ter depois)
+    if (cpfCnpjFromBody) {
+      console.log('Salvando CPF/CNPJ no perfil:', cpfCnpjFromBody);
+      await supabase
+        .from('profiles')
+        .upsert({
+          user_id: userId,
+          cnpj: cpfCnpjFromBody, // Salva formatado
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id' });
+    }
+
     // 1. Criar ou buscar cliente no Asaas
     let customerId;
 

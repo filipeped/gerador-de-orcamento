@@ -47,35 +47,40 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Plano inválido' });
     }
 
-    console.log('Reativando assinatura:', { userId, plan, period });
+    console.log('Reativando assinatura:', { userId, plan, period, customerEmail });
 
-    // Buscar dados do perfil
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name, cnpj, phone')
-      .eq('user_id', userId)
-      .single();
 
-    const cpfCnpj = profile?.cnpj?.replace(/\D/g, '') || null;
-    const phone = profile?.phone?.replace(/\D/g, '') || null;
-    const name = profile?.full_name || 'Cliente JARDINEI';
-
-    if (!cpfCnpj) {
-      return res.status(400).json({ error: 'CPF/CNPJ não cadastrado', needsCpfCnpj: true });
-    }
-
-    // Buscar cliente no Asaas
+    // 1. Primeiro buscar cliente existente no Asaas pelo email
     const searchResponse = await fetch(`${ASAAS_URL}/customers?email=${encodeURIComponent(customerEmail)}`, {
       headers: { 'access_token': asaasToken },
     });
     const searchData = await searchResponse.json();
+    console.log('Busca cliente Asaas:', searchData);
 
     let customerId;
+
     if (searchData.data && searchData.data.length > 0) {
+      // Cliente já existe no Asaas - usar ele (já tem CPF/CNPJ cadastrado)
       customerId = searchData.data[0].id;
+      console.log('Cliente encontrado no Asaas:', customerId);
     } else {
-      // Criar cliente
+      // Cliente não existe - precisa criar, então precisa do CPF/CNPJ
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('full_name, cnpj, phone')
+        .eq('user_id', userId)
+        .single();
+
+      const cpfCnpj = profile?.cnpj?.replace(/\D/g, '') || null;
+      const phone = profile?.phone?.replace(/\D/g, '') || null;
+      const name = profile?.full_name || 'Cliente JARDINEI';
+
+      if (!cpfCnpj) {
+        return res.status(400).json({ error: 'CPF/CNPJ não cadastrado', needsCpfCnpj: true });
+      }
+
+      // Criar cliente no Asaas
       const createResponse = await fetch(`${ASAAS_URL}/customers`, {
         method: 'POST',
         headers: {
@@ -91,7 +96,14 @@ export default async function handler(req, res) {
         }),
       });
       const customerData = await createResponse.json();
+
+      if (customerData.errors) {
+        console.error('Erro ao criar cliente:', customerData.errors);
+        return res.status(400).json({ error: 'Erro ao criar cliente', details: customerData.errors });
+      }
+
       customerId = customerData.id;
+      console.log('Cliente criado no Asaas:', customerId);
     }
 
     // Criar nova assinatura

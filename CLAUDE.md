@@ -14,15 +14,18 @@ npm run test:watch   # Run tests in watch mode
 
 Single test file: `npx vitest run src/path/to/file.test.tsx`
 
+For external network access: `npm run dev -- --host --port 8082`
+
 ## Architecture
 
 **JARDINEI** - SaaS para jardineiros e paisagistas brasileiros criarem propostas profissionais.
 
 ### Stack
 - React 18 + TypeScript + Vite
-- Tailwind CSS with shadcn/ui components
+- Tailwind CSS + shadcn/ui components
 - React Router for routing
 - React Query for server state
+- Supabase for auth, database, and storage
 - Vitest + Testing Library for tests
 
 ### Project Structure
@@ -30,40 +33,56 @@ Single test file: `npx vitest run src/path/to/file.test.tsx`
 ```
 src/
 ├── components/
-│   ├── ui/           # shadcn/ui components (50+ primitives)
-│   ├── landing/      # Landing page sections
-│   ├── DashboardLayout.tsx  # Main app layout with sidebar
-│   └── ProtectedRoute.tsx   # Auth guard wrapper
+│   ├── ui/              # shadcn/ui primitives (Button, Input, Dialog, etc.)
+│   ├── landing/         # Landing page sections
+│   ├── DashboardLayout  # Main app layout with sidebar
+│   └── ProtectedRoute   # Auth guard wrapper
 ├── contexts/
-│   └── AuthContext.tsx      # Auth state (demo: localStorage-based)
-├── pages/                   # Route pages
-└── lib/utils.ts             # cn() helper for class merging
+│   ├── AuthContext      # Auth state + Supabase session management
+│   ├── ProposalsContext # Proposals CRUD + plan limits
+│   ├── CatalogContext   # Plant/service catalog management
+│   └── NotificationsContext # In-app notifications
+├── pages/               # Route pages
+└── lib/
+    ├── supabase.ts      # Supabase client + DB types
+    ├── generatePDF.ts   # PDF generation for proposals
+    ├── generateContract.ts # Contract document generation
+    └── utils.ts         # cn() helper for class merging
+
+api/                     # Vercel serverless functions (payment integration)
+├── create-payment.js    # Create Asaas subscription
+├── cancel-subscription.js
+├── reactivate-subscription.js
+└── webhook-asaas.js     # Handle Asaas payment webhooks
 ```
 
 ### Routing
-- Public: `/`, `/login`, `/cadastro`, `/esqueci-senha`, `/termos`, `/privacidade`
-- Protected (require auth): `/dashboard`, `/propostas`, `/clientes`, `/catalogo`, `/agenda`, `/configuracoes`, `/upgrade`
+- **Public:** `/`, `/login`, `/cadastro`, `/esqueci-senha`, `/termos`, `/privacidade`
+- **Protected:** `/dashboard`, `/propostas`, `/clientes`, `/catalogo`, `/agenda`, `/configuracoes`, `/upgrade`
+
+### Key Patterns
+
+**Supabase Client:** Use `getSupabase()` for authenticated requests (includes user token), use `supabase` directly only for auth operations (login/register).
+
+**Plan Limits:** Defined in `ProposalsContext.tsx` - `PLAN_LIMITS` object controls proposals/month and client limits per plan (free, essential, pro).
+
+**Proposal Status Flow:** `draft` → `sent` → `viewed` → `approved` (or `expired`)
 
 ### Design System
 
-Custom "JARDINEI" theme in `src/index.css` with CSS variables:
-- **Primary**: Green palette (`verde-50` to `verde-900`)
-- **Accent**: Gold for CTAs (`gold-400` to `gold-600`)
-- **Fonts**: Inter (body), Poppins (headings)
+Custom theme in `src/index.css`:
+- **Primary:** Green palette (`verde-50` to `verde-900`)
+- **Accent:** Gold for CTAs (`gold-400` to `gold-600`)
+- **Fonts:** Inter (body), Poppins (headings)
 
-Utility classes defined in index.css:
-- Buttons: `.btn-hero`, `.btn-cta`, `.btn-whatsapp`
-- Cards: `.card-elevated`, `.card-feature`, `.card-pricing`
-- Status pills: `.pill-sent`, `.pill-viewed`, `.pill-accepted`, `.pill-expired`
-- Gradients: `.text-gradient`, `.section-verde`
+Utility classes: `.btn-hero`, `.btn-cta`, `.card-elevated`, `.card-pricing`, `.pill-sent`, `.pill-viewed`, `.pill-accepted`
 
 ### Path Aliases
 
-Use `@/` for imports from `src/`:
 ```typescript
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { cn } from "@/lib/utils";
+import { getSupabase } from "@/lib/supabase";
 ```
 
 ### Adding shadcn/ui Components
@@ -72,9 +91,19 @@ import { cn } from "@/lib/utils";
 npx shadcn@latest add [component-name]
 ```
 
-### Authentication
+### API Functions (Vercel)
 
-Currently demo/mock implementation in `AuthContext.tsx`:
-- Accepts any email/password
-- Stores user in localStorage under `jardinei_auth`
-- User object: `{ id, name, email, initials, plan, company }`
+The `api/` folder contains serverless functions for Asaas payment integration. These only work:
+1. When deployed to Vercel
+2. Locally with `npx vercel dev`
+
+They do NOT work with `npm run dev` (will return 404/empty JSON errors).
+
+### Environment Variables
+
+```
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+ASAAS_API_KEY=           # Server-side only
+SUPABASE_SERVICE_ROLE_KEY= # Server-side only
+```
