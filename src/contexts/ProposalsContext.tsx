@@ -105,12 +105,26 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       try {
         const { data } = await getSupabase()
           .from("profiles")
-          .select("plan")
+          .select("plan, plan_status, plan_expires_at")
           .eq("user_id", user.id)
           .single();
 
         if (data?.plan && ["free", "essential", "pro"].includes(data.plan)) {
-          setUserPlan(data.plan as "free" | "essential" | "pro");
+          // Check if subscription is cancelled but not yet expired
+          if (data.plan_status === "cancelled" && data.plan_expires_at) {
+            const expiresAt = new Date(data.plan_expires_at);
+            const now = new Date();
+            if (expiresAt > now) {
+              // Still has access until expiration
+              setUserPlan(data.plan as "free" | "essential" | "pro");
+            } else {
+              // Subscription expired, revert to free
+              setUserPlan("free");
+            }
+          } else {
+            // Active subscription or free plan
+            setUserPlan(data.plan as "free" | "essential" | "pro");
+          }
         }
       } catch (error) {
         console.error("Error fetching user plan:", error);

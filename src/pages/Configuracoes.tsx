@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const NOTIFICATIONS_STORAGE_KEY = "jardinei_notifications";
+const ACTIVE_TAB_STORAGE_KEY = "jardinei_settings_tab";
 
 interface NotificationSettings {
   proposalViewed: boolean;
@@ -72,8 +73,17 @@ export default function Configuracoes() {
   const [planStatus, setPlanStatus] = useState<string | null>(null);
   const [planExpiresAt, setPlanExpiresAt] = useState<string | null>(null);
   const [isReactivating, setIsReactivating] = useState(false);
+  const [activeTab, setActiveTab] = useState(() => {
+    return localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) || "profile";
+  });
   const logoInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  // Persist active tab
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, value);
+  };
 
   // Fetch clients count
   const fetchClientsCount = async () => {
@@ -476,7 +486,7 @@ export default function Configuracoes() {
         <p className="text-muted-foreground">Gerencie sua conta</p>
       </div>
 
-      <Tabs defaultValue="profile" className="space-y-6">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
         <div className="w-full overflow-x-auto -mx-1 px-1">
           <TabsList className="inline-flex min-w-full sm:w-full h-auto p-1 gap-1">
             <TabsTrigger value="profile" className="flex-1 gap-1 py-2 px-2 text-[11px] sm:text-sm"><User size={14} className="sm:w-4 sm:h-4" />Perfil</TabsTrigger>
