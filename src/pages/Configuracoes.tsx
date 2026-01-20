@@ -91,7 +91,7 @@ export default function Configuracoes() {
     if (!user) return;
     try {
       const { data, error } = await getSupabase()
-        .from("payments")
+        .from("payment_history")
         .select("*")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
@@ -102,14 +102,14 @@ export default function Configuracoes() {
           id: p.id,
           date: p.created_at,
           amount: p.amount,
-          status: p.status,
-          plan: p.plan_name,
-          invoiceUrl: p.invoice_url,
+          status: p.status === "approved" ? "paid" : p.status === "pending" ? "pending" : "failed",
+          plan: p.plan === "essential" ? "Essencial" : p.plan === "pro" ? "Profissional" : "Grátis",
+          invoiceUrl: undefined,
         })));
       }
     } catch (error) {
       // Table might not exist yet - that's okay
-      console.log("Payments table not available yet");
+      console.log("Payment history not available:", error);
     }
   };
 

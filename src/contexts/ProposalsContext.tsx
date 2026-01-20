@@ -96,10 +96,29 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [userPlan, setUserPlan] = useState<"free" | "essential" | "pro">("free");
 
-  // Por enquanto, todos os usuários são "free" até implementar pagamento
-  // TODO: Buscar plano real do usuário do banco de dados
-  const userPlan: "free" | "essential" | "pro" = "free";
+  // Buscar plano do usuário do banco de dados
+  useEffect(() => {
+    async function fetchUserPlan() {
+      if (!user?.id) return;
+      try {
+        const { data } = await getSupabase()
+          .from("profiles")
+          .select("plan")
+          .eq("user_id", user.id)
+          .single();
+
+        if (data?.plan && ["free", "essential", "pro"].includes(data.plan)) {
+          setUserPlan(data.plan as "free" | "essential" | "pro");
+        }
+      } catch (error) {
+        console.error("Error fetching user plan:", error);
+      }
+    }
+    fetchUserPlan();
+  }, [user?.id]);
+
   const monthlyLimit = PLAN_LIMITS[userPlan].proposalsPerMonth;
 
   // Contar propostas criadas no mês atual
