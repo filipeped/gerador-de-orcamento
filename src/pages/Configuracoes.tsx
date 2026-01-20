@@ -845,15 +845,46 @@ export default function Configuracoes() {
             {userPlan !== "free" && (
               <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
                 <h2 className="text-lg font-semibold mb-4">Gerenciar Assinatura</h2>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Para alterar forma de pagamento, pausar ou cancelar sua assinatura, entre em contato com nosso suporte.
-                </p>
-                <Button
-                  variant="outline"
-                  onClick={() => window.open("https://wa.me/5551992185607?text=Olá! Preciso de ajuda com minha assinatura.", "_blank")}
-                >
-                  Falar com Suporte
-                </Button>
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-3">
+                    <Button
+                      variant="outline"
+                      onClick={() => window.open("https://wa.me/5551992185607?text=Olá! Quero alterar minha forma de pagamento.", "_blank")}
+                    >
+                      Alterar forma de pagamento
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="text-destructive border-destructive/30 hover:bg-destructive/5"
+                      onClick={async () => {
+                        if (!confirm("Tem certeza que deseja cancelar sua assinatura? Você voltará para o plano gratuito.")) {
+                          return;
+                        }
+                        try {
+                          const response = await fetch("/api/cancel-subscription", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ userId: user?.id }),
+                          });
+                          const data = await response.json();
+                          if (response.ok) {
+                            toast.success("Assinatura cancelada com sucesso!");
+                            window.location.reload();
+                          } else {
+                            toast.error(data.error || "Erro ao cancelar assinatura");
+                          }
+                        } catch (error) {
+                          toast.error("Erro ao cancelar assinatura");
+                        }
+                      }}
+                    >
+                      Cancelar assinatura
+                    </Button>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Ao cancelar, você voltará para o plano gratuito imediatamente.
+                  </p>
+                </div>
               </div>
             )}
           </div>
