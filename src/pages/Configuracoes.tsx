@@ -904,8 +904,15 @@ export default function Configuracoes() {
                               }),
                             });
                             const data = await response.json();
-                            if (response.ok && data.paymentUrl) {
-                              window.location.href = data.paymentUrl;
+                            if (response.ok) {
+                              if (data.reactivated) {
+                                // Ainda dentro do período pago - só reativou sem cobrar
+                                toast.success("Assinatura reativada com sucesso!");
+                                setPlanStatus("active");
+                              } else if (data.paymentUrl) {
+                                // Período expirou - precisa pagar
+                                window.location.href = data.paymentUrl;
+                              }
                             } else {
                               toast.error(data.error || "Erro ao reativar assinatura");
                             }

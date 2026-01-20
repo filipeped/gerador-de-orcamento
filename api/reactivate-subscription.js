@@ -51,7 +51,40 @@ export default async function handler(req, res) {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // 1. Primeiro buscar cliente existente no Asaas pelo email
+    // 1. Verificar se ainda está dentro do período pago
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('plan_status, plan_expires_at')
+      .eq('user_id', userId)
+      .single();
+
+    const now = new Date();
+    const expiresAt = profile?.plan_expires_at ? new Date(profile.plan_expires_at) : null;
+
+    // Se ainda tem tempo de plano, só reativar sem cobrar
+    if (expiresAt && expiresAt > now) {
+      console.log('Ainda dentro do período pago, reativando sem cobrar');
+
+      await supabase
+        .from('profiles')
+        .update({
+          plan_status: 'active',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('user_id', userId);
+
+      return res.status(200).json({
+        success: true,
+        reactivated: true,
+        message: 'Assinatura reativada com sucesso!',
+        expiresAt: expiresAt.toISOString(),
+      });
+    }
+
+    // Se expirou, precisa criar nova assinatura no Asaas
+    console.log('Período expirado, criando nova assinatura');
+
+    // 2. Buscar cliente existente no Asaas pelo email
     const searchResponse = await fetch(`${ASAAS_URL}/customers?email=${encodeURIComponent(customerEmail)}`, {
       headers: { 'access_token': asaasToken },
     });
