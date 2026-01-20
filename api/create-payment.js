@@ -4,7 +4,11 @@
  * Body: { plan: "essential" | "pro", period: "monthly" | "annual", userId: "xxx" }
  */
 
+import { createClient } from '@supabase/supabase-js';
+
 const asaasToken = process.env.ASAAS_API_KEY;
+const supabaseUrl = process.env.VITE_SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ASAAS_URL = 'https://api.asaas.com/v3';
 
 // Preços dos planos (teste)
@@ -45,6 +49,24 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Invalid plan' });
     }
 
+    // Buscar dados do perfil no Supabase (para pegar CNPJ/CPF)
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('full_name, cnpj, phone')
+      .eq('user_id', userId)
+      .single();
+
+    if (profileError) {
+      console.error('Erro ao buscar perfil:', profileError);
+    }
+
+    const cpfCnpj = profile?.cnpj?.replace(/\D/g, '') || null; // Remove formatação
+    const phone = profile?.phone?.replace(/\D/g, '') || null;
+    const name = profile?.full_name || customerName || 'Cliente JARDINEI';
+
+    console.log('Dados do perfil:', { name, cpfCnpj, phone });
+
     // 1. Criar ou buscar cliente no Asaas
     let customerId;
 
@@ -57,6 +79,21 @@ export default async function handler(req, res) {
     if (searchData.data && searchData.data.length > 0) {
       customerId = searchData.data[0].id;
       console.log('Cliente encontrado:', customerId);
+
+      // Atualizar CPF/CNPJ se necessário
+      if (cpfCnpj) {
+        await fetch(`${ASAAS_URL}/customers/${customerId}`, {
+          method: 'PUT',
+          headers: {
+            'access_token': asaasToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            cpfCnpj: cpfCnpj,
+          }),
+        });
+        console.log('CPF/CNPJ atualizado no cliente');
+      }
     } else {
       // Criar novo cliente
       const createCustomerResponse = await fetch(`${ASAAS_URL}/customers`, {
@@ -66,8 +103,10 @@ export default async function handler(req, res) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          name: customerName || 'Cliente JARDINEI',
+          name: name,
           email: customerEmail,
+          cpfCnpj: cpfCnpj,
+          phone: phone,
           externalReference: userId,
         }),
       });
