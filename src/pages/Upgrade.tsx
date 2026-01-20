@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 
-// Links de pagamento do Mercado Pago (configurar no Vercel)
+// Links de pagamento do Asaas (configurar no Vercel)
 const PAYMENT_LINKS = {
-  essential_monthly: import.meta.env.VITE_MP_ESSENTIAL_MONTHLY || "",
-  essential_annual: import.meta.env.VITE_MP_ESSENTIAL_ANNUAL || "",
-  pro_monthly: import.meta.env.VITE_MP_PRO_MONTHLY || "",
-  pro_annual: import.meta.env.VITE_MP_PRO_ANNUAL || "",
+  essential_monthly: import.meta.env.VITE_ASAAS_ESSENTIAL_MONTHLY || "",
+  essential_annual: import.meta.env.VITE_ASAAS_ESSENTIAL_ANNUAL || "",
+  pro_monthly: import.meta.env.VITE_ASAAS_PRO_MONTHLY || "",
+  pro_annual: import.meta.env.VITE_ASAAS_PRO_ANNUAL || "",
 };
 
 export default function Upgrade() {
@@ -103,11 +103,8 @@ export default function Upgrade() {
       return;
     }
 
-    // Adicionar email do usuário ao link (para identificação)
-    // Usar & porque o link já tem ?preapproval_plan_id=
-    const finalLink = user?.email
-      ? `${paymentLink}&payer_email=${encodeURIComponent(user.email)}`
-      : paymentLink;
+    // Adicionar email do usuário ao link (para identificação no Asaas)
+    const finalLink = paymentLink;
 
     setIsLoading(true);
     setSelectedPlan(planId);
