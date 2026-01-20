@@ -71,7 +71,10 @@ export function HeroSection() {
 
             {/* Trust */}
             <p className="text-xs text-neutral-400 mt-6">
-              Gratis para sempre no plano basico • Sem cartao de credito
+              Gratis para sempre no plano basico • Sem cartao de credito •{" "}
+              <Link to="/exemplo" className="text-emerald-600 hover:underline">
+                Ver exemplo de proposta
+              </Link>
             </p>
           </div>
 

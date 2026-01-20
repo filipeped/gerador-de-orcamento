@@ -10,6 +10,7 @@ import {
   Rocket,
   Users,
   Palette,
+  Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -104,6 +105,15 @@ export function Onboarding({ userName, onDismiss }: OnboardingProps) {
               <Sparkles className="w-5 h-5 mr-2" />
               Criar Primeiro Orçamento
               <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </Link>
+          <Link to="/exemplo" target="_blank">
+            <Button
+              variant="ghost"
+              className="h-12 text-white/90 hover:bg-white/10 hover:text-white font-medium"
+            >
+              <Eye className="w-5 h-5 mr-2" />
+              Ver Exemplo
             </Button>
           </Link>
         </div>

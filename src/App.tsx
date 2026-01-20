@@ -19,6 +19,7 @@ import NovaProposta from "./pages/NovaProposta";
 import PropostaDetalhe from "./pages/PropostaDetalhe";
 import EditarProposta from "./pages/EditarProposta";
 import PropostaPublica from "./pages/PropostaPublica";
+import PropostaExemplo from "./pages/PropostaExemplo";
 import Clientes from "./pages/Clientes";
 import ClienteDetalhe from "./pages/ClienteDetalhe";
 import Agenda from "./pages/Agenda";
@@ -98,6 +99,7 @@ const App = () => (
 
               {/* Public Proposal View (for clients) */}
               <Route path="/p/:id" element={<PropostaPublica />} />
+              <Route path="/exemplo" element={<PropostaExemplo />} />
 
               {/* Protected Routes */}
               <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
