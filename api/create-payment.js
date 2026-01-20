@@ -34,9 +34,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { plan, period, userId, customerEmail, customerName } = req.body;
+    const { plan, period, userId, customerEmail, customerName, cpfCnpj: cpfCnpjFromBody } = req.body;
 
-    console.log('Criando pagamento:', { plan, period, userId, customerEmail });
+    console.log('Criando pagamento:', { plan, period, userId, customerEmail, cpfCnpjFromBody });
 
     if (!plan || !period || !userId) {
       return res.status(400).json({ error: 'Missing required fields: plan, period, userId' });
@@ -61,11 +61,13 @@ export default async function handler(req, res) {
       console.error('Erro ao buscar perfil:', profileError);
     }
 
-    const cpfCnpj = profile?.cnpj?.replace(/\D/g, '') || null; // Remove formatação
+    // Usar CPF/CNPJ do body (se veio do formulário) ou do perfil
+    const cpfCnpjRaw = cpfCnpjFromBody || profile?.cnpj || null;
+    const cpfCnpj = cpfCnpjRaw?.replace(/\D/g, '') || null; // Remove formatação
     const phone = profile?.phone?.replace(/\D/g, '') || null;
     const name = profile?.full_name || customerName || 'Cliente JARDINEI';
 
-    console.log('Dados do perfil:', { name, cpfCnpj, phone });
+    console.log('Dados do perfil:', { name, cpfCnpj, phone, cpfCnpjFromBody });
 
     // Verificar se tem CPF/CNPJ cadastrado
     if (!cpfCnpj) {

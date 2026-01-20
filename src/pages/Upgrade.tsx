@@ -162,6 +162,7 @@ export default function Upgrade() {
           userId: user.id,
           customerEmail: user.email,
           customerName: user.name || user.email,
+          cpfCnpj: cpfCnpj || undefined, // Passa direto se tiver
         }),
       });
 
