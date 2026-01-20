@@ -503,6 +503,21 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             current.title,
             current.client_name
           );
+
+          // Enviar notificação WhatsApp
+          try {
+            await fetch("/api/notify-proposal", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                proposalId: id,
+                type: "viewed",
+                clientName: current.client_name,
+              }),
+            });
+          } catch (whatsappError) {
+            console.error("Erro ao enviar WhatsApp:", whatsappError);
+          }
         }
       }
     } catch (error) {
@@ -538,6 +553,21 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           proposal.title,
           proposal.client_name
         );
+
+        // Enviar notificação WhatsApp
+        try {
+          await fetch("/api/notify-proposal", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              proposalId: id,
+              type: "approved",
+              clientName: proposal.client_name,
+            }),
+          });
+        } catch (whatsappError) {
+          console.error("Erro ao enviar WhatsApp:", whatsappError);
+        }
       }
     } catch (error) {
       console.error("Error marking as approved:", error);
