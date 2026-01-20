@@ -939,7 +939,11 @@ export default function Configuracoes() {
                               const data = await response.json();
                               if (response.ok) {
                                 toast.success("Assinatura cancelada. Você ainda tem acesso até o final do período pago.");
-                                window.location.reload();
+                                // Update local state instead of reloading
+                                setPlanStatus("cancelled");
+                                if (data.planExpiresAt) {
+                                  setPlanExpiresAt(data.planExpiresAt);
+                                }
                               } else {
                                 toast.error(data.error || "Erro ao cancelar assinatura");
                               }
