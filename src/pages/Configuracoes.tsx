@@ -938,7 +938,7 @@ export default function Configuracoes() {
                               const response = await fetch("/api/cancel-subscription", {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ userId: user?.id }),
+                                body: JSON.stringify({ userId: user?.id, userEmail: user?.email }),
                               });
                               const data = await response.json();
                               if (response.ok) {

@@ -26,26 +26,58 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { userId } = req.body;
+    const { userId, userEmail } = req.body;
 
     if (!userId) {
       return res.status(400).json({ error: 'userId is required' });
     }
 
-    console.log('Cancelando assinatura para user:', userId);
+    console.log('Cancelando assinatura para user:', userId, 'email:', userEmail);
 
-    // Buscar assinaturas ativas do usuário no Asaas (por externalReference)
-    const searchResponse = await fetch(
+    let subscriptionsToCancel = [];
+
+    // 1. Buscar por externalReference (userId)
+    const searchByRef = await fetch(
       `${ASAAS_URL}/subscriptions?externalReference=${userId}&status=ACTIVE`,
       { headers: { 'access_token': asaasToken } }
     );
-    const searchData = await searchResponse.json();
+    const refData = await searchByRef.json();
+    console.log('Assinaturas por externalReference:', refData);
 
-    console.log('Assinaturas encontradas:', searchData);
+    if (refData.data && refData.data.length > 0) {
+      subscriptionsToCancel = refData.data;
+    }
 
-    // Cancelar assinaturas no Asaas se existirem (opcional)
-    if (searchData.data && searchData.data.length > 0) {
-      for (const subscription of searchData.data) {
+    // 2. Se não encontrou e tem email, buscar pelo cliente
+    if (subscriptionsToCancel.length === 0 && userEmail) {
+      // Buscar cliente pelo email
+      const customerSearch = await fetch(
+        `${ASAAS_URL}/customers?email=${encodeURIComponent(userEmail)}`,
+        { headers: { 'access_token': asaasToken } }
+      );
+      const customerData = await customerSearch.json();
+      console.log('Cliente encontrado:', customerData);
+
+      if (customerData.data && customerData.data.length > 0) {
+        const customerId = customerData.data[0].id;
+
+        // Buscar assinaturas do cliente
+        const searchByCust = await fetch(
+          `${ASAAS_URL}/subscriptions?customer=${customerId}&status=ACTIVE`,
+          { headers: { 'access_token': asaasToken } }
+        );
+        const custData = await searchByCust.json();
+        console.log('Assinaturas por cliente:', custData);
+
+        if (custData.data && custData.data.length > 0) {
+          subscriptionsToCancel = custData.data;
+        }
+      }
+    }
+
+    // Cancelar assinaturas encontradas
+    if (subscriptionsToCancel.length > 0) {
+      for (const subscription of subscriptionsToCancel) {
         console.log('Cancelando assinatura no Asaas:', subscription.id);
 
         const cancelResponse = await fetch(`${ASAAS_URL}/subscriptions/${subscription.id}`, {
@@ -56,10 +88,12 @@ export default async function handler(req, res) {
         if (!cancelResponse.ok) {
           const errorData = await cancelResponse.json();
           console.error('Erro ao cancelar no Asaas:', errorData);
+        } else {
+          console.log('Assinatura cancelada no Asaas:', subscription.id);
         }
       }
     } else {
-      console.log('Nenhuma assinatura no Asaas, cancelando apenas localmente');
+      console.log('Nenhuma assinatura ativa no Asaas');
     }
 
     // Buscar dados do perfil para calcular data de expiração
