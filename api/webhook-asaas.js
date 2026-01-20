@@ -7,23 +7,6 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const asaasToken = process.env.ASAAS_API_KEY;
-
-// Buscar dados do cliente na API do Asaas
-async function getCustomerEmail(customerId) {
-  try {
-    const response = await fetch(`https://api.asaas.com/v3/customers/${customerId}`, {
-      headers: {
-        'access_token': asaasToken,
-      },
-    });
-    const customer = await response.json();
-    return customer.email;
-  } catch (error) {
-    console.error('Erro ao buscar cliente no Asaas:', error);
-    return null;
-  }
-}
 
 export default async function handler(req, res) {
   // Apenas POST
@@ -50,20 +33,15 @@ export default async function handler(req, res) {
       // Conectar ao Supabase com service role (bypass RLS)
       const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-      // Buscar email do cliente via API do Asaas
-      // payment.customer é o ID do cliente (string), não um objeto
-      const customerId = payment.customer;
-      let customerEmail = null;
+      // Pegar o user_id do externalReference (passado no link de pagamento)
+      const userId = payment.externalReference;
 
-      if (customerId) {
-        customerEmail = await getCustomerEmail(customerId);
-        console.log('Email do cliente encontrado:', customerEmail);
+      if (!userId) {
+        console.error('User ID não encontrado no externalReference');
+        return res.status(200).json({ received: true, warning: 'user id not found in externalReference' });
       }
 
-      if (!customerEmail) {
-        console.error('Email do cliente não encontrado para customer:', customerId);
-        return res.status(200).json({ received: true, warning: 'customer email not found' });
-      }
+      console.log('User ID encontrado:', userId);
 
       // Determinar o plano baseado no valor ou descrição
       let plan = 'free';
@@ -80,25 +58,7 @@ export default async function handler(req, res) {
 
       console.log('Plano detectado:', plan, 'valor:', value, 'descrição:', description);
 
-      // Buscar usuário pelo email na tabela auth.users
-      const { data: authData, error: authError } = await supabase.auth.admin.listUsers();
-
-      if (authError) {
-        console.error('Erro ao buscar usuários:', authError);
-        return res.status(200).json({ received: true, warning: 'auth error' });
-      }
-
-      // Encontrar usuário pelo email (case insensitive)
-      const authUser = authData.users.find(u => u.email?.toLowerCase() === customerEmail.toLowerCase());
-
-      if (!authUser) {
-        console.error('Usuário não encontrado:', customerEmail);
-        return res.status(200).json({ received: true, warning: 'user not found' });
-      }
-
-      console.log('Usuário encontrado:', authUser.id, authUser.email);
-
-      // Atualizar perfil do usuário
+      // Atualizar perfil do usuário diretamente pelo user_id
       const { error: updateError } = await supabase
         .from('profiles')
         .update({
@@ -107,7 +67,7 @@ export default async function handler(req, res) {
           plan_started_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })
-        .eq('user_id', authUser.id);
+        .eq('user_id', userId);
 
       if (updateError) {
         console.error('Erro ao atualizar perfil:', updateError);
@@ -118,7 +78,7 @@ export default async function handler(req, res) {
       await supabase
         .from('payment_history')
         .insert({
-          user_id: authUser.id,
+          user_id: userId,
           amount: value,
           status: 'approved',
           plan: plan,
@@ -126,11 +86,11 @@ export default async function handler(req, res) {
           external_id: payment.id,
         });
 
-      console.log('Perfil atualizado com sucesso:', customerEmail, plan);
+      console.log('Perfil atualizado com sucesso! User:', userId, 'Plano:', plan);
 
       return res.status(200).json({
         received: true,
-        user: customerEmail,
+        user_id: userId,
         plan: plan,
         status: 'active',
       });
@@ -139,30 +99,20 @@ export default async function handler(req, res) {
     // Pagamento atrasado ou cancelado
     if (event.event === 'PAYMENT_OVERDUE' || event.event === 'PAYMENT_DELETED' || event.event === 'PAYMENT_REFUNDED') {
       const payment = event.payment;
-      const customerId = payment.customer;
+      const userId = payment.externalReference;
 
-      if (customerId) {
-        const customerEmail = await getCustomerEmail(customerId);
+      if (userId) {
+        const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-        if (customerEmail) {
-          const supabase = createClient(supabaseUrl, supabaseServiceKey);
+        await supabase
+          .from('profiles')
+          .update({
+            plan_status: event.event === 'PAYMENT_OVERDUE' ? 'overdue' : 'cancelled',
+            updated_at: new Date().toISOString(),
+          })
+          .eq('user_id', userId);
 
-          // Buscar usuário pelo email
-          const { data: authData } = await supabase.auth.admin.listUsers();
-          const authUser = authData?.users?.find(u => u.email?.toLowerCase() === customerEmail.toLowerCase());
-
-          if (authUser) {
-            await supabase
-              .from('profiles')
-              .update({
-                plan_status: event.event === 'PAYMENT_OVERDUE' ? 'overdue' : 'cancelled',
-                updated_at: new Date().toISOString(),
-              })
-              .eq('user_id', authUser.id);
-
-            console.log('Plano atualizado:', customerEmail, event.event);
-          }
-        }
+        console.log('Plano atualizado:', userId, event.event);
       }
 
       return res.status(200).json({ received: true });

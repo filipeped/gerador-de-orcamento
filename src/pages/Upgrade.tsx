@@ -103,9 +103,10 @@ export default function Upgrade() {
       return;
     }
 
-    // Adicionar email do usuário ao link (para identificação no Asaas)
-    const finalLink = user?.email
-      ? `${paymentLink}?email=${encodeURIComponent(user.email)}`
+    // Adicionar user_id ao link (para identificação no webhook)
+    // externalReference é retornado pelo Asaas no webhook
+    const finalLink = user?.id
+      ? `${paymentLink}?externalReference=${user.id}`
       : paymentLink;
 
     setIsLoading(true);
