@@ -6,6 +6,23 @@ import {
   createProposalApprovedNotification,
 } from "./NotificationsContext";
 
+// Função para gerar slug do nome do cliente
+const generateSlug = (name: string): string => {
+  return name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // Remove acentos
+    .replace(/[^a-z0-9]+/g, "-") // Substitui caracteres especiais por hífen
+    .replace(/^-+|-+$/g, "") // Remove hífens do início e fim
+    .substring(0, 30); // Limita tamanho
+};
+
+// Verifica se é um UUID válido
+const isUUID = (str: string): boolean => {
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(str);
+};
+
 // Limites de propostas por plano
 export const PLAN_LIMITS = {
   free: { proposalsPerMonth: 5, clients: 10 },
@@ -98,7 +115,7 @@ function calculateTotal(items: ProposalItem[]): number {
 }
 
 export function ProposalsProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, isLoading: isAuthLoading } = useAuth();
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [userPlan, setUserPlan] = useState<"free" | "essential" | "pro">("free");
@@ -156,6 +173,11 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   // Fetch proposals from Supabase
   const fetchProposals = async () => {
+    // Aguardar autenticação carregar antes de definir estado
+    if (isAuthLoading) {
+      return;
+    }
+
     if (!user) {
       setProposals([]);
       setIsLoading(false);
@@ -229,7 +251,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     fetchProposals();
-  }, [user]);
+  }, [user, isAuthLoading]);
 
   const refreshProposals = async () => {
     setIsLoading(true);
@@ -247,6 +269,27 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     try {
       const total = calculateTotal(data.items as ProposalItem[]);
 
+      // Gerar slug único baseado no nome do cliente
+      const baseSlug = generateSlug(data.client.name);
+      let shortId = baseSlug;
+
+      // Verificar se já existe uma proposta com esse slug para este usuário
+      const { data: existingProposals } = await getSupabase()
+        .from("proposals")
+        .select("short_id")
+        .eq("user_id", user.id)
+        .like("short_id", `${baseSlug}%`);
+
+      if (existingProposals && existingProposals.length > 0) {
+        // Encontrar o próximo número disponível
+        const existingSlugs = existingProposals.map(p => p.short_id);
+        let counter = 2;
+        while (existingSlugs.includes(shortId)) {
+          shortId = `${baseSlug}-${counter}`;
+          counter++;
+        }
+      }
+
       // Fetch company info from user profile
       const { data: profile } = await getSupabase()
         .from("profiles")
@@ -259,6 +302,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
         .from("proposals")
         .insert({
           user_id: user.id,
+          short_id: shortId,
           client_name: data.client.name,
           client_email: data.client.email,
           client_phone: data.client.phone,
@@ -405,15 +449,14 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   };
 
   const getProposal = (id: string): Proposal | undefined => {
-    return proposals.find((p) => p.id === id);
+    return proposals.find((p) => p.id === id || p.shortId === id);
   };
 
   // Get proposal by ID or short_id (for public page - doesn't require auth)
   const getProposalById = async (id: string): Promise<Proposal | null> => {
     try {
-      // Determinar se é short_id (6 chars) ou UUID
-      const isShortId = id.length === 6;
-      const column = isShortId ? "short_id" : "id";
+      // Determinar se é UUID ou short_id (slug do nome)
+      const column = isUUID(id) ? "id" : "short_id";
 
       const { data: p, error } = await getSupabase()
         .from("proposals")

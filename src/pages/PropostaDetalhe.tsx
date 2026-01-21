@@ -37,6 +37,7 @@ import {
   ExternalLink,
   AlertCircle,
   Download,
+  Loader2,
 } from "lucide-react";
 import { generateProposalPDF } from "@/lib/generatePDF";
 import { useAuth } from "@/contexts/AuthContext";
@@ -46,12 +47,22 @@ export default function PropostaDetalhe() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { getProposal, markAsSent, duplicateProposal, deleteProposal } = useProposals();
+  const { getProposal, markAsSent, duplicateProposal, deleteProposal, isLoading } = useProposals();
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
 
   const proposal = getProposal(id || "");
+
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-[60vh]">
+          <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   if (!proposal) {
     return (

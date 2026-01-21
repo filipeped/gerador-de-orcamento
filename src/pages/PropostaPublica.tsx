@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useProposals, Proposal } from "@/contexts/ProposalsContext";
+import { getSupabase } from "@/lib/supabase";
 import {
   Check,
   AlertCircle,
@@ -12,6 +13,32 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+interface ProposalStyle {
+  showLogo: boolean;
+  showCnpj: boolean;
+  showAddress: boolean;
+  showInstagram: boolean;
+  showBio: boolean;
+  primaryColor: string;
+  footerText: string;
+}
+
+const defaultStyle: ProposalStyle = {
+  showLogo: true,
+  showCnpj: true,
+  showAddress: true,
+  showInstagram: true,
+  showBio: true,
+  primaryColor: "#16a34a",
+  footerText: "",
+};
+
+// Verifica se é um UUID válido
+const isUUID = (str: string): boolean => {
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(str);
+};
+
 export default function PropostaPublica() {
   const { id } = useParams<{ id: string }>();
   const { getProposal, getProposalById, markAsViewed, markAsApproved } = useProposals();
@@ -19,6 +46,50 @@ export default function PropostaPublica() {
   const [accepted, setAccepted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [style, setStyle] = useState<ProposalStyle>(defaultStyle);
+
+  // Load style settings from Supabase based on proposal owner
+  const fetchProposalStyle = async (proposalId: string) => {
+    try {
+      // First, get the user_id from the proposal
+      const column = isUUID(proposalId) ? "id" : "short_id";
+
+      const { data: proposalData, error: proposalError } = await getSupabase()
+        .from("proposals")
+        .select("user_id")
+        .eq(column, proposalId)
+        .single();
+
+      if (proposalError || !proposalData?.user_id) return;
+
+      // Then fetch the style settings for that user
+      const { data: styleData, error: styleError } = await getSupabase()
+        .from("proposal_settings")
+        .select("*")
+        .eq("user_id", proposalData.user_id)
+        .maybeSingle();
+
+      if (styleError || !styleData) return;
+
+      setStyle({
+        showLogo: styleData.show_logo ?? true,
+        showCnpj: styleData.show_cnpj ?? true,
+        showAddress: styleData.show_address ?? true,
+        showInstagram: styleData.show_instagram ?? true,
+        showBio: styleData.show_bio ?? true,
+        primaryColor: styleData.primary_color || "#16a34a",
+        footerText: styleData.footer_text || "",
+      });
+    } catch (error) {
+      console.error("Error fetching proposal style:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      fetchProposalStyle(id);
+    }
+  }, [id]);
 
   useEffect(() => {
     const fetchProposal = async () => {
@@ -129,24 +200,29 @@ export default function PropostaPublica() {
         {/* Papel */}
         <div id="proposta-documento" className="bg-white shadow-xl rounded-sm border border-slate-200 overflow-hidden">
 
-          {/* Barra verde */}
-          <div className="h-1 bg-emerald-500" />
+          {/* Barra colorida */}
+          <div className="h-1" style={{ backgroundColor: style.primaryColor }} />
 
           {/* Cabeçalho */}
           <div className="border-b border-slate-200 p-4 sm:p-8">
             <div className="flex justify-between items-start">
               {/* Empresa */}
               <div className="flex items-start gap-2 sm:gap-4">
-                {proposal.company?.logoUrl ? (
-                  <img
-                    src={proposal.company.logoUrl}
-                    alt={proposal.company.name}
-                    className="w-10 h-10 sm:w-16 sm:h-16 object-contain"
-                  />
-                ) : (
-                  <div className="w-10 h-10 sm:w-16 sm:h-16 bg-emerald-50 rounded-lg flex items-center justify-center">
-                    <Leaf className="w-5 h-5 sm:w-8 sm:h-8 text-emerald-500" />
-                  </div>
+                {style.showLogo && (
+                  proposal.company?.logoUrl ? (
+                    <img
+                      src={proposal.company.logoUrl}
+                      alt={proposal.company.name}
+                      className="w-10 h-10 sm:w-16 sm:h-16 object-contain"
+                    />
+                  ) : (
+                    <div
+                      className="w-10 h-10 sm:w-16 sm:h-16 rounded-lg flex items-center justify-center"
+                      style={{ backgroundColor: `${style.primaryColor}15` }}
+                    >
+                      <Leaf className="w-5 h-5 sm:w-8 sm:h-8" style={{ color: style.primaryColor }} />
+                    </div>
+                  )
                 )}
                 <div>
                   <h1 className="text-sm sm:text-xl font-bold text-stone-900 uppercase tracking-wide">
