@@ -11,21 +11,37 @@ interface PrimeirosPassosProps {
 }
 
 const DISMISSED_KEY = "jardinei_onboarding_dismissed";
+const COMPLETED_KEY = "jardinei_onboarding_completed";
 
 export function PrimeirosPassos({ hasProposal, hasProfile, hasCustomItem, onDismiss }: PrimeirosPassosProps) {
+  // Verifica se já foi completado antes (evita flash)
+  const [wasCompleted] = useState(() => {
+    return localStorage.getItem(COMPLETED_KEY) === "true";
+  });
+
   const [dismissed, setDismissed] = useState(() => {
     return localStorage.getItem(DISMISSED_KEY) === "true";
   });
 
-  // Reset dismissed if there are incomplete tasks
   const allTasksComplete = hasProposal && hasProfile && hasCustomItem;
 
+  // Quando todas as tarefas forem completadas, salva permanentemente
   useEffect(() => {
-    if (dismissed && !allTasksComplete) {
+    if (allTasksComplete && !wasCompleted) {
+      localStorage.setItem(COMPLETED_KEY, "true");
+    }
+  }, [allTasksComplete, wasCompleted]);
+
+  // Reset dismissed se houver tarefas incompletas E não estava completado antes
+  useEffect(() => {
+    if (dismissed && !allTasksComplete && !wasCompleted) {
       localStorage.removeItem(DISMISSED_KEY);
       setDismissed(false);
     }
-  }, [hasProposal, hasProfile, hasCustomItem, dismissed, allTasksComplete]);
+  }, [hasProposal, hasProfile, hasCustomItem, dismissed, allTasksComplete, wasCompleted]);
+
+  // Se já foi completado uma vez, nunca mais mostra
+  if (wasCompleted) return null;
 
   const steps = [
     {

@@ -11,6 +11,7 @@ import {
   Eye,
   CheckCircle,
   Package,
+  RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -125,6 +126,21 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           })}
         </nav>
 
+        {/* DEV: Reset Onboarding */}
+        <div className="px-3 pb-2">
+          <button
+            onClick={() => {
+              localStorage.removeItem("jardinei_onboarding_completed");
+              localStorage.removeItem("jardinei_onboarding_dismissed");
+              window.location.reload();
+            }}
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs text-orange-600 bg-orange-50 hover:bg-orange-100 transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Resetar Onboarding (DEV)
+          </button>
+        </div>
+
         {/* User Profile */}
         <div className="p-3 border-t border-neutral-200/80">
           <DropdownMenu>
@@ -211,6 +227,21 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           })}
 
         </nav>
+
+        {/* DEV: Reset Onboarding */}
+        <div className="px-3 pb-2">
+          <button
+            onClick={() => {
+              localStorage.removeItem("jardinei_onboarding_completed");
+              localStorage.removeItem("jardinei_onboarding_dismissed");
+              window.location.reload();
+            }}
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs text-orange-600 bg-orange-50 hover:bg-orange-100 transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Resetar Onboarding (DEV)
+          </button>
+        </div>
 
         {/* User Section */}
         <div className="p-3 border-t border-neutral-200/80">
