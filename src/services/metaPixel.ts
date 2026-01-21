@@ -1,0 +1,442 @@
+// ===== TRACKING COMPLETO DO EVENTO LEAD =====
+
+// ✅ 1. IMPORTS NECESSÁRIOS
+import { LeadTracker } from '../tracking/events/LeadTracker';
+import { DeduplicationEngine } from '../tracking/core/DeduplicationEngine';
+import { CookieManager } from '../tracking/utils/CookieManager';
+import { IPDetector } from '../tracking/utils/IPDetector';
+import { RealCAPIProvider } from '../tracking/providers/RealCAPIProvider';
+import { GeoEnrichment } from '../tracking/utils/GeoEnrichment';
+
+// ✅ OTIMIZAÇÃO: Removidas funções duplicadas - usando IPDetector centralizado
+
+// ✅ 2. CONFIGURAÇÃO DO PIXEL
+const PIXEL_CONFIG = {
+  PIXEL_ID: "888149620416465",
+  ACCESS_TOKEN: "EAAQfmxkTTZCcBQtOrgALugR9F8Ju1Qaz5aS67CFYaG05fY0wkSxuYk6jZCTNZBSyPvdR0QZAn3cA6gNi7FIdCkokmbTRPZAPtA94ZAHPyj4udXBVD75QAVz3XPZBvbzfPx5mh6zY3mZC8ReIOnXhKpwVY3wkJEfyrgNititqfBrbaQTDJRnhsoA2fhV1QsjAjQZDZD",
+  EVENT_SOURCE_URL: "https://www.jardinei.com",
+  PROXY_URL: "https://cap.jardinei.com/api/events"
+};
+
+// ✅ 3. FUNÇÃO PRINCIPAL DE TRACKING
+async function trackLeadEvent() {
+  console.log('🎯 TRACKING LEAD: ===== INICIANDO TRACKING SEM PII =====');
+
+  try {
+    // ✅ 3.1 GERAR DADOS ÚNICOS COM NOVA IMPLEMENTAÇÃO SHA256
+    const eventId = await DeduplicationEngine.generateEventId('lead');
+    const externalId = await DeduplicationEngine.getValidExternalId(); // ✅ Usar versão com refresh automático
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+    // ✅ 3.1.1 OBTER DADOS DE GEOLOCALIZAÇÃO PARA LEAD
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+    const hasGeoData = geoData && (geoData.ct || geoData.st || geoData.zp || geoData.country); // ✅ CORREÇÃO: Incluir country
+
+    // ✅ Log de debug do external_id
+    const externalIdInfo = DeduplicationEngine.getExternalIdInfo();
+    console.log('🆔 External ID Info:', {
+      hasId: !!externalIdInfo.id,
+      age: `${externalIdInfo.age.toFixed(1)}h`,
+      needsRefresh: externalIdInfo.needsRefresh,
+      format: externalIdInfo.id ? 'SHA256' : 'none'
+    });
+
+    console.log('📊 Dados únicos gerados:', {
+      eventId: eventId.substring(0, 20) + '...',
+      externalId: externalId.substring(0, 20) + '...',
+      isMobile: isMobile,
+      hasGeoData: hasGeoData
+    });
+
+    // 🌍 Log dos dados de geolocalização hasheados para Lead
+    if (hasGeoData) {
+      console.log('🌍 GEO: Dados de localização (já hasheados) adicionados ao Lead:', {
+        ct: geoData.ct ? geoData.ct.substring(0, 16) + '...' : 'N/A',
+        st: geoData.st ? geoData.st.substring(0, 16) + '...' : 'N/A',
+        zp: geoData.zp ? geoData.zp.substring(0, 16) + '...' : 'N/A',
+        country: geoData.country ? geoData.country.substring(0, 16) + '...' : 'N/A',
+        eventId: eventId.substring(0, 20) + '...',
+        note: 'Dados geográficos recebidos já com hash SHA256 (campos corretos Meta CAPI)'
+      });
+    }
+
+    // ✅ 3.2 PREPARAR CUSTOM_DATA
+    // Gerar valor dinâmico simbólico entre 6 e 10
+    const dynamicLeadValue = Math.floor(Math.random() * 5) + 6; // Valor entre 6 e 10
+
+    const customData = {
+      content_name: "lead_paisagismo_personalizado",
+      content_category: "landscaping_lead",
+      source: "whatsapp_form_optimized",
+      value: dynamicLeadValue,
+      currency: "BRL"
+    };
+
+    // ✅ 3.3 ENVIAR VIA LEADTRACKER (DUAL TRACKING) COM GEO-ENRICHMENT
+    const success = await LeadTracker.execute({
+      eventId: eventId,
+      value: dynamicLeadValue,
+      currency: "BRL",
+      customData: customData,
+      source: "form_submit_no_pii",
+      geoData: geoData // 🌍 Adicionar dados de geolocalização
+    });
+
+    console.log('🎯 TRACKING LEAD: ===== RESULTADO FINAL =====');
+    console.log('📊 Resultado:', {
+      success: success,
+      eventId: eventId,
+      externalId: externalId.substring(0, 20) + '...',
+      isMobile: isMobile
+    });
+
+    return success;
+
+  } catch (error) {
+    console.error('❌ TRACKING LEAD: Erro crítico:', error);
+    return false;
+  }
+}
+
+// ✅ 4. FUNÇÃO DE CHAMADA SIMPLIFICADA
+function handleLeadSubmit() {
+  console.log('🎯 Iniciando tracking do Lead...');
+
+  // ✅ EXECUTAR TRACKING SEM BLOQUEAR A INTERFACE
+  trackLeadEvent().then(async success => {
+    if (success) {
+      console.log('✅ Lead tracking executado com sucesso!');
+      // Delay de 500ms para garantir contabilização do evento
+      await new Promise(resolve => setTimeout(resolve, 500));
+      // Aqui você pode adicionar redirecionamento ou outras ações
+    } else {
+      console.warn('⚠️ Lead tracking falhou, mas continuando...');
+    }
+  }).catch(error => {
+    console.error('❌ Erro no tracking:', error);
+  });
+}
+
+// ✅ 5. FUNÇÕES LEGACY (para compatibilidade)
+export const trackPageView = async () => {
+  console.log('📄 PageView disparado');
+
+  try {
+    // ✅ PRIORIDADE 1: Aguardar FBP (timing otimizado)
+    const fbp = await CookieManager.getFbpWithPixelWait(); // 5s timeout
+
+    // ✅ PRIORIDADE 2: Gerar dados únicos em paralelo (não bloquear FBP)
+    const [eventId, externalId] = await Promise.all([
+      DeduplicationEngine.generateEventId('pageview'),
+      DeduplicationEngine.getValidExternalId() // Executar em paralelo
+    ]);
+
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const eventTime = Math.floor(Date.now() / 1000); // ✅ EVENT TIME
+    const eventSourceUrl = window.location.href; // ✅ EVENT SOURCE URL
+
+    // ✅ Log de debug do external_id
+    const externalIdInfo = DeduplicationEngine.getExternalIdInfo();
+    console.log('🆔 PageView External ID Info:', {
+      hasId: !!externalIdInfo.id,
+      age: `${externalIdInfo.age.toFixed(1)}h`,
+      needsRefresh: externalIdInfo.needsRefresh,
+      format: externalIdInfo.id ? 'SHA256' : 'none'
+    });
+
+    console.log('📊 PageView - Dados únicos gerados:', {
+      eventId: eventId.substring(0, 20) + '...',
+      externalId: externalId.substring(0, 20) + '...',
+      timing: 'fbp_prioritizado',
+      eventTime: eventTime,
+      eventSourceUrl: eventSourceUrl,
+      isMobile: isMobile
+    });
+
+    // ✅ OBTER DADOS DO CLIENTE COM VALIDAÇÃO (com fallback robusto)
+    const fbc = CookieManager.getFbcWithFallback(); // ✅ Agora com fallback para fbclid da URL
+    const clientIP = await IPDetector.getClientIPForCAPI();
+
+    // 🌍 GEO-ENRICHMENT AUTOMÁTICO: Obter dados de localização
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    // ✅ VALIDAÇÃO DE DADOS
+    const hasValidFbp = !!(fbp && fbp.length > 20);
+    const hasValidFbc = !!(fbc && fbc.length > 20);
+    const hasValidIP = !!(clientIP && IPDetector.isValidIP(clientIP));
+    const hasGeoData = !!(geoData && (geoData.ct || geoData.st || geoData.zp || geoData.country)); // ✅ CORREÇÃO: Incluir country
+
+    // ✅ PREPARAR CUSTOM_DATA PARA PAGEVIEW COM PARÂMETROS OFICIAIS
+    const customData = {
+      content_name: 'landing_page_paisagismo',
+      content_category: 'landscaping_landing',
+      source: 'direct_traffic_optimized'
+    };
+
+    // ✅ DUAL TRACKING (PIXEL + CAPI)
+    let pixelSuccess = false;
+    let capiSuccess = false;
+
+    // ✅ 1. DISPARAR VIA PIXEL COM BOAS PRÁTICAS
+    await new Promise(resolve => {
+      const checkPixel = () => {
+        if (typeof window !== 'undefined' && window.fbq) {
+          console.log('✅ Pixel carregado, disparando PageView...');
+          window.fbq('track', 'PageView', {
+            content_name: 'landing_page_paisagismo',
+            content_category: 'landscaping_landing',
+            source: 'direct_traffic_optimized'
+          }, {
+            eventID: eventId
+          });
+          pixelSuccess = true;
+          resolve(true);
+        } else {
+          setTimeout(checkPixel, 100);
+        }
+      };
+      checkPixel();
+    });
+
+    // ✅ 2. DISPARAR VIA CAPI COM VALIDAÇÃO
+    try {
+      // ✅ PREPARAR USER_DATA COM VALIDAÇÃO E GEO-ENRICHMENT
+      // 🌐 Formatar IP para Meta CAPI (IPv6 preferido) - usando IPDetector otimizado
+    const formattedIP = hasValidIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+      const userData = {
+        external_id: externalId,
+        client_user_agent: navigator.userAgent,
+        ...(hasValidFbp && { fbp: fbp }),
+        ...(hasValidFbc && { fbc: fbc }),
+        ...(hasValidIP && { client_ip_address: formattedIP }),
+        // 🌍 Adicionar dados de geolocalização já hasheados (campos corretos Meta CAPI)
+        ...(geoData?.ct && { ct: geoData.ct }),
+        ...(geoData?.st && { st: geoData.st }),
+        ...(geoData?.zp && { zp: geoData.zp }),
+        ...(geoData?.country && { country: geoData.country })
+      };
+
+      // 🌍 Log dos dados de geolocalização hasheados
+      if (hasGeoData) {
+        console.log('🌍 GEO: Dados de localização (já hasheados) adicionados ao PageView:', {
+          ct: geoData.ct ? geoData.ct.substring(0, 16) + '...' : 'N/A',
+          st: geoData.st ? geoData.st.substring(0, 16) + '...' : 'N/A',
+          zp: geoData.zp ? geoData.zp.substring(0, 16) + '...' : 'N/A',
+          country: geoData.country ? geoData.country.substring(0, 16) + '...' : 'N/A',
+          eventId: eventId.substring(0, 20) + '...',
+          note: 'Dados geográficos recebidos já com hash SHA256 (campos corretos Meta CAPI)'
+        });
+      }
+
+      // Enviar via CAPI
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('PageView', eventId, userData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+
+    } catch (error) {
+      console.error('❌ Erro no CAPI PageView:', error);
+    }
+
+    // ✅ RESULTADO FINAL COM QUALIDADE (incluindo geo-data)
+    const overallSuccess = pixelSuccess || capiSuccess;
+    const dataQuality = calculateDataQualityScore(hasValidFbp, hasValidFbc, hasValidIP, hasGeoData);
+
+    console.log('📄 PAGEVIEW: ===== RESULTADO FINAL =====');
+    console.log('📊 Resultado:', {
+      pixelSuccess,
+      capiSuccess,
+      overallSuccess,
+      eventId: eventId,
+      externalId: externalId.substring(0, 20) + '...',
+      eventTime: eventTime,
+      eventSourceUrl: eventSourceUrl,
+      dataQuality: dataQuality,
+      hasValidFbp,
+      hasValidFbc,
+      hasValidIP,
+      hasGeoData,
+      geoData: hasGeoData ? { ct: geoData.ct, st: geoData.st, zp: geoData.zp, country: geoData.country } : null, // ✅ CORREÇÃO: Incluir country
+      isMobile: isMobile
+    });
+
+    console.log('✅ PageView disparado com sucesso!');
+    return overallSuccess;
+
+  } catch (error) {
+    console.error('❌ Erro crítico no PageView:', error);
+    return false;
+  }
+};
+
+export const trackViewContent = async () => {
+  console.log('👁️ ViewContent disparado');
+
+  try {
+    // ✅ GERAR DADOS ÚNICOS COM NOVA IMPLEMENTAÇÃO SHA256
+    const eventId = await DeduplicationEngine.generateEventId('viewcontent');
+    const externalId = await DeduplicationEngine.getValidExternalId(); // ✅ Usar versão com refresh automático
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const eventTime = Math.floor(Date.now() / 1000); // ✅ EVENT TIME
+    const eventSourceUrl = window.location.href; // ✅ EVENT SOURCE URL
+
+    // ✅ Log de debug do external_id
+    const externalIdInfo = DeduplicationEngine.getExternalIdInfo();
+    console.log('🆔 ViewContent External ID Info:', {
+      hasId: !!externalIdInfo.id,
+      age: `${externalIdInfo.age.toFixed(1)}h`,
+      needsRefresh: externalIdInfo.needsRefresh,
+      format: externalIdInfo.id ? 'SHA256' : 'none'
+    });
+
+    console.log('📊 ViewContent - Dados únicos gerados:', {
+      eventId: eventId.substring(0, 20) + '...',
+      externalId: externalId.substring(0, 20) + '...',
+      eventTime: eventTime,
+      eventSourceUrl: eventSourceUrl,
+      isMobile: isMobile
+    });
+
+    // ✅ OBTER DADOS DO CLIENTE COM VALIDAÇÃO (com fallback robusto)
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback(); // ✅ Agora com fallback para fbclid da URL
+    const clientIP = await IPDetector.getClientIPForCAPI();
+
+    // 🌍 GEO-ENRICHMENT AUTOMÁTICO: Obter dados de localização
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    // ✅ VALIDAÇÃO DE DADOS
+    const hasValidFbp = !!(fbp && fbp.length > 20);
+    const hasValidFbc = !!(fbc && fbc.length > 20);
+    const hasValidIP = !!(clientIP && IPDetector.isValidIP(clientIP));
+    const hasGeoData = !!(geoData && (geoData.ct || geoData.st || geoData.zp || geoData.country)); // ✅ CORREÇÃO: Incluir country
+
+    // ✅ PREPARAR CUSTOM_DATA PARA VIEWCONTENT COM PARÂMETROS DINÂMICOS
+    // Gerar valores dinâmicos simbólicos entre 1 e 2
+    const dynamicValue = Math.floor(Math.random() * 2) + 1; // Valor entre 1 e 2
+
+    // Definir moeda com validação ISO 4217
+    const validCurrency = 'BRL'; // Código de 3 letras válido
+
+    const customData = {
+      content_name: 'video_paisagismo',
+      content_category: 'landscaping_video',
+      source: 'video_view_optimized',
+      value: dynamicValue, // Valor dinâmico para evitar duplicação
+      currency: validCurrency // Moeda com formato correto ISO 4217
+    };
+
+    // ✅ DUAL TRACKING (PIXEL + CAPI)
+    let pixelSuccess = false;
+    let capiSuccess = false;
+
+    // ✅ 1. DISPARAR VIA PIXEL COM BOAS PRÁTICAS
+    await new Promise(resolve => {
+      const checkPixel = () => {
+        if (typeof window !== 'undefined' && window.fbq) {
+          console.log('✅ Pixel carregado, disparando ViewContent...');
+          window.fbq('track', 'ViewContent', {
+            content_name: 'video_paisagismo',
+            content_category: 'landscaping_video',
+            source: 'video_view_optimized',
+            value: dynamicValue, // Usar valor dinâmico
+            currency: validCurrency // Usar moeda validada
+          }, {
+            eventID: eventId
+          });
+          pixelSuccess = true;
+          resolve(true);
+        } else {
+          setTimeout(checkPixel, 100);
+        }
+      };
+      checkPixel();
+    });
+
+    // ✅ 2. DISPARAR VIA CAPI COM VALIDAÇÃO
+    try {
+      // ✅ PREPARAR USER_DATA COM VALIDAÇÃO E GEO-ENRICHMENT
+      // 🌐 Formatar IP para Meta CAPI (IPv6 preferido) - usando IPDetector otimizado
+    const formattedIP = hasValidIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+      const userData = {
+        external_id: externalId,
+        client_user_agent: navigator.userAgent,
+        ...(hasValidFbp && { fbp: fbp }),
+        ...(hasValidFbc && { fbc: fbc }),
+        ...(hasValidIP && { client_ip_address: formattedIP }),
+        // 🌍 Adicionar dados de geolocalização já hasheados (campos corretos Meta CAPI)
+        ...(geoData?.ct && { ct: geoData.ct }),
+        ...(geoData?.st && { st: geoData.st }),
+        ...(geoData?.zp && { zp: geoData.zp }),
+        ...(geoData?.country && { country: geoData.country })
+      };
+
+      // 🌍 Log dos dados de geolocalização hasheados
+      if (hasGeoData) {
+        console.log('🌍 GEO: Dados de localização (já hasheados) adicionados ao ViewContent:', {
+          ct: geoData.ct ? geoData.ct.substring(0, 16) + '...' : 'N/A',
+          st: geoData.st ? geoData.st.substring(0, 16) + '...' : 'N/A',
+          zp: geoData.zp ? geoData.zp.substring(0, 16) + '...' : 'N/A',
+          country: geoData.country ? geoData.country.substring(0, 16) + '...' : 'N/A',
+          eventId: eventId.substring(0, 20) + '...',
+          note: 'Dados geográficos recebidos já com hash SHA256 (campos corretos Meta CAPI)'
+        });
+      }
+
+      // Enviar via CAPI
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('ViewContent', eventId, userData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+
+    } catch (error) {
+      console.error('❌ Erro no CAPI ViewContent:', error);
+    }
+
+    // ✅ RESULTADO FINAL COM QUALIDADE (incluindo geo-data)
+    const overallSuccess = pixelSuccess || capiSuccess;
+    const dataQuality = calculateDataQualityScore(hasValidFbp, hasValidFbc, hasValidIP, hasGeoData);
+
+    console.log('👁️ VIEWCONTENT: ===== RESULTADO FINAL =====');
+    console.log('📊 Resultado:', {
+      pixelSuccess,
+      capiSuccess,
+      overallSuccess,
+      eventId: eventId,
+      externalId: externalId.substring(0, 20) + '...',
+      eventTime: eventTime,
+      eventSourceUrl: eventSourceUrl,
+      dataQuality: dataQuality,
+      hasValidFbp,
+      hasValidFbc,
+      hasValidIP,
+      hasGeoData,
+      geoData: hasGeoData ? { ct: geoData.ct, st: geoData.st, zp: geoData.zp, country: geoData.country } : null, // ✅ CORREÇÃO: Incluir country
+      isMobile: isMobile,
+      metaCompliance: 'gold_standard'
+    });
+
+    console.log('✅ ViewContent disparado com sucesso!');
+    return overallSuccess;
+
+  } catch (error) {
+    console.error('❌ Erro crítico no ViewContent:', error);
+    return false;
+  }
+};
+
+export const trackLead = async () => {
+  return await trackLeadEvent();
+};
+
+// ✅ CALCULAR SCORE DE QUALIDADE DOS DADOS (incluindo geo-data)
+function calculateDataQualityScore(hasFbp: boolean, hasFbc: boolean, hasIP: boolean, hasGeoData?: boolean): number {
+  let score = 0;
+  if (hasFbp) score += 25;
+  if (hasFbc) score += 25;
+  if (hasIP) score += 35;
+  if (hasGeoData) score += 15; // 🌍 Bonus por dados de geolocalização
+  return score;
+}
+
+// ✅ 6. EXPORTAR FUNÇÕES
+export { trackLeadEvent, handleLeadSubmit };

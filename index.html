@@ -15,9 +15,359 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@Lovable" />
     <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <!-- Meta Pixel Code com FBC Auto-Setup -->
+    <script>
+      // ✅ 1. CAPTURAR FBCLID E CRIAR COOKIE _FBC AUTOMATICAMENTE
+      (function() {
+        try {
+          const urlParams = new URLSearchParams(window.location.search);
+          const fbclid = urlParams.get('fbclid');
+
+          if (fbclid && fbclid.length > 0) {
+            // ✅ CORREÇÃO NOTIFICAÇÃO META: Validação flexível do fbclid
+            // - Aceita QUALQUER formato válido conforme Meta
+            // - Preserva case-sensitivity conforme diretrizes Meta
+            // - NUNCA aplica modificações ao valor original
+            const fbclidPattern = /^[A-Za-z0-9_-]{15,}$/; // Mínimo 15 chars, padrão típico da Meta
+
+            if (!fbclidPattern.test(fbclid)) {
+              // Se não atende ao padrão típico, mas tem pelo menos 10 chars, ainda processa
+              if (fbclid.length >= 10) {
+                console.warn('⚠️ fbclid com formato não padrão, mas preservando:', fbclid.substring(0, 10) + '...');
+                // Continua processamento - Meta pode ter formatos especiais
+              } else {
+                console.warn('⚠️ fbclid muito curto, ignorando:', fbclid);
+                return; // Não processa fbclid muito curtos
+              }
+            }
+
+            // ✅ CORREÇÃO NOTIFICAÇÃO META: Calcular subdomain index corretamente
+            // Conforme documentação: 'com' = 0, 'example.com' = 1, 'www.example.com' = 2
+            function calculateSubdomainIndex() {
+              try {
+                const hostname = window.location.hostname;
+
+                // Casos especiais para desenvolvimento
+                if (hostname === 'localhost' || hostname === '127.0.0.1') {
+                  return 1; // Usar 1 para desenvolvimento local
+                }
+
+                // Contar subdomínios: 'com' = 0, 'example.com' = 1, 'www.example.com' = 2
+                const parts = hostname.split('.');
+
+                // Se for apenas um TLD (ex: 'com'), retorna 0
+                if (parts.length <= 1) {
+                  return 0;
+                }
+
+                // Calcular índice baseado no número de partes do domínio
+                const subdomainIndex = Math.max(0, parts.length - 2);
+
+                console.log('🌐 Subdomain index calculado:', {
+                  hostname,
+                  parts: parts.length,
+                  index: subdomainIndex
+                });
+
+                return subdomainIndex;
+              } catch (error) {
+                console.warn('⚠️ Erro ao calcular subdomain index, usando fallback 1:', error);
+                return 1; // Fallback seguro
+              }
+            }
+
+            // Criar cookie _fbc no formato oficial da Meta: fb.{subdomainIndex}.{timestamp}.{fbclid}
+            const timestamp = Date.now();
+            const subdomainIndex = calculateSubdomainIndex();
+            const fbcValue = `fb.${subdomainIndex}.${timestamp}.${fbclid}`;
+
+            // ✅ CORREÇÃO: Domain dinâmico baseado no hostname atual
+            const currentDomain = window.location.hostname;
+            const domain = currentDomain.includes('localhost') || currentDomain.includes('127.0.0.1')
+              ? '' // Sem domain para desenvolvimento local
+              : `.${currentDomain.replace(/^www\./, '')}`; // Remove www. se presente
+
+            // Definir cookie _fbc com duração de 90 dias (padrão Meta)
+            const expirationDate = new Date();
+            expirationDate.setDate(expirationDate.getDate() + 90);
+
+            const cookieString = `_fbc=${fbcValue}; expires=${expirationDate.toUTCString()}; path=/; SameSite=Lax${domain ? `; domain=${domain}` : ''}`;
+            document.cookie = cookieString;
+
+            console.log('✅ Cookie _fbc criado automaticamente:', fbcValue.substring(0, 30) + '...');
+          }
+        } catch (error) {
+          console.warn('⚠️ Erro ao processar fbclid:', error);
+        }
+      })();
+
+      // ✅ 2. FUNÇÃO BRIDGE PARA DEDUPLICATIONENGINE CENTRALIZADO
+      async function generateExternalId() {
+        try {
+          // Aguardar o DeduplicationEngine estar disponível
+          if (typeof window.DeduplicationEngine !== 'undefined') {
+            const externalId = await window.DeduplicationEngine.getValidExternalId();
+            console.log('🆔 External ID obtido do DeduplicationEngine:', externalId.substring(0, 20) + '...');
+            return externalId;
+          } else {
+            // Fallback temporário enquanto o React não carregou
+            console.warn('⚠️ DeduplicationEngine não disponível, usando fallback temporário');
+            let tempId = sessionStorage.getItem('external_id');
+            if (!tempId) {
+              tempId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 12)}`;
+              sessionStorage.setItem('external_id', tempId);
+              console.log('🆔 External ID temporário gerado:', tempId.substring(0, 20) + '...');
+            }
+            return tempId;
+          }
+        } catch (error) {
+          console.error('❌ Erro ao gerar External ID:', error);
+          // Fallback de emergência
+          const emergencyId = `emergency_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`;
+          sessionStorage.setItem('external_id', emergencyId);
+          return emergencyId;
+        }
+      }
+
+      // ✅ 2.2. SINCRONIZAÇÃO AUTOMÁTICA DE IDS TEMPORÁRIOS
+      function setupAutoSync() {
+        // Verificar periodicamente se o DeduplicationEngine está disponível
+        const syncInterval = setInterval(async () => {
+          try {
+            if (typeof window.DeduplicationEngine !== 'undefined') {
+              const currentId = sessionStorage.getItem('external_id');
+
+              // Se temos um ID temporário ou de emergência, substituir pelo definitivo
+              if (currentId && (currentId.startsWith('temp_') || currentId.startsWith('emergency_'))) {
+                console.log('🔄 Sincronizando ID temporário com DeduplicationEngine...');
+                const definitiveId = await window.DeduplicationEngine.getValidExternalId();
+
+                if (definitiveId !== currentId) {
+                  console.log('✅ ID sincronizado:', {
+                    anterior: currentId.substring(0, 20) + '...',
+                    novo: definitiveId.substring(0, 20) + '...'
+                  });
+                }
+              }
+
+              // Parar o intervalo após sincronização bem-sucedida
+              clearInterval(syncInterval);
+              console.log('🎯 Sincronização automática concluída');
+            }
+          } catch (error) {
+            console.warn('⚠️ Erro na sincronização automática:', error);
+          }
+        }, 1000); // Verificar a cada 1 segundo
+
+        // Timeout de segurança para evitar loop infinito
+        setTimeout(() => {
+          clearInterval(syncInterval);
+          console.log('⏰ Timeout da sincronização automática');
+        }, 10000); // Parar após 10 segundos
+      }
+
+      // Iniciar sincronização automática
+      setupAutoSync();
+
+      // ✅ Função para hash SHA256 (consistência com Meta CAPI)
+      async function hashSHA256(value) {
+        if (!value || typeof value !== 'string') {
+          console.warn('⚠️ hashSHA256: Valor inválido:', value);
+          return '';
+        }
+
+        try {
+          // Usar Web Crypto API (disponível em navegadores modernos)
+          const encoder = new TextEncoder();
+          const data = encoder.encode(value.trim());
+          const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+          console.log('🔐 SHA256 hash gerado para Facebook Pixel:', {
+            original: value,
+            hash: hashHex.substring(0, 16) + '...'
+          });
+
+          return hashHex;
+        } catch (error) {
+          console.error('❌ Erro ao gerar hash SHA256:', error);
+          return ''; // ✅ CORREÇÃO CRÍTICA: Retornar string vazia em vez do valor original para evitar vazamento de PII
+        }
+      }
+
+      // ✅ 2.1. OBTER DADOS DE GEOLOCALIZAÇÃO PARA ADVANCED MATCHING (com hash SHA256)
+      async function getGeoDataForAdvancedMatching() {
+        try {
+          const CACHE_KEY = '__geo_enrichment_cache';
+          const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 horas
+
+          // Verificar cache primeiro
+          const cached = localStorage.getItem(CACHE_KEY);
+          if (cached) {
+            const { data, timestamp } = JSON.parse(cached);
+            if (Date.now() - timestamp < CACHE_TTL) {
+              console.log('🌍 GEO: Dados obtidos do cache IPGeolocation.io para Advanced Matching');
+              return {
+              ct: data.city ? await hashSHA256(data.city) : null,
+              st: data.state_code ? await hashSHA256(data.state_code) : (data.state_prov ? await hashSHA256(data.state_prov) : null),
+              zp: data.zipcode ? await hashSHA256(data.zipcode) : null
+            };
+            }
+          }
+
+          // Buscar dados da API IPGeolocation.io com timeout
+          console.log('🌍 GEO: Buscando dados da API IPGeolocation.io para Advanced Matching...');
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 3000);
+
+          // Para arquivo HTML estático, usamos a chave diretamente
+          // A variável de ambiente é usada nos arquivos TypeScript/React
+          const API_KEY = '71258934d3e942afbbf5643fcba152f9';
+          const response = await fetch(`https://api.ipgeolocation.io/ipgeo?apiKey=${API_KEY}&fields=geo,time_zone,currency,isp`, {
+            signal: controller.signal,
+            headers: { 'Accept': 'application/json' }
+          });
+
+          clearTimeout(timeout);
+
+          if (response.ok) {
+            const data = await response.json();
+
+            // Salvar no cache
+            localStorage.setItem(CACHE_KEY, JSON.stringify({
+              data: data,
+              timestamp: Date.now()
+            }));
+
+            console.log('🌍 GEO: Dados obtidos da API IPGeolocation.io para Advanced Matching:', {
+              country: data.country_code2,
+              state: data.state_prov,
+              city: data.city,
+              postal: data.zipcode
+            });
+
+            // ✅ Aplicar hash SHA256 nos dados geográficos antes de enviar para Meta
+            return {
+              ct: data.city ? await hashSHA256(data.city) : null,
+              st: data.state_code ? await hashSHA256(data.state_code) : (data.state_prov ? await hashSHA256(data.state_prov) : null),
+              zp: data.zipcode ? await hashSHA256(data.zipcode) : null,
+              country: data.country_code2 ? await hashSHA256(data.country_code2) : null
+            };
+          }
+
+        } catch (error) {
+          console.warn('⚠️ GEO: Erro ao obter geolocalização para Advanced Matching:', error);
+        }
+
+        return null;
+      }
+
+      // ✅ 2.2. SISTEMA DE DETECÇÃO DE TIMEZONE E DADOS DEMOGRÁFICOS
+      class TimezoneDetection {
+        static getTimezoneData() {
+          try {
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const locale = navigator.language || navigator.userLanguage;
+            const now = new Date();
+            const offset = now.getTimezoneOffset();
+
+            return {
+              timezone: timezone,
+              locale: locale,
+              offset: offset,
+              timestamp: now.toISOString()
+            };
+          } catch (error) {
+            console.warn('⚠️ Erro ao detectar timezone:', error);
+            return null;
+          }
+        }
+
+        static inferDemographicData(geoData, timezoneData) {
+          const demographics = {};
+
+          // Inferir dados baseados na localização
+          if (geoData && geoData.country) {
+            demographics.country_code = geoData.country_code;
+            demographics.region = geoData.region;
+
+            // Mapear países para possíveis idiomas predominantes
+            const countryLanguageMap = {
+              'BR': 'pt',
+              'US': 'en',
+              'GB': 'en',
+              'ES': 'es',
+              'FR': 'fr',
+              'DE': 'de',
+              'IT': 'it'
+            };
+
+            if (countryLanguageMap[geoData.country_code]) {
+              demographics.inferred_language = countryLanguageMap[geoData.country_code];
+            }
+          }
+
+          // ✅ timezone e locale não são reconhecidos pela Meta no Advanced Matching
+          // Removidos para evitar "peso morto" nos dados
+
+          return demographics;
+        }
+      }
+
+
+
+      // ✅ 3. INICIALIZAR META PIXEL COM ADVANCED MATCHING
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+
+      // ✅ Gerar external_id e configurar Advanced Matching com geolocalização
+      (async () => {
+        const externalId = await generateExternalId();
+
+        // Inicializar com external_id primeiro
+        fbq('init', '888149620416465', {
+          external_id: externalId
+        });
+
+        console.log('✅ Meta Pixel inicializado com external_id como advanced matching parameter');
+
+        // ✅ Adicionar dados de geolocalização ao Advanced Matching
+        const geoData = await getGeoDataForAdvancedMatching();
+
+        if (geoData && (geoData.ct || geoData.st || geoData.zp)) {
+          // userData de geolocalização removido - não é mais necessário para o Meta Helper
+
+          console.log('🌍 Geolocalização - userData removido do Meta Helper');
+        } else {
+          console.log('🌍 Geolocalização não disponível, mantendo apenas external_id');
+        }
+      })();
+
+      // Sistema de backup removido - agora gerenciado pelo CookieManager robusto
+      console.log('🍪 Sistema de FBP gerenciado pelo CookieManager');
+
+      // ✅ 4. INICIALIZAR SISTEMAS
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('🚀 Sistema de tracking avançado inicializado');
+        console.log('✅ Meta Pixel funcionando apenas com dados seguros (external_id + geolocalização)');
+      });
+    </script>
+    <!-- End Meta Pixel Code -->
   </head>
 
   <body>
+    <!-- Meta Pixel Noscript -->
+    <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=888149620416465&ev=PageView&noscript=1"/></noscript>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
