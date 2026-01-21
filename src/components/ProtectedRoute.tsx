@@ -1,6 +1,8 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
+import { getSupabase } from "@/lib/supabase";
+import { OnboardingWizard } from "@/components/OnboardingWizard";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -10,6 +12,8 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading, user } = useAuth();
   const location = useLocation();
   const [waiting, setWaiting] = useState(true);
+  const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null);
+  const [checkingOnboarding, setCheckingOnboarding] = useState(true);
 
   // Check if URL has OAuth tokens/code that need processing
   const hasAuthParams = window.location.hash.includes("access_token") ||
@@ -26,10 +30,39 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return () => clearTimeout(timer);
   }, [hasAuthParams]);
 
-  console.log("ProtectedRoute:", { isLoading, isAuthenticated, user: user?.email, waiting, hasAuthParams });
+  // Check onboarding status
+  useEffect(() => {
+    const checkOnboarding = async () => {
+      if (!user?.id) {
+        setCheckingOnboarding(false);
+        return;
+      }
+
+      try {
+        const { data } = await getSupabase()
+          .from("profiles")
+          .select("onboarding_completed")
+          .eq("user_id", user.id)
+          .single();
+
+        setOnboardingCompleted(data?.onboarding_completed || false);
+      } catch {
+        // No profile yet = not completed
+        setOnboardingCompleted(false);
+      } finally {
+        setCheckingOnboarding(false);
+      }
+    };
+
+    if (isAuthenticated && user?.id) {
+      checkOnboarding();
+    }
+  }, [isAuthenticated, user?.id]);
+
+  console.log("ProtectedRoute:", { isLoading, isAuthenticated, user: user?.email, waiting, hasAuthParams, onboardingCompleted });
 
   // Still loading or waiting for auth params to be processed
-  if (isLoading || (waiting && hasAuthParams)) {
+  if (isLoading || (waiting && hasAuthParams) || (isAuthenticated && checkingOnboarding)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted">
         <div className="flex flex-col items-center gap-4">
@@ -43,6 +76,17 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   if (!isAuthenticated) {
     console.log("ProtectedRoute: Not authenticated, redirecting to login");
     return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  // Show onboarding wizard if not completed
+  if (onboardingCompleted === false) {
+    return (
+      <OnboardingWizard
+        userId={user!.id}
+        userName={user?.name}
+        onComplete={() => setOnboardingCompleted(true)}
+      />
+    );
   }
 
   return <>{children}</>;
