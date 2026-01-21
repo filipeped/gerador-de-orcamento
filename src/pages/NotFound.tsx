@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Home, ArrowLeft, Leaf, Search } from "lucide-react";
+import { ArrowLeft, Leaf, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 
@@ -35,52 +35,17 @@ const NotFound = () => {
             Não encontramos o que você procura. Que tal voltar para um lugar seguro?
           </p>
 
-          {/* Botões */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button
-              variant="outline"
-              size="lg"
-              className="rounded-full border-neutral-200 hover:bg-neutral-50"
-              asChild
-            >
-              <Link to="/" className="gap-2">
-                <ArrowLeft size={18} />
-                Voltar ao site
-              </Link>
-            </Button>
-            <Button
-              size="lg"
-              className="rounded-full bg-emerald-500 hover:bg-emerald-600"
-              asChild
-            >
-              <Link to="/dashboard" className="gap-2">
-                <Home size={18} />
-                Ir para o Dashboard
-              </Link>
-            </Button>
-          </div>
-
-          {/* Links úteis */}
-          <div className="mt-12 pt-8 border-t border-neutral-100">
-            <p className="text-sm text-neutral-400 mb-4">Ou acesse diretamente:</p>
-            <div className="flex flex-wrap justify-center gap-4 text-sm">
-              <Link to="/propostas" className="text-emerald-600 hover:text-emerald-700 hover:underline">
-                Minhas Propostas
-              </Link>
-              <span className="text-neutral-200">•</span>
-              <Link to="/clientes" className="text-emerald-600 hover:text-emerald-700 hover:underline">
-                Clientes
-              </Link>
-              <span className="text-neutral-200">•</span>
-              <Link to="/catalogo" className="text-emerald-600 hover:text-emerald-700 hover:underline">
-                Catálogo
-              </Link>
-              <span className="text-neutral-200">•</span>
-              <Link to="/configuracoes" className="text-emerald-600 hover:text-emerald-700 hover:underline">
-                Configurações
-              </Link>
-            </div>
-          </div>
+          {/* Botão */}
+          <Button
+            size="lg"
+            className="rounded-full bg-emerald-500 hover:bg-emerald-600"
+            asChild
+          >
+            <Link to="/" className="gap-2">
+              <ArrowLeft size={18} />
+              Voltar ao site
+            </Link>
+          </Button>
         </div>
       </main>
     </div>

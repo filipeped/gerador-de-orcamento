@@ -2,11 +2,8 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getSupabase } from "@/lib/supabase";
 import {
-  LayoutDashboard,
   FileText,
-  Users,
   Sprout,
-  Calendar,
   Settings,
   LogOut,
   Menu,
@@ -14,10 +11,6 @@ import {
   Bell,
   Eye,
   CheckCircle,
-  BarChart3,
-  Leaf,
-  Crown,
-  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -88,13 +81,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   };
 
   const navigation = [
-    { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
     { name: "Propostas", icon: FileText, href: "/propostas" },
-    { name: "Clientes", icon: Users, href: "/clientes" },
-    { name: "Agenda", icon: Calendar, href: "/agenda" },
-    { name: "Relatorios", icon: BarChart3, href: "/relatorios" },
-    { name: "Meus Itens", icon: Sprout, href: "/catalogo" },
-    { name: "Configuracoes", icon: Settings, href: "/configuracoes" },
+    { name: "Catálogo", icon: Sprout, href: "/catalogo" },
+    { name: "Configurações", icon: Settings, href: "/configuracoes" },
   ];
 
   const handleLogout = () => {
@@ -108,7 +97,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:fixed lg:inset-y-0 bg-white border-r border-neutral-200/80">
         {/* Logo */}
         <div className="flex items-center h-14 px-4 border-b border-neutral-200/80">
-          <Link to="/dashboard">
+          <Link to="/propostas">
             <Logo size="sm" />
           </Link>
         </div>
@@ -117,7 +106,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
           {navigation.map((item) => {
             const isActive = location.pathname === item.href ||
-              (item.href !== "/dashboard" && location.pathname.startsWith(item.href));
+              location.pathname.startsWith(item.href + "/");
             return (
               <Link
                 key={item.name}
@@ -134,40 +123,27 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               </Link>
             );
           })}
-
-          {/* Plan Upgrade Card */}
-          <div className="mt-4 pt-4 border-t border-neutral-200/80">
-            <Link
-              to="/upgrade"
-              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 hover:from-emerald-100 hover:to-green-100 active:from-emerald-200 active:to-green-200"
-            >
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center">
-                <Crown className="w-4 h-4 text-white" />
-              </div>
-              <div className="flex-1">
-                <p className="text-emerald-700 font-semibold text-sm">Meu Plano</p>
-                <p className="text-emerald-500 text-[10px]">{user?.plan || "Grátis"}</p>
-              </div>
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-            </Link>
-          </div>
         </nav>
 
         {/* User Profile */}
         <div className="p-3 border-t border-neutral-200/80">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-3 w-full p-2 rounded-xl hover:bg-neutral-100 active:bg-neutral-200 transition-colors">
+              <button className="flex items-center gap-3 w-full p-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-100 hover:from-emerald-100 hover:to-green-100 transition-all">
                 {avatarUrl ? (
-                  <img src={avatarUrl} alt="Avatar" className="w-9 h-9 rounded-full object-cover" />
+                  <img src={avatarUrl} alt="Avatar" className="w-11 h-11 rounded-full object-cover ring-2 ring-emerald-200 ring-offset-2" />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white text-sm font-semibold">
+                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white font-semibold shadow-md">
                     {user?.initials || "US"}
                   </div>
                 )}
                 <div className="flex-1 text-left min-w-0">
-                  <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
-                  <p className="text-[11px] text-neutral-500">{user?.plan || "Plano Gratis"}</p>
+                  <p className="text-sm font-semibold text-neutral-900 truncate">{user?.name || "Usuario"}</p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500 text-white">
+                      {user?.plan || "Basic"}
+                    </span>
+                  </div>
                 </div>
               </button>
             </DropdownMenuTrigger>
@@ -219,7 +195,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
           {navigation.map((item) => {
             const isActive = location.pathname === item.href ||
-              (item.href !== "/dashboard" && location.pathname.startsWith(item.href));
+              location.pathname.startsWith(item.href + "/");
             return (
               <Link
                 key={item.name}
@@ -238,38 +214,25 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             );
           })}
 
-          {/* Plan Upgrade Card - Mobile */}
-          <div className="mt-4 pt-4 border-t border-neutral-200/80">
-            <Link
-              to="/upgrade"
-              onClick={() => setIsSidebarOpen(false)}
-              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 active:from-emerald-100 active:to-green-100"
-            >
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center">
-                <Crown className="w-4 h-4 text-white" />
-              </div>
-              <div className="flex-1">
-                <p className="text-emerald-700 font-semibold text-sm">Meu Plano</p>
-                <p className="text-emerald-500 text-[10px]">{user?.plan || "Grátis"}</p>
-              </div>
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-            </Link>
-          </div>
         </nav>
 
         {/* User Section */}
         <div className="p-3 border-t border-neutral-200/80">
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-neutral-50 mb-3">
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-100 mb-3">
             {avatarUrl ? (
-              <img src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover" />
+              <img src={avatarUrl} alt="Avatar" className="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-200 ring-offset-2" />
             ) : (
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white text-sm font-semibold">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white font-semibold shadow-md">
                 {user?.initials || "US"}
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
-              <p className="text-xs text-neutral-500">{user?.plan || "Plano Gratis"}</p>
+              <p className="text-sm font-semibold text-neutral-900 truncate">{user?.name || "Usuario"}</p>
+              <div className="flex items-center gap-1.5 mt-1">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500 text-white">
+                  {user?.plan || "Basic"}
+                </span>
+              </div>
             </div>
           </div>
           <button
@@ -370,18 +333,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* User Avatar - Desktop */}
-            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-neutral-200/80 ml-2">
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="Avatar" className="w-8 h-8 rounded-full object-cover" />
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white text-xs font-semibold">
-                  {user?.initials || "US"}
-                </div>
-              )}
-              <span className="text-sm font-medium text-neutral-900">{user?.name?.split(" ")[0] || "Usuario"}</span>
             </div>
-          </div>
         </header>
 
         {/* Page Content */}

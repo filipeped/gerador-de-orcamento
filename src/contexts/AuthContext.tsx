@@ -65,8 +65,8 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
 
   // Mapear plano para nome amigável
   const planNames: Record<string, string> = {
-    free: "Start",
-    essential: "Plus",
+    free: "Basic",
+    essential: "Start",
     pro: "Pro",
   };
 
@@ -75,7 +75,7 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
     name,
     email: sessionUser.email || "",
     initials,
-    plan: planNames[profile?.plan || "free"] || "Gratis",
+    plan: planNames[profile?.plan || "free"] || "Basic",
     planStatus: profile?.plan_status || "active",
     company: profile?.company_name || "",
   };

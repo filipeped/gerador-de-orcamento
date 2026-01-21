@@ -75,11 +75,31 @@ export class DeduplicationEngine {
 
   // Gerar hash SHA256 para external_id
   static async hashSHA256(text: string): Promise<string> {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(text);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    // ✅ CORREÇÃO: Verificar se crypto.subtle está disponível (não funciona em HTTP)
+    if (typeof crypto === 'undefined' || !crypto.subtle) {
+      // Fallback: gerar hash simples para desenvolvimento (HTTP)
+      console.warn('⚠️ crypto.subtle não disponível (HTTP). Usando fallback.');
+      let hash = 0;
+      for (let i = 0; i < text.length; i++) {
+        const char = text.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash = hash & hash;
+      }
+      const fallbackHash = Math.abs(hash).toString(16).padStart(16, '0');
+      return fallbackHash.repeat(4); // 64 chars para manter formato
+    }
+
+    try {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (error) {
+      console.error('❌ Erro ao gerar hash SHA256:', error);
+      // Fallback em caso de erro
+      return Math.random().toString(16).substring(2).padEnd(64, '0');
+    }
   }
 
   // ✅ Validação de formato do external_id

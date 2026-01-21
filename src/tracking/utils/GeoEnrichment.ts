@@ -53,7 +53,7 @@ export class GeoEnrichment {
   private static readonly CACHE_TTL = 24 * 60 * 60 * 1000; // 24 horas em ms
   private static readonly API_TIMEOUT = 3000; // 3 segundos
   private static readonly API_BASE_URL = 'https://api.ipgeolocation.io/ipgeo';
-  private static readonly API_KEY = import.meta.env.VITE_IPGEOLOCATION_API_KEY || '71258934d3e942afbbf5643fcba152f9';
+  private static readonly API_KEY = import.meta.env.VITE_IPGEOLOCATION_API_KEY || '86ceb141b4964e02931f28ce31951e9f';
   private static cachedData: CachedGeoData | null = null;
 
   /**

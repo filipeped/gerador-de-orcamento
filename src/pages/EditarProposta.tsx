@@ -1,32 +1,18 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useProposals, ProposalItem, ProposalClient } from "@/contexts/ProposalsContext";
+import { useProposals, ProposalItem } from "@/contexts/ProposalsContext";
 import {
   ArrowLeft,
   Plus,
   Trash2,
-  Search,
   User,
-  X,
-  Save,
-  ChevronRight,
+  Phone,
   AlertCircle,
+  Save,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
 
 export default function EditarProposta() {
   const { id } = useParams<{ id: string }>();
@@ -35,10 +21,9 @@ export default function EditarProposta() {
 
   const existingProposal = getProposal(id || "");
 
-  const [isClientDialogOpen, setIsClientDialogOpen] = useState(false);
-  const [clientSearch, setClientSearch] = useState("");
   const [proposal, setProposal] = useState({
-    client: null as ProposalClient | null,
+    clientName: "",
+    clientPhone: "",
     title: "",
     items: [] as ProposalItem[],
   });
@@ -47,26 +32,13 @@ export default function EditarProposta() {
   useEffect(() => {
     if (existingProposal) {
       setProposal({
-        client: existingProposal.client,
+        clientName: existingProposal.client?.name || "",
+        clientPhone: existingProposal.client?.phone || "",
         title: existingProposal.title,
         items: existingProposal.items,
       });
     }
   }, [existingProposal?.id]);
-
-  const clients: ProposalClient[] = [
-    { id: 1, name: "Carlos Silva", email: "carlos@email.com", phone: "(11) 99999-1234" },
-    { id: 2, name: "Maria Santos", email: "maria@email.com", phone: "(11) 98888-5678" },
-    { id: 3, name: "Pedro Almeida", email: "pedro@email.com", phone: "(21) 97777-9012" },
-    { id: 4, name: "Ana Costa", email: "ana@email.com", phone: "(31) 96666-3456" },
-    { id: 5, name: "João Oliveira", email: "joao@email.com", phone: "(41) 95555-7890" },
-  ];
-
-  const filteredClients = clients.filter(
-    (client) =>
-      client.name.toLowerCase().includes(clientSearch.toLowerCase()) ||
-      client.email.toLowerCase().includes(clientSearch.toLowerCase())
-  );
 
   const addItem = () => {
     const newItem: ProposalItem = {
@@ -107,10 +79,6 @@ export default function EditarProposta() {
   };
 
   const handleSave = () => {
-    if (!proposal.client) {
-      toast.error("Selecione um cliente");
-      return;
-    }
     if (proposal.items.length === 0) {
       toast.error("Adicione pelo menos um item");
       return;
@@ -123,8 +91,13 @@ export default function EditarProposta() {
     }
 
     updateProposal(id!, {
-      client: proposal.client,
-      title: proposal.title || `Proposta para ${proposal.client.name}`,
+      client: {
+        id: existingProposal?.client?.id || Date.now(),
+        name: proposal.clientName || "Cliente",
+        phone: proposal.clientPhone || "",
+        email: existingProposal?.client?.email || "",
+      },
+      title: proposal.title || `Proposta para ${proposal.clientName || "Cliente"}`,
       description: existingProposal?.description || "",
       items: proposal.items,
       notes: existingProposal?.notes || "",
@@ -134,56 +107,6 @@ export default function EditarProposta() {
     toast.success("Proposta atualizada!");
     navigate(`/propostas/${id}`);
   };
-
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-
-  const ClientSelector = () => (
-    <div className="space-y-3">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-        <Input
-          placeholder="Buscar cliente..."
-          value={clientSearch}
-          onChange={(e) => setClientSearch(e.target.value)}
-          className="pl-10 h-12 text-base"
-          autoFocus
-        />
-      </div>
-      <div className="max-h-[50vh] overflow-y-auto space-y-1">
-        {filteredClients.map((client) => (
-          <button
-            key={client.id}
-            onClick={() => {
-              setProposal({ ...proposal, client });
-              setIsClientDialogOpen(false);
-              setClientSearch("");
-            }}
-            className="w-full flex items-center gap-3 p-4 rounded-xl hover:bg-muted active:bg-muted/80 transition-colors text-left"
-          >
-            <div className="w-12 h-12 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold text-lg">
-              {client.name.split(" ").map((n) => n[0]).join("")}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-base truncate">{client.name}</p>
-              <p className="text-sm text-muted-foreground truncate">{client.phone}</p>
-            </div>
-            <ChevronRight size={20} className="text-muted-foreground" />
-          </button>
-        ))}
-        {filteredClients.length === 0 && (
-          <p className="text-center text-muted-foreground py-8">
-            Nenhum cliente encontrado
-          </p>
-        )}
-      </div>
-      <Button variant="outline" className="w-full h-12" asChild>
-        <Link to="/clientes" onClick={() => setIsClientDialogOpen(false)}>
-          <Plus size={18} className="mr-2" />
-          Novo Cliente
-        </Link>
-      </Button>
-    </div>
-  );
 
   if (!existingProposal) {
     return (
@@ -222,40 +145,31 @@ export default function EditarProposta() {
       <main className="flex-1 overflow-y-auto pb-32">
         <div className="max-w-lg mx-auto px-4 py-4 space-y-4">
 
-          {/* Step 1: Select Client */}
+          {/* Step 1: Cliente */}
           <div className="bg-card rounded-xl border border-border p-4">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
               1. Cliente
             </p>
-            {proposal.client ? (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-verde-100 flex items-center justify-center text-primary font-semibold">
-                    {proposal.client.name.split(" ").map((n) => n[0]).join("")}
-                  </div>
-                  <div>
-                    <p className="font-medium">{proposal.client.name}</p>
-                    <p className="text-sm text-muted-foreground">{proposal.client.phone}</p>
-                  </div>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setProposal({ ...proposal, client: null })}
-                >
-                  <X size={18} />
-                </Button>
+            <div className="space-y-3">
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                <Input
+                  placeholder="Nome do cliente"
+                  value={proposal.clientName}
+                  onChange={(e) => setProposal({ ...proposal, clientName: e.target.value })}
+                  className="pl-10 h-12 text-base"
+                />
               </div>
-            ) : (
-              <Button
-                variant="outline"
-                className="w-full h-14 text-base justify-start"
-                onClick={() => setIsClientDialogOpen(true)}
-              >
-                <User size={20} className="mr-3 text-muted-foreground" />
-                Selecionar cliente
-              </Button>
-            )}
+              <div className="relative">
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                <Input
+                  placeholder="(11) 99999-9999"
+                  value={proposal.clientPhone}
+                  onChange={(e) => setProposal({ ...proposal, clientPhone: e.target.value })}
+                  className="pl-10 h-12 text-base"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Step 2: Add Items */}
@@ -389,28 +303,6 @@ export default function EditarProposta() {
         </div>
       </div>
 
-      {/* Client Selection - Dialog on desktop, Drawer on mobile */}
-      {isMobile ? (
-        <Drawer open={isClientDialogOpen} onOpenChange={setIsClientDialogOpen}>
-          <DrawerContent>
-            <DrawerHeader>
-              <DrawerTitle>Selecionar Cliente</DrawerTitle>
-            </DrawerHeader>
-            <div className="px-4 pb-6">
-              <ClientSelector />
-            </div>
-          </DrawerContent>
-        </Drawer>
-      ) : (
-        <Dialog open={isClientDialogOpen} onOpenChange={setIsClientDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Selecionar Cliente</DialogTitle>
-            </DialogHeader>
-            <ClientSelector />
-          </DialogContent>
-        </Dialog>
-      )}
     </div>
   );
 }

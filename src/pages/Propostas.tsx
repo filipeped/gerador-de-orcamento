@@ -13,10 +13,11 @@ import {
   Edit,
   Copy,
   Link as LinkIcon,
-  ChevronRight,
   CheckCircle,
   Clock,
   Loader2,
+  TrendingUp,
+  User,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -36,6 +37,8 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
+type PeriodFilter = "hoje" | "7dias" | "30dias" | "total";
+
 export default function Propostas() {
   const navigate = useNavigate();
   const { proposals, markAsSent, duplicateProposal, deleteProposal, isLoading } = useProposals();
@@ -43,12 +46,53 @@ export default function Propostas() {
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [shareLink, setShareLink] = useState("");
+  const [period, setPeriod] = useState<PeriodFilter>("30dias");
+
+  const periods: { value: PeriodFilter; label: string }[] = [
+    { value: "hoje", label: "Hoje" },
+    { value: "7dias", label: "7 dias" },
+    { value: "30dias", label: "30 dias" },
+    { value: "total", label: "Total" },
+  ];
+
+  // Filtrar propostas por período
+  const getFilteredByPeriod = () => {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    return proposals.filter((p) => {
+      const createdAt = new Date(p.createdAt);
+
+      switch (period) {
+        case "hoje":
+          return createdAt >= startOfToday;
+        case "7dias": {
+          const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          return createdAt >= sevenDaysAgo;
+        }
+        case "30dias": {
+          const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+          return createdAt >= thirtyDaysAgo;
+        }
+        case "total":
+        default:
+          return true;
+      }
+    });
+  };
+
+  const periodProposals = getFilteredByPeriod();
+  const approvedProposals = periodProposals.filter((p) => p.status === "approved");
+  const pendingProposals = periodProposals.filter((p) => ["sent", "viewed"].includes(p.status));
+  const totalApproved = approvedProposals.reduce((sum, p) => sum + p.total, 0);
+  const totalPending = pendingProposals.reduce((sum, p) => sum + p.total, 0);
+  const approvalRate = periodProposals.length > 0
+    ? Math.round((approvedProposals.length / periodProposals.length) * 100)
+    : 0;
 
   const filters = [
     { value: "all", label: "Todas" },
-    { value: "draft", label: "Rascunhos" },
-    { value: "sent", label: "Enviadas" },
-    { value: "viewed", label: "Visualizadas" },
+    { value: "pending", label: "Pendentes" },
     { value: "approved", label: "Aprovadas" },
   ];
 
@@ -64,7 +108,15 @@ export default function Propostas() {
     const matchesSearch =
       proposal.client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       proposal.title.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = selectedFilter === "all" || proposal.status === selectedFilter;
+
+    let matchesFilter = true;
+    if (selectedFilter === "pending") {
+      matchesFilter = ["draft", "sent", "viewed"].includes(proposal.status);
+    } else if (selectedFilter === "approved") {
+      matchesFilter = proposal.status === "approved";
+    }
+    // "all" shows everything
+
     return matchesSearch && matchesFilter;
   });
 
@@ -144,12 +196,66 @@ export default function Propostas() {
     <DashboardLayout>
       <div className="max-w-4xl mx-auto">
         {/* Header */}
-        <header className="pb-6">
+        <header className="pb-4">
           <p className="text-xs font-medium text-emerald-600 mb-0.5">Propostas</p>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
-            Seus Orcamentos
+            Seus Orçamentos
           </h1>
         </header>
+
+        {/* Period Selector */}
+        <div className="flex items-center gap-1 mb-4 overflow-x-auto no-scrollbar">
+          {periods.map((p) => (
+            <button
+              key={p.value}
+              onClick={() => setPeriod(p.value)}
+              className={cn(
+                "px-3 py-1.5 text-xs font-medium rounded-full transition-all whitespace-nowrap flex-shrink-0",
+                period === p.value
+                  ? "bg-emerald-500 text-white"
+                  : "text-neutral-500 hover:bg-neutral-100 active:bg-neutral-200"
+              )}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Hero Card - Faturamento */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 p-5 text-white mb-4">
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+                <TrendingUp className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-xs font-medium text-white/80">Faturamento</span>
+            </div>
+            <p className="text-3xl font-semibold tracking-tight leading-none mb-1">
+              {formatCurrency(totalApproved)}
+            </p>
+            <p className="text-xs text-white/70">
+              {approvedProposals.length} {approvedProposals.length === 1 ? 'aprovada' : 'aprovadas'}
+            </p>
+          </div>
+          <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10" />
+          <div className="absolute -right-4 -bottom-12 w-28 h-28 rounded-full bg-white/5" />
+        </div>
+
+        {/* Performance Stats */}
+        <div className="grid grid-cols-3 gap-2 mb-6">
+          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
+            <p className="text-[11px] text-neutral-500 mb-0.5">Em aberto</p>
+            <p className="text-lg font-semibold text-neutral-900">{formatCurrency(totalPending, true)}</p>
+          </div>
+          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
+            <p className="text-[11px] text-neutral-500 mb-0.5">Conversão</p>
+            <p className="text-lg font-semibold text-neutral-900">{approvalRate}%</p>
+          </div>
+          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
+            <p className="text-[11px] text-neutral-500 mb-0.5">Total</p>
+            <p className="text-lg font-semibold text-neutral-900">{periodProposals.length}</p>
+          </div>
+        </div>
 
         {/* Actions */}
         <div className="flex flex-row gap-2 mb-6">
@@ -190,32 +296,7 @@ export default function Propostas() {
           ))}
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
-          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-500 mb-0.5">Total</p>
-            <p className="text-lg font-semibold text-neutral-900">{proposals.length}</p>
-          </div>
-          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-500 mb-0.5">Aprovadas</p>
-            <p className="text-lg font-semibold text-emerald-600">
-              {proposals.filter(p => p.status === 'approved').length}
-            </p>
-          </div>
-          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-500 mb-0.5">Enviadas</p>
-            <p className="text-lg font-semibold text-blue-600">
-              {proposals.filter(p => p.status === 'sent').length}
-            </p>
-          </div>
-          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-500 mb-0.5">Rascunhos</p>
-            <p className="text-lg font-semibold text-neutral-600">
-              {proposals.filter(p => p.status === 'draft').length}
-            </p>
-          </div>
-        </div>
-
+        
         {/* Proposals List */}
         {filteredProposals.length === 0 ? (
           <div className="bg-white rounded-xl border border-neutral-200/80 py-12 text-center">
@@ -244,12 +325,6 @@ export default function Propostas() {
               {filteredProposals.map((proposal) => {
                 const StatusIcon = statusConfig[proposal.status].icon;
                 const statusColor = statusConfig[proposal.status].color;
-                const initials = proposal.client.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase();
 
                 return (
                   <div
@@ -260,8 +335,8 @@ export default function Propostas() {
                       onClick={() => handleView(proposal.id)}
                       className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
                     >
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-                        {initials}
+                      <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                        <User size={20} className="text-emerald-600" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
@@ -323,10 +398,6 @@ export default function Propostas() {
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-
-                    <button onClick={() => handleView(proposal.id)}>
-                      <ChevronRight className="w-4 h-4 text-neutral-300" />
-                    </button>
                   </div>
                 );
               })}

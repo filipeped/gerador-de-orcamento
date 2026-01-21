@@ -41,12 +41,13 @@ export default function Upgrade() {
 
   // Mapear nome do plano para ID
   const planNameToId: Record<string, string> = {
-    "Start": "free",
-    "Plus": "essential",
+    "Basic": "free",
+    "Start": "essential",
     "Pro": "pro",
     // Fallbacks para nomes antigos
     "Gratis": "free",
     "Iniciante": "free",
+    "Plus": "essential",
     "Crescimento": "essential",
     "Essencial": "essential",
     "Empresarial": "pro",
@@ -113,7 +114,7 @@ export default function Upgrade() {
   const plans = [
     {
       id: "free",
-      name: "Start",
+      name: "Basic",
       description: "Comece a impressionar seus clientes",
       monthlyPrice: 0,
       annualPrice: 0,
@@ -129,7 +130,7 @@ export default function Upgrade() {
     },
     {
       id: "essential",
-      name: "Plus",
+      name: "Start",
       description: "Ideal para quem quer fechar mais negócios",
       monthlyPrice: 49,
       annualPrice: 39,

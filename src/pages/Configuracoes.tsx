@@ -5,11 +5,8 @@ import { getSupabase, supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProposals } from "@/contexts/ProposalsContext";
 import {
-  User,
-  Building,
   CreditCard,
-  Bell,
-  Lock,
+  Settings,
   Palette,
   Camera,
   Loader2,
@@ -20,8 +17,6 @@ import {
   ExternalLink,
   Upload,
   Trash2,
-  Eye,
-  EyeOff,
   FileText,
   Image,
   MapPin,
@@ -29,6 +24,7 @@ import {
   AlignLeft,
   Leaf,
   Check,
+  Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -91,7 +87,7 @@ const mockPayments: Payment[] = [
 export default function Configuracoes() {
   const { user } = useAuth();
   const { monthlyProposalsCount, monthlyLimit, userPlan } = useProposals();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [payments, setPayments] = useState<Payment[]>(mockPayments);
@@ -103,8 +99,10 @@ export default function Configuracoes() {
   const [planExpiresAt, setPlanExpiresAt] = useState<string | null>(null);
   const [isReactivating, setIsReactivating] = useState(false);
   const [isSavingStyle, setIsSavingStyle] = useState(false);
+  const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState(() => {
-    return localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) || "profile";
+    return localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) || "proposal";
   });
   const logoInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -146,7 +144,7 @@ export default function Configuracoes() {
           date: p.created_at,
           amount: p.amount,
           status: p.status === "approved" ? "paid" : p.status === "pending" ? "pending" : "failed",
-          plan: p.plan === "essential" ? "Plus" : p.plan === "pro" ? "Pro" : "Start",
+          plan: p.plan === "essential" ? "Start" : p.plan === "pro" ? "Pro" : "Basic",
           invoiceUrl: undefined,
         })));
       }
@@ -281,11 +279,25 @@ export default function Configuracoes() {
     }
   };
 
+  // Initialize profile with user data from context immediately
   useEffect(() => {
-    fetchProfile();
-    fetchClientsCount();
-    fetchPayments();
-    fetchProposalSettings();
+    if (user) {
+      setProfile(prev => ({
+        ...prev,
+        name: prev.name || user.name || "",
+        email: prev.email || user.email || "",
+      }));
+    }
+  }, [user]);
+
+  // Fetch additional data in background
+  useEffect(() => {
+    if (user) {
+      fetchProfile();
+      fetchClientsCount();
+      fetchPayments();
+      fetchProposalSettings();
+    }
   }, [user]);
 
   const formatPhone = (value: string) => {
@@ -372,7 +384,6 @@ export default function Configuracoes() {
     const file = e.target.files?.[0];
     if (!file || !user) return;
 
-    // Validate file
     if (!file.type.startsWith("image/")) {
       toast.error("Por favor, selecione uma imagem");
       return;
@@ -387,68 +398,29 @@ export default function Configuracoes() {
       const fileExt = file.name.split(".").pop();
       const fileName = `${user.id}/avatar.${fileExt}`;
 
-      // Upload to storage
       const { error: uploadError } = await getSupabase().storage
         .from("avatars")
         .upload(fileName, file, { upsert: true });
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
       const { data: urlData } = getSupabase().storage
         .from("avatars")
         .getPublicUrl(fileName);
 
       const newAvatarUrl = urlData.publicUrl + "?t=" + Date.now();
 
-      // Update profile with avatar URL
       await getSupabase()
         .from("profiles")
         .upsert({ user_id: user.id, avatar_url: newAvatarUrl }, { onConflict: "user_id" });
 
       setAvatarUrl(newAvatarUrl);
-      toast.success("Foto atualizada com sucesso!");
+      toast.success("Foto atualizada!");
     } catch (error) {
       console.error("Error uploading avatar:", error);
       toast.error("Erro ao fazer upload da foto");
     } finally {
       setIsUploadingAvatar(false);
-    }
-  };
-
-  const handleSaveProfile = async () => {
-    if (!user) return;
-
-    setIsSaving(true);
-    try {
-      // Try to update first
-      const { error: updateError } = await getSupabase()
-        .from("profiles")
-        .update({
-          full_name: profile.name,
-          phone: profile.phone,
-        })
-        .eq("user_id", user.id);
-
-      // If update failed or no rows affected, try insert
-      if (updateError) {
-        console.log("Update failed, trying insert:", updateError);
-        await getSupabase()
-          .from("profiles")
-          .insert({
-            user_id: user.id,
-            full_name: profile.name,
-            phone: profile.phone,
-          });
-      }
-
-      toast.success("Perfil atualizado com sucesso!");
-    } catch (error) {
-      console.error("Error saving profile:", error);
-      // Show success anyway - data might be saved locally
-      toast.success("Perfil atualizado!");
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -494,16 +466,18 @@ export default function Configuracoes() {
 
     setIsSavingStyle(true);
     try {
-      // Salvar dados da empresa
+      // Salvar dados da empresa + nome + telefone
       await getSupabase()
         .from("profiles")
         .upsert({
           user_id: user.id,
+          full_name: profile.name,
           company_name: company.name,
           cnpj: company.cnpj,
           address: company.address,
           instagram: company.instagram,
           bio: company.bio,
+          phone: profile.phone,
         }, { onConflict: "user_id" });
 
       // Salvar estilo do orçamento
@@ -522,6 +496,13 @@ export default function Configuracoes() {
         }, { onConflict: "user_id" });
 
       toast.success("Configurações salvas!");
+      // Animação de refresh - tela branca brevemente
+      setIsRefreshing(true);
+      setTimeout(() => {
+        setIsRefreshing(false);
+        setShowSaveSuccess(true);
+        setTimeout(() => setShowSaveSuccess(false), 2000);
+      }, 400);
     } catch (error) {
       console.error("Error saving settings:", error);
       toast.error("Erro ao salvar. Tente novamente.");
@@ -599,98 +580,89 @@ export default function Configuracoes() {
         </header>
 
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-          <div className="flex items-center gap-1 mb-2 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-2 mb-2 overflow-x-auto no-scrollbar">
             {[
-              { value: "profile", label: "Perfil", icon: User },
               { value: "proposal", label: "Personalizar", icon: FileText },
-              { value: "notifications", label: "Notificações", icon: Bell },
-              { value: "security", label: "Segurança", icon: Lock },
               { value: "billing", label: "Plano", icon: CreditCard },
+              { value: "account", label: "Conta", icon: Settings },
             ].map((tab) => (
               <button
                 key={tab.value}
                 onClick={() => handleTabChange(tab.value)}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-all whitespace-nowrap flex-shrink-0",
+                  "flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-full transition-all whitespace-nowrap flex-shrink-0",
                   activeTab === tab.value
                     ? "bg-emerald-500 text-white"
                     : "text-neutral-500 hover:bg-neutral-100 active:bg-neutral-200"
                 )}
               >
-                <tab.icon size={14} />
-                <span className="hidden sm:inline">{tab.label}</span>
+                <tab.icon size={18} />
+                {tab.label}
               </button>
             ))}
           </div>
 
-        <TabsContent value="profile">
-          <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6">
-            <h2 className="text-base font-semibold text-neutral-900 mb-4">Informações Pessoais</h2>
-            <div className="flex flex-col sm:flex-row gap-6 mb-6">
-              <div className="flex flex-col items-center gap-3">
+        <TabsContent value="proposal">
+          <div className={cn(
+            "transition-opacity duration-300",
+            isRefreshing ? "opacity-0" : "opacity-100"
+          )}>
+            {/* Seu Perfil */}
+            <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6 mb-4">
+              <h2 className="text-base font-semibold text-neutral-900 mb-4">Seu Perfil</h2>
+              <div className="flex items-center gap-4">
                 {avatarUrl ? (
                   <img
                     src={avatarUrl}
                     alt="Foto de perfil"
-                    className="w-24 h-24 rounded-full object-cover border-2 border-verde-200"
+                    className="w-16 h-16 rounded-full object-cover border-2 border-emerald-200"
                   />
                 ) : (
-                  <div className="w-24 h-24 rounded-full bg-verde-100 flex items-center justify-center text-primary text-2xl font-semibold">
+                  <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-lg font-semibold">
                     {user?.initials || "US"}
                   </div>
                 )}
-                <input
-                  type="file"
-                  ref={avatarInputRef}
-                  onChange={handleAvatarUpload}
-                  accept="image/png,image/jpeg,image/jpg"
-                  className="hidden"
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2"
-                  onClick={() => avatarInputRef.current?.click()}
-                  disabled={isUploadingAvatar}
-                >
-                  {isUploadingAvatar ? (
-                    <Loader2 size={14} className="animate-spin" />
-                  ) : (
-                    <Camera size={14} />
-                  )}
-                  {isUploadingAvatar ? "Enviando..." : "Alterar foto"}
-                </Button>
-              </div>
-              <div className="flex-1 space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="profileName">Nome completo</Label>
-                  <Input id="profileName" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="profileEmail">E-mail</Label>
-                  <Input id="profileEmail" type="email" value={profile.email} disabled className="bg-muted" />
-                  <p className="text-xs text-neutral-500">O e-mail não pode ser alterado</p>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="profilePhone">WhatsApp</Label>
-                  <Input id="profilePhone" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: formatPhone(e.target.value) })} />
+                <div className="flex-1">
+                  <input
+                    type="file"
+                    ref={avatarInputRef}
+                    onChange={handleAvatarUpload}
+                    accept="image/png,image/jpeg,image/jpg"
+                    className="hidden"
+                  />
+                  <div className="space-y-2 mb-3">
+                    <Label htmlFor="profileName">Seu nome</Label>
+                    <Input id="profileName" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} placeholder="Ex: João Silva" />
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => avatarInputRef.current?.click()}
+                    disabled={isUploadingAvatar}
+                  >
+                    {isUploadingAvatar ? (
+                      <Loader2 size={14} className="mr-2 animate-spin" />
+                    ) : (
+                      <Camera size={14} className="mr-2" />
+                    )}
+                    {avatarUrl ? "Trocar foto" : "Adicionar foto"}
+                  </Button>
                 </div>
               </div>
             </div>
-            <Button onClick={handleSaveProfile} disabled={isSaving}>
-              {isSaving ? "Salvando..." : "Salvar Alterações"}
-            </Button>
-          </div>
-        </TabsContent>
 
-        <TabsContent value="proposal">
             {/* Dados da Empresa */}
             <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6">
-              <h2 className="text-base font-semibold text-neutral-900 mb-4">Dados da Empresa</h2>
+              <h2 className="text-base font-semibold text-neutral-900 mb-4">Sua Empresa</h2>
               <div className="space-y-4 max-w-xl">
                 <div className="space-y-2">
                   <Label htmlFor="companyName">Nome da empresa</Label>
                   <Input id="companyName" value={company.name} onChange={(e) => setCompany({ ...company, name: e.target.value })} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="companyPhone">Telefone / WhatsApp</Label>
+                  <Input id="companyPhone" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: formatPhone(e.target.value) })} placeholder="(11) 99999-9999" />
+                  <p className="text-xs text-neutral-500">Aparece na proposta para o cliente entrar em contato</p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="companyCnpj">CPF / CNPJ</Label>
@@ -770,116 +742,113 @@ export default function Configuracoes() {
               </div>
 
               {/* Estilo do Orçamento */}
-              <div className="mt-8 pt-6 border-t border-neutral-200">
-                <h3 className="text-base font-semibold text-neutral-900 mb-2">Estilo do Orçamento</h3>
-                <p className="text-sm text-neutral-500 mb-6">Personalize a aparência das suas propostas</p>
+              <div className="mt-6 pt-6 border-t border-neutral-200">
+                <h3 className="text-base font-semibold text-neutral-900 mb-4">Estilo do Orçamento</h3>
 
               {/* Cor do orçamento */}
-              <div className="mb-6">
-                <p className="text-sm font-medium mb-3">Cor principal</p>
-                <div className="flex gap-3 justify-center sm:justify-start">
+              <div className="mb-5">
+                <p className="text-xs text-neutral-500 mb-2">Cor principal</p>
+                <div className="flex items-center gap-2">
                   {[
-                    { color: '#16a34a', name: 'Verde' },
-                    { color: '#0891b2', name: 'Azul' },
-                    { color: '#7c3aed', name: 'Roxo' },
-                    { color: '#171717', name: 'Preto' },
+                    { color: '#059669' },
+                    { color: '#0d9488' },
+                    { color: '#78716c' },
                   ].map((item) => (
                     <button
                       key={item.color}
                       onClick={() => setProposalSettings({ ...proposalSettings, primaryColor: item.color })}
-                      className={`flex flex-col items-center p-2 rounded-xl border-2 transition-all hover:scale-105 ${
+                      className={`w-10 h-10 rounded-full transition-all ${
                         proposalSettings.primaryColor === item.color
-                          ? 'border-primary bg-verde-50 shadow-md'
-                          : 'border-transparent hover:border-border'
+                          ? 'ring-2 ring-offset-2 ring-neutral-900'
+                          : 'hover:ring-2 hover:ring-offset-2 hover:ring-neutral-200'
                       }`}
-                    >
-                      <div
-                        className={`w-12 h-12 rounded-full shadow-md ${
-                          proposalSettings.primaryColor === item.color ? 'ring-2 ring-offset-2 ring-primary' : ''
-                        }`}
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="text-xs font-medium text-foreground mt-1">{item.name}</span>
-                    </button>
+                      style={{ backgroundColor: item.color }}
+                    />
                   ))}
-                  <label
-                    className={`flex flex-col items-center p-2 rounded-xl border-2 border-dashed cursor-pointer transition-all hover:scale-105 ${
-                      !['#16a34a', '#0891b2', '#7c3aed', '#171717'].includes(proposalSettings.primaryColor)
-                        ? 'border-primary bg-verde-50'
-                        : 'border-muted-foreground/30 hover:border-muted-foreground/50'
-                    }`}
-                  >
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-pink-400 via-yellow-400 to-cyan-400 flex items-center justify-center overflow-hidden shadow-md">
-                      <input
-                        type="color"
-                        value={proposalSettings.primaryColor}
-                        onChange={(e) => setProposalSettings({ ...proposalSettings, primaryColor: e.target.value })}
-                        className="w-16 h-16 cursor-pointer opacity-0"
-                      />
+                  <label className="relative cursor-pointer">
+                    <div
+                      className={`w-10 h-10 rounded-full border-2 border-dashed border-neutral-300 flex items-center justify-center transition-all hover:border-neutral-400 ${
+                        !['#059669', '#0d9488', '#78716c'].includes(proposalSettings.primaryColor)
+                          ? 'ring-2 ring-offset-2 ring-neutral-900 border-solid'
+                          : ''
+                      }`}
+                      style={!['#059669', '#0d9488', '#78716c'].includes(proposalSettings.primaryColor)
+                        ? { backgroundColor: proposalSettings.primaryColor, borderColor: proposalSettings.primaryColor }
+                        : {}
+                      }
+                    >
+                      {['#059669', '#0d9488', '#78716c'].includes(proposalSettings.primaryColor) && (
+                        <Palette size={16} className="text-neutral-400" />
+                      )}
                     </div>
-                    <span className="text-xs font-medium text-foreground mt-1">Outra</span>
+                    <input
+                      type="color"
+                      value={proposalSettings.primaryColor}
+                      onChange={(e) => setProposalSettings({ ...proposalSettings, primaryColor: e.target.value })}
+                      className="absolute inset-0 w-full h-full cursor-pointer opacity-0"
+                    />
                   </label>
                 </div>
               </div>
 
               {/* O que mostrar */}
-              <div className="mb-6">
-                <p className="text-sm font-medium mb-3">Informações visíveis</p>
-                <div className="flex flex-wrap gap-2">
+              <div className="mb-5">
+                <p className="text-xs text-neutral-500 mb-2">Mostrar na proposta</p>
+                <div className="flex flex-wrap gap-1.5">
                   <button
                     onClick={() => setProposalSettings({ ...proposalSettings, showLogo: !proposalSettings.showLogo })}
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showLogo
-                        ? 'border-2 border-primary bg-verde-50 text-primary shadow-sm'
-                        : 'border-2 border-border bg-background text-neutral-500 hover:border-primary/30 hover:bg-muted'
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >
-                    <Image size={18} />
-                    <span>Logo</span>
+                    <Image size={14} />
+                    Logo
                   </button>
                   <button
                     onClick={() => setProposalSettings({ ...proposalSettings, showCnpj: !proposalSettings.showCnpj })}
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showCnpj
-                        ? 'border-2 border-primary bg-verde-50 text-primary shadow-sm'
-                        : 'border-2 border-border bg-background text-neutral-500 hover:border-primary/30 hover:bg-muted'
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >
-                    <FileText size={18} />
-                    <span>CPF/CNPJ</span>
+                    <FileText size={14} />
+                    CPF/CNPJ
                   </button>
                   <button
                     onClick={() => setProposalSettings({ ...proposalSettings, showAddress: !proposalSettings.showAddress })}
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showAddress
-                        ? 'border-2 border-primary bg-verde-50 text-primary shadow-sm'
-                        : 'border-2 border-border bg-background text-neutral-500 hover:border-primary/30 hover:bg-muted'
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >
-                    <MapPin size={18} />
-                    <span>Endereço</span>
+                    <MapPin size={14} />
+                    Endereço
                   </button>
                   <button
                     onClick={() => setProposalSettings({ ...proposalSettings, showInstagram: !proposalSettings.showInstagram })}
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showInstagram
-                        ? 'border-2 border-primary bg-verde-50 text-primary shadow-sm'
-                        : 'border-2 border-border bg-background text-neutral-500 hover:border-primary/30 hover:bg-muted'
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >
-                    <Instagram size={18} />
-                    <span>Instagram</span>
+                    <Instagram size={14} />
+                    Instagram
                   </button>
                   <button
                     onClick={() => setProposalSettings({ ...proposalSettings, showBio: !proposalSettings.showBio })}
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showBio
-                        ? 'border-2 border-primary bg-verde-50 text-primary shadow-sm'
-                        : 'border-2 border-border bg-background text-neutral-500 hover:border-primary/30 hover:bg-muted'
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >
-                    <AlignLeft size={18} />
-                    <span>Bio</span>
+                    <AlignLeft size={14} />
+                    Bio
                   </button>
                 </div>
               </div>
@@ -1041,117 +1010,94 @@ export default function Configuracoes() {
                   </div>
                 </div>
               </div>
-              </div>
 
-              <Button onClick={handleSaveProposalSettings} className="w-full mt-6" disabled={isSavingStyle}>
+              <Button
+                onClick={handleSaveProposalSettings}
+                className={cn(
+                  "w-full mt-6 transition-all",
+                  showSaveSuccess && "bg-emerald-500 hover:bg-emerald-500"
+                )}
+                disabled={isSavingStyle}
+              >
                 {isSavingStyle ? (
                   <>
                     <Loader2 size={16} className="mr-2 animate-spin" />
                     Salvando...
+                  </>
+                ) : showSaveSuccess ? (
+                  <>
+                    <CheckCircle size={16} className="mr-2" />
+                    Salvo!
                   </>
                 ) : (
                   "Salvar Configurações"
                 )}
               </Button>
             </div>
-        </TabsContent>
-
-        <TabsContent value="notifications">
-          <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6">
-            <h2 className="text-base font-semibold text-neutral-900 mb-4">Preferências de Notificação</h2>
-            <div className="space-y-6 max-w-xl">
-              <div className="space-y-4">
-                <h3 className="font-medium">Tipos de notificação</h3>
-                <div className="flex items-center justify-between">
-                  <div><p className="font-medium">Proposta visualizada</p><p className="text-sm text-neutral-500">Quando um cliente visualizar sua proposta</p></div>
-                  <Switch checked={notifications.proposalViewed} onCheckedChange={(checked) => setNotifications({ ...notifications, proposalViewed: checked })} />
-                </div>
-                <div className="flex items-center justify-between">
-                  <div><p className="font-medium">Proposta aprovada</p><p className="text-sm text-neutral-500">Quando um cliente aprovar sua proposta</p></div>
-                  <Switch checked={notifications.proposalApproved} onCheckedChange={(checked) => setNotifications({ ...notifications, proposalApproved: checked })} />
-                </div>
-                <div className="flex items-center justify-between">
-                  <div><p className="font-medium">Lembrete de serviço</p><p className="text-sm text-neutral-500">Um dia antes de cada serviço agendado</p></div>
-                  <Switch checked={notifications.serviceReminder} onCheckedChange={(checked) => setNotifications({ ...notifications, serviceReminder: checked })} />
-                </div>
-              </div>
-            </div>
-            <Button onClick={handleSaveNotifications} className="mt-6">Salvar Preferências</Button>
+          </div>
           </div>
         </TabsContent>
 
-        <TabsContent value="security">
-          <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6">
-            <h2 className="text-base font-semibold text-neutral-900 mb-4">Segurança da Conta</h2>
-            <div className="space-y-6 max-w-xl">
-              <div className="space-y-4">
-                <h3 className="font-medium">Alterar senha</h3>
+        <TabsContent value="account">
+          <div className="space-y-6">
+            {/* Notificações */}
+            <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6">
+              <h2 className="text-base font-semibold text-neutral-900 mb-4">Notificações</h2>
+              <div className="space-y-4 max-w-xl">
+                <div className="flex items-center justify-between">
+                  <div><p className="font-medium text-sm">Proposta visualizada</p><p className="text-xs text-neutral-500">Quando um cliente visualizar sua proposta</p></div>
+                  <Switch checked={notifications.proposalViewed} onCheckedChange={(checked) => setNotifications({ ...notifications, proposalViewed: checked })} />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div><p className="font-medium text-sm">Proposta aprovada</p><p className="text-xs text-neutral-500">Quando um cliente aprovar sua proposta</p></div>
+                  <Switch checked={notifications.proposalApproved} onCheckedChange={(checked) => setNotifications({ ...notifications, proposalApproved: checked })} />
+                </div>
+              </div>
+              <Button onClick={handleSaveNotifications} className="mt-4" size="sm">Salvar</Button>
+            </div>
+
+            {/* Alterar Senha */}
+            <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6">
+              <h2 className="text-base font-semibold text-neutral-900 mb-4">Alterar Senha</h2>
+              <div className="space-y-4 max-w-xl">
                 <div className="space-y-2">
                   <Label htmlFor="currentPassword">Senha atual</Label>
-                  <div className="relative">
-                    <Input
-                      id="currentPassword"
-                      type={showPasswords ? "text" : "password"}
-                      value={passwords.current}
-                      onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
-                      className="pr-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPasswords(!showPasswords)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-foreground"
-                    >
-                      {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
+                  <Input
+                    id="currentPassword"
+                    type="password"
+                    value={passwords.current}
+                    onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="newPassword">Nova senha</Label>
-                  <div className="relative">
-                    <Input
-                      id="newPassword"
-                      type={showPasswords ? "text" : "password"}
-                      value={passwords.new}
-                      onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
-                      className="pr-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPasswords(!showPasswords)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-foreground"
-                    >
-                      {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
+                  <Input
+                    id="newPassword"
+                    type="password"
+                    value={passwords.new}
+                    onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="confirmNewPassword">Confirmar nova senha</Label>
-                  <div className="relative">
-                    <Input
-                      id="confirmNewPassword"
-                      type={showPasswords ? "text" : "password"}
-                      value={passwords.confirm}
-                      onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
-                      className="pr-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPasswords(!showPasswords)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-foreground"
-                    >
-                      {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
+                  <Input
+                    id="confirmNewPassword"
+                    type="password"
+                    value={passwords.confirm}
+                    onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
+                  />
                 </div>
-                <Button onClick={handleChangePassword} disabled={isSaving}>
+                <Button onClick={handleChangePassword} disabled={isSaving} size="sm">
                   {isSaving ? "Alterando..." : "Alterar Senha"}
                 </Button>
               </div>
-              <div className="pt-6 border-t">
-                <h3 className="font-medium text-destructive mb-2">Zona de Perigo</h3>
-                <p className="text-sm text-neutral-500 mb-4">Ao excluir sua conta, todos os seus dados serão permanentemente removidos.</p>
-                <Button variant="destructive">Excluir Conta</Button>
-              </div>
+            </div>
+
+            {/* Excluir Conta */}
+            <div className="bg-white rounded-xl border border-red-200 p-4 sm:p-6">
+              <h2 className="text-base font-semibold text-red-600 mb-2">Excluir Conta</h2>
+              <p className="text-sm text-neutral-500 mb-4">Ao excluir sua conta, todos os seus dados serão permanentemente removidos.</p>
+              <Button variant="destructive" size="sm">Excluir Conta</Button>
             </div>
           </div>
         </TabsContent>
@@ -1166,7 +1112,7 @@ export default function Configuracoes() {
                   <div>
                     <p className="text-sm text-neutral-500">Plano atual</p>
                     <p className="text-2xl font-bold text-primary capitalize">
-                      {userPlan === "free" ? "Start" : userPlan === "essential" ? "Plus" : "Pro"}
+                      {userPlan === "free" ? "Basic" : userPlan === "essential" ? "Start" : "Pro"}
                     </p>
                     <p className="text-sm text-neutral-500">
                       {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? "R$ 39/mês" : "R$ 79/mês"}
@@ -1295,7 +1241,7 @@ export default function Configuracoes() {
                       <div>
                         <p className="font-medium text-amber-800">Assinatura cancelada</p>
                         <p className="text-sm text-amber-700 mt-1">
-                          Você ainda tem acesso ao plano {userPlan === "essential" ? "Plus" : "Pro"} até{" "}
+                          Você ainda tem acesso ao plano {userPlan === "essential" ? "Start" : "Pro"} até{" "}
                           <strong>
                             {new Date(planExpiresAt).toLocaleDateString("pt-BR", {
                               day: "2-digit",
@@ -1405,6 +1351,8 @@ export default function Configuracoes() {
           </div>
         </TabsContent>
       </Tabs>
+
+        <div className="h-6" />
       </div>
     </DashboardLayout>
   );
