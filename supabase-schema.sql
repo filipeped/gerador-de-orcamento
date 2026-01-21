@@ -28,9 +28,13 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   plan_expires_at TIMESTAMPTZ,
   asaas_customer_id TEXT,
   asaas_subscription_id TEXT,
+  onboarding_completed BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Se a tabela já existe, adiciona a coluna:
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS onboarding_completed BOOLEAN DEFAULT FALSE;
 
 -- Index for faster lookups
 CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON public.profiles(user_id);
