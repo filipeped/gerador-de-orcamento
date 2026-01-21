@@ -1,6 +1,118 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { SESSION_STORAGE_KEY } from "@/lib/supabase";
+import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
+import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
+import { RealCAPIProvider } from "@/tracking/providers/RealCAPIProvider";
+import { CookieManager } from "@/tracking/utils/CookieManager";
+import { IPDetector } from "@/tracking/utils/IPDetector";
+import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
+
+// Função para hash SHA256
+async function hashSHA256(value: string): Promise<string> {
+  if (!value || typeof value !== 'string') return '';
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(value.toLowerCase().trim());
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
+// Tracking de Lead para cadastro via Google
+async function trackGoogleSignupLead(userData: { email: string; name?: string }) {
+  try {
+    // Verificar se já disparou Lead nesta sessão (evitar duplicata)
+    const leadTrackedKey = `lead_tracked_${userData.email}`;
+    if (sessionStorage.getItem(leadTrackedKey)) {
+      console.log('🎯 Lead Google: Já disparado nesta sessão, ignorando...');
+      return false;
+    }
+
+    console.log('🎯 LEAD GOOGLE: Iniciando tracking...');
+
+    const eventId = await DeduplicationEngine.generateEventId('lead_google');
+    const externalId = await DeduplicationEngine.getValidExternalId();
+
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback();
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    // Hashear dados
+    const hashedEmail = await hashSHA256(userData.email);
+
+    // Extrair nome do Google (se disponível)
+    let hashedFirstName = '';
+    let hashedLastName = '';
+    if (userData.name) {
+      const nameParts = userData.name.trim().split(' ');
+      hashedFirstName = await hashSHA256(nameParts[0] || '');
+      hashedLastName = await hashSHA256(nameParts.length > 1 ? nameParts[nameParts.length - 1] : '');
+    }
+
+    console.log('📊 Dados Google hasheados para CAPI:', {
+      email: hashedEmail.substring(0, 16) + '...',
+      firstName: hashedFirstName ? hashedFirstName.substring(0, 16) + '...' : 'N/A',
+      lastName: hashedLastName ? hashedLastName.substring(0, 16) + '...' : 'N/A'
+    });
+
+    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+    const capiUserData: Record<string, any> = {
+      external_id: externalId,
+      client_user_agent: navigator.userAgent,
+      ...(fbp && { fbp }),
+      ...(fbc && { fbc }),
+      ...(formattedIP && { client_ip_address: formattedIP }),
+      ...(hashedEmail && { em: hashedEmail }),
+      ...(hashedFirstName && { fn: hashedFirstName }),
+      ...(hashedLastName && { ln: hashedLastName }),
+      ...(geoData?.ct && { ct: geoData.ct }),
+      ...(geoData?.st && { st: geoData.st }),
+      ...(geoData?.zp && { zp: geoData.zp }),
+      ...(geoData?.country && { country: geoData.country }),
+    };
+
+    const customData = {
+      content_name: 'cadastro_google_jardinei',
+      content_category: 'signup_google',
+      value: 10,
+      currency: 'BRL'
+    };
+
+    // Disparar Pixel
+    let pixelSuccess = false;
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
+      console.log('✅ Lead Google Pixel:', pixelSuccess);
+    } catch (err) {
+      console.error('❌ Erro Pixel Lead Google:', err);
+    }
+
+    // Disparar CAPI
+    let capiSuccess = false;
+    try {
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+      console.log('✅ Lead Google CAPI:', capiSuccess);
+    } catch (err) {
+      console.error('❌ Erro CAPI Lead Google:', err);
+    }
+
+    // Marcar como disparado nesta sessão
+    sessionStorage.setItem(leadTrackedKey, 'true');
+
+    console.log('🎯 LEAD GOOGLE: Resultado:', { pixelSuccess, capiSuccess });
+    return pixelSuccess || capiSuccess;
+
+  } catch (error) {
+    console.error('❌ LEAD GOOGLE: Erro crítico:', error);
+    return false;
+  }
+}
 
 export default function AuthCallback() {
   const [status, setStatus] = useState<string>("Autenticando...");
@@ -49,6 +161,15 @@ export default function AuthCallback() {
             // Store in localStorage (Supabase format)
             localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
             console.log("AuthCallback - Session saved to localStorage");
+
+            // 🎯 TRACKING: Disparar Lead para cadastro/login via Google
+            const userName = payload.user_metadata?.full_name || payload.user_metadata?.name || '';
+            trackGoogleSignupLead({
+              email: payload.email,
+              name: userName
+            }).then((success) => {
+              console.log('🎯 Lead tracking Google:', success ? 'sucesso' : 'falhou/duplicado');
+            });
 
             setStatus("Login realizado! Redirecionando...");
 
