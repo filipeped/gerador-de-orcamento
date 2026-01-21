@@ -101,23 +101,42 @@ async function trackLeadWithUserData(userData: { name: string; email: string; ph
       currency: 'BRL'
     };
 
-    // 1. Disparar via Pixel (browser)
+    // 1. Disparar via Pixel (browser) COM RETRY
     let pixelSuccess = false;
-    try {
-      pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
-      console.log('✅ Lead Pixel:', pixelSuccess);
-    } catch (err) {
-      console.error('❌ Erro Pixel Lead:', err);
+    const maxAttempts = 3;
+    let pixelAttempts = 0;
+
+    while (!pixelSuccess && pixelAttempts < maxAttempts) {
+      try {
+        pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
+        if (!pixelSuccess) throw new Error('Pixel não retornou sucesso');
+        console.log('✅ Lead Pixel:', pixelSuccess);
+      } catch (err) {
+        pixelAttempts++;
+        console.error(`❌ Erro Pixel Lead (tentativa ${pixelAttempts}/${maxAttempts}):`, err);
+        if (pixelAttempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 300 * pixelAttempts)); // Backoff exponencial
+        }
+      }
     }
 
-    // 2. Disparar via CAPI (servidor) com dados do usuário
+    // 2. Disparar via CAPI (servidor) COM RETRY
     let capiSuccess = false;
-    try {
-      const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
-      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
-      console.log('✅ Lead CAPI:', capiSuccess);
-    } catch (err) {
-      console.error('❌ Erro CAPI Lead:', err);
+    let capiAttempts = 0;
+
+    while (!capiSuccess && capiAttempts < maxAttempts) {
+      try {
+        const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
+        capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+        if (!capiSuccess) throw new Error('CAPI não retornou sucesso');
+        console.log('✅ Lead CAPI:', capiSuccess);
+      } catch (err) {
+        capiAttempts++;
+        console.error(`❌ Erro CAPI Lead (tentativa ${capiAttempts}/${maxAttempts}):`, err);
+        if (capiAttempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 300 * capiAttempts)); // Backoff exponencial
+        }
+      }
     }
 
     console.log('🎯 LEAD CADASTRO: Resultado final:', { pixelSuccess, capiSuccess });

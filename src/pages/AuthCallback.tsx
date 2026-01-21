@@ -83,23 +83,42 @@ async function trackGoogleSignupLead(userData: { email: string; name?: string })
       currency: 'BRL'
     };
 
-    // Disparar Pixel
+    // Disparar Pixel COM RETRY
     let pixelSuccess = false;
-    try {
-      pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
-      console.log('✅ Lead Google Pixel:', pixelSuccess);
-    } catch (err) {
-      console.error('❌ Erro Pixel Lead Google:', err);
+    const maxAttempts = 3;
+    let pixelAttempts = 0;
+
+    while (!pixelSuccess && pixelAttempts < maxAttempts) {
+      try {
+        pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
+        if (!pixelSuccess) throw new Error('Pixel não retornou sucesso');
+        console.log('✅ Lead Google Pixel:', pixelSuccess);
+      } catch (err) {
+        pixelAttempts++;
+        console.error(`❌ Erro Pixel Lead Google (tentativa ${pixelAttempts}/${maxAttempts}):`, err);
+        if (pixelAttempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 300 * pixelAttempts));
+        }
+      }
     }
 
-    // Disparar CAPI
+    // Disparar CAPI COM RETRY
     let capiSuccess = false;
-    try {
-      const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
-      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
-      console.log('✅ Lead Google CAPI:', capiSuccess);
-    } catch (err) {
-      console.error('❌ Erro CAPI Lead Google:', err);
+    let capiAttempts = 0;
+
+    while (!capiSuccess && capiAttempts < maxAttempts) {
+      try {
+        const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
+        capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+        if (!capiSuccess) throw new Error('CAPI não retornou sucesso');
+        console.log('✅ Lead Google CAPI:', capiSuccess);
+      } catch (err) {
+        capiAttempts++;
+        console.error(`❌ Erro CAPI Lead Google (tentativa ${capiAttempts}/${maxAttempts}):`, err);
+        if (capiAttempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 300 * capiAttempts));
+        }
+      }
     }
 
     // Marcar como disparado nesta sessão
