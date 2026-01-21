@@ -2,46 +2,46 @@ import { Link } from "react-router-dom";
 import { Check, ChevronRight, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { getSupabase } from "@/lib/supabase";
 
 interface PrimeirosPassosProps {
   hasProposal: boolean;
   hasProfile: boolean;
   hasCustomItem: boolean;
   onDismiss: () => void;
+  onComplete: () => void;
+  userId?: string;
 }
 
-const DISMISSED_KEY = "jardinei_onboarding_dismissed";
-const COMPLETED_KEY = "jardinei_onboarding_completed";
-
-export function PrimeirosPassos({ hasProposal, hasProfile, hasCustomItem, onDismiss }: PrimeirosPassosProps) {
-  // Verifica se já foi completado antes (evita flash)
-  const [wasCompleted] = useState(() => {
-    return localStorage.getItem(COMPLETED_KEY) === "true";
-  });
-
-  const [dismissed, setDismissed] = useState(() => {
-    return localStorage.getItem(DISMISSED_KEY) === "true";
-  });
+export function PrimeirosPassos({
+  hasProposal,
+  hasProfile,
+  hasCustomItem,
+  onDismiss,
+  onComplete,
+  userId,
+}: PrimeirosPassosProps) {
+  const [dismissed, setDismissed] = useState(false);
 
   const allTasksComplete = hasProposal && hasProfile && hasCustomItem;
 
-  // Quando todas as tarefas forem completadas, salva permanentemente
+  // Quando todas as tarefas forem completadas, salva no banco
   useEffect(() => {
-    if (allTasksComplete && !wasCompleted) {
-      localStorage.setItem(COMPLETED_KEY, "true");
-    }
-  }, [allTasksComplete, wasCompleted]);
-
-  // Reset dismissed se houver tarefas incompletas E não estava completado antes
-  useEffect(() => {
-    if (dismissed && !allTasksComplete && !wasCompleted) {
-      localStorage.removeItem(DISMISSED_KEY);
-      setDismissed(false);
-    }
-  }, [hasProposal, hasProfile, hasCustomItem, dismissed, allTasksComplete, wasCompleted]);
-
-  // Se já foi completado uma vez, nunca mais mostra
-  if (wasCompleted) return null;
+    const saveCompletion = async () => {
+      if (allTasksComplete && userId) {
+        try {
+          await getSupabase()
+            .from("profiles")
+            .update({ onboarding_completed: true })
+            .eq("user_id", userId);
+          onComplete();
+        } catch (error) {
+          console.error("Error saving onboarding completion:", error);
+        }
+      }
+    };
+    saveCompletion();
+  }, [allTasksComplete, userId, onComplete]);
 
   const steps = [
     {
@@ -75,7 +75,6 @@ export function PrimeirosPassos({ hasProposal, hasProfile, hasCustomItem, onDism
 
   const handleDismiss = () => {
     setDismissed(true);
-    localStorage.setItem(DISMISSED_KEY, "true");
     onDismiss();
   };
 

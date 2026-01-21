@@ -56,20 +56,23 @@ export default function Propostas() {
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [hasProfile, setHasProfile] = useState(false);
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null);
 
-  // Check if user has profile filled
+  // Check if user has profile filled and onboarding status
   useEffect(() => {
     const checkProfile = async () => {
       if (!user) return;
       try {
         const { data } = await getSupabase()
           .from("profiles")
-          .select("company_name, logo_url")
+          .select("company_name, logo_url, onboarding_completed")
           .eq("user_id", user.id)
           .single();
         setHasProfile(!!(data?.company_name || data?.logo_url));
+        setOnboardingCompleted(data?.onboarding_completed || false);
       } catch {
         setHasProfile(false);
+        setOnboardingCompleted(false);
       } finally {
         setProfileLoaded(true);
       }
@@ -237,13 +240,15 @@ export default function Propostas() {
         </header>
 
         {/* Primeiros Passos - Onboarding (mostra até completar todas as tarefas) */}
-        {/* Só renderiza quando os dados carregaram para evitar flash */}
-        {showOnboarding && profileLoaded && !isLoading && (
+        {/* Só renderiza quando os dados carregaram e onboarding não foi completado */}
+        {showOnboarding && profileLoaded && !isLoading && onboardingCompleted === false && (
           <PrimeirosPassos
             hasProposal={hasProposal}
             hasProfile={hasProfile}
             hasCustomItem={hasCustomItem}
             onDismiss={() => setShowOnboarding(false)}
+            onComplete={() => setOnboardingCompleted(true)}
+            userId={user?.id}
           />
         )}
 
