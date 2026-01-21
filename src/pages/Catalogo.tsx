@@ -200,6 +200,7 @@ export default function Catalogo() {
             onClick={() => setShowAddItem(true)}
             size="sm"
             className="gap-1.5"
+            data-tour="adicionar-item"
           >
             <Plus size={16} />
             <span className="hidden sm:inline">Novo Item</span>
@@ -207,7 +208,7 @@ export default function Catalogo() {
         </header>
 
         {/* Search & Filters */}
-        <div className="sticky top-14 z-10 bg-neutral-50 -mx-4 px-4 pt-1 pb-3 space-y-2">
+        <div data-tour="filtros-itens" className="sticky top-14 z-10 bg-neutral-50 -mx-4 px-4 pt-1 pb-3 space-y-2">
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={16} />
@@ -275,12 +276,13 @@ export default function Catalogo() {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
-              {filteredItems.map((item) => {
+              {filteredItems.map((item, index) => {
                 const price = getPrice(item.id);
 
                 return (
                   <div
                     key={item.id}
+                    data-tour={index === 0 ? "primeiro-item" : undefined}
                     className="group relative bg-white rounded-xl sm:rounded-2xl overflow-hidden transition-all border border-neutral-200/80"
                   >
                     {/* Image */}

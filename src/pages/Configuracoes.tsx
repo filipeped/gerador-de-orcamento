@@ -124,6 +124,14 @@ export default function Configuracoes() {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
+  // Sync tab with URL params (for tour navigation)
+  useEffect(() => {
+    const tabFromUrl = searchParams.get("tab");
+    if (tabFromUrl && ["proposal", "account", "billing"].includes(tabFromUrl)) {
+      setActiveTab(tabFromUrl);
+    }
+  }, [searchParams]);
+
   // Persist active tab
   const handleTabChange = (value: string) => {
     setActiveTab(value);
@@ -713,7 +721,7 @@ export default function Configuracoes() {
 
             {/* Dados da Empresa */}
             <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6">
-              <h2 className="text-base font-semibold text-neutral-900 mb-4">Sua Empresa</h2>
+              <h2 className="text-base font-semibold text-neutral-900 mb-4" data-tour="dados-empresa">Sua Empresa</h2>
               <div className="space-y-4 max-w-xl">
                 <div className="space-y-2">
                   <Label htmlFor="companyName">Nome da empresa</Label>

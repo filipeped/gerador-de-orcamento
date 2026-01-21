@@ -232,11 +232,21 @@ export default function Propostas() {
     <DashboardLayout>
       <div className="max-w-4xl mx-auto">
         {/* Header */}
-        <header className="pb-4">
-          <p className="text-xs font-medium text-primary mb-0.5">Propostas</p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
-            Seus Orçamentos
-          </h1>
+        <header className="flex items-center justify-between pb-4">
+          <div>
+            <p className="text-xs font-medium text-primary mb-0.5">Propostas</p>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
+              Seus Orçamentos
+            </h1>
+          </div>
+          <Link
+            to="/propostas/nova"
+            data-tour="nova-proposta"
+            className="flex items-center justify-center gap-2 h-10 px-4 bg-primary hover:bg-primary/90 active:bg-primary/80 text-white rounded-full transition-colors text-sm font-medium"
+          >
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline">Nova Proposta</span>
+          </Link>
         </header>
 
         {/* Primeiros Passos - Onboarding (mostra até completar todas as tarefas) */}

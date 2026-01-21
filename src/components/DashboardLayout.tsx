@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNotifications } from "@/contexts/NotificationsContext";
+import { ProductTour, TourStep } from "@/components/ProductTour";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +24,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
+const tourSteps: TourStep[] = [
+  {
+    target: "[data-tour='primeiro-item']",
+    title: "📦 Seu Catálogo",
+    description: "Aqui ficam plantas, serviços e materiais. Use esses itens para montar seus orçamentos!",
+    position: "bottom",
+    navigateTo: "/meus-itens",
+  },
+  {
+    target: "[data-tour='adicionar-item']",
+    title: "➕ Crie seus Itens",
+    description: "Cadastre seus próprios serviços, plantas e materiais com preço e foto.",
+    position: "left",
+    navigateTo: "/meus-itens",
+  },
+  {
+    target: "[data-tour='nova-proposta']",
+    title: "🚀 Crie seu Orçamento!",
+    description: "Pronto! Agora crie seu primeiro orçamento e envie para o cliente. Em Configurações você personaliza cores e dados.",
+    position: "bottom",
+    navigateTo: "/propostas",
+  },
+];
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -35,25 +60,53 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [showTour, setShowTour] = useState(false);
 
   useEffect(() => {
-    const fetchAvatar = async () => {
+    const fetchProfile = async () => {
       if (!user) return;
       try {
         const { data } = await getSupabase()
           .from("profiles")
-          .select("avatar_url")
+          .select("avatar_url, show_tour")
           .eq("user_id", user.id)
           .single();
         if (data?.avatar_url) {
           setAvatarUrl(data.avatar_url);
         }
+        if (data?.show_tour === true) {
+          // Delay to allow DOM to render
+          setTimeout(() => setShowTour(true), 500);
+        }
       } catch (error) {
-        console.error("Error fetching avatar:", error);
+        console.error("Error fetching profile:", error);
       }
     };
-    fetchAvatar();
+    fetchProfile();
   }, [user]);
+
+  const handleTourComplete = async () => {
+    setShowTour(false);
+    if (user?.id) {
+      try {
+        // Try with tour_step first, fallback to just show_tour
+        const { error } = await getSupabase()
+          .from("profiles")
+          .update({ show_tour: false, tour_step: 0 })
+          .eq("user_id", user.id);
+
+        if (error) {
+          // If tour_step column doesn't exist, just update show_tour
+          await getSupabase()
+            .from("profiles")
+            .update({ show_tour: false })
+            .eq("user_id", user.id);
+        }
+      } catch (error) {
+        console.error("Error updating tour status:", error);
+      }
+    }
+  };
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
@@ -107,10 +160,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           {navigation.map((item) => {
             const isActive = location.pathname === item.href ||
               location.pathname.startsWith(item.href + "/");
+            const tourId = item.href === "/propostas" ? "nav-propostas" :
+                          item.href === "/meus-itens" ? "nav-meus-itens" :
+                          item.href === "/configuracoes" ? "nav-configuracoes" : undefined;
             return (
               <Link
                 key={item.name}
                 to={item.href}
+                data-tour={tourId}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
                   isActive
@@ -259,7 +316,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             {/* Notifications */}
             <DropdownMenu onOpenChange={(open) => open && unreadCount > 0 && markAllAsRead()}>
               <DropdownMenuTrigger asChild>
-                <button className="relative p-2 rounded-full hover:bg-neutral-100 active:bg-neutral-200 transition-colors">
+                <button data-tour="notificacoes" className="relative p-2 rounded-full hover:bg-neutral-100 active:bg-neutral-200 transition-colors">
                   <Bell className="w-5 h-5 text-neutral-600" />
                   {unreadCount > 0 && (
                     <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-red-500 rounded-full text-[10px] text-white font-bold flex items-center justify-center">
@@ -337,6 +394,16 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           {children}
         </main>
       </div>
+
+      {/* Product Tour */}
+      {showTour && user?.id && (
+        <ProductTour
+          steps={tourSteps}
+          userId={user.id}
+          onComplete={handleTourComplete}
+          onSkip={handleTourComplete}
+        />
+      )}
     </div>
   );
 }
