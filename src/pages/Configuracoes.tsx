@@ -585,51 +585,23 @@ export default function Configuracoes() {
 
     setIsDeleting(true);
     try {
-      const supabaseClient = getSupabase();
+      // Chamar API server-side para deletar tudo (incluindo usuário do Auth)
+      const response = await fetch("/api/delete-account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user.id,
+          userEmail: user.email,
+        }),
+      });
 
-      // 1. Delete images from storage buckets
-      try {
-        // Delete logo
-        await supabaseClient.storage.from("logos").remove([`${user.id}/logo.png`, `${user.id}/logo.jpg`, `${user.id}/logo.jpeg`, `${user.id}/logo.webp`]);
-        // Delete avatar
-        await supabaseClient.storage.from("avatars").remove([`${user.id}/avatar.png`, `${user.id}/avatar.jpg`, `${user.id}/avatar.jpeg`, `${user.id}/avatar.webp`]);
-        // Delete catalog images (list and delete all)
-        const { data: catalogFiles } = await supabaseClient.storage.from("catalog").list(user.id);
-        if (catalogFiles && catalogFiles.length > 0) {
-          const filesToDelete = catalogFiles.map(f => `${user.id}/${f.name}`);
-          await supabaseClient.storage.from("catalog").remove(filesToDelete);
-        }
-        // Delete general images
-        const { data: imageFiles } = await supabaseClient.storage.from("images").list(user.id);
-        if (imageFiles && imageFiles.length > 0) {
-          const imagesToDelete = imageFiles.map(f => `${user.id}/${f.name}`);
-          await supabaseClient.storage.from("images").remove(imagesToDelete);
-        }
-        // Delete proposal photos
-        const { data: proposalPhotos } = await supabaseClient.storage.from("proposal-photos").list(user.id);
-        if (proposalPhotos && proposalPhotos.length > 0) {
-          const photosToDelete = proposalPhotos.map(f => `${user.id}/${f.name}`);
-          await supabaseClient.storage.from("proposal-photos").remove(photosToDelete);
-        }
-      } catch (storageError) {
-        console.log("Storage cleanup error (continuing):", storageError);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Erro ao excluir conta");
       }
 
-      // 2. Delete all user data from tables (cascade should handle most, but being explicit)
-      await supabaseClient.from("notifications").delete().eq("user_id", user.id);
-      await supabaseClient.from("proposal_items").delete().in("proposal_id",
-        (await supabaseClient.from("proposals").select("id").eq("user_id", user.id)).data?.map(p => p.id) || []
-      );
-      await supabaseClient.from("contracts").delete().eq("user_id", user.id);
-      await supabaseClient.from("proposals").delete().eq("user_id", user.id);
-      await supabaseClient.from("proposal_settings").delete().eq("user_id", user.id);
-      await supabaseClient.from("proposal_templates").delete().eq("user_id", user.id);
-      await supabaseClient.from("payments").delete().eq("user_id", user.id);
-      await supabaseClient.from("payment_history").delete().eq("user_id", user.id);
-      await supabaseClient.from("clients").delete().eq("user_id", user.id);
-      await supabaseClient.from("profiles").delete().eq("user_id", user.id);
-
-      // 3. Sign out and clear local storage
+      // Sign out and clear local storage
       await supabase.auth.signOut();
       localStorage.clear();
 
