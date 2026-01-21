@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useProposals, Proposal } from "@/contexts/ProposalsContext";
 import { getSupabase } from "@/lib/supabase";
@@ -12,6 +12,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 
 interface ProposalStyle {
   showLogo: boolean;
@@ -47,6 +48,26 @@ export default function PropostaPublica() {
   const [isLoading, setIsLoading] = useState(true);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [style, setStyle] = useState<ProposalStyle>(defaultStyle);
+  const hasTracked = useRef(false);
+
+  // 🎯 Tracking: PageView + ViewContent (cliente vendo proposta)
+  useEffect(() => {
+    if (!hasTracked.current) {
+      hasTracked.current = true;
+
+      // PageView imediato
+      trackPageView().then((success) => {
+        console.log('📄 PropostaPublica: PageView tracked:', success);
+      });
+
+      // ViewContent após 2 segundos (cliente está vendo a proposta)
+      setTimeout(() => {
+        trackViewContent().then((success) => {
+          console.log('👁️ PropostaPublica: ViewContent tracked:', success);
+        });
+      }, 2000);
+    }
+  }, []);
 
   // Load style settings from Supabase based on proposal owner
   const fetchProposalStyle = async (proposalId: string) => {

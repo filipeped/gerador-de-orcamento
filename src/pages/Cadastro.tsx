@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock, User, Phone, Loader2 } from "lucide-react";
+import { trackPageView } from "@/services/metaPixel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -162,6 +163,17 @@ export default function Cadastro() {
     confirmPassword: "",
     acceptTerms: false,
   });
+  const hasTracked = useRef(false);
+
+  // 🎯 Tracking: PageView
+  useEffect(() => {
+    if (!hasTracked.current) {
+      hasTracked.current = true;
+      trackPageView().then((success) => {
+        console.log('📄 Cadastro: PageView tracked:', success);
+      });
+    }
+  }, []);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};

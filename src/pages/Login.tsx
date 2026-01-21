@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock, Loader2, Leaf } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { trackPageView } from "@/services/metaPixel";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -16,8 +17,19 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const hasTracked = useRef(false);
 
   const from = location.state?.from?.pathname || "/dashboard";
+
+  // 🎯 Tracking: PageView
+  useEffect(() => {
+    if (!hasTracked.current) {
+      hasTracked.current = true;
+      trackPageView().then((success) => {
+        console.log('📄 Login: PageView tracked:', success);
+      });
+    }
+  }, []);
 
   // Redirect if already authenticated
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Check, ArrowLeft, Zap, Crown, Rocket, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 
 export default function Upgrade() {
   const { user } = useAuth();
@@ -17,6 +18,26 @@ export default function Upgrade() {
   const [isLoading, setIsLoading] = useState(false);
   const [cpfCnpj, setCpfCnpj] = useState("");
   const [showCpfInput, setShowCpfInput] = useState(false);
+  const hasTracked = useRef(false);
+
+  // 🎯 Tracking: PageView + ViewContent (página de preços)
+  useEffect(() => {
+    if (!hasTracked.current) {
+      hasTracked.current = true;
+
+      // PageView imediato
+      trackPageView().then((success) => {
+        console.log('📄 Upgrade: PageView tracked:', success);
+      });
+
+      // ViewContent após 1 segundo (usuário vendo preços)
+      setTimeout(() => {
+        trackViewContent().then((success) => {
+          console.log('👁️ Upgrade: ViewContent tracked:', success);
+        });
+      }, 1000);
+    }
+  }, []);
 
   // Mapear nome do plano para ID
   const planNameToId: Record<string, string> = {
