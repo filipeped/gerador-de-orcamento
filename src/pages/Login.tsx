@@ -225,7 +225,7 @@ export default function Login() {
           {/* Sign up link */}
           <p className="text-center text-xs text-neutral-500 mt-6">
             Nao tem conta?{" "}
-            <Link to="/cadastro" className="text-emerald-600 font-medium hover:text-emerald-700">
+            <Link to="/cadastro" className="text-primary font-medium hover:text-primary/80">
               Cadastre-se gratis
             </Link>
           </p>

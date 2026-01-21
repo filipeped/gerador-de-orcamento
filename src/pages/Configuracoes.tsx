@@ -573,7 +573,7 @@ export default function Configuracoes() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <header className="pb-6">
-          <p className="text-xs font-medium text-emerald-600 mb-0.5">Configurações</p>
+          <p className="text-xs font-medium text-primary mb-0.5">Configurações</p>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
             Gerencie sua conta
           </h1>
@@ -592,7 +592,7 @@ export default function Configuracoes() {
                 className={cn(
                   "flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-full transition-all whitespace-nowrap flex-shrink-0",
                   activeTab === tab.value
-                    ? "bg-emerald-500 text-white"
+                    ? "bg-primary text-white"
                     : "text-neutral-500 hover:bg-neutral-100 active:bg-neutral-200"
                 )}
               >
@@ -618,7 +618,7 @@ export default function Configuracoes() {
                     className="w-16 h-16 rounded-full object-cover border-2 border-emerald-200"
                   />
                 ) : (
-                  <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-lg font-semibold">
+                  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-lg font-semibold">
                     {user?.initials || "US"}
                   </div>
                 )}
@@ -799,7 +799,7 @@ export default function Configuracoes() {
                     onClick={() => setProposalSettings({ ...proposalSettings, showLogo: !proposalSettings.showLogo })}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showLogo
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-primary text-white'
                         : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >
@@ -810,7 +810,7 @@ export default function Configuracoes() {
                     onClick={() => setProposalSettings({ ...proposalSettings, showCnpj: !proposalSettings.showCnpj })}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showCnpj
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-primary text-white'
                         : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >
@@ -821,7 +821,7 @@ export default function Configuracoes() {
                     onClick={() => setProposalSettings({ ...proposalSettings, showAddress: !proposalSettings.showAddress })}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showAddress
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-primary text-white'
                         : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >
@@ -832,7 +832,7 @@ export default function Configuracoes() {
                     onClick={() => setProposalSettings({ ...proposalSettings, showInstagram: !proposalSettings.showInstagram })}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showInstagram
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-primary text-white'
                         : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >
@@ -843,7 +843,7 @@ export default function Configuracoes() {
                     onClick={() => setProposalSettings({ ...proposalSettings, showBio: !proposalSettings.showBio })}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       proposalSettings.showBio
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-primary text-white'
                         : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
                     }`}
                   >

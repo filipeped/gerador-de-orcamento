@@ -130,7 +130,7 @@ export default function Propostas() {
     draft: { label: "Rascunho", icon: FileText, color: "text-neutral-400" },
     sent: { label: "Enviada", icon: Send, color: "text-blue-500" },
     viewed: { label: "Visualizada", icon: Eye, color: "text-amber-500" },
-    approved: { label: "Aprovada", icon: CheckCircle, color: "text-emerald-500" },
+    approved: { label: "Aprovada", icon: CheckCircle, color: "text-primary" },
     expired: { label: "Expirada", icon: Clock, color: "text-neutral-400" },
   };
 
@@ -216,7 +216,7 @@ export default function Propostas() {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center h-[60vh]">
-          <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       </DashboardLayout>
     );
@@ -227,7 +227,7 @@ export default function Propostas() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <header className="pb-4">
-          <p className="text-xs font-medium text-emerald-600 mb-0.5">Propostas</p>
+          <p className="text-xs font-medium text-primary mb-0.5">Propostas</p>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
             Seus Orçamentos
           </h1>
@@ -255,7 +255,7 @@ export default function Propostas() {
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-full transition-all whitespace-nowrap flex-shrink-0",
                 period === p.value
-                  ? "bg-emerald-500 text-white"
+                  ? "bg-primary text-white"
                   : "text-neutral-500 hover:bg-neutral-100 active:bg-neutral-200"
               )}
             >
@@ -265,7 +265,7 @@ export default function Propostas() {
         </div>
 
         {/* Hero Card - Faturamento */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 p-5 text-white mb-4">
+        <div className="relative overflow-hidden rounded-2xl bg-primary p-5 text-white mb-4">
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
@@ -330,7 +330,7 @@ export default function Propostas() {
               className={cn(
                 "px-2 py-1.5 text-xs font-medium rounded-full transition-all whitespace-nowrap",
                 selectedFilter === filter.value
-                  ? "bg-emerald-500 text-white"
+                  ? "bg-primary text-white"
                   : "text-neutral-500 hover:bg-neutral-100 active:bg-neutral-200"
               )}
             >
@@ -371,8 +371,8 @@ export default function Propostas() {
                       onClick={() => handleView(proposal.id)}
                       className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
                     >
-                      <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                        <User size={20} className="text-emerald-600" />
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <User size={20} className="text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">

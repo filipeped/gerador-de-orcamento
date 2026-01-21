@@ -56,7 +56,7 @@ export default function PropostaDetalhe() {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center h-[60vh]">
-          <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       </DashboardLayout>
     );
@@ -209,7 +209,7 @@ export default function PropostaDetalhe() {
           <div className="bg-card rounded-xl border border-border p-4">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-full bg-emerald-100 flex items-center justify-center">
-                <User size={24} className="text-emerald-600" />
+                <User size={24} className="text-primary" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold truncate">{proposal.client.name}</p>

@@ -236,7 +236,7 @@ export default function Catalogo() {
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap",
                   selectedCategory === cat.id
-                    ? "bg-emerald-500 text-white"
+                    ? "bg-primary text-white"
                     : "bg-white text-neutral-600 border border-neutral-200"
                 )}
               >
@@ -259,8 +259,8 @@ export default function Catalogo() {
         <div className="pb-28 mt-1">
           {filteredItems.length === 0 ? (
             <div className="text-center py-12 bg-white rounded-xl border border-neutral-200/80">
-              <div className="w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-3">
-                <Leaf className="w-7 h-7 text-emerald-500" />
+              <div className="w-14 h-14 rounded-full bg-primary/5 flex items-center justify-center mx-auto mb-3">
+                <Leaf className="w-7 h-7 text-primary" />
               </div>
               <p className="text-base font-semibold text-neutral-900 mb-1">Nenhum item</p>
               <p className="text-sm text-neutral-500 mb-4">Adicione itens ao catálogo</p>
@@ -327,7 +327,7 @@ export default function Catalogo() {
                         {item.name}
                       </h3>
 
-                      <p className="text-sm sm:text-base font-bold text-emerald-600 truncate">
+                      <p className="text-sm sm:text-base font-bold text-primary truncate">
                         {formatCurrency(item.sizePrices?.P ?? price)}
                       </p>
                       {item.unit && (
@@ -371,11 +371,11 @@ export default function Catalogo() {
                   className={cn(
                     "p-4 rounded-xl border-2 transition-all text-center",
                     newItem.category === "Plantas"
-                      ? "border-emerald-500 bg-emerald-50"
+                      ? "border-primary bg-primary/5"
                       : "border-neutral-200 hover:border-neutral-300"
                   )}
                 >
-                  <Sprout size={28} className={cn("mx-auto mb-2", newItem.category === "Plantas" ? "text-emerald-600" : "text-neutral-400")} />
+                  <Sprout size={28} className={cn("mx-auto mb-2", newItem.category === "Plantas" ? "text-primary" : "text-neutral-400")} />
                   <span className="font-medium">Planta</span>
                 </button>
                 <button
@@ -445,10 +445,10 @@ export default function Catalogo() {
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="w-full h-28 border-2 border-dashed border-neutral-200 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-emerald-500 hover:bg-emerald-50/50 transition-all"
+                    className="w-full h-28 border-2 border-dashed border-neutral-200 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-primary/5/50 transition-all"
                   >
                     {isUploading ? (
-                      <Loader2 className="w-7 h-7 animate-spin text-emerald-500" />
+                      <Loader2 className="w-7 h-7 animate-spin text-primary" />
                     ) : (
                       <>
                         <Upload className="w-7 h-7 text-neutral-400" />
@@ -562,7 +562,7 @@ export default function Catalogo() {
                       <div className="flex gap-3 mt-1">
                         <button
                           onClick={() => editFileInputRef.current?.click()}
-                          className="text-sm text-emerald-600 hover:underline"
+                          className="text-sm text-primary hover:underline"
                         >
                           Trocar
                         </button>
@@ -579,10 +579,10 @@ export default function Catalogo() {
                   <button
                     onClick={() => editFileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="w-full h-28 border-2 border-dashed border-neutral-200 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-emerald-500 hover:bg-emerald-50/50 transition-all"
+                    className="w-full h-28 border-2 border-dashed border-neutral-200 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-primary/5/50 transition-all"
                   >
                     {isUploading ? (
-                      <Loader2 className="w-7 h-7 animate-spin text-emerald-500" />
+                      <Loader2 className="w-7 h-7 animate-spin text-primary" />
                     ) : (
                       <>
                         <Upload className="w-7 h-7 text-neutral-400" />
