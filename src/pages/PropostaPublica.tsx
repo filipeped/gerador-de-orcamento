@@ -427,7 +427,7 @@ export default function PropostaPublica() {
                 <button
                   onClick={handleAccept}
                   disabled={isAccepting}
-                  className="inline-flex items-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white font-medium transition-colors no-print text-sm sm:text-base"
+                  className="inline-flex items-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 bg-primary hover:bg-primary/90 disabled:bg-primary/50 text-white font-medium transition-colors no-print text-sm sm:text-base"
                 >
                   {isAccepting ? (
                     <>

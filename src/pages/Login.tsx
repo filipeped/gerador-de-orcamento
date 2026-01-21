@@ -173,7 +173,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-colors flex items-center justify-center"
+              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-colors flex items-center justify-center"
             >
               {isLoading ? (
                 <>

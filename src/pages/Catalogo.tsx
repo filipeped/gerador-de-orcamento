@@ -13,7 +13,6 @@ import {
   Sprout,
   Wrench,
   Package,
-  MoreVertical,
   Leaf,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,9 +51,6 @@ export default function Catalogo() {
   // Delete confirmation state
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
 
-  // Item menu state
-  const [openMenu, setOpenMenu] = useState<number | null>(null);
-
   // Filter items
   const filteredItems = items.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -87,8 +83,8 @@ export default function Catalogo() {
       toast.error("Selecione uma imagem válida");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("Imagem deve ter no máximo 2MB");
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Imagem deve ter no máximo 5MB");
       return;
     }
 
@@ -196,10 +192,18 @@ export default function Catalogo() {
     <DashboardLayout>
       <div className="max-w-6xl mx-auto">
         {/* Header - Compacto no mobile */}
-        <header className="pb-2 sm:pb-4">
+        <header className="flex items-center justify-between pb-2 sm:pb-4">
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900">
             Meus Itens
           </h1>
+          <Button
+            onClick={() => setShowAddItem(true)}
+            size="sm"
+            className="gap-1.5"
+          >
+            <Plus size={16} />
+            <span className="hidden sm:inline">Novo Item</span>
+          </Button>
         </header>
 
         {/* Search & Filters */}
@@ -263,7 +267,7 @@ export default function Catalogo() {
               <Button
                 onClick={() => setShowAddItem(true)}
                 size="sm"
-                className="bg-emerald-500 hover:bg-emerald-600"
+                className=""
               >
                 <Plus size={16} className="mr-1" />
                 Adicionar
@@ -293,45 +297,27 @@ export default function Catalogo() {
                         </div>
                       )}
 
-                      {/* Menu Button - Menor no mobile */}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpenMenu(openMenu === item.id ? null : item.id);
-                        }}
-                        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center"
-                      >
-                        <MoreVertical size={14} className="text-neutral-600" />
-                      </button>
-
-                      {/* Dropdown Menu */}
-                      {openMenu === item.id && (
-                        <>
-                          <div
-                            className="fixed inset-0 z-10"
-                            onClick={() => setOpenMenu(null)}
-                          />
-                          <div className="absolute right-1 sm:right-2 top-9 sm:top-11 z-20 w-28 sm:w-32 bg-white rounded-lg shadow-xl border border-neutral-200 py-0.5 animate-in fade-in zoom-in-95 duration-150">
-                            <button
-                              onClick={() => handleOpenEdit(item)}
-                              className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs sm:text-sm text-neutral-700 hover:bg-neutral-50"
-                            >
-                              <Pencil size={12} />
-                              Editar
-                            </button>
-                            <button
-                              onClick={() => {
-                                setDeleteConfirm({ id: item.id, name: item.name });
-                                setOpenMenu(null);
-                              }}
-                              className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs sm:text-sm text-red-600 hover:bg-red-50"
-                            >
-                              <Trash2 size={12} />
-                              Excluir
-                            </button>
-                          </div>
-                        </>
-                      )}
+                      {/* Action Buttons - Clean */}
+                      <div className="absolute top-1.5 right-1.5 flex gap-0.5 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenEdit(item);
+                          }}
+                          className="w-6 h-6 rounded-full bg-black/50 flex items-center justify-center hover:bg-black/70 transition-colors"
+                        >
+                          <Pencil size={12} className="text-white" />
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteConfirm({ id: item.id, name: item.name });
+                          }}
+                          className="w-6 h-6 rounded-full bg-black/50 flex items-center justify-center hover:bg-red-500 transition-colors"
+                        >
+                          <Trash2 size={12} className="text-white" />
+                        </button>
+                      </div>
 
                     </div>
 
@@ -475,7 +461,7 @@ export default function Catalogo() {
 
               <Button
                 onClick={handleAddCustomItem}
-                className="w-full h-12 bg-emerald-500 hover:bg-emerald-600 text-base font-semibold"
+                className="w-full h-12 text-base font-semibold"
                 disabled={!newItem.name.trim() || !newItem.price || isUploading}
               >
                 Adicionar ao Catálogo
@@ -609,7 +595,7 @@ export default function Catalogo() {
 
               <Button
                 onClick={handleSaveEdit}
-                className="w-full h-12 bg-emerald-500 hover:bg-emerald-600 text-base font-semibold"
+                className="w-full h-12 text-base font-semibold"
                 disabled={!editItem.name.trim() || (!editItem.hasSizes && !editItem.price)}
               >
                 Salvar Alterações

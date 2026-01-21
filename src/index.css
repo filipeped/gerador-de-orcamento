@@ -47,8 +47,8 @@ section, div, main, header, footer, aside, nav {
     --popover: 0 0% 100%;
     --popover-foreground: 220 13% 18%;
 
-    /* Primary Green - Nature & Growth */
-    --primary: 142 76% 36%;
+    /* Primary Green - Emerald 500 */
+    --primary: 160 84% 39%;
     --primary-foreground: 0 0% 100%;
 
     /* Secondary - Dark Green for depth */
@@ -130,7 +130,7 @@ section, div, main, header, footer, aside, nav {
     --popover: 220 13% 12%;
     --popover-foreground: 210 20% 98%;
 
-    --primary: 142 76% 46%;
+    --primary: 160 84% 39%;
     --primary-foreground: 220 13% 9%;
 
     --secondary: 142 72% 29%;

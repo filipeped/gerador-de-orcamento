@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { useCatalog } from "@/contexts/CatalogContext";
+import { getSupabase } from "@/lib/supabase";
+import { PrimeirosPassos } from "@/components/PrimeirosPassos";
 import {
   FileText,
   Plus,
@@ -41,12 +45,38 @@ type PeriodFilter = "hoje" | "7dias" | "30dias" | "total";
 
 export default function Propostas() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { proposals, markAsSent, duplicateProposal, deleteProposal, isLoading } = useProposals();
+  const { items } = useCatalog();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [shareLink, setShareLink] = useState("");
   const [period, setPeriod] = useState<PeriodFilter>("30dias");
+  const [showOnboarding, setShowOnboarding] = useState(true);
+  const [hasProfile, setHasProfile] = useState(false);
+
+  // Check if user has profile filled
+  useEffect(() => {
+    const checkProfile = async () => {
+      if (!user) return;
+      try {
+        const { data } = await getSupabase()
+          .from("profiles")
+          .select("company_name, logo_url")
+          .eq("user_id", user.id)
+          .single();
+        setHasProfile(!!(data?.company_name || data?.logo_url));
+      } catch {
+        setHasProfile(false);
+      }
+    };
+    checkProfile();
+  }, [user]);
+
+  // Check if has custom catalog items (IDs > 1000000000 are custom)
+  const hasCustomItem = items.some((item) => item.id > 1000000000);
+  const hasProposal = proposals.length > 0;
 
   const periods: { value: PeriodFilter; label: string }[] = [
     { value: "hoje", label: "Hoje" },
@@ -203,6 +233,19 @@ export default function Propostas() {
           </h1>
         </header>
 
+        {/* Primeiros Passos - Onboarding (só mostra quando não tem proposta) */}
+        {!hasProposal && showOnboarding && (
+          <PrimeirosPassos
+            hasProposal={hasProposal}
+            hasProfile={hasProfile}
+            hasCustomItem={hasCustomItem}
+            onDismiss={() => setShowOnboarding(false)}
+          />
+        )}
+
+        {/* Dashboard Stats - só mostra quando tem pelo menos 1 proposta */}
+        {hasProposal && (
+          <>
         {/* Period Selector */}
         <div className="flex items-center gap-1 mb-4 overflow-x-auto no-scrollbar">
           {periods.map((p) => (
@@ -271,7 +314,7 @@ export default function Propostas() {
 
           <Link
             to="/propostas/nova"
-            className="flex items-center justify-center gap-2 h-10 w-10 sm:w-auto sm:px-4 bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white rounded-full transition-colors text-sm font-medium shrink-0"
+            className="flex items-center justify-center gap-2 h-10 w-10 sm:w-auto sm:px-4 bg-primary hover:bg-primary/90 active:bg-primary/80 text-white rounded-full transition-colors text-sm font-medium shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Nova Proposta</span>
@@ -295,32 +338,25 @@ export default function Propostas() {
             </button>
           ))}
         </div>
+          </>
+        )}
 
-        
-        {/* Proposals List */}
-        {filteredProposals.length === 0 ? (
-          <div className="bg-white rounded-xl border border-neutral-200/80 py-12 text-center">
-            <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-3">
-              <FileText className="w-5 h-5 text-neutral-400" />
+        {/* Proposals List - só mostra quando tem propostas */}
+        {hasProposal && (
+          filteredProposals.length === 0 ? (
+            <div className="bg-white rounded-xl border border-neutral-200/80 py-12 text-center">
+              <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-3">
+                <FileText className="w-5 h-5 text-neutral-400" />
+              </div>
+              <p className="text-sm font-medium text-neutral-900 mb-0.5">
+                Nenhuma proposta encontrada
+              </p>
+              <p className="text-xs text-neutral-500 mb-4">
+                Tente ajustar a busca ou filtros
+              </p>
             </div>
-            <p className="text-sm font-medium text-neutral-900 mb-0.5">
-              {searchTerm ? "Nenhuma proposta encontrada" : "Nenhuma proposta"}
-            </p>
-            <p className="text-xs text-neutral-500 mb-4">
-              {searchTerm ? "Tente ajustar a busca" : "Crie sua primeira proposta"}
-            </p>
-            {!searchTerm && (
-              <Link
-                to="/propostas/nova"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-full text-sm font-medium transition-colors"
-              >
-                <Plus className="w-4 h-4" />
-                Nova Proposta
-              </Link>
-            )}
-          </div>
-        ) : (
-          <div className="bg-white rounded-xl border border-neutral-200/80 overflow-hidden">
+          ) : (
+            <div className="bg-white rounded-xl border border-neutral-200/80 overflow-hidden">
             <div className="divide-y divide-neutral-100">
               {filteredProposals.map((proposal) => {
                 const StatusIcon = statusConfig[proposal.status].icon;
@@ -403,6 +439,7 @@ export default function Propostas() {
               })}
             </div>
           </div>
+          )
         )}
 
         {/* Share Dialog */}
@@ -424,7 +461,7 @@ export default function Propostas() {
                     navigator.clipboard.writeText(shareLink);
                     toast.success("Link copiado!");
                   }}
-                  className="flex-1 py-3 bg-blue-500 active:bg-blue-600 text-white rounded-full text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 py-3 bg-primary active:bg-primary/80 text-white rounded-full text-sm font-medium transition-colors flex items-center justify-center gap-2"
                 >
                   <Copy className="w-4 h-4" />
                   Copiar Link
@@ -433,7 +470,7 @@ export default function Propostas() {
                   href={`https://wa.me/?text=${encodeURIComponent(`Ola! Segue sua proposta: ${shareLink}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="py-3 px-5 bg-emerald-500 active:bg-emerald-600 text-white rounded-full text-sm font-medium transition-colors"
+                  className="py-3 px-5 bg-[#25D366] active:bg-[#20BD5A] text-white rounded-full text-sm font-medium transition-colors"
                 >
                   WhatsApp
                 </a>
