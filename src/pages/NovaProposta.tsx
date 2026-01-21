@@ -125,12 +125,12 @@ export default function NovaProposta() {
 
   // Aplicar template
   const applyTemplate = (template: ProposalTemplate) => {
-    const newItems: ProposalItem[] = template.items.map((item: any, index: number) => ({
+    const newItems: ProposalItem[] = template.items.map((item, index) => ({
       id: Date.now() + index,
       name: item.name || "",
       description: item.description || "",
       quantity: item.quantity || 1,
-      unitPrice: Number(item.unit_price) || Number(item.unitPrice) || 0,
+      unitPrice: Number(item.unit_price) || 0,
       photos: [],
     }));
 
@@ -341,7 +341,7 @@ export default function NovaProposta() {
 
       await markAsSent(newProposal.id);
 
-      const link = `${window.location.origin}/p/${newProposal.id}`;
+      const link = `https://verproposta.online/p/${newProposal.shortId || newProposal.id}`;
 
       // Try to copy link to clipboard (may fail on non-HTTPS)
       try {

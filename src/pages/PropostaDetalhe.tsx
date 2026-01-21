@@ -70,7 +70,7 @@ export default function PropostaDetalhe() {
     );
   }
 
-  const shareLink = `${window.location.origin}/p/${proposal.id}`;
+  const shareLink = `https://verproposta.online/p/${proposal.shortId || proposal.id}`;
 
   const statusConfig = {
     draft: { label: "Rascunho", color: "pill-draft", icon: FileText },

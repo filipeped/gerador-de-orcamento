@@ -298,7 +298,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
           <div className="flex items-center gap-2">
             {/* Notifications */}
-            <DropdownMenu>
+            <DropdownMenu onOpenChange={(open) => open && unreadCount > 0 && markAllAsRead()}>
               <DropdownMenuTrigger asChild>
                 <button className="relative p-2 rounded-full hover:bg-neutral-100 active:bg-neutral-200 transition-colors">
                   <Bell className="w-5 h-5 text-neutral-600" />

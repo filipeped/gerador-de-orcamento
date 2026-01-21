@@ -90,14 +90,16 @@ export default function Propostas() {
 
   const handleSend = (id: string) => {
     markAsSent(id);
-    const link = `${window.location.origin}/p/${id}`;
+    const proposal = proposals.find(p => p.id === id);
+    const link = `https://verproposta.online/p/${proposal?.shortId || id}`;
     setShareLink(link);
     setShareDialogOpen(true);
     toast.success("Proposta enviada!");
   };
 
   const handleCopyLink = (id: string) => {
-    const link = `${window.location.origin}/p/${id}`;
+    const proposal = proposals.find(p => p.id === id);
+    const link = `https://verproposta.online/p/${proposal?.shortId || id}`;
     navigator.clipboard.writeText(link);
     toast.success("Link copiado!");
   };

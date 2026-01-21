@@ -205,9 +205,10 @@ export default function Upgrade() {
 
       // Redirecionar para o Asaas
       window.location.href = data.paymentUrl;
-    } catch (error: any) {
+    } catch (error) {
       console.error("Erro ao criar pagamento:", error);
-      toast.error(error?.message || "Erro ao processar pagamento. Tente novamente.");
+      const errorMessage = error instanceof Error ? error.message : "Erro ao processar pagamento. Tente novamente.";
+      toast.error(errorMessage);
       setIsLoading(false);
       setSelectedPlan(null);
     }

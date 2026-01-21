@@ -52,6 +52,7 @@ export interface CompanyInfo {
 
 export interface Proposal {
   id: string;
+  shortId?: string;
   client: ProposalClient;
   serviceType: ServiceType;
   title: string;
@@ -180,6 +181,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
           return {
             id: p.id,
+            shortId: p.short_id,
             client: {
               id: p.client_id || "",
               name: p.client_name,
@@ -302,6 +304,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       // Return the created proposal
       return {
         id: newProposal.id,
+        shortId: newProposal.short_id,
         client: data.client,
         serviceType: data.serviceType,
         title: data.title,
@@ -405,13 +408,17 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     return proposals.find((p) => p.id === id);
   };
 
-  // Get proposal by ID (for public page - doesn't require auth)
+  // Get proposal by ID or short_id (for public page - doesn't require auth)
   const getProposalById = async (id: string): Promise<Proposal | null> => {
     try {
+      // Determinar se é short_id (6 chars) ou UUID
+      const isShortId = id.length === 6;
+      const column = isShortId ? "short_id" : "id";
+
       const { data: p, error } = await getSupabase()
         .from("proposals")
         .select("*")
-        .eq("id", id)
+        .eq(column, id)
         .single();
 
       if (error || !p) return null;
@@ -419,10 +426,11 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       const { data: items } = await getSupabase()
         .from("proposal_items")
         .select("*")
-        .eq("proposal_id", id);
+        .eq("proposal_id", p.id);
 
       return {
         id: p.id,
+        shortId: p.short_id,
         client: {
           id: p.client_id || "",
           name: p.client_name,

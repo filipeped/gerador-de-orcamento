@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProposals } from "@/contexts/ProposalsContext";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { Onboarding } from "@/components/Onboarding";
 import { getSupabase } from "@/lib/supabase";
 import {
   FileText,
@@ -21,7 +20,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ONBOARDING_DISMISSED_KEY = "jardinei_onboarding_dismissed";
 
 type PeriodFilter = "hoje" | "7dias" | "30dias" | "total";
 
@@ -32,17 +30,6 @@ export default function Dashboard() {
   const [clientsCount, setClientsCount] = useState(0);
   const [eventsCount, setEventsCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [onboardingDismissed, setOnboardingDismissed] = useState(() => {
-    return localStorage.getItem(ONBOARDING_DISMISSED_KEY) === "true";
-  });
-
-  const handleDismissOnboarding = () => {
-    localStorage.setItem(ONBOARDING_DISMISSED_KEY, "true");
-    setOnboardingDismissed(true);
-  };
-
-  // Mostrar onboarding se: não dispensou E não tem propostas
-  const showOnboarding = !onboardingDismissed && proposals.length === 0;
 
   const periods: { value: PeriodFilter; label: string }[] = [
     { value: "hoje", label: "Hoje" },
@@ -90,12 +77,14 @@ export default function Dashboard() {
       switch (period) {
         case "hoje":
           return createdAt >= startOfToday;
-        case "7dias":
+        case "7dias": {
           const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
           return createdAt >= sevenDaysAgo;
-        case "30dias":
+        }
+        case "30dias": {
           const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
           return createdAt >= thirtyDaysAgo;
+        }
         case "total":
         default:
           return true;
@@ -178,14 +167,6 @@ export default function Dashboard() {
             Olá, {firstName}
           </h1>
         </header>
-
-        {/* Onboarding para usuários novos */}
-        {showOnboarding && (
-          <Onboarding
-            userName={firstName}
-            onDismiss={handleDismissOnboarding}
-          />
-        )}
 
         {/* Period Selector */}
         <div className="flex items-center gap-1 mb-6 overflow-x-auto no-scrollbar">

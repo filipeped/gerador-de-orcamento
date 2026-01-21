@@ -114,7 +114,7 @@ export default function PropostaPublica() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-4 sm:py-8 px-3 sm:px-4">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-4 sm:py-8 px-2 sm:px-4">
       {/* Print styles */}
       <style>{`
         @media print {
@@ -127,29 +127,29 @@ export default function PropostaPublica() {
       {/* Documento */}
       <div className="max-w-[800px] mx-auto">
         {/* Papel */}
-        <div className="bg-white shadow-xl rounded-sm border border-slate-200 overflow-hidden">
+        <div id="proposta-documento" className="bg-white shadow-xl rounded-sm border border-slate-200 overflow-hidden">
 
           {/* Barra verde */}
           <div className="h-1 bg-emerald-500" />
 
           {/* Cabeçalho */}
           <div className="border-b border-slate-200 p-4 sm:p-8">
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+            <div className="flex justify-between items-start">
               {/* Empresa */}
-              <div className="flex items-start gap-3 sm:gap-4">
+              <div className="flex items-start gap-2 sm:gap-4">
                 {proposal.company?.logoUrl ? (
                   <img
                     src={proposal.company.logoUrl}
                     alt={proposal.company.name}
-                    className="w-12 h-12 sm:w-16 sm:h-16 object-contain"
+                    className="w-10 h-10 sm:w-16 sm:h-16 object-contain"
                   />
                 ) : (
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-emerald-50 rounded-lg flex items-center justify-center">
-                    <Leaf className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-500" />
+                  <div className="w-10 h-10 sm:w-16 sm:h-16 bg-emerald-50 rounded-lg flex items-center justify-center">
+                    <Leaf className="w-5 h-5 sm:w-8 sm:h-8 text-emerald-500" />
                   </div>
                 )}
                 <div>
-                  <h1 className="text-base sm:text-xl font-bold text-stone-900 uppercase tracking-wide">
+                  <h1 className="text-sm sm:text-xl font-bold text-stone-900 uppercase tracking-wide">
                     {proposal.company?.name || "Empresa"}
                   </h1>
                   {proposal.company?.phone && (
@@ -162,9 +162,9 @@ export default function PropostaPublica() {
               </div>
 
               {/* Número e Status */}
-              <div className="text-left sm:text-right">
-                <p className="text-xl sm:text-2xl font-bold text-stone-900">ORÇAMENTO</p>
-                <p className="text-stone-600 text-sm mt-1">Nº {proposal.id.slice(-6).toUpperCase()}</p>
+              <div className="text-right">
+                <p className="text-lg sm:text-2xl font-bold text-stone-900">ORÇAMENTO</p>
+                <p className="text-stone-600 text-xs sm:text-base mt-1">Nº {proposal.id.slice(-6).toUpperCase()}</p>
                 {showApproved && (
                   <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-xs font-semibold">
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -182,26 +182,27 @@ export default function PropostaPublica() {
           </div>
 
           {/* Info Cliente e Datas */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 border-b border-stone-200">
-            <div className="p-4 sm:p-6 border-b sm:border-b-0 sm:border-r border-stone-200">
-              <p className="text-xs text-stone-400 uppercase tracking-wider mb-2">Cliente</p>
-              <p className="font-semibold text-stone-900">{proposal.client.name}</p>
+          <div className="grid grid-cols-2 border-b border-stone-200">
+            <div className="p-3 sm:p-6 border-r border-stone-200">
+              <p className="text-xs text-stone-400 uppercase tracking-wider mb-1 sm:mb-2">Cliente</p>
+              <p className="font-semibold text-stone-900 text-xs sm:text-base">{proposal.client.name}</p>
               {proposal.client.phone && (
-                <p className="text-stone-600 text-sm mt-1">{proposal.client.phone}</p>
+                <p className="text-stone-600 text-xs sm:text-sm mt-1">{proposal.client.phone}</p>
               )}
               {proposal.client.email && (
-                <p className="text-stone-600 text-sm">{proposal.client.email}</p>
+                <p className="text-stone-600 text-xs sm:text-sm">{proposal.client.email}</p>
               )}
             </div>
-            <div className="p-4 sm:p-6">
-              <div className="grid grid-cols-2 gap-4">
+            <div className="p-3 sm:p-6">
+              <div className="grid grid-cols-2 gap-2 sm:gap-4">
                 <div>
-                  <p className="text-xs text-stone-400 uppercase tracking-wider mb-2">Data</p>
-                  <p className="text-stone-900">{formatDate(proposal.createdAt)}</p>
+                  <p className="text-xs text-stone-400 uppercase tracking-wider mb-1 sm:mb-2">Data</p>
+                  <p className="text-stone-900 text-xs sm:text-base">{formatDate(proposal.createdAt)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-stone-400 uppercase tracking-wider mb-2">Validade</p>
+                  <p className="text-xs text-stone-400 uppercase tracking-wider mb-1 sm:mb-2">Validade</p>
                   <p className={cn(
+                    "text-xs sm:text-base",
                     isExpired ? "text-red-500" : "text-stone-900"
                   )}>
                     {formatDate(proposal.validUntil)}
@@ -212,50 +213,49 @@ export default function PropostaPublica() {
           </div>
 
           {/* Título do Serviço */}
-          <div className="px-4 sm:px-6 py-4 bg-stone-50 border-b border-stone-200">
+          <div className="px-3 sm:px-6 py-3 sm:py-4 bg-stone-50 border-b border-stone-200">
             <p className="text-xs text-stone-400 uppercase tracking-wider mb-1">Referente a</p>
-            <p className="font-semibold text-stone-900">{proposal.title}</p>
+            <p className="font-semibold text-stone-900 text-xs sm:text-base">{proposal.title}</p>
           </div>
 
           {/* Tabela de Itens */}
-          <div className="p-4 sm:p-6">
-            {/* Desktop table */}
-            <table className="w-full hidden sm:table">
+          <div className="p-3 sm:p-6">
+            <table className="w-full text-xs sm:text-sm">
               <thead>
                 <tr className="border-b-2 border-stone-300">
-                  <th className="text-left py-3 text-xs text-stone-500 uppercase tracking-wider font-medium">Item</th>
-                  <th className="text-center py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-20">Qtd</th>
-                  <th className="text-right py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-28">Unit.</th>
-                  <th className="text-right py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-28">Total</th>
+                  <th className="text-left py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium">Item</th>
+                  <th className="text-center py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-8 sm:w-20">Qtd</th>
+                  <th className="text-right py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-16 sm:w-28">Unit.</th>
+                  <th className="text-right py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-16 sm:w-28">Total</th>
                 </tr>
               </thead>
               <tbody>
-                {proposal.items.map((item) => (
+                {proposal.items.map((item, index) => (
                   <tr key={item.id} className="border-b border-stone-100">
-                    <td className="py-4">
-                      <div className="flex items-center gap-3">
+                    <td className="py-2 sm:py-4">
+                      <div className="flex items-center gap-2 sm:gap-3">
                         {item.imageUrl ? (
                           <img
                             src={item.imageUrl}
                             alt={item.name}
-                            className="w-12 h-12 object-cover border border-stone-200"
+                            className="w-8 h-8 sm:w-12 sm:h-12 object-cover border border-stone-200"
                           />
                         ) : (
-                          <div className="w-12 h-12 bg-emerald-50 border border-emerald-100 flex items-center justify-center">
-                            <Leaf className="w-5 h-5 text-emerald-400" />
+                          <div className="w-8 h-8 sm:w-12 sm:h-12 bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+                            <Leaf className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
                           </div>
                         )}
                         <div>
-                          <p className="font-medium text-stone-900">{item.name}</p>
+                          <p className="font-medium text-stone-900 text-xs sm:text-base">{item.name}</p>
                           {item.description && (
-                            <p className="text-sm text-stone-500 mt-0.5">{item.description}</p>
+                            <p className="text-xs text-stone-500 mt-0.5 hidden sm:block">{item.description}</p>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="py-4 text-center text-stone-700">{item.quantity}</td>
-                    <td className="py-4 text-right text-stone-700">{formatCurrency(item.unitPrice)}</td>
-                    <td className="py-4 text-right font-medium text-stone-900">
+                    <td className="py-2 sm:py-4 text-center text-stone-700">{item.quantity}</td>
+                    <td className="py-2 sm:py-4 text-right text-stone-700">{formatCurrency(item.unitPrice)}</td>
+                    <td className="py-2 sm:py-4 text-right font-medium text-stone-900">
                       {formatCurrency(item.quantity * item.unitPrice)}
                     </td>
                   </tr>
@@ -263,51 +263,25 @@ export default function PropostaPublica() {
               </tbody>
             </table>
 
-            {/* Mobile list */}
-            <div className="sm:hidden space-y-3">
-              {proposal.items.map((item) => (
-                <div key={item.id} className="flex items-start gap-3 py-3 border-b border-stone-100">
-                  {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.name}
-                      className="w-10 h-10 object-cover border border-stone-200 flex-shrink-0"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 bg-emerald-50 border border-emerald-100 flex items-center justify-center flex-shrink-0">
-                      <Leaf className="w-4 h-4 text-emerald-400" />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-stone-900 text-sm">{item.name}</p>
-                    <p className="text-xs text-stone-500 mt-0.5">{item.quantity}x {formatCurrency(item.unitPrice)}</p>
-                  </div>
-                  <p className="font-medium text-stone-900 text-sm flex-shrink-0">
-                    {formatCurrency(item.quantity * item.unitPrice)}
-                  </p>
-                </div>
-              ))}
-            </div>
-
             {/* Total */}
-            <div className="mt-6 flex justify-end">
-              <div className="w-full sm:w-64">
-                <div className="flex justify-between py-2 border-b border-stone-200">
-                  <span className="text-stone-600">Subtotal</span>
-                  <span className="text-stone-900">{formatCurrency(proposal.total)}</span>
+            <div className="mt-4 sm:mt-6 flex justify-end">
+              <div className="w-44 sm:w-64">
+                <div className="flex justify-between py-1 sm:py-2 border-b border-stone-200">
+                  <span className="text-stone-600 text-xs sm:text-base">Subtotal</span>
+                  <span className="text-stone-900 text-xs sm:text-base">{formatCurrency(proposal.total)}</span>
                 </div>
-                <div className="flex justify-between py-3 border-b-2 border-stone-800">
-                  <span className="font-bold text-stone-900 text-lg">TOTAL</span>
-                  <span className="font-bold text-stone-900 text-lg">{formatCurrency(proposal.total)}</span>
+                <div className="flex justify-between py-2 sm:py-3 border-b-2 border-stone-800">
+                  <span className="font-bold text-stone-900 text-sm sm:text-lg">TOTAL</span>
+                  <span className="font-bold text-stone-900 text-sm sm:text-lg">{formatCurrency(proposal.total)}</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Condições */}
-          <div className="px-4 sm:px-6 py-4 sm:py-5 bg-stone-50 border-t border-stone-200">
-            <p className="text-xs text-stone-400 uppercase tracking-wider mb-3">Condições de Pagamento</p>
-            <ul className="text-xs text-stone-600 space-y-1">
+          <div className="px-3 sm:px-6 py-3 sm:py-5 bg-stone-50 border-t border-stone-200">
+            <p className="text-xs text-stone-400 uppercase tracking-wider mb-2 sm:mb-3">Condições de Pagamento</p>
+            <ul className="text-xs text-stone-600 space-y-0.5 sm:space-y-1">
               <li>• 50% no fechamento do contrato</li>
               <li>• 50% na conclusão do serviço</li>
               <li>• Formas: PIX, transferência ou dinheiro</li>
@@ -316,16 +290,16 @@ export default function PropostaPublica() {
 
           {/* Observações */}
           {proposal.notes && (
-            <div className="px-4 sm:px-6 py-4 sm:py-5 border-t border-stone-200">
-              <p className="text-xs text-stone-400 uppercase tracking-wider mb-2">Observações</p>
-              <p className="text-stone-700 text-sm">{proposal.notes}</p>
+            <div className="px-3 sm:px-6 py-3 sm:py-5 border-t border-stone-200">
+              <p className="text-xs text-stone-400 uppercase tracking-wider mb-1 sm:mb-2">Observações</p>
+              <p className="text-stone-700 text-xs sm:text-sm">{proposal.notes}</p>
             </div>
           )}
 
           {/* Termos */}
-          <div className="px-4 sm:px-6 py-4 sm:py-5 border-t border-stone-200">
-            <p className="text-xs text-stone-400 uppercase tracking-wider mb-3">Termos</p>
-            <ul className="text-xs text-stone-600 space-y-1">
+          <div className="px-3 sm:px-6 py-3 sm:py-5 border-t border-stone-200">
+            <p className="text-xs text-stone-400 uppercase tracking-wider mb-2 sm:mb-3">Termos</p>
+            <ul className="text-xs text-stone-600 space-y-0.5 sm:space-y-1">
               <li>• Proposta válida até {formatDateLong(proposal.validUntil)}</li>
               <li>• Garantia de 30 dias após a conclusão do serviço</li>
               <li>• Materiais inclusos conforme especificado acima</li>
@@ -334,38 +308,38 @@ export default function PropostaPublica() {
           </div>
 
           {/* Assinatura / Aprovação */}
-          <div className="px-4 sm:px-6 py-5 sm:py-6 border-t border-slate-200">
+          <div className="px-3 sm:px-6 py-4 sm:py-6 border-t border-slate-200">
             {showApproved ? (
               <div className="text-center">
-                <div className="inline-block border-2 border-emerald-600 px-6 sm:px-8 py-4">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
+                <div className="inline-block border-2 border-emerald-600 px-4 sm:px-8 py-3 sm:py-4">
+                  <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-600 mx-auto mb-2" />
                   <p className="font-bold text-emerald-700 uppercase tracking-wide text-sm sm:text-base">Proposta Aprovada</p>
                   <p className="text-xs sm:text-sm text-emerald-600 mt-1">
                     Aprovado por {proposal.client.name.split(' ')[0]}
                   </p>
                 </div>
-                <p className="text-xs text-stone-500 mt-4">
+                <p className="text-xs text-stone-500 mt-3 sm:mt-4">
                   Entraremos em contato para dar início ao projeto
                 </p>
               </div>
             ) : !isExpired ? (
               <div className="text-center">
-                <p className="text-sm text-stone-600 mb-4">
+                <p className="text-xs sm:text-sm text-stone-600 mb-3 sm:mb-4">
                   Para aprovar esta proposta, clique no botão abaixo:
                 </p>
                 <button
                   onClick={handleAccept}
                   disabled={isAccepting}
-                  className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white font-medium transition-colors no-print text-sm sm:text-base"
+                  className="inline-flex items-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white font-medium transition-colors no-print text-sm sm:text-base"
                 >
                   {isAccepting ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
                       Processando...
                     </>
                   ) : (
                     <>
-                      <Check className="w-5 h-5" />
+                      <Check className="w-4 h-4 sm:w-5 sm:h-5" />
                       Aprovar Orçamento
                     </>
                   )}
@@ -381,24 +355,24 @@ export default function PropostaPublica() {
         </div>
 
         {/* Rodapé com contatos */}
-        <div className="mt-6 flex justify-center gap-3 no-print">
+        <div className="mt-4 sm:mt-6 flex justify-center gap-2 sm:gap-3 no-print">
           {whatsappLink && (
             <a
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-sm rounded-md transition-colors"
+              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-xs sm:text-sm rounded-md transition-colors"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               WhatsApp
             </a>
           )}
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-sm rounded-md transition-colors"
+            className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-xs sm:text-sm rounded-md transition-colors"
           >
-            <Download className="w-4 h-4" />
-            Salvar PDF
+            <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            Imprimir / PDF
           </button>
         </div>
       </div>

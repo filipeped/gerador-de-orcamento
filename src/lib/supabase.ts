@@ -17,12 +17,26 @@ console.log('Supabase Key:', supabaseAnonKey ? 'SET (' + supabaseAnonKey.length 
 export const SUPABASE_PROJECT_REF = "nnqctrjvtacswjvdgred";
 export const SESSION_STORAGE_KEY = `sb-${SUPABASE_PROJECT_REF}-auth-token`;
 
+// Session type for manual session management
+interface StoredSession {
+  access_token: string;
+  refresh_token: string;
+  expires_at: number;
+  expires_in: number;
+  token_type: string;
+  user: {
+    id: string;
+    email?: string;
+    [key: string]: unknown;
+  };
+}
+
 // Get session from localStorage (manual approach)
-export function getStoredSession() {
+export function getStoredSession(): StoredSession | null {
   try {
     const stored = localStorage.getItem(SESSION_STORAGE_KEY);
     if (stored) {
-      return JSON.parse(stored);
+      return JSON.parse(stored) as StoredSession;
     }
   } catch (e) {
     console.error("Error reading session from localStorage:", e);
@@ -31,7 +45,7 @@ export function getStoredSession() {
 }
 
 // Update stored session
-export function updateStoredSession(session: any) {
+export function updateStoredSession(session: StoredSession) {
   try {
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
   } catch (e) {
@@ -45,7 +59,7 @@ export function clearStoredSession() {
 }
 
 // Check if token is expired (with 60 second buffer)
-export function isTokenExpired(session: any): boolean {
+export function isTokenExpired(session: StoredSession | null): boolean {
   if (!session?.expires_at) return true;
   const expiresAt = session.expires_at * 1000; // Convert to milliseconds
   const now = Date.now();
@@ -55,9 +69,9 @@ export function isTokenExpired(session: any): boolean {
 
 // Refresh the access token using refresh_token
 let isRefreshing = false;
-let refreshPromise: Promise<any> | null = null;
+let refreshPromise: Promise<StoredSession | null> | null = null;
 
-export async function refreshSession(): Promise<any | null> {
+export async function refreshSession(): Promise<StoredSession | null> {
   const session = getStoredSession();
   if (!session?.refresh_token) {
     console.log("No refresh token available");
