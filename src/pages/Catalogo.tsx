@@ -1,15 +1,11 @@
 import { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useCatalog } from "@/contexts/CatalogContext";
 import {
   Search,
   Plus,
-  Minus,
   X,
-  Check,
   Trash2,
-  ShoppingBag,
   Pencil,
   AlertTriangle,
   Upload,
@@ -27,14 +23,12 @@ import { toast } from "sonner";
 import { uploadImage } from "@/lib/storage";
 
 export default function Catalogo() {
-  const navigate = useNavigate();
-  const { items, cart, updatePrice, getPrice, addToCart, removeFromCart, updateCartQuantity, clearCart, getCartTotal, addItem, updateItem, deleteItem } = useCatalog();
+  const { items, updatePrice, getPrice, addItem, updateItem, deleteItem } = useCatalog();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
   const [editingPrice, setEditingPrice] = useState<number | null>(null);
   const [tempPrice, setTempPrice] = useState("");
-  const [showCart, setShowCart] = useState(false);
   const [showAddItem, setShowAddItem] = useState(false);
   const [newItem, setNewItem] = useState({ name: "", category: "Plantas", price: "", imageUrl: "" });
   const [isUploading, setIsUploading] = useState(false);
@@ -57,9 +51,6 @@ export default function Catalogo() {
 
   // Delete confirmation state
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
-
-  // Size selector state
-  const [sizeSelector, setSizeSelector] = useState<typeof items[0] | null>(null);
 
   // Item menu state
   const [openMenu, setOpenMenu] = useState<number | null>(null);
@@ -89,27 +80,6 @@ export default function Catalogo() {
       toast.success("Preço atualizado!", { duration: 1500 });
     }
     setEditingPrice(null);
-  };
-
-  const handleAddToCart = (item: typeof items[0]) => {
-    if (item.sizePrices) {
-      setSizeSelector(item);
-      return;
-    }
-    addToCart(item, 1);
-    toast.success(`${item.name} adicionado!`, { duration: 1000 });
-  };
-
-  const handleAddWithSize = (item: typeof items[0], size: "P" | "M" | "G") => {
-    const price = item.sizePrices![size];
-    const itemWithSize = {
-      ...item,
-      size,
-      defaultPrice: price,
-    };
-    addToCart(itemWithSize, 1);
-    toast.success(`${item.name} (${size}) adicionado!`, { duration: 1000 });
-    setSizeSelector(null);
   };
 
   const handleImageUpload = async (file: File, isEdit: boolean = false) => {
@@ -216,12 +186,6 @@ export default function Catalogo() {
     setDeleteConfirm(null);
   };
 
-  const getCartItemQuantity = (catalogId: number) => {
-    return cart.find((c) => c.catalogId === catalogId)?.quantity || 0;
-  };
-
-  const totalCartItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-
   const categories = [
     { id: "Todos", label: "Todos", icon: Package, count: items.length },
     { id: "Plantas", label: "Plantas", icon: Sprout, count: items.filter(i => i.category !== "Serviços").length },
@@ -232,19 +196,10 @@ export default function Catalogo() {
     <DashboardLayout>
       <div className="max-w-6xl mx-auto">
         {/* Header - Compacto no mobile */}
-        <header className="flex items-center justify-between pb-2 sm:pb-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900">
-              Catálogo
-            </h1>
-          </div>
-          <Button
-            onClick={() => setShowAddItem(true)}
-            className="h-9 sm:h-10 px-3 sm:px-4 bg-emerald-500 hover:bg-emerald-600 text-sm"
-          >
-            <Plus size={16} className="sm:mr-2" />
-            <span className="hidden sm:inline">Novo Item</span>
-          </Button>
+        <header className="pb-2 sm:pb-4">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900">
+            Meus Itens
+          </h1>
         </header>
 
         {/* Search & Filters */}
@@ -317,18 +272,12 @@ export default function Catalogo() {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
               {filteredItems.map((item) => {
-                const inCart = getCartItemQuantity(item.id);
                 const price = getPrice(item.id);
 
                 return (
                   <div
                     key={item.id}
-                    className={cn(
-                      "group relative bg-white rounded-xl sm:rounded-2xl overflow-hidden transition-all",
-                      inCart > 0
-                        ? "ring-2 ring-emerald-500"
-                        : "border border-neutral-200/80"
-                    )}
+                    className="group relative bg-white rounded-xl sm:rounded-2xl overflow-hidden transition-all border border-neutral-200/80"
                   >
                     {/* Image */}
                     <div className="relative aspect-square bg-neutral-100">
@@ -384,12 +333,6 @@ export default function Catalogo() {
                         </>
                       )}
 
-                      {/* Cart Badge */}
-                      {inCart > 0 && (
-                        <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 w-6 h-6 sm:w-7 sm:h-7 bg-emerald-500 text-white rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold shadow">
-                          {inCart}
-                        </div>
-                      )}
                     </div>
 
                     {/* Content - Mais compacto no mobile */}
@@ -398,42 +341,12 @@ export default function Catalogo() {
                         {item.name}
                       </h3>
 
-                      <div className="flex items-center justify-between gap-1">
-                        <div className="min-w-0">
-                          <p className="text-sm sm:text-base font-bold text-emerald-600 truncate">
-                            {formatCurrency(item.sizePrices?.P ?? price)}
-                          </p>
-                          {item.unit && (
-                            <p className="text-[10px] sm:text-xs text-neutral-400">/{item.unit}</p>
-                          )}
-                        </div>
-
-                        {/* Add/Remove Button - Menor no mobile */}
-                        {inCart > 0 ? (
-                          <div className="flex items-center bg-emerald-500 rounded-md sm:rounded-lg">
-                            <button
-                              onClick={() => updateCartQuantity(item.id, inCart - 1)}
-                              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-white"
-                            >
-                              <Minus size={14} />
-                            </button>
-                            <span className="w-5 sm:w-6 text-center text-white font-bold text-xs sm:text-sm">{inCart}</span>
-                            <button
-                              onClick={() => updateCartQuantity(item.id, inCart + 1)}
-                              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-white"
-                            >
-                              <Plus size={14} />
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => handleAddToCart(item)}
-                            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-500 active:bg-emerald-600 text-white flex items-center justify-center flex-shrink-0"
-                          >
-                            <Plus size={18} />
-                          </button>
-                        )}
-                      </div>
+                      <p className="text-sm sm:text-base font-bold text-emerald-600 truncate">
+                        {formatCurrency(item.sizePrices?.P ?? price)}
+                      </p>
+                      {item.unit && (
+                        <p className="text-[10px] sm:text-xs text-neutral-400">/{item.unit}</p>
+                      )}
                     </div>
                   </div>
                 );
@@ -443,121 +356,6 @@ export default function Catalogo() {
         </div>
       </div>
 
-      {/* Floating Cart Button - Otimizado para mobile */}
-      {cart.length > 0 && (
-        <div className="fixed bottom-16 sm:bottom-20 left-0 right-0 px-3 sm:px-4 z-20">
-          <div className="max-w-lg mx-auto">
-            <button
-              onClick={() => setShowCart(true)}
-              className="w-full h-12 sm:h-14 bg-emerald-500 text-white rounded-xl sm:rounded-2xl shadow-lg shadow-emerald-500/25 flex items-center justify-between px-4 sm:px-5 active:scale-[0.98] transition-transform"
-            >
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="relative">
-                  <ShoppingBag size={20} />
-                  <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-white text-emerald-600 text-[10px] sm:text-xs font-bold rounded-full flex items-center justify-center">
-                    {totalCartItems}
-                  </span>
-                </div>
-                <span className="font-medium text-sm sm:text-base">Ver orçamento</span>
-              </div>
-              <span className="font-bold text-base sm:text-lg">{formatCurrency(getCartTotal())}</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Cart Modal */}
-      {showCart && (
-        <div className="fixed inset-0 z-50 bg-black/70" onClick={() => setShowCart(false)}>
-          <div
-            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="pt-2 px-4 pb-3">
-              <div className="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4" />
-              <div className="flex items-center justify-between">
-                <h2 className="font-bold text-xl">Seu Orçamento</h2>
-                <button
-                  onClick={() => setShowCart(false)}
-                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
-                >
-                  <X size={22} />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-4 pb-4">
-              <div className="space-y-2">
-                {cart.map((item) => (
-                  <div key={`${item.catalogId}-${item.size || ''}`} className="flex items-center gap-3 bg-neutral-50 rounded-xl p-3">
-                    {item.imageUrl ? (
-                      <img src={item.imageUrl} alt={item.name} className="w-12 h-12 rounded-lg object-cover" />
-                    ) : (
-                      <span className="text-2xl w-12 h-12 flex items-center justify-center">{item.image}</span>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm truncate">
-                        {item.name}
-                        {item.size && <span className="ml-1.5 text-xs bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">{item.size}</span>}
-                      </p>
-                      <p className="text-xs text-neutral-500">
-                        {item.quantity}{item.unit ? item.unit : 'x'} {formatCurrency(item.price)}
-                      </p>
-                    </div>
-                    <p className="font-bold text-sm">{formatCurrency(item.price * item.quantity)}</p>
-                    <button
-                      onClick={() => removeFromCart(item.catalogId)}
-                      className="w-8 h-8 rounded-lg hover:bg-red-50 text-neutral-400 hover:text-red-500 flex items-center justify-center transition-colors"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t border-neutral-100 p-4 space-y-3 bg-white">
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-500">Total</span>
-                <span className="text-2xl font-bold text-emerald-600">{formatCurrency(getCartTotal())}</span>
-              </div>
-              <Button
-                onClick={() => {
-                  // Passar os itens do carrinho para a nova proposta
-                  const cartItems = cart.map(cartItem => {
-                    const catalogItem = items.find(i => i.id === cartItem.id);
-                    return {
-                      id: Date.now() + cartItem.id,
-                      name: catalogItem?.name || "",
-                      description: "",
-                      quantity: cartItem.quantity,
-                      unitPrice: cartItem.price,
-                      imageUrl: catalogItem?.imageUrl,
-                      photos: [],
-                    };
-                  });
-                  setShowCart(false);
-                  clearCart();
-                  navigate("/propostas/nova", { state: { items: cartItems } });
-                }}
-                className="w-full h-12 bg-emerald-500 hover:bg-emerald-600 text-base font-semibold"
-              >
-                Criar Orçamento
-              </Button>
-              <button
-                onClick={() => {
-                  clearCart();
-                  setShowCart(false);
-                  toast.success("Carrinho limpo");
-                }}
-                className="w-full text-sm text-neutral-500 hover:text-red-500 transition-colors py-2"
-              >
-                Limpar tudo
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Add Item Modal */}
       {showAddItem && (
@@ -857,62 +655,6 @@ export default function Catalogo() {
         </div>
       )}
 
-      {/* Size Selector Modal */}
-      {sizeSelector && sizeSelector.sizePrices && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={() => setSizeSelector(null)}>
-          <div
-            className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="pt-2 px-5 pb-3 sm:pt-5">
-              <div className="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
-              <div className="flex items-center justify-between">
-                <h2 className="font-bold text-xl">Escolha o Tamanho</h2>
-                <button
-                  onClick={() => setSizeSelector(null)}
-                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
-                >
-                  <X size={22} />
-                </button>
-              </div>
-            </div>
-
-            <div className="px-5 pb-6">
-              {/* Item Info */}
-              <div className="flex items-center gap-4 mb-5 p-4 bg-neutral-50 rounded-xl">
-                {sizeSelector.imageUrl ? (
-                  <img src={sizeSelector.imageUrl} alt={sizeSelector.name} className="w-16 h-16 rounded-lg object-cover" />
-                ) : (
-                  <span className="text-4xl w-16 h-16 flex items-center justify-center">{sizeSelector.image}</span>
-                )}
-                <div>
-                  <p className="font-bold text-lg">{sizeSelector.name}</p>
-                  <p className="text-sm text-neutral-500">Selecione o tamanho desejado</p>
-                </div>
-              </div>
-
-              {/* Size Options */}
-              <div className="grid grid-cols-3 gap-3">
-                {(["P", "M", "G"] as const).map((size) => (
-                  <button
-                    key={size}
-                    onClick={() => handleAddWithSize(sizeSelector, size)}
-                    className="flex flex-col items-center p-4 rounded-xl border-2 border-neutral-200 hover:border-emerald-500 hover:bg-emerald-50 transition-all active:scale-95"
-                  >
-                    <span className="text-2xl font-bold text-emerald-600 mb-1">{size}</span>
-                    <span className="text-xs text-neutral-500 mb-2">
-                      {size === "P" ? "Pequeno" : size === "M" ? "Médio" : "Grande"}
-                    </span>
-                    <span className="font-bold text-sm">
-                      {formatCurrency(sizeSelector.sizePrices![size])}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </DashboardLayout>
   );
 }

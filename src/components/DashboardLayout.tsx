@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getSupabase } from "@/lib/supabase";
 import {
   FileText,
-  Sprout,
   Settings,
   LogOut,
   Menu,
@@ -11,6 +10,7 @@ import {
   Bell,
   Eye,
   CheckCircle,
+  Package,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -82,7 +82,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const navigation = [
     { name: "Propostas", icon: FileText, href: "/propostas" },
-    { name: "Catálogo", icon: Sprout, href: "/catalogo" },
+    { name: "Meus Itens", icon: Package, href: "/meus-itens" },
     { name: "Configurações", icon: Settings, href: "/configuracoes" },
   ];
 
@@ -129,21 +129,17 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         <div className="p-3 border-t border-neutral-200/80">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-3 w-full p-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-100 hover:from-emerald-100 hover:to-green-100 transition-all">
+              <button className="flex items-center gap-3 w-full p-2 rounded-xl hover:bg-neutral-50 transition-all">
                 {avatarUrl ? (
-                  <img src={avatarUrl} alt="Avatar" className="w-11 h-11 rounded-full object-cover ring-2 ring-emerald-200 ring-offset-2" />
+                  <img src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover" />
                 ) : (
-                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white font-semibold shadow-md">
+                  <div className="w-10 h-10 rounded-full bg-neutral-900 flex items-center justify-center text-white text-sm font-medium">
                     {user?.initials || "US"}
                   </div>
                 )}
                 <div className="flex-1 text-left min-w-0">
-                  <p className="text-sm font-semibold text-neutral-900 truncate">{user?.name || "Usuario"}</p>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500 text-white">
-                      {user?.plan || "Basic"}
-                    </span>
-                  </div>
+                  <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
+                  <p className="text-xs text-neutral-500">Plano {user?.plan || "Basic"}</p>
                 </div>
               </button>
             </DropdownMenuTrigger>
@@ -218,29 +214,29 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         {/* User Section */}
         <div className="p-3 border-t border-neutral-200/80">
-          <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-100 mb-3">
+          <Link
+            to="/configuracoes"
+            onClick={() => setIsSidebarOpen(false)}
+            className="flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-50 transition-all mb-2"
+          >
             {avatarUrl ? (
-              <img src={avatarUrl} alt="Avatar" className="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-200 ring-offset-2" />
+              <img src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover" />
             ) : (
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white font-semibold shadow-md">
+              <div className="w-10 h-10 rounded-full bg-neutral-900 flex items-center justify-center text-white text-sm font-medium">
                 {user?.initials || "US"}
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-neutral-900 truncate">{user?.name || "Usuario"}</p>
-              <div className="flex items-center gap-1.5 mt-1">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500 text-white">
-                  {user?.plan || "Basic"}
-                </span>
-              </div>
+              <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
+              <p className="text-xs text-neutral-500">Plano {user?.plan || "Basic"}</p>
             </div>
-          </div>
+          </Link>
           <button
             onClick={handleLogout}
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 active:bg-red-100 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 transition-colors"
           >
-            <LogOut className="w-4 h-4" />
-            Sair da Conta
+            <LogOut className="w-3.5 h-3.5" />
+            Sair
           </button>
         </div>
       </aside>
