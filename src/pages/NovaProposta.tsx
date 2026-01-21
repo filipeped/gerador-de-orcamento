@@ -675,7 +675,7 @@ export default function NovaProposta() {
             {/* Next / Submit Button */}
             {currentStep < 3 ? (
               <Button
-                variant="hero"
+                variant="default"
                 size="lg"
                 className="flex-1 h-12"
                 onClick={() => setCurrentStep(currentStep + 1)}
@@ -686,7 +686,7 @@ export default function NovaProposta() {
               </Button>
             ) : (
               <Button
-                variant="hero"
+                variant="default"
                 size="lg"
                 className="flex-1 h-12"
                 onClick={handleSend}
@@ -815,7 +815,7 @@ export default function NovaProposta() {
                 <Button
                   onClick={() => setShowCatalog(false)}
                   className="w-full h-10 sm:h-12"
-                  variant="hero"
+                  variant="default"
                 >
                   Continuar
                 </Button>

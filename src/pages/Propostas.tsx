@@ -233,8 +233,8 @@ export default function Propostas() {
           </h1>
         </header>
 
-        {/* Primeiros Passos - Onboarding (só mostra quando não tem proposta) */}
-        {!hasProposal && showOnboarding && (
+        {/* Primeiros Passos - Onboarding (mostra até completar todas as tarefas) */}
+        {showOnboarding && (
           <PrimeirosPassos
             hasProposal={hasProposal}
             hasProfile={hasProfile}

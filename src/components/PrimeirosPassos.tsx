@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Check, ChevronRight, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 interface PrimeirosPassosProps {
@@ -17,6 +17,16 @@ export function PrimeirosPassos({ hasProposal, hasProfile, hasCustomItem, onDism
     return localStorage.getItem(DISMISSED_KEY) === "true";
   });
 
+  // Reset dismissed if there are incomplete tasks
+  const allTasksComplete = hasProposal && hasProfile && hasCustomItem;
+
+  useEffect(() => {
+    if (dismissed && !allTasksComplete) {
+      localStorage.removeItem(DISMISSED_KEY);
+      setDismissed(false);
+    }
+  }, [hasProposal, hasProfile, hasCustomItem, dismissed, allTasksComplete]);
+
   const steps = [
     {
       id: 1,
@@ -30,7 +40,7 @@ export function PrimeirosPassos({ hasProposal, hasProfile, hasCustomItem, onDism
       title: "Complete seu perfil",
       description: "Adicione logo e dados da empresa",
       completed: hasProfile,
-      href: "/configuracoes",
+      href: "/configuracoes?tab=proposal",
     },
     {
       id: 3,

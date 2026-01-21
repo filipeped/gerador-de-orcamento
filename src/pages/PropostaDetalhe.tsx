@@ -408,7 +408,7 @@ export default function PropostaDetalhe() {
                 <Copy size={14} className="mr-2" />
                 Copiar
               </Button>
-              <Button variant="hero" size="sm" className="flex-1" asChild>
+              <Button size="sm" className="flex-1" asChild>
                 <a href={shareLink} target="_blank" rel="noopener noreferrer">
                   <ExternalLink size={14} className="mr-2" />
                   Abrir

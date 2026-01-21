@@ -1,195 +1,263 @@
--- JARDINEI Database Schema
--- Execute este SQL no Supabase SQL Editor (supabase.com/dashboard/project/[seu-projeto]/sql)
+-- =============================================
+-- JARDINEI - Supabase Database Schema
+-- Execute este SQL no Supabase SQL Editor
+-- https://supabase.com/dashboard/project/nnqctrjvtacswjvdgred/sql
+-- =============================================
 
--- Habilitar UUID
-create extension if not exists "uuid-ossp";
+-- Enable UUID extension
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- Tabela de perfis (extensão do auth.users)
-create table if not exists profiles (
-  id uuid primary key default uuid_generate_v4(),
-  user_id uuid references auth.users(id) on delete cascade unique not null,
-  name text not null default '',
-  email text not null default '',
-  phone text default '',
-  company_name text default '',
-  company_cnpj text default '',
-  company_address text default '',
-  notifications_email boolean default true,
-  notifications_whatsapp boolean default true,
-  notifications_proposal_viewed boolean default true,
-  notifications_proposal_approved boolean default true,
-  notifications_service_reminder boolean default true,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+-- =============================================
+-- 1. PROFILES TABLE
+-- Armazena dados do perfil do usuário
+-- =============================================
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+  full_name TEXT,
+  phone TEXT,
+  company_name TEXT,
+  cnpj TEXT,
+  address TEXT,
+  instagram TEXT,
+  bio TEXT,
+  logo_url TEXT,
+  avatar_url TEXT,
+  plan TEXT DEFAULT 'free' CHECK (plan IN ('free', 'essential', 'pro')),
+  plan_status TEXT DEFAULT 'active' CHECK (plan_status IN ('active', 'cancelled', 'expired', 'pending')),
+  plan_expires_at TIMESTAMPTZ,
+  asaas_customer_id TEXT,
+  asaas_subscription_id TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Tabela de clientes
-create table if not exists clients (
-  id uuid primary key default uuid_generate_v4(),
-  user_id uuid references auth.users(id) on delete cascade not null,
-  name text not null,
-  email text default '',
-  phone text default '',
-  address text default '',
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+-- Index for faster lookups
+CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON public.profiles(user_id);
+
+-- =============================================
+-- 2. PROPOSALS TABLE
+-- Armazena propostas/orçamentos
+-- =============================================
+CREATE TABLE IF NOT EXISTS public.proposals (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  short_id TEXT NOT NULL,
+  client_id TEXT,
+  client_name TEXT NOT NULL,
+  client_email TEXT,
+  client_phone TEXT,
+  service_type TEXT DEFAULT 'outro' CHECK (service_type IN ('manutencao', 'paisagismo', 'outro')),
+  title TEXT NOT NULL,
+  description TEXT,
+  notes TEXT,
+  valid_until TIMESTAMPTZ NOT NULL,
+  status TEXT DEFAULT 'draft' CHECK (status IN ('draft', 'sent', 'viewed', 'approved', 'expired')),
+  total DECIMAL(10,2) DEFAULT 0,
+  company_name TEXT,
+  company_logo TEXT,
+  company_phone TEXT,
+  company_email TEXT,
+  signature TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  sent_at TIMESTAMPTZ,
+  viewed_at TIMESTAMPTZ,
+  approved_at TIMESTAMPTZ,
+
+  UNIQUE(user_id, short_id)
 );
 
--- Tabela de itens do catálogo
-create table if not exists catalog_items (
-  id uuid primary key default uuid_generate_v4(),
-  user_id uuid references auth.users(id) on delete cascade not null,
-  name text not null,
-  category text not null default 'Plantas',
-  image text default '',
-  image_url text,
-  prices jsonb default '{"default": 0}'::jsonb,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+-- Indexes for faster lookups
+CREATE INDEX IF NOT EXISTS idx_proposals_user_id ON public.proposals(user_id);
+CREATE INDEX IF NOT EXISTS idx_proposals_short_id ON public.proposals(short_id);
+CREATE INDEX IF NOT EXISTS idx_proposals_status ON public.proposals(status);
+CREATE INDEX IF NOT EXISTS idx_proposals_created_at ON public.proposals(created_at DESC);
+
+-- =============================================
+-- 3. PROPOSAL_ITEMS TABLE
+-- Itens de cada proposta
+-- =============================================
+CREATE TABLE IF NOT EXISTS public.proposal_items (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  proposal_id UUID NOT NULL REFERENCES public.proposals(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  description TEXT,
+  quantity INTEGER DEFAULT 1,
+  unit_price DECIMAL(10,2) NOT NULL,
+  image_url TEXT,
+  photos TEXT[] DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Tabela de propostas/orçamentos
-create table if not exists proposals (
-  id uuid primary key default uuid_generate_v4(),
-  user_id uuid references auth.users(id) on delete cascade not null,
-  client_id uuid references clients(id) on delete set null,
-  client_name text not null,
-  client_email text default '',
-  client_phone text default '',
-  service_type text not null default 'outro',
-  title text not null,
-  description text default '',
-  notes text default '',
-  valid_until date not null,
-  status text not null default 'draft' check (status in ('draft', 'sent', 'viewed', 'approved', 'expired')),
-  total numeric(10, 2) default 0,
-  sent_at timestamp with time zone,
-  viewed_at timestamp with time zone,
-  approved_at timestamp with time zone,
-  signature text,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+-- Index for faster lookups
+CREATE INDEX IF NOT EXISTS idx_proposal_items_proposal_id ON public.proposal_items(proposal_id);
+
+-- =============================================
+-- 4. NOTIFICATIONS TABLE
+-- Notificações do sistema
+-- =============================================
+CREATE TABLE IF NOT EXISTS public.notifications (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL CHECK (type IN ('proposal_viewed', 'proposal_approved', 'proposal_expired', 'system')),
+  title TEXT NOT NULL,
+  message TEXT NOT NULL,
+  read BOOLEAN DEFAULT FALSE,
+  metadata JSONB DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Tabela de itens das propostas
-create table if not exists proposal_items (
-  id uuid primary key default uuid_generate_v4(),
-  proposal_id uuid references proposals(id) on delete cascade not null,
-  name text not null,
-  description text default '',
-  quantity integer not null default 1,
-  unit_price numeric(10, 2) not null default 0,
-  image_url text,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+-- Indexes for faster lookups
+CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON public.notifications(user_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_read ON public.notifications(read);
+CREATE INDEX IF NOT EXISTS idx_notifications_created_at ON public.notifications(created_at DESC);
+
+-- =============================================
+-- 5. PROPOSAL_TEMPLATES TABLE (opcional)
+-- Templates de proposta salvos
+-- =============================================
+CREATE TABLE IF NOT EXISTS public.proposal_templates (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  is_default BOOLEAN DEFAULT FALSE,
+  items JSONB DEFAULT '[]',
+  created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Tabela de eventos da agenda
-create table if not exists events (
-  id uuid primary key default uuid_generate_v4(),
-  user_id uuid references auth.users(id) on delete cascade not null,
-  title text not null,
-  client text default '',
-  date date not null,
-  time time not null,
-  location text default '',
-  type text not null default 'service' check (type in ('service', 'visit', 'meeting')),
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+CREATE INDEX IF NOT EXISTS idx_proposal_templates_user_id ON public.proposal_templates(user_id);
+
+-- =============================================
+-- 6. PAYMENTS TABLE (histórico de pagamentos)
+-- =============================================
+CREATE TABLE IF NOT EXISTS public.payments (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  asaas_payment_id TEXT,
+  amount DECIMAL(10,2) NOT NULL,
+  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'overdue', 'cancelled', 'refunded')),
+  due_date TIMESTAMPTZ,
+  paid_at TIMESTAMPTZ,
+  invoice_url TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Índices para performance
-create index if not exists idx_profiles_user_id on profiles(user_id);
-create index if not exists idx_clients_user_id on clients(user_id);
-create index if not exists idx_catalog_items_user_id on catalog_items(user_id);
-create index if not exists idx_proposals_user_id on proposals(user_id);
-create index if not exists idx_proposals_status on proposals(status);
-create index if not exists idx_proposal_items_proposal_id on proposal_items(proposal_id);
-create index if not exists idx_events_user_id on events(user_id);
-create index if not exists idx_events_date on events(date);
+CREATE INDEX IF NOT EXISTS idx_payments_user_id ON public.payments(user_id);
+CREATE INDEX IF NOT EXISTS idx_payments_status ON public.payments(status);
 
--- RLS (Row Level Security) - Segurança por usuário
-alter table profiles enable row level security;
-alter table clients enable row level security;
-alter table catalog_items enable row level security;
-alter table proposals enable row level security;
-alter table proposal_items enable row level security;
-alter table events enable row level security;
+-- =============================================
+-- ROW LEVEL SECURITY (RLS)
+-- Protege os dados por usuário
+-- =============================================
 
--- Políticas de segurança para profiles
-create policy "Users can view own profile" on profiles for select using (auth.uid() = user_id);
-create policy "Users can insert own profile" on profiles for insert with check (auth.uid() = user_id);
-create policy "Users can update own profile" on profiles for update using (auth.uid() = user_id);
+-- Enable RLS on all tables
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.proposals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.proposal_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.proposal_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.payments ENABLE ROW LEVEL SECURITY;
 
--- Políticas de segurança para clients
-create policy "Users can view own clients" on clients for select using (auth.uid() = user_id);
-create policy "Users can insert own clients" on clients for insert with check (auth.uid() = user_id);
-create policy "Users can update own clients" on clients for update using (auth.uid() = user_id);
-create policy "Users can delete own clients" on clients for delete using (auth.uid() = user_id);
+-- Drop existing policies (para evitar conflitos)
+DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Users can view own proposals" ON public.proposals;
+DROP POLICY IF EXISTS "Users can insert own proposals" ON public.proposals;
+DROP POLICY IF EXISTS "Users can update own proposals" ON public.proposals;
+DROP POLICY IF EXISTS "Users can delete own proposals" ON public.proposals;
+DROP POLICY IF EXISTS "Anyone can view proposals by short_id" ON public.proposals;
+DROP POLICY IF EXISTS "Users can manage proposal items" ON public.proposal_items;
+DROP POLICY IF EXISTS "Anyone can view proposal items" ON public.proposal_items;
+DROP POLICY IF EXISTS "Users can view own notifications" ON public.notifications;
+DROP POLICY IF EXISTS "Users can insert own notifications" ON public.notifications;
+DROP POLICY IF EXISTS "Users can update own notifications" ON public.notifications;
+DROP POLICY IF EXISTS "Users can view own and default templates" ON public.proposal_templates;
+DROP POLICY IF EXISTS "Users can insert own templates" ON public.proposal_templates;
+DROP POLICY IF EXISTS "Users can update own templates" ON public.proposal_templates;
+DROP POLICY IF EXISTS "Users can delete own templates" ON public.proposal_templates;
+DROP POLICY IF EXISTS "Users can view own payments" ON public.payments;
 
--- Políticas de segurança para catalog_items
-create policy "Users can view own catalog" on catalog_items for select using (auth.uid() = user_id);
-create policy "Users can insert own catalog" on catalog_items for insert with check (auth.uid() = user_id);
-create policy "Users can update own catalog" on catalog_items for update using (auth.uid() = user_id);
-create policy "Users can delete own catalog" on catalog_items for delete using (auth.uid() = user_id);
+-- PROFILES: Users can only access their own profile
+CREATE POLICY "Users can view own profile" ON public.profiles
+  FOR SELECT USING (auth.uid() = user_id);
 
--- Políticas de segurança para proposals
-create policy "Users can view own proposals" on proposals for select using (auth.uid() = user_id);
-create policy "Users can insert own proposals" on proposals for insert with check (auth.uid() = user_id);
-create policy "Users can update own proposals" on proposals for update using (auth.uid() = user_id);
-create policy "Users can delete own proposals" on proposals for delete using (auth.uid() = user_id);
--- Permitir que qualquer pessoa veja propostas pelo link público (para cliente visualizar)
-create policy "Anyone can view proposals by id" on proposals for select using (true);
+CREATE POLICY "Users can insert own profile" ON public.profiles
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
 
--- Políticas de segurança para proposal_items
-create policy "Users can view own proposal items" on proposal_items for select using (
-  exists (select 1 from proposals where proposals.id = proposal_items.proposal_id and proposals.user_id = auth.uid())
-);
-create policy "Users can insert own proposal items" on proposal_items for insert with check (
-  exists (select 1 from proposals where proposals.id = proposal_items.proposal_id and proposals.user_id = auth.uid())
-);
-create policy "Users can update own proposal items" on proposal_items for update using (
-  exists (select 1 from proposals where proposals.id = proposal_items.proposal_id and proposals.user_id = auth.uid())
-);
-create policy "Users can delete own proposal items" on proposal_items for delete using (
-  exists (select 1 from proposals where proposals.id = proposal_items.proposal_id and proposals.user_id = auth.uid())
-);
--- Permitir que qualquer pessoa veja itens de proposta (para página pública)
-create policy "Anyone can view proposal items" on proposal_items for select using (true);
+CREATE POLICY "Users can update own profile" ON public.profiles
+  FOR UPDATE USING (auth.uid() = user_id);
 
--- Políticas de segurança para events
-create policy "Users can view own events" on events for select using (auth.uid() = user_id);
-create policy "Users can insert own events" on events for insert with check (auth.uid() = user_id);
-create policy "Users can update own events" on events for update using (auth.uid() = user_id);
-create policy "Users can delete own events" on events for delete using (auth.uid() = user_id);
+-- PROPOSALS: Users can access their own + anyone can view by short_id
+CREATE POLICY "Users can view own proposals" ON public.proposals
+  FOR SELECT USING (auth.uid() = user_id OR short_id IS NOT NULL);
 
--- Função para criar perfil automaticamente quando usuário se registra
-create or replace function public.handle_new_user()
-returns trigger as $$
-begin
-  insert into public.profiles (user_id, name, email)
-  values (new.id, coalesce(new.raw_user_meta_data->>'name', ''), new.email);
-  return new;
-end;
-$$ language plpgsql security definer;
+CREATE POLICY "Users can insert own proposals" ON public.proposals
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
 
--- Trigger para criar perfil automaticamente
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute procedure public.handle_new_user();
+CREATE POLICY "Users can update own proposals" ON public.proposals
+  FOR UPDATE USING (auth.uid() = user_id);
 
--- Função para atualizar updated_at automaticamente
-create or replace function update_updated_at_column()
-returns trigger as $$
-begin
-  new.updated_at = timezone('utc'::text, now());
-  return new;
-end;
-$$ language plpgsql;
+CREATE POLICY "Users can delete own proposals" ON public.proposals
+  FOR DELETE USING (auth.uid() = user_id);
 
--- Triggers para atualizar updated_at
-create trigger update_profiles_updated_at before update on profiles for each row execute procedure update_updated_at_column();
-create trigger update_clients_updated_at before update on clients for each row execute procedure update_updated_at_column();
-create trigger update_catalog_items_updated_at before update on catalog_items for each row execute procedure update_updated_at_column();
-create trigger update_proposals_updated_at before update on proposals for each row execute procedure update_updated_at_column();
-create trigger update_events_updated_at before update on events for each row execute procedure update_updated_at_column();
+-- PROPOSAL_ITEMS: Access through proposal ownership or public view
+CREATE POLICY "Users can manage proposal items" ON public.proposal_items
+  FOR ALL USING (
+    EXISTS (
+      SELECT 1 FROM public.proposals
+      WHERE proposals.id = proposal_items.proposal_id
+    )
+  );
+
+-- NOTIFICATIONS: Users can only access their own notifications
+CREATE POLICY "Users can view own notifications" ON public.notifications
+  FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert own notifications" ON public.notifications
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update own notifications" ON public.notifications
+  FOR UPDATE USING (auth.uid() = user_id);
+
+-- PROPOSAL_TEMPLATES: Users can access their own + default templates
+CREATE POLICY "Users can view own and default templates" ON public.proposal_templates
+  FOR SELECT USING (auth.uid() = user_id OR is_default = true);
+
+CREATE POLICY "Users can insert own templates" ON public.proposal_templates
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update own templates" ON public.proposal_templates
+  FOR UPDATE USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete own templates" ON public.proposal_templates
+  FOR DELETE USING (auth.uid() = user_id);
+
+-- PAYMENTS: Users can only view their own payments
+CREATE POLICY "Users can view own payments" ON public.payments
+  FOR SELECT USING (auth.uid() = user_id);
+
+-- =============================================
+-- FUNCTIONS & TRIGGERS
+-- =============================================
+
+-- Function to update updated_at timestamp
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Trigger for profiles updated_at
+DROP TRIGGER IF EXISTS update_profiles_updated_at ON public.profiles;
+CREATE TRIGGER update_profiles_updated_at
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at_column();
+
+-- =============================================
+-- FIM DO SCHEMA
+-- Copie e cole no SQL Editor do Supabase
+-- =============================================

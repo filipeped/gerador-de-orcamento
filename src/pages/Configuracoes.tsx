@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { getSupabase, supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
@@ -25,6 +25,8 @@ import {
   Leaf,
   Check,
   Plus,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +34,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 const NOTIFICATIONS_STORAGE_KEY = "jardinei_notifications";
@@ -54,7 +63,7 @@ const defaultProposalSettings: ProposalSettings = {
   showAddress: true,
   showInstagram: true,
   showBio: true,
-  primaryColor: "#16a34a",
+  primaryColor: "#10b981",
   footerText: "",
 };
 
@@ -101,7 +110,15 @@ export default function Configuracoes() {
   const [isSavingStyle, setIsSavingStyle] = useState(false);
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(() => {
+    const tabFromUrl = searchParams.get("tab");
+    if (tabFromUrl && ["proposal", "account", "billing"].includes(tabFromUrl)) {
+      return tabFromUrl;
+    }
     return localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) || "proposal";
   });
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -219,7 +236,7 @@ export default function Configuracoes() {
           showAddress: data.show_address ?? true,
           showInstagram: data.show_instagram ?? true,
           showBio: data.show_bio ?? true,
-          primaryColor: data.primary_color || "#16a34a",
+          primaryColor: data.primary_color || "#10b981",
           footerText: data.footer_text || "",
         });
       }
@@ -555,6 +572,77 @@ export default function Configuracoes() {
       toast.error("Erro ao alterar senha. Tente novamente.");
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText !== "EXCLUIR") {
+      toast.error("Digite EXCLUIR para confirmar");
+      return;
+    }
+
+    if (!user) return;
+
+    setIsDeleting(true);
+    try {
+      const supabaseClient = getSupabase();
+
+      // 1. Delete images from storage buckets
+      try {
+        // Delete logo
+        await supabaseClient.storage.from("logos").remove([`${user.id}/logo.png`, `${user.id}/logo.jpg`, `${user.id}/logo.jpeg`, `${user.id}/logo.webp`]);
+        // Delete avatar
+        await supabaseClient.storage.from("avatars").remove([`${user.id}/avatar.png`, `${user.id}/avatar.jpg`, `${user.id}/avatar.jpeg`, `${user.id}/avatar.webp`]);
+        // Delete catalog images (list and delete all)
+        const { data: catalogFiles } = await supabaseClient.storage.from("catalog").list(user.id);
+        if (catalogFiles && catalogFiles.length > 0) {
+          const filesToDelete = catalogFiles.map(f => `${user.id}/${f.name}`);
+          await supabaseClient.storage.from("catalog").remove(filesToDelete);
+        }
+        // Delete general images
+        const { data: imageFiles } = await supabaseClient.storage.from("images").list(user.id);
+        if (imageFiles && imageFiles.length > 0) {
+          const imagesToDelete = imageFiles.map(f => `${user.id}/${f.name}`);
+          await supabaseClient.storage.from("images").remove(imagesToDelete);
+        }
+        // Delete proposal photos
+        const { data: proposalPhotos } = await supabaseClient.storage.from("proposal-photos").list(user.id);
+        if (proposalPhotos && proposalPhotos.length > 0) {
+          const photosToDelete = proposalPhotos.map(f => `${user.id}/${f.name}`);
+          await supabaseClient.storage.from("proposal-photos").remove(photosToDelete);
+        }
+      } catch (storageError) {
+        console.log("Storage cleanup error (continuing):", storageError);
+      }
+
+      // 2. Delete all user data from tables (cascade should handle most, but being explicit)
+      await supabaseClient.from("notifications").delete().eq("user_id", user.id);
+      await supabaseClient.from("proposal_items").delete().in("proposal_id",
+        (await supabaseClient.from("proposals").select("id").eq("user_id", user.id)).data?.map(p => p.id) || []
+      );
+      await supabaseClient.from("contracts").delete().eq("user_id", user.id);
+      await supabaseClient.from("proposals").delete().eq("user_id", user.id);
+      await supabaseClient.from("proposal_settings").delete().eq("user_id", user.id);
+      await supabaseClient.from("proposal_templates").delete().eq("user_id", user.id);
+      await supabaseClient.from("payments").delete().eq("user_id", user.id);
+      await supabaseClient.from("payment_history").delete().eq("user_id", user.id);
+      await supabaseClient.from("clients").delete().eq("user_id", user.id);
+      await supabaseClient.from("profiles").delete().eq("user_id", user.id);
+
+      // 3. Sign out and clear local storage
+      await supabase.auth.signOut();
+      localStorage.clear();
+
+      toast.success("Conta excluída com sucesso");
+
+      // Redirect to home
+      window.location.href = "/";
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      toast.error("Erro ao excluir conta. Tente novamente.");
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteModal(false);
     }
   };
 
@@ -1062,30 +1150,60 @@ export default function Configuracoes() {
               <div className="space-y-4 max-w-xl">
                 <div className="space-y-2">
                   <Label htmlFor="currentPassword">Senha atual</Label>
-                  <Input
-                    id="currentPassword"
-                    type="password"
-                    value={passwords.current}
-                    onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
-                  />
+                  <div className="relative">
+                    <Input
+                      id="currentPassword"
+                      type={showPasswords ? "text" : "password"}
+                      value={passwords.current}
+                      onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswords(!showPasswords)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                    >
+                      {showPasswords ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="newPassword">Nova senha</Label>
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    value={passwords.new}
-                    onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
-                  />
+                  <div className="relative">
+                    <Input
+                      id="newPassword"
+                      type={showPasswords ? "text" : "password"}
+                      value={passwords.new}
+                      onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswords(!showPasswords)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                    >
+                      {showPasswords ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="confirmNewPassword">Confirmar nova senha</Label>
-                  <Input
-                    id="confirmNewPassword"
-                    type="password"
-                    value={passwords.confirm}
-                    onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
-                  />
+                  <div className="relative">
+                    <Input
+                      id="confirmNewPassword"
+                      type={showPasswords ? "text" : "password"}
+                      value={passwords.confirm}
+                      onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswords(!showPasswords)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                    >
+                      {showPasswords ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <Button onClick={handleChangePassword} disabled={isSaving} size="sm">
                   {isSaving ? "Alterando..." : "Alterar Senha"}
@@ -1097,8 +1215,67 @@ export default function Configuracoes() {
             <div className="bg-white rounded-xl border border-red-200 p-4 sm:p-6">
               <h2 className="text-base font-semibold text-red-600 mb-2">Excluir Conta</h2>
               <p className="text-sm text-neutral-500 mb-4">Ao excluir sua conta, todos os seus dados serão permanentemente removidos.</p>
-              <Button variant="destructive" size="sm">Excluir Conta</Button>
+              <Button variant="destructive" size="sm" onClick={() => setShowDeleteModal(true)}>Excluir Conta</Button>
             </div>
+
+            {/* Modal de Confirmação de Exclusão */}
+            <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="text-red-600">Excluir Conta</DialogTitle>
+                  <DialogDescription>
+                    Esta ação é irreversível. Todos os seus dados serão permanentemente excluídos, incluindo:
+                  </DialogDescription>
+                </DialogHeader>
+                <ul className="text-sm text-neutral-600 list-disc list-inside space-y-1 my-4">
+                  <li>Todas as propostas e orçamentos</li>
+                  <li>Dados do perfil e empresa</li>
+                  <li>Imagens e logos</li>
+                  <li>Histórico de notificações</li>
+                </ul>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="deleteConfirm" className="text-sm">
+                      Digite <strong>EXCLUIR</strong> para confirmar:
+                    </Label>
+                    <Input
+                      id="deleteConfirm"
+                      value={deleteConfirmText}
+                      onChange={(e) => setDeleteConfirmText(e.target.value.toUpperCase())}
+                      placeholder="EXCLUIR"
+                      className="mt-2"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => {
+                        setShowDeleteModal(false);
+                        setDeleteConfirmText("");
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      className="flex-1"
+                      onClick={handleDeleteAccount}
+                      disabled={deleteConfirmText !== "EXCLUIR" || isDeleting}
+                    >
+                      {isDeleting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Excluindo...
+                        </>
+                      ) : (
+                        "Excluir Conta"
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </TabsContent>
 
