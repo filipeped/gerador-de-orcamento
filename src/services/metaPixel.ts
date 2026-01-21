@@ -66,9 +66,9 @@ async function trackLeadEvent() {
     const dynamicLeadValue = Math.floor(Math.random() * 5) + 6; // Valor entre 6 e 10
 
     const customData = {
-      content_name: "lead_paisagismo_personalizado",
-      content_category: "landscaping_lead",
-      source: "whatsapp_form_optimized",
+      content_name: "lead_jardinei",
+      content_category: "jardinei_lead",
+      source: "form_submit",
       value: dynamicLeadValue,
       currency: "BRL"
     };
@@ -169,9 +169,9 @@ export const trackPageView = async () => {
 
     // ✅ PREPARAR CUSTOM_DATA PARA PAGEVIEW COM PARÂMETROS OFICIAIS
     const customData = {
-      content_name: 'landing_page_paisagismo',
-      content_category: 'landscaping_landing',
-      source: 'direct_traffic_optimized'
+      content_name: 'pagina_jardinei',
+      content_category: 'jardinei_app',
+      source: 'direct_traffic'
     };
 
     // ✅ DUAL TRACKING (PIXEL + CAPI)
@@ -184,9 +184,9 @@ export const trackPageView = async () => {
         if (typeof window !== 'undefined' && window.fbq) {
           console.log('✅ Pixel carregado, disparando PageView...');
           window.fbq('track', 'PageView', {
-            content_name: 'landing_page_paisagismo',
-            content_category: 'landscaping_landing',
-            source: 'direct_traffic_optimized'
+            content_name: 'pagina_jardinei',
+            content_category: 'jardinei_app',
+            source: 'direct_traffic'
           }, {
             eventID: eventId
           });
@@ -319,9 +319,9 @@ export const trackViewContent = async () => {
     const validCurrency = 'BRL'; // Código de 3 letras válido
 
     const customData = {
-      content_name: 'video_paisagismo',
-      content_category: 'landscaping_video',
-      source: 'video_view_optimized',
+      content_name: 'conteudo_jardinei',
+      content_category: 'jardinei_content',
+      source: 'content_view',
       value: dynamicValue, // Valor dinâmico para evitar duplicação
       currency: validCurrency // Moeda com formato correto ISO 4217
     };
@@ -336,9 +336,9 @@ export const trackViewContent = async () => {
         if (typeof window !== 'undefined' && window.fbq) {
           console.log('✅ Pixel carregado, disparando ViewContent...');
           window.fbq('track', 'ViewContent', {
-            content_name: 'video_paisagismo',
-            content_category: 'landscaping_video',
-            source: 'video_view_optimized',
+            content_name: 'conteudo_jardinei',
+            content_category: 'jardinei_content',
+            source: 'content_view',
             value: dynamicValue, // Usar valor dinâmico
             currency: validCurrency // Usar moeda validada
           }, {
