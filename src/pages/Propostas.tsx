@@ -55,6 +55,7 @@ export default function Propostas() {
   const [period, setPeriod] = useState<PeriodFilter>("30dias");
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [hasProfile, setHasProfile] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
 
   // Check if user has profile filled
   useEffect(() => {
@@ -69,6 +70,8 @@ export default function Propostas() {
         setHasProfile(!!(data?.company_name || data?.logo_url));
       } catch {
         setHasProfile(false);
+      } finally {
+        setProfileLoaded(true);
       }
     };
     checkProfile();
@@ -234,7 +237,8 @@ export default function Propostas() {
         </header>
 
         {/* Primeiros Passos - Onboarding (mostra até completar todas as tarefas) */}
-        {showOnboarding && (
+        {/* Só renderiza quando os dados carregaram para evitar flash */}
+        {showOnboarding && profileLoaded && !isLoading && (
           <PrimeirosPassos
             hasProposal={hasProposal}
             hasProfile={hasProfile}
