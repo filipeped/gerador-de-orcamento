@@ -9,6 +9,12 @@ import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
+import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
+import { RealCAPIProvider } from "@/tracking/providers/RealCAPIProvider";
+import { CookieManager } from "@/tracking/utils/CookieManager";
+import { IPDetector } from "@/tracking/utils/IPDetector";
+import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
 
 interface FormErrors {
   name?: string;
@@ -17,6 +23,110 @@ interface FormErrors {
   password?: string;
   confirmPassword?: string;
   acceptTerms?: string;
+}
+
+// Função para hash SHA256 (para enviar dados hasheados ao Meta)
+async function hashSHA256(value: string): Promise<string> {
+  if (!value || typeof value !== 'string') return '';
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(value.toLowerCase().trim());
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
+// Função para tracking de Lead com dados do usuário
+async function trackLeadWithUserData(userData: { name: string; email: string; phone: string }) {
+  try {
+    console.log('🎯 LEAD CADASTRO: Iniciando tracking com dados do usuário...');
+
+    // Gerar IDs únicos
+    const eventId = await DeduplicationEngine.generateEventId('lead');
+    const externalId = await DeduplicationEngine.getValidExternalId();
+
+    // Obter cookies e dados
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback();
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    // Hashear dados do usuário (Meta exige SHA256)
+    const hashedEmail = await hashSHA256(userData.email);
+    const hashedPhone = await hashSHA256(userData.phone.replace(/\D/g, '')); // Só números
+    const hashedName = await hashSHA256(userData.name);
+
+    // Extrair primeiro e último nome
+    const nameParts = userData.name.trim().split(' ');
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+    const hashedFirstName = await hashSHA256(firstName);
+    const hashedLastName = await hashSHA256(lastName);
+
+    console.log('📊 Dados hasheados para CAPI:', {
+      email: hashedEmail.substring(0, 16) + '...',
+      phone: hashedPhone.substring(0, 16) + '...',
+      firstName: hashedFirstName.substring(0, 16) + '...',
+      lastName: hashedLastName.substring(0, 16) + '...'
+    });
+
+    // Preparar user_data com dados do usuário
+    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+    const capiUserData: Record<string, any> = {
+      external_id: externalId,
+      client_user_agent: navigator.userAgent,
+      ...(fbp && { fbp }),
+      ...(fbc && { fbc }),
+      ...(formattedIP && { client_ip_address: formattedIP }),
+      // Dados do usuário hasheados
+      ...(hashedEmail && { em: hashedEmail }),
+      ...(hashedPhone && { ph: hashedPhone }),
+      ...(hashedFirstName && { fn: hashedFirstName }),
+      ...(hashedLastName && { ln: hashedLastName }),
+      // Geo-enrichment
+      ...(geoData?.ct && { ct: geoData.ct }),
+      ...(geoData?.st && { st: geoData.st }),
+      ...(geoData?.zp && { zp: geoData.zp }),
+      ...(geoData?.country && { country: geoData.country }),
+    };
+
+    // Custom data
+    const customData = {
+      content_name: 'cadastro_jardinei',
+      content_category: 'signup',
+      value: 10,
+      currency: 'BRL'
+    };
+
+    // 1. Disparar via Pixel (browser)
+    let pixelSuccess = false;
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
+      console.log('✅ Lead Pixel:', pixelSuccess);
+    } catch (err) {
+      console.error('❌ Erro Pixel Lead:', err);
+    }
+
+    // 2. Disparar via CAPI (servidor) com dados do usuário
+    let capiSuccess = false;
+    try {
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+      console.log('✅ Lead CAPI:', capiSuccess);
+    } catch (err) {
+      console.error('❌ Erro CAPI Lead:', err);
+    }
+
+    console.log('🎯 LEAD CADASTRO: Resultado final:', { pixelSuccess, capiSuccess });
+    return pixelSuccess || capiSuccess;
+
+  } catch (error) {
+    console.error('❌ LEAD CADASTRO: Erro crítico:', error);
+    return false;
+  }
 }
 
 export default function Cadastro() {
@@ -86,6 +196,15 @@ export default function Cadastro() {
     const result = await register(formData.name, formData.email, formData.password);
 
     if (result.success) {
+      // 🎯 TRACKING: Disparar Lead com dados do usuário
+      trackLeadWithUserData({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone
+      }).then((success) => {
+        console.log('🎯 Lead tracking no cadastro:', success ? 'sucesso' : 'falhou');
+      });
+
       if (result.needsConfirmation) {
         toast.success("Conta criada! Verifique seu email (inclusive a pasta de spam) para confirmar o cadastro.", {
           duration: 8000,
