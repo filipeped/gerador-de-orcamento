@@ -109,14 +109,6 @@ export default function Configuracoes() {
   const [planPeriod, setPlanPeriod] = useState<string | null>(null);
   const [daysRemaining, setDaysRemaining] = useState<number | null>(null);
   const [nextBillingDate, setNextBillingDate] = useState<string | null>(null);
-
-  // Referral state
-  const [referralCode, setReferralCode] = useState<string | null>(null);
-  const [referralStats, setReferralStats] = useState<{
-    totalReferrals: number;
-    convertedReferrals: number;
-    credits: number;
-  } | null>(null);
   const [isReactivating, setIsReactivating] = useState(false);
   const [isSavingStyle, setIsSavingStyle] = useState(false);
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
@@ -335,25 +327,6 @@ export default function Configuracoes() {
     }
   }, [user]);
 
-  // Fetch referral stats
-  const fetchReferralStats = async () => {
-    if (!user) return;
-    try {
-      const response = await fetch(`/api/referrals?userId=${user.id}`);
-      if (response.ok) {
-        const data = await response.json();
-        setReferralCode(data.referralCode);
-        setReferralStats({
-          totalReferrals: data.totalReferrals,
-          convertedReferrals: data.convertedReferrals,
-          credits: data.credits,
-        });
-      }
-    } catch (error) {
-      console.log("Referral stats not available:", error);
-    }
-  };
-
   // Fetch additional data in background
   useEffect(() => {
     if (user) {
@@ -361,7 +334,6 @@ export default function Configuracoes() {
       fetchClientsCount();
       fetchPayments();
       fetchProposalSettings();
-      fetchReferralStats();
     }
   }, [user]);
 
