@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { useAuth } from "./AuthContext";
 
 export interface CatalogItem {
   id: number;
@@ -42,9 +43,10 @@ interface CatalogContextType {
 
 const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
 
-const PRICES_KEY = "jardinei_catalog_prices";
-const CUSTOM_ITEMS_KEY = "jardinei_catalog_custom";
-const HIDDEN_ITEMS_KEY = "jardinei_catalog_hidden";
+// Funções para gerar chaves únicas por usuário
+const getPricesKey = (userId: string) => `jardinei_catalog_prices_${userId}`;
+const getCustomItemsKey = (userId: string) => `jardinei_catalog_custom_${userId}`;
+const getHiddenItemsKey = (userId: string) => `jardinei_catalog_hidden_${userId}`;
 
 // Catálogo de plantas e serviços
 const defaultItems: CatalogItem[] = [
@@ -69,57 +71,76 @@ const defaultItems: CatalogItem[] = [
 ];
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const [customPrices, setCustomPrices] = useState<Record<number, number>>({});
   const [customItems, setCustomItems] = useState<CatalogItem[]>([]);
   const [hiddenItems, setHiddenItems] = useState<number[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
 
-  // Load from localStorage
+  // Load from localStorage quando usuário muda
   useEffect(() => {
-    const storedPrices = localStorage.getItem(PRICES_KEY);
+    if (!user?.id) {
+      // Limpa dados quando não há usuário logado
+      setCustomPrices({});
+      setCustomItems([]);
+      setHiddenItems([]);
+      setCart([]);
+      return;
+    }
+
+    const storedPrices = localStorage.getItem(getPricesKey(user.id));
     if (storedPrices) {
       try {
         setCustomPrices(JSON.parse(storedPrices));
       } catch {
-        // ignore
+        setCustomPrices({});
       }
+    } else {
+      setCustomPrices({});
     }
 
-    const storedItems = localStorage.getItem(CUSTOM_ITEMS_KEY);
+    const storedItems = localStorage.getItem(getCustomItemsKey(user.id));
     if (storedItems) {
       try {
         setCustomItems(JSON.parse(storedItems));
       } catch {
-        // ignore
+        setCustomItems([]);
       }
+    } else {
+      setCustomItems([]);
     }
 
-    const storedHidden = localStorage.getItem(HIDDEN_ITEMS_KEY);
+    const storedHidden = localStorage.getItem(getHiddenItemsKey(user.id));
     if (storedHidden) {
       try {
         setHiddenItems(JSON.parse(storedHidden));
       } catch {
-        // ignore
+        setHiddenItems([]);
       }
+    } else {
+      setHiddenItems([]);
     }
-  }, []);
+  }, [user?.id]);
 
   // Save custom prices to localStorage
   useEffect(() => {
+    if (!user?.id) return;
     if (Object.keys(customPrices).length > 0) {
-      localStorage.setItem(PRICES_KEY, JSON.stringify(customPrices));
+      localStorage.setItem(getPricesKey(user.id), JSON.stringify(customPrices));
     }
-  }, [customPrices]);
+  }, [customPrices, user?.id]);
 
   // Save custom items to localStorage
   useEffect(() => {
-    localStorage.setItem(CUSTOM_ITEMS_KEY, JSON.stringify(customItems));
-  }, [customItems]);
+    if (!user?.id) return;
+    localStorage.setItem(getCustomItemsKey(user.id), JSON.stringify(customItems));
+  }, [customItems, user?.id]);
 
   // Save hidden items to localStorage
   useEffect(() => {
-    localStorage.setItem(HIDDEN_ITEMS_KEY, JSON.stringify(hiddenItems));
-  }, [hiddenItems]);
+    if (!user?.id) return;
+    localStorage.setItem(getHiddenItemsKey(user.id), JSON.stringify(hiddenItems));
+  }, [hiddenItems, user?.id]);
 
   // Combine default items with custom items, excluding hidden ones
   // Custom items with same ID as default items are overrides

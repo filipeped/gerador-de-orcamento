@@ -372,6 +372,28 @@ export default function Propostas() {
           </>
         )}
 
+        {/* Empty State - quando não tem propostas */}
+        {!hasProposal && profileLoaded && !isLoading && (
+          <div className="bg-white rounded-xl border border-neutral-200/80 py-12 text-center mt-4">
+            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+              <FileText className="w-6 h-6 text-primary" />
+            </div>
+            <p className="text-base font-semibold text-neutral-900 mb-1">
+              Nenhuma proposta ainda
+            </p>
+            <p className="text-sm text-neutral-500 mb-5 max-w-xs mx-auto">
+              Crie sua primeira proposta e envie para seu cliente em minutos
+            </p>
+            <Link
+              to="/propostas/nova"
+              className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-primary hover:bg-primary/90 active:bg-primary/80 text-white rounded-full transition-colors text-sm font-medium"
+            >
+              <Plus className="w-4 h-4" />
+              Criar Primeira Proposta
+            </Link>
+          </div>
+        )}
+
         {/* Proposals List - só mostra quando tem propostas */}
         {hasProposal && (
           filteredProposals.length === 0 ? (
