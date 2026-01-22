@@ -189,11 +189,19 @@ export function ProductTour({ steps, userId, onComplete, onSkip }: ProductTourPr
     );
   }
 
-  // Calculate tooltip position
-  const padding = 12;
-  const tooltipWidth = 300;
+  // Calculate tooltip position - responsive for mobile
+  const isMobile = window.innerWidth < 640;
+  const padding = isMobile ? 8 : 12;
+  const tooltipWidth = isMobile ? Math.min(280, window.innerWidth - 32) : 300;
   const tooltipHeight = 160;
-  const position = step?.position || "bottom";
+
+  // On mobile, force top/bottom positioning (no left/right)
+  let position = step?.position || "bottom";
+  if (isMobile && (position === "left" || position === "right")) {
+    // Decide top or bottom based on element position
+    const elementCenter = targetRect.top + targetRect.height / 2;
+    position = elementCenter > window.innerHeight / 2 ? "top" : "bottom";
+  }
 
   let tooltipStyle: React.CSSProperties = {};
   let arrowStyle: React.CSSProperties = {};
@@ -287,20 +295,26 @@ export function ProductTour({ steps, userId, onComplete, onSkip }: ProductTourPr
 
       {/* Tooltip */}
       <div
-        className="absolute bg-white rounded-2xl shadow-2xl p-5"
+        className={cn(
+          "absolute bg-white rounded-2xl shadow-2xl",
+          isMobile ? "p-4" : "p-5"
+        )}
         style={{ width: tooltipWidth, ...tooltipStyle }}
       >
         <div className={cn("absolute w-0 h-0 border-solid", arrowClass)} style={arrowStyle} />
 
         <button
           onClick={handleSkip}
-          className="absolute top-3 right-3 p-1.5 rounded-full hover:bg-neutral-100 text-neutral-400 hover:text-neutral-600"
+          className={cn(
+            "absolute rounded-full hover:bg-neutral-100 active:bg-neutral-200 text-neutral-400 hover:text-neutral-600",
+            isMobile ? "top-2 right-2 p-2" : "top-3 right-3 p-1.5"
+          )}
         >
-          <X className="w-4 h-4" />
+          <X className={isMobile ? "w-5 h-5" : "w-4 h-4"} />
         </button>
 
         {/* Progress */}
-        <div className="flex gap-1.5 mb-4">
+        <div className="flex gap-1.5 mb-3">
           {steps.map((_, idx) => (
             <div
               key={idx}
@@ -312,19 +326,31 @@ export function ProductTour({ steps, userId, onComplete, onSkip }: ProductTourPr
           ))}
         </div>
 
-        <h3 className="font-bold text-neutral-900 text-lg mb-2 pr-6">{step?.title}</h3>
-        <p className="text-sm text-neutral-600 mb-5 leading-relaxed">{step?.description}</p>
+        <h3 className={cn(
+          "font-bold text-neutral-900 mb-1.5 pr-6",
+          isMobile ? "text-base" : "text-lg"
+        )}>{step?.title}</h3>
+        <p className={cn(
+          "text-neutral-600 leading-relaxed",
+          isMobile ? "text-xs mb-4" : "text-sm mb-5"
+        )}>{step?.description}</p>
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <button
             onClick={handleSkip}
-            className="text-sm text-neutral-400 hover:text-neutral-600"
+            className={cn(
+              "text-neutral-400 hover:text-neutral-600 active:text-neutral-800",
+              isMobile ? "text-xs py-2" : "text-sm"
+            )}
           >
-            Pular tour
+            Pular
           </button>
           <button
             onClick={handleNext}
-            className="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-xl text-sm font-medium"
+            className={cn(
+              "flex items-center gap-1.5 bg-primary hover:bg-primary/90 active:bg-primary/80 text-white rounded-xl font-medium",
+              isMobile ? "px-4 py-2.5 text-sm" : "px-5 py-2.5 text-sm"
+            )}
           >
             {isLastStep ? "Concluir" : "Próximo"}
             <ChevronRight className="w-4 h-4" />
