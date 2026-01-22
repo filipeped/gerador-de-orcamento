@@ -108,7 +108,7 @@ export class IPDetector {
 
     if (ipType === 'IPv6') {
       // Remove colchetes se presentes e garante formato limpo
-      let cleanIP = ip.replace(/^\[|\]$/g, '');
+      const cleanIP = ip.replace(/^\[|\]$/g, '');
 
       console.log('🌐 IPv6 formatado para Meta:', {
         original: ip,

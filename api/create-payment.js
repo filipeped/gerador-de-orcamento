@@ -97,7 +97,6 @@ export default async function handler(req, res) {
     }
 
     // Buscar dados do perfil no Supabase (para pegar CNPJ/CPF)
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('full_name, cnpj, phone')

@@ -1,6 +1,8 @@
 /**
  * Webhook do Asaas para processar notificações de pagamento
  * URL: https://www.jardinei.com/api/webhook-asaas
+ *
+ * Segurança: Configure ASAAS_WEBHOOK_TOKEN no Vercel e no Asaas
  */
 
 import { createClient } from '@supabase/supabase-js';
@@ -8,6 +10,9 @@ import crypto from 'crypto';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+// Token de segurança do webhook (configurar no Asaas e Vercel)
+const ASAAS_WEBHOOK_TOKEN = process.env.ASAAS_WEBHOOK_TOKEN;
 
 // Configuração do Facebook CAPI
 const CAPI_URL = "https://cap.jardinei.com/api/events";
@@ -164,6 +169,16 @@ export default async function handler(req, res) {
   // Apenas POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  // 🔐 Verificar token de autenticação do Asaas
+  if (ASAAS_WEBHOOK_TOKEN) {
+    const receivedToken = req.headers['asaas-access-token'] || req.query.token;
+    if (receivedToken !== ASAAS_WEBHOOK_TOKEN) {
+      console.error('❌ Webhook rejeitado: token inválido');
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    console.log('✅ Token do webhook validado');
   }
 
   // Conectar ao Supabase para logs

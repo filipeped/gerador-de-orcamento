@@ -32,7 +32,7 @@ export class EventOrchestrator {
     console.log(`🚀 EventOrchestrator.send iniciado para evento: ${event.type}`);
 
     // Deduplicação de eventId
-    let capi = event.capiData?.data?.[0];
+    const capi = event.capiData?.data?.[0];
     if (!capi) {
       this.log(event, 'erro_validacao', 'Dados CAPI ausentes ou mal formatados');
       return false;
