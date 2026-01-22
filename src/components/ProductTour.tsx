@@ -111,8 +111,7 @@ export function ProductTour({ steps, userId, onComplete, onSkip }: ProductTourPr
 
         if (isMobileView) {
           // On mobile, scroll so element + tooltip both fit on screen
-          // Leave space for tooltip (about 200px) below the element
-          const elementHeight = Math.min(rect.height, 200); // Limited height on mobile
+          const elementHeight = Math.min(rect.height, 200);
           const tooltipSpace = 200;
           const totalHeight = elementHeight + tooltipSpace;
           const targetScrollY = window.scrollY + rect.top - (window.innerHeight - totalHeight) / 2;
