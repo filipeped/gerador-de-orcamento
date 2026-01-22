@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Check, ArrowLeft, Zap, Crown, Rocket, Sparkles } from "lucide-react";
+import { Check, ArrowLeft, Zap, Crown, Rocket, Clock, ShieldCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
@@ -286,8 +286,8 @@ export default function Upgrade() {
             </div>
 
             {/* Urgency */}
-            <div className="inline-flex items-center gap-2 text-amber-600 text-sm font-medium">
-              <Sparkles size={14} />
+            <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium px-4 py-2 rounded-full mt-2">
+              <Clock size={14} />
               Preço de lançamento — aproveite antes que aumente
             </div>
           </div>
@@ -435,10 +435,13 @@ export default function Upgrade() {
         </div>
 
         {/* Guarantee */}
-        <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-6 md:p-8 text-center mb-8">
-          <h2 className="text-lg font-semibold text-emerald-900 mb-2">Teste sem risco</h2>
-          <p className="text-emerald-700 max-w-xl mx-auto text-sm">
-            Se em 7 dias você não sentir diferença nas suas propostas, devolvemos 100% do valor. Sem perguntas.
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 md:p-8 text-center mb-8">
+          <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <ShieldCheck className="text-emerald-600" size={28} />
+          </div>
+          <h2 className="text-xl font-semibold text-emerald-900 mb-2">Teste sem risco</h2>
+          <p className="text-emerald-700 max-w-xl mx-auto">
+            Se em 7 dias você não sentir diferença nas suas propostas, devolvemos 100% do valor. <strong>Sem perguntas.</strong>
           </p>
         </div>
 
