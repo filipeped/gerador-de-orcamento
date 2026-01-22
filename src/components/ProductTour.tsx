@@ -106,10 +106,31 @@ export function ProductTour({ steps, userId, onComplete, onSkip }: ProductTourPr
     const findElement = () => {
       const element = document.querySelector(step.target);
       if (element) {
+        const isMobileView = window.innerWidth < 640;
         const rect = element.getBoundingClientRect();
-        setTargetRect(rect);
-        setIsVisible(true);
-        element.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        if (isMobileView) {
+          // On mobile, scroll so element + tooltip both fit on screen
+          // Leave space for tooltip (about 200px) below the element
+          const elementHeight = Math.min(rect.height, 200); // Limited height on mobile
+          const tooltipSpace = 200;
+          const totalHeight = elementHeight + tooltipSpace;
+          const targetScrollY = window.scrollY + rect.top - (window.innerHeight - totalHeight) / 2;
+
+          window.scrollTo({
+            top: Math.max(0, targetScrollY),
+            behavior: "smooth"
+          });
+        } else {
+          element.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        // Small delay to let scroll finish before getting rect
+        setTimeout(() => {
+          const newRect = element.getBoundingClientRect();
+          setTargetRect(newRect);
+          setIsVisible(true);
+        }, 400);
         return true;
       }
       return false;
@@ -195,12 +216,35 @@ export function ProductTour({ steps, userId, onComplete, onSkip }: ProductTourPr
   const tooltipWidth = isMobile ? Math.min(280, window.innerWidth - 32) : 300;
   const tooltipHeight = 160;
 
-  // On mobile, force top/bottom positioning (no left/right)
+  // Limit highlight height on mobile (max 200px) and center it
+  const maxMobileHeight = 200;
+  const originalHeight = targetRect.height + 12;
+  const highlightHeight = isMobile
+    ? Math.min(originalHeight, maxMobileHeight)
+    : originalHeight;
+  const highlightWidth = targetRect.width + 12;
+
+  // On mobile, if we're limiting height, offset the top to center the highlight
+  const highlightTop = isMobile && originalHeight > maxMobileHeight
+    ? targetRect.top - 6 + (originalHeight - highlightHeight) / 2
+    : targetRect.top - 6;
+
+  // On mobile, smart positioning based on available space
   let position = step?.position || "bottom";
-  if (isMobile && (position === "left" || position === "right")) {
-    // Decide top or bottom based on element position
-    const elementCenter = targetRect.top + targetRect.height / 2;
-    position = elementCenter > window.innerHeight / 2 ? "top" : "bottom";
+  if (isMobile) {
+    // Convert left/right to top/bottom
+    if (position === "left" || position === "right") {
+      const elementCenter = highlightTop + highlightHeight / 2;
+      position = elementCenter > window.innerHeight / 2 ? "top" : "bottom";
+    }
+    // If position is "top" but element is too high, switch to "bottom"
+    if (position === "top" && highlightTop < tooltipHeight + 60) {
+      position = "bottom";
+    }
+    // If position is "bottom" but element is too low, switch to "top"
+    if (position === "bottom" && (highlightTop + highlightHeight + tooltipHeight + 60) > window.innerHeight) {
+      position = "top";
+    }
   }
 
   let tooltipStyle: React.CSSProperties = {};
@@ -263,9 +307,9 @@ export function ProductTour({ steps, userId, onComplete, onSkip }: ProductTourPr
             <rect x="0" y="0" width="100%" height="100%" fill="white" />
             <rect
               x={targetRect.left - 6}
-              y={targetRect.top - 6}
-              width={targetRect.width + 12}
-              height={targetRect.height + 12}
+              y={highlightTop}
+              width={highlightWidth}
+              height={highlightHeight}
               rx="12"
               fill="black"
             />
@@ -285,10 +329,10 @@ export function ProductTour({ steps, userId, onComplete, onSkip }: ProductTourPr
       <div
         className="absolute border-2 border-primary rounded-xl pointer-events-none"
         style={{
-          top: targetRect.top - 6,
+          top: highlightTop,
           left: targetRect.left - 6,
-          width: targetRect.width + 12,
-          height: targetRect.height + 12,
+          width: highlightWidth,
+          height: highlightHeight,
           boxShadow: "0 0 0 4px rgba(16, 185, 129, 0.3), 0 0 20px rgba(16, 185, 129, 0.4)",
         }}
       />
