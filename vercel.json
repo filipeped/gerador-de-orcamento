@@ -8,6 +8,18 @@
     {
       "path": "/api/cron-check-plans",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/send-trial-emails",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/process-recurring-proposals",
+      "schedule": "0 7 1 * *"
+    },
+    {
+      "path": "/api/send-monthly-report",
+      "schedule": "0 10 1 * *"
     }
   ]
 }

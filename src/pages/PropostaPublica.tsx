@@ -10,6 +10,8 @@ import {
   Leaf,
   Loader2,
   MessageCircle,
+  CreditCard,
+  QrCode,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { trackPageView, trackViewContent } from "@/services/metaPixel";
@@ -49,6 +51,11 @@ export default function PropostaPublica() {
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [style, setStyle] = useState<ProposalStyle>(defaultStyle);
   const hasTracked = useRef(false);
+
+  // Payment state
+  const [isCreatingPayment, setIsCreatingPayment] = useState(false);
+  const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
+  const [showPaymentOption, setShowPaymentOption] = useState(false);
 
   // 🎯 Tracking: PageView + ViewContent (cliente vendo proposta)
   useEffect(() => {
@@ -184,6 +191,40 @@ export default function PropostaPublica() {
     markAsApproved(proposal.id, proposal.client.name);
     setAccepted(true);
     setIsAccepting(false);
+    setShowPaymentOption(true);
+  };
+
+  const handleCreatePayment = async () => {
+    if (!proposal) return;
+
+    setIsCreatingPayment(true);
+    try {
+      const response = await fetch('/api/create-proposal-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          proposalId: proposal.id,
+          clientName: proposal.client.name,
+          clientEmail: null,
+          amount: proposal.total,
+          description: proposal.title,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.paymentUrl) {
+        setPaymentUrl(data.paymentUrl);
+        // Abrir em nova aba
+        window.open(data.paymentUrl, '_blank');
+      } else {
+        console.error('Erro ao criar pagamento:', data);
+      }
+    } catch (error) {
+      console.error('Erro ao criar pagamento:', error);
+    } finally {
+      setIsCreatingPayment(false);
+    }
   };
 
   const formatCurrency = (value: number) => {
@@ -408,13 +449,60 @@ export default function PropostaPublica() {
           <div className="px-3 sm:px-6 py-4 sm:py-6 border-t border-slate-200">
             {showApproved ? (
               <div className="text-center">
-                <div className="inline-block border-2 border-emerald-600 px-4 sm:px-8 py-3 sm:py-4">
+                <div className="inline-block border-2 border-emerald-600 px-4 sm:px-8 py-3 sm:py-4 mb-4">
                   <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-600 mx-auto mb-2" />
                   <p className="font-bold text-emerald-700 uppercase tracking-wide text-sm sm:text-base">Proposta Aprovada</p>
                   <p className="text-xs sm:text-sm text-emerald-600 mt-1">
                     Aprovado por {proposal.client.name.split(' ')[0]}
                   </p>
                 </div>
+
+                {/* Opção de pagamento */}
+                {(showPaymentOption || accepted) && !paymentUrl && (
+                  <div className="mt-4 p-4 bg-stone-50 rounded-lg border border-stone-200 no-print">
+                    <p className="text-sm text-stone-600 mb-3">
+                      Deseja realizar o pagamento agora?
+                    </p>
+                    <button
+                      onClick={handleCreatePayment}
+                      disabled={isCreatingPayment}
+                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white font-medium rounded-lg transition-colors text-sm"
+                    >
+                      {isCreatingPayment ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Gerando link...
+                        </>
+                      ) : (
+                        <>
+                          <QrCode className="w-4 h-4" />
+                          Pagar via PIX / Cartão
+                        </>
+                      )}
+                    </button>
+                    <p className="text-xs text-stone-400 mt-2">
+                      Você será redirecionado para um ambiente seguro
+                    </p>
+                  </div>
+                )}
+
+                {paymentUrl && (
+                  <div className="mt-4 p-4 bg-emerald-50 rounded-lg border border-emerald-200 no-print">
+                    <p className="text-sm text-emerald-700 mb-2">
+                      Link de pagamento gerado!
+                    </p>
+                    <a
+                      href={paymentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition-colors text-sm"
+                    >
+                      <CreditCard className="w-4 h-4" />
+                      Abrir Pagamento
+                    </a>
+                  </div>
+                )}
+
                 <p className="text-xs text-stone-500 mt-3 sm:mt-4">
                   Entraremos em contato para dar início ao projeto
                 </p>
