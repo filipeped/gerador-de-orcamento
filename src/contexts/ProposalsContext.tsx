@@ -25,9 +25,9 @@ const isUUID = (str: string): boolean => {
 
 // Limites de propostas por plano
 export const PLAN_LIMITS = {
-  free: { proposalsPerMonth: 5, clients: 10 },
-  essential: { proposalsPerMonth: 30, clients: 100 },
-  pro: { proposalsPerMonth: Infinity, clients: Infinity },
+  free: { proposalsPerMonth: 3 },
+  essential: { proposalsPerMonth: 30 },
+  pro: { proposalsPerMonth: Infinity },
 };
 
 export interface ProposalItem {
@@ -127,15 +127,48 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       try {
         const { data } = await getSupabase()
           .from("profiles")
-          .select("plan, plan_status, plan_expires_at")
+          .select("plan, plan_status, plan_expires_at, plan_overdue_since")
           .eq("user_id", user.id)
           .single();
 
         if (data?.plan && ["free", "essential", "pro"].includes(data.plan)) {
+          const now = new Date();
+
+          // Verificar se está overdue há mais de 7 dias
+          if (data.plan_status === "overdue" && data.plan_overdue_since) {
+            const overdueSince = new Date(data.plan_overdue_since);
+            const daysSinceOverdue = Math.floor((now.getTime() - overdueSince.getTime()) / (1000 * 60 * 60 * 24));
+
+            if (daysSinceOverdue >= 7) {
+              // Período de graça expirou, rebaixar para free
+              setUserPlan("free");
+
+              // Atualizar no banco
+              await getSupabase()
+                .from("profiles")
+                .update({
+                  plan: "free",
+                  plan_status: "expired",
+                  updated_at: new Date().toISOString(),
+                })
+                .eq("user_id", user.id);
+
+              // Criar notificação
+              await getSupabase().from("notifications").insert({
+                user_id: user.id,
+                type: "plan_expired",
+                title: "Plano Expirado",
+                message: "Seu plano foi rebaixado para gratuito devido ao pagamento pendente.",
+                read: false,
+              });
+
+              return;
+            }
+          }
+
           // Check if subscription is cancelled but not yet expired
           if (data.plan_status === "cancelled" && data.plan_expires_at) {
             const expiresAt = new Date(data.plan_expires_at);
-            const now = new Date();
             if (expiresAt > now) {
               // Still has access until expiration
               setUserPlan(data.plan as "free" | "essential" | "pro");
@@ -143,6 +176,9 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
               // Subscription expired, revert to free
               setUserPlan("free");
             }
+          } else if (data.plan_status === "expired") {
+            // Já expirou
+            setUserPlan("free");
           } else {
             // Active subscription or free plan
             setUserPlan(data.plan as "free" | "essential" | "pro");

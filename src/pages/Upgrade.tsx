@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Check, ArrowLeft, Zap, Crown, Rocket, CreditCard } from "lucide-react";
+import { Check, ArrowLeft, Zap, Crown, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -115,56 +115,52 @@ export default function Upgrade() {
     {
       id: "free",
       name: "Basic",
-      description: "Comece a impressionar seus clientes",
+      description: "Para testar e conhecer",
       monthlyPrice: 0,
       annualPrice: 0,
       icon: Zap,
       features: [
-        "5 propostas por mês",
-        "Até 10 clientes cadastrados",
-        "Catálogo com 100 plantas",
+        "3 propostas por mês",
         "Envio direto por WhatsApp",
-        "Suporte por e-mail",
+        "Catálogo de plantas",
       ],
       highlighted: false,
+      cta: "Plano atual",
     },
     {
       id: "essential",
       name: "Start",
-      description: "Ideal para quem quer fechar mais negócios",
-      monthlyPrice: 49,
-      annualPrice: 39,
+      description: "Para fechar mais orçamentos",
+      monthlyPrice: 67,
+      annualPrice: 57,
       icon: Crown,
       features: [
         "30 propostas por mês",
-        "Até 100 clientes cadastrados",
-        "Catálogo completo (500+ plantas)",
-        "Envio por WhatsApp e E-mail",
-        "Saiba quando o cliente visualizou",
-        "Assinatura digital integrada",
-        "Sua marca nas propostas",
-        "Suporte prioritário via WhatsApp",
+        "Sua logo e marca nas propostas",
+        "Envio direto por WhatsApp e E-mail",
+        "Veja quando o cliente abriu",
+        "Cliente aprova pelo celular",
+        "Até 20 itens próprios no catálogo",
       ],
       highlighted: currentPlanId === "free",
+      cta: "Começar agora",
     },
     {
       id: "pro",
       name: "Pro",
-      description: "Para quem quer o máximo do JARDINEI",
-      monthlyPrice: 99,
-      annualPrice: 79,
+      description: "Sem limites para crescer",
+      monthlyPrice: 87,
+      annualPrice: 74,
       icon: Rocket,
       features: [
         "Propostas ilimitadas",
-        "Clientes ilimitados",
-        "Catálogo completo + plantas personalizadas",
-        "Equipe com até 5 usuários",
-        "Relatórios e métricas avançadas",
-        "Integração via API",
-        "Gerente de sucesso dedicado",
-        "Onboarding personalizado",
+        "Tudo do Start +",
+        "Alerta no WhatsApp quando abrir/aprovar",
+        "Itens próprios ilimitados no catálogo",
+        "Suporte prioritário via WhatsApp",
       ],
       highlighted: currentPlanId === "essential",
+      cta: "Quero ser Pro",
     },
   ].map(plan => ({
     ...plan,
@@ -256,17 +252,17 @@ export default function Upgrade() {
           <div className="text-center">
             <h1 className="text-3xl md:text-4xl font-display font-bold mb-4">
               {currentPlanId === "free"
-                ? "Escolha o plano ideal para você"
+                ? "Feche mais orçamentos com propostas profissionais"
                 : currentPlanId === "pro"
-                ? "Você está no melhor plano!"
-                : "Gerencie seu plano"}
+                ? "Você está no plano completo!"
+                : "Desbloqueie todo seu potencial"}
             </h1>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
               {currentPlanId === "free"
-                ? "Desbloqueie todo o potencial do JARDINEI e leve seu negócio de jardinagem para o próximo nível."
+                ? "Clientes confiam mais em quem se apresenta bem. Propostas bonitas fecham mais rápido."
                 : currentPlanId === "pro"
-                ? "Você já tem acesso a todos os recursos do JARDINEI. Aproveite!"
-                : `Você está no plano ${user?.plan}. Faça upgrade para desbloquear mais recursos.`}
+                ? "Você tem acesso ilimitado a tudo. Aproveite!"
+                : `Você está no ${user?.plan}. Veja o que está perdendo.`}
             </p>
 
             {/* Billing Toggle */}
@@ -292,7 +288,7 @@ export default function Upgrade() {
                   "text-xs px-2 py-0.5 rounded-full",
                   isAnnual ? "bg-accent text-accent-foreground" : "bg-accent/20 text-accent"
                 )}>
-                  -20%
+                  -15%
                 </span>
               </button>
             </div>
@@ -343,7 +339,7 @@ export default function Upgrade() {
               ) : plan.highlighted && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="bg-accent text-accent-foreground text-xs font-semibold px-4 py-1.5 rounded-full shadow-md whitespace-nowrap">
-                    Recomendado
+                    Mais escolhido
                   </span>
                 </div>
               )}
@@ -362,18 +358,23 @@ export default function Upgrade() {
               <div className="text-center mb-5 pb-5 border-b border-border">
                 <div className="flex items-baseline justify-center gap-1">
                   <span className="text-3xl md:text-4xl font-bold">
-                    R$ {isAnnual ? plan.annualPrice : plan.monthlyPrice}
+                    {plan.monthlyPrice === 0 ? "Grátis" : `R$ ${isAnnual ? plan.annualPrice : plan.monthlyPrice}`}
                   </span>
-                  <span className="text-muted-foreground text-sm">/mês</span>
+                  {plan.monthlyPrice > 0 && <span className="text-muted-foreground text-sm">/mês</span>}
                 </div>
                 {isAnnual && plan.monthlyPrice > 0 && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    Cobrado anualmente (R$ {plan.annualPrice * 12}/ano)
+                    Cobrado anualmente (R$ {(plan.annualPrice * 12).toFixed(0)}/ano)
                   </p>
                 )}
-                {plan.monthlyPrice === 0 && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Grátis para sempre
+                {plan.id === "essential" && (
+                  <p className="text-xs text-verde-600 mt-2 font-medium">
+                    Menos que 1 hora de trabalho por mês
+                  </p>
+                )}
+                {plan.id === "pro" && (
+                  <p className="text-xs text-verde-600 mt-2 font-medium">
+                    1 proposta aprovada paga o ano
                   </p>
                 )}
               </div>
@@ -404,7 +405,7 @@ export default function Upgrade() {
                 {isLoading && selectedPlan === plan.id ? (
                   <>
                     <span className="animate-spin mr-2">&#9696;</span>
-                    Redirecionando...
+                    Processando...
                   </>
                 ) : plan.current ? (
                   <>
@@ -412,39 +413,36 @@ export default function Upgrade() {
                     Seu plano atual
                   </>
                 ) : plan.isDowngrade ? (
-                  "Plano inferior"
+                  "—"
                 ) : (
-                  <>
-                    <CreditCard className="mr-2" size={16} />
-                    {plan.isUpgrade ? "Fazer upgrade" : "Assinar agora"}
-                  </>
+                  plan.cta
                 )}
               </Button>
             </div>
           ))}
         </div>
 
+        {/* Guarantee */}
+        <div className="bg-verde-50 border border-verde-200 rounded-2xl p-6 md:p-8 text-center mb-8">
+          <h2 className="text-lg md:text-xl font-semibold mb-2 text-verde-900">Teste sem risco</h2>
+          <p className="text-verde-800 max-w-xl mx-auto text-sm md:text-base">
+            Se em 7 dias você não sentir diferença nas suas propostas, devolvemos 100% do valor.
+            Sem perguntas.
+          </p>
+        </div>
+
         {/* Help Section */}
-        <div className="bg-card rounded-2xl border border-border p-6 md:p-8 text-center">
-          <h2 className="text-lg md:text-xl font-semibold mb-3">Dúvidas sobre os planos?</h2>
-          <p className="text-muted-foreground mb-5 max-w-xl mx-auto text-sm md:text-base">
-            Estamos aqui para ajudar. Entre em contato pelo WhatsApp e tire todas as suas dúvidas.
+        <div className="text-center">
+          <p className="text-sm text-muted-foreground mb-3">
+            Ainda tem dúvidas?
           </p>
           <Button
             variant="outline"
-            size="lg"
-            onClick={() => window.open("https://wa.me/5551992185607?text=Olá! Tenho dúvidas sobre os planos.", "_blank")}
+            size="sm"
+            onClick={() => window.open("https://wa.me/5551992185607?text=Olá! Tenho dúvidas sobre os planos do JARDINEI.", "_blank")}
           >
-            Falar pelo WhatsApp
+            Falar no WhatsApp
           </Button>
-        </div>
-
-        {/* Guarantee */}
-        <div className="text-center mt-8">
-          <p className="text-sm text-muted-foreground">
-            <strong>Garantia de 7 dias:</strong> Se não ficar satisfeito, devolvemos seu dinheiro.
-            Sem perguntas, sem burocracia.
-          </p>
         </div>
       </div>
     </div>

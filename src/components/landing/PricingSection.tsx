@@ -5,56 +5,51 @@ export function PricingSection() {
   const plans = [
     {
       name: "Basic",
-      description: "Comece a impressionar seus clientes",
-      price: "R$ 0",
-      period: "para sempre",
+      description: "Para testar e conhecer",
+      price: "Grátis",
+      period: "",
       cta: "Começar Grátis",
       popular: false,
       features: [
-        { text: "5 propostas por mês", included: true },
-        { text: "Até 10 clientes cadastrados", included: true },
-        { text: "Catálogo com 100 plantas", included: true },
+        { text: "3 propostas por mês", included: true },
         { text: "Envio direto por WhatsApp", included: true },
+        { text: "Catálogo de plantas", included: true },
+        { text: "Veja quando o cliente abriu", included: false },
         { text: "Sua marca nas propostas", included: false },
-        { text: "Notificação de visualização", included: false },
-        { text: "Assinatura digital", included: false },
       ],
     },
     {
       name: "Start",
-      description: "Ideal para fechar mais negócios",
-      price: "R$ 39",
-      originalPrice: "R$ 49",
+      description: "Para fechar mais orçamentos",
+      price: "R$ 57",
+      originalPrice: "R$ 67",
       period: "/mês",
-      cta: "Testar 7 Dias Grátis",
+      cta: "Começar Agora",
       popular: true,
       badge: "Mais Escolhido",
       features: [
         { text: "30 propostas por mês", included: true },
-        { text: "Até 100 clientes cadastrados", included: true },
-        { text: "Catálogo completo (500+ plantas)", included: true },
-        { text: "Saiba quando o cliente visualizou", included: true },
-        { text: "Assinatura digital integrada", included: true },
-        { text: "Sua marca nas propostas", included: true },
-        { text: "Suporte prioritário via WhatsApp", included: true },
+        { text: "Sua logo e marca nas propostas", included: true },
+        { text: "Envio direto por WhatsApp e E-mail", included: true },
+        { text: "Veja quando o cliente abriu", included: true },
+        { text: "Cliente aprova pelo celular", included: true },
+        { text: "Até 20 itens próprios no catálogo", included: true },
       ],
     },
     {
       name: "Pro",
-      description: "Para quem quer o máximo",
-      price: "R$ 79",
-      originalPrice: "R$ 99",
+      description: "Sem limites para crescer",
+      price: "R$ 74",
+      originalPrice: "R$ 87",
       period: "/mês",
-      cta: "Testar 7 Dias Grátis",
+      cta: "Quero ser Pro",
       popular: false,
       features: [
-        { text: "Tudo do Start +", included: true },
         { text: "Propostas ilimitadas", included: true },
-        { text: "Equipe com até 5 usuários", included: true },
-        { text: "Relatórios e métricas avançadas", included: true },
-        { text: "Integração via API", included: true },
-        { text: "Gerente de sucesso dedicado", included: true },
-        { text: "Onboarding personalizado", included: true },
+        { text: "Tudo do Start +", included: true },
+        { text: "Alerta no WhatsApp quando abrir/aprovar", included: true },
+        { text: "Itens próprios ilimitados no catálogo", included: true },
+        { text: "Suporte prioritário via WhatsApp", included: true },
       ],
     },
   ];
@@ -65,24 +60,22 @@ export function PricingSection() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-6">
           <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-3">
-            Precos Simples
+            Preços
           </p>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
-            Invista menos que um{" "}
-            <span className="text-emerald-600">orcamento perdido</span>
+            1 orçamento aprovado{" "}
+            <span className="text-emerald-600">paga o ano inteiro</span>
           </h2>
           <p className="text-neutral-500 text-lg">
-            Se voce fechar apenas 1 orcamento a mais por mes, o plano ja se paga.
+            Propostas profissionais fecham mais rápido. Simples assim.
           </p>
         </div>
 
-        {/* ROI Calculator hint */}
+        {/* Annual badge */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-3 bg-white border border-neutral-200/80 px-5 py-2.5 rounded-full text-sm shadow-sm">
-            <Sparkles size={16} className="text-amber-500" />
-            <span className="text-neutral-600">Orcamento medio: <strong className="text-neutral-900">R$ 800</strong></span>
-            <span className="w-1 h-1 rounded-full bg-neutral-300" />
-            <span className="text-neutral-600">ROI: <strong className="text-emerald-600">1.500%+</strong></span>
+          <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-full text-sm">
+            <Sparkles size={16} className="text-emerald-600" />
+            <span className="text-emerald-700 font-medium">Preços do plano anual (15% off)</span>
           </div>
         </div>
 
@@ -164,7 +157,7 @@ export function PricingSection() {
         {/* Money back guarantee */}
         <div className="text-center mt-10">
           <p className="text-sm text-neutral-500">
-            7 dias de teste gratis nos planos pagos • Cancele quando quiser • Sem multa
+            Garantia de 7 dias — não gostou, devolvemos seu dinheiro
           </p>
         </div>
       </div>
