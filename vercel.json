@@ -6,19 +6,19 @@
   ],
   "crons": [
     {
-      "path": "/api/cron-check-plans",
+      "path": "/api/cron?job=check-plans",
       "schedule": "0 8 * * *"
     },
     {
-      "path": "/api/send-trial-emails",
+      "path": "/api/cron?job=trial-emails",
       "schedule": "0 9 * * *"
     },
     {
-      "path": "/api/process-recurring-proposals",
+      "path": "/api/cron?job=recurring",
       "schedule": "0 7 1 * *"
     },
     {
-      "path": "/api/send-monthly-report",
+      "path": "/api/cron?job=monthly-report",
       "schedule": "0 10 1 * *"
     }
   ]

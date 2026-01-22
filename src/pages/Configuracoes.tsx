@@ -1484,7 +1484,7 @@ export default function Configuracoes() {
                         onClick={async () => {
                           setIsReactivating(true);
                           try {
-                            const response = await fetch("/api/reactivate-subscription", {
+                            const response = await fetch("/api/subscription?action=reactivate", {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
                               body: JSON.stringify({
@@ -1533,7 +1533,7 @@ export default function Configuracoes() {
                               return;
                             }
                             try {
-                              const response = await fetch("/api/cancel-subscription", {
+                              const response = await fetch("/api/subscription?action=cancel", {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({ userId: user?.id, userEmail: user?.email }),
