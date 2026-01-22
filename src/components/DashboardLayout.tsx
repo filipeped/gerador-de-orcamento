@@ -247,7 +247,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 )}
                 <div className="flex-1 text-left min-w-0">
                   <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
-                  <p className="text-xs text-neutral-500">Plano {user?.plan || "Basic"}</p>
+                  <p className="text-xs text-neutral-500">
+                    {planStatus === 'trial' ? 'Teste grátis' : `Plano ${user?.plan || "Basic"}`}
+                  </p>
                 </div>
               </button>
             </DropdownMenuTrigger>
@@ -336,7 +338,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             )}
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
-              <p className="text-xs text-neutral-500">Plano {user?.plan || "Basic"}</p>
+              <p className="text-xs text-neutral-500">
+                {planStatus === 'trial' ? 'Teste grátis' : `Plano ${user?.plan || "Basic"}`}
+              </p>
             </div>
           </Link>
           <button
