@@ -530,6 +530,38 @@ export default function Upgrade() {
                 />
               </div>
 
+              {/* Campo de Cupom */}
+              <div className="space-y-2">
+                <Label htmlFor="coupon" className="text-neutral-700">Cupom de desconto (opcional)</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="coupon"
+                    value={couponCode}
+                    onChange={(e) => {
+                      setCouponCode(e.target.value.toUpperCase());
+                      setCouponError("");
+                      setCouponDiscount(null);
+                    }}
+                    placeholder="CÓDIGO"
+                    className="h-10 text-center uppercase tracking-wider border-neutral-200 focus:border-emerald-500 focus:ring-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={validateCoupon}
+                    disabled={isValidatingCoupon || !couponCode.trim()}
+                    className="px-4 h-10 text-sm font-medium bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-lg disabled:opacity-50 transition-colors"
+                  >
+                    {isValidatingCoupon ? "..." : "Aplicar"}
+                  </button>
+                </div>
+                {couponError && (
+                  <p className="text-xs text-red-500">{couponError}</p>
+                )}
+                {couponDiscount && (
+                  <p className="text-xs text-emerald-600 font-medium">✓ {couponDiscount}% de desconto aplicado!</p>
+                )}
+              </div>
+
               <button
                 onClick={handleCpfSubmit}
                 disabled={isLoading || cpfCnpj.replace(/\D/g, "").length < 11}

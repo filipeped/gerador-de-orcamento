@@ -13,6 +13,44 @@ const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const CAPI_URL = "https://cap.jardinei.com/api/events";
 const PIXEL_ID = "888149620416465";
 
+// Configuração do Evolution API (WhatsApp)
+const EVOLUTION_URL = process.env.EVOLUTION_URL || 'https://digitalpaisagismo-evolution.cloudfy.live';
+const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
+const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
+
+// Enviar mensagem WhatsApp
+async function sendWhatsAppMessage(phone, message) {
+  if (!EVOLUTION_API_KEY || !phone) return false;
+
+  try {
+    // Formatar número
+    let phoneNumber = phone.replace(/\D/g, '');
+    if (phoneNumber.length === 11) phoneNumber = '55' + phoneNumber;
+    if (phoneNumber.length < 12) return false;
+
+    const response = await fetch(`${EVOLUTION_URL}/message/sendText/${EVOLUTION_INSTANCE}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': EVOLUTION_API_KEY,
+      },
+      body: JSON.stringify({
+        number: phoneNumber,
+        text: message,
+      }),
+    });
+
+    if (response.ok) {
+      console.log('📱 WhatsApp enviado para:', phoneNumber);
+      return true;
+    }
+    return false;
+  } catch (error) {
+    console.error('Erro ao enviar WhatsApp:', error);
+    return false;
+  }
+}
+
 // Função para hash SHA256 (Meta exige dados hasheados)
 function hashSHA256(value) {
   if (!value || typeof value !== 'string') return '';
@@ -266,6 +304,12 @@ export default async function handler(req, res) {
         read: false,
       });
 
+      // 📱 Enviar WhatsApp de confirmação
+      if (userData?.phone) {
+        const whatsappMsg = `🎉 *Pagamento Confirmado!*\n\nOlá ${userData?.full_name?.split(' ')[0] || 'Cliente'}!\n\nSeu plano *JARDINEI ${planName}* foi ativado com sucesso.\n\nValor: R$ ${value.toFixed(2).replace('.', ',')}\n\nAcesse: jardinei.com/dashboard`;
+        await sendWhatsAppMessage(userData.phone, whatsappMsg);
+      }
+
       // 🎯 FACEBOOK CAPI: Enviar evento Purchase
       const fbUserData = {
         user_id: userId,
@@ -340,6 +384,18 @@ export default async function handler(req, res) {
             metadata: { amount: payment.value },
             read: false,
           });
+
+          // 📱 Enviar WhatsApp de lembrete
+          const { data: overdueUser } = await supabase
+            .from('profiles')
+            .select('full_name, phone')
+            .eq('user_id', userId)
+            .single();
+
+          if (overdueUser?.phone) {
+            const overdueMsg = `⚠️ *Pagamento Pendente*\n\nOlá ${overdueUser?.full_name?.split(' ')[0] || 'Cliente'}!\n\nSeu pagamento de R$ ${payment.value.toFixed(2).replace('.', ',')} está pendente.\n\nRegularize para não perder acesso ao seu plano.\n\nAcesse: jardinei.com/upgrade`;
+            await sendWhatsAppMessage(overdueUser.phone, overdueMsg);
+          }
         } else if (event.event === 'PAYMENT_REFUNDED') {
           await supabase.from('notifications').insert({
             user_id: userId,

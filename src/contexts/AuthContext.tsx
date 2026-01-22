@@ -137,8 +137,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.log("Profile upsert error:", upsertError.message);
           }
 
-          // 🎁 Trial: Dar 7 dias de Pro grátis para novos usuários
-          if (profile && profile.plan === 'free' && !profile.plan_started_at) {
+          // 🎁 Trial: Dar 7 dias de Pro grátis APENAS para usuários novos (criados há menos de 2 minutos)
+          const profileCreatedAt = profile?.created_at ? new Date(profile.created_at) : null;
+          const isNewUser = profileCreatedAt && (Date.now() - profileCreatedAt.getTime() < 2 * 60 * 1000);
+
+          if (profile && profile.plan === 'free' && !profile.plan_started_at && isNewUser) {
             const trialEnds = new Date();
             trialEnds.setDate(trialEnds.getDate() + 7);
 
@@ -155,7 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // Atualizar profile local para refletir trial
             profile.plan = 'pro';
             profile.plan_status = 'trial';
-            console.log("🎁 Trial de 7 dias ativado para:", session.user.email);
+            console.log("🎁 Trial de 7 dias ativado para novo usuário:", session.user.email);
           }
 
           // Build user data from profile (avoiding extra query)

@@ -47,9 +47,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { plan, period, userId, customerEmail, customerName, cpfCnpj: cpfCnpjFromBody } = req.body;
+    const { plan, period, userId, customerEmail, customerName, cpfCnpj: cpfCnpjFromBody, couponCode, discountPercent } = req.body;
 
-    console.log('Criando pagamento:', { plan, period, userId, customerEmail, cpfCnpjFromBody });
+    console.log('Criando pagamento:', { plan, period, userId, customerEmail, cpfCnpjFromBody, couponCode });
 
     if (!plan || !period || !userId) {
       return res.status(400).json({ error: 'Missing required fields: plan, period, userId' });
@@ -60,6 +60,40 @@ export default async function handler(req, res) {
 
     if (!planConfig) {
       return res.status(400).json({ error: 'Invalid plan' });
+    }
+
+    // 🎟️ Validar cupom no servidor (segurança)
+    let validatedDiscount = 0;
+    let couponId = null;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    if (couponCode) {
+      const { data: coupon, error: couponError } = await supabase
+        .from('coupons')
+        .select('*')
+        .eq('code', couponCode.toUpperCase().trim())
+        .eq('is_active', true)
+        .single();
+
+      if (!couponError && coupon) {
+        // Verificar validade
+        const isValid = !coupon.valid_until || new Date(coupon.valid_until) >= new Date();
+        const hasUses = !coupon.max_uses || coupon.current_uses < coupon.max_uses;
+        const appliesToPlan = !coupon.applicable_plans || coupon.applicable_plans.includes(plan);
+
+        if (isValid && hasUses && appliesToPlan) {
+          validatedDiscount = coupon.discount_percent;
+          couponId = coupon.id;
+          console.log('Cupom válido:', couponCode, 'Desconto:', validatedDiscount + '%');
+        }
+      }
+    }
+
+    // Calcular valor com desconto
+    let finalValue = planConfig.value;
+    if (validatedDiscount > 0) {
+      finalValue = Math.round(planConfig.value * (1 - validatedDiscount / 100));
+      console.log('Valor original:', planConfig.value, '→ Com desconto:', finalValue);
     }
 
     // Buscar dados do perfil no Supabase (para pegar CNPJ/CPF)
@@ -167,10 +201,10 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         customer: customerId,
         billingType: 'UNDEFINED', // PIX, Cartão ou Boleto
-        value: planConfig.value,
+        value: finalValue, // Valor com desconto aplicado
         nextDueDate: new Date().toISOString().split('T')[0], // Hoje
         cycle: planConfig.cycle,
-        description: planConfig.name,
+        description: validatedDiscount > 0 ? `${planConfig.name} (-${validatedDiscount}%)` : planConfig.name,
         externalReference: userId, // User ID do JARDINEI
       }),
     });
@@ -183,6 +217,23 @@ export default async function handler(req, res) {
     }
 
     console.log('Assinatura criada:', subscriptionData.id);
+
+    // 🎟️ Incrementar uso do cupom
+    if (couponId) {
+      const { data: couponData } = await supabase
+        .from('coupons')
+        .select('current_uses')
+        .eq('id', couponId)
+        .single();
+
+      if (couponData) {
+        await supabase
+          .from('coupons')
+          .update({ current_uses: (couponData.current_uses || 0) + 1 })
+          .eq('id', couponId);
+        console.log('Uso do cupom incrementado:', couponCode);
+      }
+    }
 
     // 3. Buscar o primeiro pagamento da assinatura para pegar a URL
     const paymentsResponse = await fetch(`${ASAAS_URL}/subscriptions/${subscriptionData.id}/payments`, {
