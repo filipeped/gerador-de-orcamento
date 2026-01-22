@@ -162,15 +162,21 @@ export default async function handler(req, res) {
       const value = payment.value || 0;
       const description = (payment.description || '').toLowerCase();
 
-      // Para teste: valores de R$5-8
-      // Para produção: R$39-49 (essential), R$79-99 (pro)
-      if (description.includes('pro') || value >= 7) {
+      // Detectar plano pela descrição ou valor
+      // Pro: R$99/mês ou R$948/ano | Start/Essential: R$49/mês ou R$468/ano
+      if (description.includes('pro') || value >= 99 || value >= 948) {
         plan = 'pro';
-      } else if (description.includes('essencial') || value >= 5) {
+      } else if (description.includes('start') || description.includes('essencial') || value >= 49 || value >= 468) {
         plan = 'essential';
       }
 
-      console.log('Plano detectado:', plan, 'valor:', value, 'descrição:', description);
+      // Detectar período (mensal ou anual)
+      let planPeriod = 'monthly';
+      if (description.includes('anual') || value === 468 || value === 948) {
+        planPeriod = 'annual';
+      }
+
+      console.log('Plano detectado:', plan, 'período:', planPeriod, 'valor:', value, 'descrição:', description);
 
       // Buscar dados do usuário para o Facebook CAPI
       const { data: userData, error: userError } = await supabase
@@ -193,6 +199,7 @@ export default async function handler(req, res) {
         .update({
           plan: plan,
           plan_status: 'active',
+          plan_period: planPeriod,
           plan_started_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })
@@ -216,6 +223,17 @@ export default async function handler(req, res) {
         });
 
       console.log('Perfil atualizado com sucesso! User:', userId, 'Plano:', plan);
+
+      // 🔔 Criar notificação de pagamento confirmado
+      const planName = plan === 'pro' ? 'Pro' : 'Start';
+      await supabase.from('notifications').insert({
+        user_id: userId,
+        type: 'payment_confirmed',
+        title: 'Pagamento Confirmado! 🎉',
+        message: `Seu plano JARDINEI ${planName} foi ativado com sucesso.`,
+        metadata: { plan, amount: value },
+        read: false,
+      });
 
       // 🎯 FACEBOOK CAPI: Enviar evento Purchase
       const fbUserData = {
@@ -252,13 +270,55 @@ export default async function handler(req, res) {
       if (userId) {
         const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-        await supabase
+        const newStatus = event.event === 'PAYMENT_OVERDUE' ? 'overdue' : 'cancelled';
+
+        // Se é overdue, salvar quando começou a atrasar
+        const updateData = {
+          plan_status: newStatus,
+          updated_at: new Date().toISOString(),
+        };
+
+        if (event.event === 'PAYMENT_OVERDUE') {
+          updateData.plan_overdue_since = new Date().toISOString();
+        }
+
+        // Se cancelado/estornado, rebaixar para free
+        if (event.event === 'PAYMENT_DELETED' || event.event === 'PAYMENT_REFUNDED') {
+          updateData.plan = 'free';
+          updateData.plan_overdue_since = null;
+        }
+
+        const { error: overdueUpdateError } = await supabase
           .from('profiles')
-          .update({
-            plan_status: event.event === 'PAYMENT_OVERDUE' ? 'overdue' : 'cancelled',
-            updated_at: new Date().toISOString(),
-          })
+          .update(updateData)
           .eq('user_id', userId);
+
+        if (overdueUpdateError) {
+          console.error('Erro ao atualizar status overdue:', overdueUpdateError);
+        } else {
+          console.log('Status atualizado para:', newStatus, 'userId:', userId);
+        }
+
+        // 🔔 Criar notificação
+        if (event.event === 'PAYMENT_OVERDUE') {
+          await supabase.from('notifications').insert({
+            user_id: userId,
+            type: 'payment_overdue',
+            title: 'Pagamento Pendente ⚠️',
+            message: 'Seu pagamento está atrasado. Regularize para manter seu plano ativo.',
+            metadata: { amount: payment.value },
+            read: false,
+          });
+        } else if (event.event === 'PAYMENT_REFUNDED') {
+          await supabase.from('notifications').insert({
+            user_id: userId,
+            type: 'system',
+            title: 'Pagamento Estornado',
+            message: 'Seu pagamento foi estornado. Entre em contato se precisar de ajuda.',
+            metadata: { amount: payment.value },
+            read: false,
+          });
+        }
 
         console.log('Plano atualizado:', userId, event.event);
       }

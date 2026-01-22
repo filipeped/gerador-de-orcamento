@@ -9,15 +9,28 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-const EVOLUTION_URL = 'https://digitalpaisagismo-evolution.cloudfy.live';
-const EVOLUTION_INSTANCE = 'jardinei';
-const EVOLUTION_API_KEY = '44EE4BED2F3D-4FE0-A9C4-931EB970AFF8';
+const EVOLUTION_URL = process.env.EVOLUTION_URL || 'https://digitalpaisagismo-evolution.cloudfy.live';
+const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
+const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
+
+// Domínios permitidos
+const ALLOWED_ORIGINS = [
+  'https://www.jardinei.com',
+  'https://jardinei.com',
+  'https://verdepro-proposals.vercel.app',
+  'http://localhost:8080',
+  'http://localhost:3000',
+];
 
 export default async function handler(req, res) {
-  // CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // CORS restrito
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();

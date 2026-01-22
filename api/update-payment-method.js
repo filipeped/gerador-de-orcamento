@@ -7,11 +7,24 @@
 const asaasToken = process.env.ASAAS_API_KEY;
 const ASAAS_URL = 'https://api.asaas.com/v3';
 
+// Domínios permitidos
+const ALLOWED_ORIGINS = [
+  'https://www.jardinei.com',
+  'https://jardinei.com',
+  'https://verdepro-proposals.vercel.app',
+  'http://localhost:8080',
+  'http://localhost:3000',
+];
+
 export default async function handler(req, res) {
-  // CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // CORS restrito
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();

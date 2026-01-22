@@ -11,6 +11,9 @@ import {
   Eye,
   CheckCircle,
   Package,
+  AlertTriangle,
+  CreditCard,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -75,6 +78,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [showTour, setShowTour] = useState(false);
+  const [planStatus, setPlanStatus] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -82,11 +86,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       try {
         const { data } = await getSupabase()
           .from("profiles")
-          .select("avatar_url, show_tour")
+          .select("avatar_url, show_tour, plan_status")
           .eq("user_id", user.id)
           .single();
         if (data?.avatar_url) {
           setAvatarUrl(data.avatar_url);
+        }
+        if (data?.plan_status) {
+          setPlanStatus(data.plan_status);
         }
         if (data?.show_tour === true) {
           // Delay to allow DOM to render
@@ -131,6 +138,12 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         return <Eye className="w-4 h-4 text-blue-500" />;
       case "proposal_approved":
         return <CheckCircle className="w-4 h-4 text-emerald-500" />;
+      case "payment_confirmed":
+      case "plan_upgraded":
+        return <Sparkles className="w-4 h-4 text-amber-500" />;
+      case "payment_overdue":
+      case "plan_expired":
+        return <AlertTriangle className="w-4 h-4 text-red-500" />;
       default:
         return <Bell className="w-4 h-4 text-neutral-400" />;
     }
@@ -405,6 +418,52 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
             </div>
         </header>
+
+        {/* Banner de Aviso - Pagamento Atrasado */}
+        {planStatus === 'overdue' && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 py-3">
+            <div className="flex items-center gap-3 max-w-4xl mx-auto">
+              <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-amber-800">
+                  Pagamento pendente
+                </p>
+                <p className="text-xs text-amber-600">
+                  Regularize seu pagamento para continuar usando todos os recursos.
+                </p>
+              </div>
+              <Link
+                to="/upgrade"
+                className="flex-shrink-0 px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-full transition-colors"
+              >
+                Regularizar
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Banner de Aviso - Plano Cancelado/Expirado */}
+        {(planStatus === 'cancelled' || planStatus === 'expired') && (
+          <div className="bg-red-50 border-b border-red-200 px-4 py-3">
+            <div className="flex items-center gap-3 max-w-4xl mx-auto">
+              <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-red-800">
+                  Seu plano expirou
+                </p>
+                <p className="text-xs text-red-600">
+                  Você está no plano gratuito. Faça upgrade para desbloquear todos os recursos.
+                </p>
+              </div>
+              <Link
+                to="/upgrade"
+                className="flex-shrink-0 px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-full transition-colors"
+              >
+                Fazer Upgrade
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Page Content */}
         <main className="p-4 lg:p-6">

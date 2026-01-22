@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
 import { useAuth } from "./AuthContext";
+import { getSupabase } from "@/lib/supabase";
 
 export interface CatalogItem {
   id: number;
@@ -9,9 +10,9 @@ export interface CatalogItem {
   imageUrl?: string;
   defaultPrice: number;
   customPrice?: number;
-  unit?: string; // "un", "kg", "m", "m²", etc.
-  size?: "P" | "M" | "G"; // Pequeno, Médio, Grande
-  sizePrices?: { P: number; M: number; G: number }; // Preços por tamanho
+  unit?: string;
+  size?: "P" | "M" | "G";
+  sizePrices?: { P: number; M: number; G: number };
 }
 
 export interface CartItem {
@@ -28,6 +29,7 @@ export interface CartItem {
 interface CatalogContextType {
   items: CatalogItem[];
   cart: CartItem[];
+  isLoading: boolean;
   updatePrice: (id: number, price: number) => void;
   getPrice: (id: number) => number;
   addToCart: (item: CatalogItem, quantity: number) => void;
@@ -35,20 +37,16 @@ interface CatalogContextType {
   updateCartQuantity: (catalogId: number, quantity: number) => void;
   clearCart: () => void;
   getCartTotal: () => number;
-  addItem: (name: string, category: string, price: number, imageUrl?: string) => CatalogItem;
-  updateItem: (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => void;
-  deleteItem: (id: number) => void;
-  restoreDefaults: () => void;
+  addItem: (name: string, category: string, price: number, imageUrl?: string) => Promise<CatalogItem>;
+  updateItem: (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => Promise<void>;
+  deleteItem: (id: number) => Promise<void>;
+  restoreDefaults: () => Promise<void>;
+  refreshCatalog: () => Promise<void>;
 }
 
 const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
 
-// Funções para gerar chaves únicas por usuário
-const getPricesKey = (userId: string) => `jardinei_catalog_prices_${userId}`;
-const getCustomItemsKey = (userId: string) => `jardinei_catalog_custom_${userId}`;
-const getHiddenItemsKey = (userId: string) => `jardinei_catalog_hidden_${userId}`;
-
-// Catálogo de plantas e serviços
+// Catálogo padrão de plantas e serviços
 const defaultItems: CatalogItem[] = [
   // === PLANTAS ===
   { id: 1, name: "Bromélia Imperial", category: "Plantas", image: "🌺", imageUrl: "https://www.sitiodamata.com.br/media/catalog/product/cache/80281f1a4d89199560fc0837e49d13da/b/r/bromelia-imperial-alcantarea-imperialis_2nd.webp", defaultPrice: 45, sizePrices: { P: 45, M: 70, G: 120 } },
@@ -70,127 +68,118 @@ const defaultItems: CatalogItem[] = [
   { id: 104, name: "Pedrisco", category: "Serviços", image: "🪨", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF4-iAqSnK-KQn2FVX8kPDARt_ZHEZjW_T7w&s", defaultPrice: 25, unit: "20kg" },
 ];
 
+// Interface para dados do banco
+interface DbCatalogItem {
+  id: string;
+  user_id: string;
+  item_id: number;
+  name: string;
+  category: string;
+  image: string;
+  image_url: string | null;
+  default_price: number;
+  size_prices: { P: number; M: number; G: number } | null;
+  unit: string | null;
+  is_custom: boolean;
+  is_hidden: boolean;
+}
+
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [customPrices, setCustomPrices] = useState<Record<number, number>>({});
-  const [customItems, setCustomItems] = useState<CatalogItem[]>([]);
-  const [hiddenItems, setHiddenItems] = useState<number[]>([]);
+  const [dbItems, setDbItems] = useState<DbCatalogItem[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Load from localStorage quando usuário muda
-  useEffect(() => {
+  // Carregar itens do Supabase
+  const loadCatalogFromDb = useCallback(async () => {
     if (!user?.id) {
-      // Limpa dados quando não há usuário logado
-      setCustomPrices({});
-      setCustomItems([]);
-      setHiddenItems([]);
-      setCart([]);
+      setDbItems([]);
+      setIsLoading(false);
       return;
     }
 
-    const storedPrices = localStorage.getItem(getPricesKey(user.id));
-    if (storedPrices) {
-      try {
-        setCustomPrices(JSON.parse(storedPrices));
-      } catch {
-        setCustomPrices({});
-      }
-    } else {
-      setCustomPrices({});
-    }
+    try {
+      const { data, error } = await getSupabase()
+        .from("catalog_items")
+        .select("*")
+        .eq("user_id", user.id);
 
-    const storedItems = localStorage.getItem(getCustomItemsKey(user.id));
-    if (storedItems) {
-      try {
-        setCustomItems(JSON.parse(storedItems));
-      } catch {
-        setCustomItems([]);
+      if (error) {
+        console.error("Erro ao carregar catálogo:", error);
+        return;
       }
-    } else {
-      setCustomItems([]);
-    }
 
-    const storedHidden = localStorage.getItem(getHiddenItemsKey(user.id));
-    if (storedHidden) {
-      try {
-        setHiddenItems(JSON.parse(storedHidden));
-      } catch {
-        setHiddenItems([]);
-      }
-    } else {
-      setHiddenItems([]);
+      setDbItems(data || []);
+    } catch (error) {
+      console.error("Erro ao carregar catálogo:", error);
+    } finally {
+      setIsLoading(false);
     }
   }, [user?.id]);
 
-  // Save custom prices to localStorage
+  // Carregar quando usuário mudar
   useEffect(() => {
-    if (!user?.id) return;
-    if (Object.keys(customPrices).length > 0) {
-      localStorage.setItem(getPricesKey(user.id), JSON.stringify(customPrices));
-    }
-  }, [customPrices, user?.id]);
+    setIsLoading(true);
+    loadCatalogFromDb();
+  }, [loadCatalogFromDb]);
 
-  // Save custom items to localStorage
-  useEffect(() => {
-    if (!user?.id) return;
-    localStorage.setItem(getCustomItemsKey(user.id), JSON.stringify(customItems));
-  }, [customItems, user?.id]);
+  // Montar lista de itens combinando padrão + banco
+  const items: CatalogItem[] = (() => {
+    // Itens ocultos pelo usuário
+    const hiddenIds = dbItems.filter(item => item.is_hidden).map(item => item.item_id);
 
-  // Save hidden items to localStorage
-  useEffect(() => {
-    if (!user?.id) return;
-    localStorage.setItem(getHiddenItemsKey(user.id), JSON.stringify(hiddenItems));
-  }, [hiddenItems, user?.id]);
+    // Itens customizados (modificações de itens padrão)
+    const customizations = dbItems.filter(item => !item.is_custom && !item.is_hidden);
 
-  // Combine default items with custom items, excluding hidden ones
-  // Custom items with same ID as default items are overrides
-  const items: CatalogItem[] = [
-    ...defaultItems
-      .filter((item) => !hiddenItems.includes(item.id))
-      .map((item) => {
-        // Check if there's an override in customItems
-        const override = customItems.find((c) => c.id === item.id);
-        if (override) {
+    // Itens criados pelo usuário
+    const userItems = dbItems.filter(item => item.is_custom && !item.is_hidden);
+
+    // Itens padrão (excluindo ocultos, aplicando customizações)
+    const defaultWithCustom = defaultItems
+      .filter(item => !hiddenIds.includes(item.id))
+      .map(item => {
+        const custom = customizations.find(c => c.item_id === item.id);
+        if (custom) {
           return {
             ...item,
-            ...override,
-            customPrice: customPrices[item.id],
+            name: custom.name,
+            category: custom.category,
+            imageUrl: custom.image_url || item.imageUrl,
+            defaultPrice: Number(custom.default_price),
+            customPrice: Number(custom.default_price),
+            sizePrices: custom.size_prices || item.sizePrices,
+            unit: custom.unit || item.unit,
           };
         }
-        return {
-          ...item,
-          customPrice: customPrices[item.id],
-        };
-      }),
-    // Only add custom items that are NOT overrides (new items)
-    ...customItems
-      .filter((item) => !defaultItems.some((d) => d.id === item.id))
-      .map((item) => ({
-        ...item,
-        customPrice: customPrices[item.id],
-      })),
-  ];
+        return item;
+      });
 
-  const updatePrice = (id: number, price: number) => {
-    setCustomPrices((prev) => ({ ...prev, [id]: price }));
-  };
+    // Itens criados pelo usuário
+    const userCatalogItems: CatalogItem[] = userItems.map(item => ({
+      id: item.item_id,
+      name: item.name,
+      category: item.category,
+      image: item.image,
+      imageUrl: item.image_url || undefined,
+      defaultPrice: Number(item.default_price),
+      sizePrices: item.size_prices || undefined,
+      unit: item.unit || undefined,
+    }));
+
+    return [...defaultWithCustom, ...userCatalogItems].sort((a, b) => a.name.localeCompare(b.name));
+  })();
 
   const getPrice = (id: number): number => {
-    // Check custom prices first
-    if (customPrices[id] !== undefined) {
-      return customPrices[id];
+    const item = items.find(i => i.id === id);
+    return item?.customPrice ?? item?.defaultPrice ?? 0;
+  };
+
+  const updatePrice = (id: number, price: number) => {
+    // Atualiza localmente para UI imediata
+    const item = items.find(i => i.id === id);
+    if (item) {
+      item.customPrice = price;
     }
-    // Check default items
-    const defaultItem = defaultItems.find((i) => i.id === id);
-    if (defaultItem) {
-      return defaultItem.defaultPrice;
-    }
-    // Check custom items
-    const customItem = customItems.find((i) => i.id === id);
-    if (customItem) {
-      return customItem.defaultPrice;
-    }
-    return 0;
   };
 
   const addToCart = (item: CatalogItem, quantity: number) => {
@@ -239,94 +228,159 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   };
 
-  const addItem = (name: string, category: string, price: number, imageUrl?: string): CatalogItem => {
+  // Adicionar novo item (salva no Supabase)
+  const addItem = async (name: string, category: string, price: number, imageUrl?: string): Promise<CatalogItem> => {
+    if (!user?.id) throw new Error("Usuário não autenticado");
+
+    const newItemId = Date.now();
     const newItem: CatalogItem = {
-      id: Date.now(),
+      id: newItemId,
       name,
       category,
       image: category === "Serviços" ? "🔧" : "🌿",
       imageUrl,
       defaultPrice: price,
     };
-    setCustomItems((prev) => [...prev, newItem]);
+
+    const { error } = await getSupabase()
+      .from("catalog_items")
+      .insert({
+        user_id: user.id,
+        item_id: newItemId,
+        name,
+        category,
+        image: newItem.image,
+        image_url: imageUrl || null,
+        default_price: price,
+        is_custom: true,
+        is_hidden: false,
+      });
+
+    if (error) {
+      console.error("Erro ao adicionar item:", error);
+      throw error;
+    }
+
+    await loadCatalogFromDb();
     return newItem;
   };
 
-  const updateItem = (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => {
-    const isDefault = defaultItems.some((item) => item.id === id);
+  // Atualizar item (salva no Supabase)
+  const updateItem = async (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => {
+    if (!user?.id) throw new Error("Usuário não autenticado");
 
-    if (isDefault) {
-      // For default items, we store modifications in customItems with same ID
-      setCustomItems((prev) => {
-        const existing = prev.find((item) => item.id === id);
-        const defaultItem = defaultItems.find((item) => item.id === id)!;
+    const isDefaultItem = defaultItems.some(item => item.id === id);
+    const existingDbItem = dbItems.find(item => item.item_id === id);
 
-        if (existing) {
-          // Update existing override
-          return prev.map((item) =>
-            item.id === id
-              ? {
-                  ...item,
-                  name: data.name ?? item.name,
-                  category: data.category ?? item.category,
-                  imageUrl: data.imageUrl !== undefined ? data.imageUrl : item.imageUrl,
-                  sizePrices: data.sizePrices ?? item.sizePrices,
-                }
-              : item
-          );
-        } else {
-          // Create new override for default item
-          return [
-            ...prev,
-            {
-              ...defaultItem,
-              name: data.name ?? defaultItem.name,
-              category: data.category ?? defaultItem.category,
-              imageUrl: data.imageUrl,
-              sizePrices: data.sizePrices ?? defaultItem.sizePrices,
-            },
-          ];
-        }
-      });
-    } else {
-      // Update custom item directly
-      setCustomItems((prev) =>
-        prev.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                name: data.name ?? item.name,
-                category: data.category ?? item.category,
-                imageUrl: data.imageUrl !== undefined ? data.imageUrl : item.imageUrl,
-                sizePrices: data.sizePrices ?? item.sizePrices,
-              }
-            : item
-        )
-      );
+    if (existingDbItem) {
+      // Atualizar item existente no banco
+      const { error } = await getSupabase()
+        .from("catalog_items")
+        .update({
+          name: data.name ?? existingDbItem.name,
+          category: data.category ?? existingDbItem.category,
+          image_url: data.imageUrl !== undefined ? data.imageUrl : existingDbItem.image_url,
+          default_price: data.price ?? existingDbItem.default_price,
+          size_prices: data.sizePrices ?? existingDbItem.size_prices,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", user.id)
+        .eq("item_id", id);
+
+      if (error) {
+        console.error("Erro ao atualizar item:", error);
+        throw error;
+      }
+    } else if (isDefaultItem) {
+      // Criar customização de item padrão
+      const defaultItem = defaultItems.find(item => item.id === id)!;
+      const { error } = await getSupabase()
+        .from("catalog_items")
+        .insert({
+          user_id: user.id,
+          item_id: id,
+          name: data.name ?? defaultItem.name,
+          category: data.category ?? defaultItem.category,
+          image: defaultItem.image,
+          image_url: data.imageUrl ?? defaultItem.imageUrl ?? null,
+          default_price: data.price ?? defaultItem.defaultPrice,
+          size_prices: data.sizePrices ?? defaultItem.sizePrices ?? null,
+          unit: defaultItem.unit ?? null,
+          is_custom: false, // É customização de item padrão
+          is_hidden: false,
+        });
+
+      if (error) {
+        console.error("Erro ao criar customização:", error);
+        throw error;
+      }
     }
 
-    // Update price separately if provided (for items without sizePrices)
-    if (data.price !== undefined) {
-      setCustomPrices((prev) => ({ ...prev, [id]: data.price! }));
-    }
+    await loadCatalogFromDb();
   };
 
-  const deleteItem = (id: number) => {
-    // Check if it's a default item or custom item
-    const isDefault = defaultItems.some((item) => item.id === id);
-    if (isDefault) {
-      // Hide default item
-      setHiddenItems((prev) => [...prev, id]);
+  // Deletar item (salva no Supabase)
+  const deleteItem = async (id: number) => {
+    if (!user?.id) throw new Error("Usuário não autenticado");
+
+    const isDefaultItem = defaultItems.some(item => item.id === id);
+    const existingDbItem = dbItems.find(item => item.item_id === id);
+
+    if (isDefaultItem) {
+      // Para itens padrão, marcar como oculto
+      if (existingDbItem) {
+        await getSupabase()
+          .from("catalog_items")
+          .update({ is_hidden: true, updated_at: new Date().toISOString() })
+          .eq("user_id", user.id)
+          .eq("item_id", id);
+      } else {
+        // Criar registro para marcar como oculto
+        const defaultItem = defaultItems.find(item => item.id === id)!;
+        await getSupabase()
+          .from("catalog_items")
+          .insert({
+            user_id: user.id,
+            item_id: id,
+            name: defaultItem.name,
+            category: defaultItem.category,
+            image: defaultItem.image,
+            image_url: defaultItem.imageUrl ?? null,
+            default_price: defaultItem.defaultPrice,
+            is_custom: false,
+            is_hidden: true,
+          });
+      }
     } else {
-      // Remove custom item
-      setCustomItems((prev) => prev.filter((item) => item.id !== id));
+      // Para itens customizados, deletar do banco
+      await getSupabase()
+        .from("catalog_items")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("item_id", id);
     }
-    // Also remove from cart if present
+
+    // Remover do carrinho se presente
     setCart((prev) => prev.filter((item) => item.catalogId !== id));
+    await loadCatalogFromDb();
   };
 
-  const restoreDefaults = () => {
-    setHiddenItems([]);
+  // Restaurar itens padrão ocultos
+  const restoreDefaults = async () => {
+    if (!user?.id) return;
+
+    await getSupabase()
+      .from("catalog_items")
+      .update({ is_hidden: false, updated_at: new Date().toISOString() })
+      .eq("user_id", user.id)
+      .eq("is_hidden", true);
+
+    await loadCatalogFromDb();
+  };
+
+  // Função para recarregar catálogo manualmente
+  const refreshCatalog = async () => {
+    await loadCatalogFromDb();
   };
 
   return (
@@ -334,6 +388,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       value={{
         items,
         cart,
+        isLoading,
         updatePrice,
         getPrice,
         addToCart,
@@ -345,6 +400,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         updateItem,
         deleteItem,
         restoreDefaults,
+        refreshCatalog,
       }}
     >
       {children}

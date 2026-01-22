@@ -11,11 +11,24 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ASAAS_URL = 'https://api.asaas.com/v3';
 
+// Domínios permitidos
+const ALLOWED_ORIGINS = [
+  'https://www.jardinei.com',
+  'https://jardinei.com',
+  'https://verdepro-proposals.vercel.app',
+  'http://localhost:8080',
+  'http://localhost:3000',
+];
+
 export default async function handler(req, res) {
-  // CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // CORS restrito
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -100,16 +113,23 @@ export default async function handler(req, res) {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const { data: profile } = await supabase
       .from('profiles')
-      .select('plan_started_at')
+      .select('plan_started_at, plan_period')
       .eq('user_id', userId)
       .single();
 
-    // Calcular data de expiração (1 ano para anual, assumindo plano anual)
+    // Calcular data de expiração baseado no período do plano
     let planExpiresAt = new Date();
     if (profile?.plan_started_at) {
       const startDate = new Date(profile.plan_started_at);
       planExpiresAt = new Date(startDate);
-      planExpiresAt.setFullYear(planExpiresAt.getFullYear() + 1); // Adiciona 1 ano
+
+      // Verificar se é plano anual ou mensal
+      const isAnnual = profile.plan_period === 'annual' || profile.plan_period === 'yearly';
+      if (isAnnual) {
+        planExpiresAt.setFullYear(planExpiresAt.getFullYear() + 1); // Adiciona 1 ano
+      } else {
+        planExpiresAt.setMonth(planExpiresAt.getMonth() + 1); // Adiciona 1 mês
+      }
     } else {
       // Se não tem data de início, expira em 30 dias
       planExpiresAt.setDate(planExpiresAt.getDate() + 30);

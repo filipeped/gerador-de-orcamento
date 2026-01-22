@@ -11,19 +11,32 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ASAAS_URL = 'https://api.asaas.com/v3';
 
-// Preços dos planos
+// Preços dos planos (produção)
 const PLANS = {
-  essential_monthly: { value: 5, name: 'JARDINEI Essencial - Mensal', cycle: 'MONTHLY' },
-  essential_annual: { value: 6, name: 'JARDINEI Essencial - Anual', cycle: 'YEARLY' },
-  pro_monthly: { value: 7, name: 'JARDINEI Pro - Mensal', cycle: 'MONTHLY' },
-  pro_annual: { value: 8, name: 'JARDINEI Pro - Anual', cycle: 'YEARLY' },
+  essential_monthly: { value: 49, name: 'JARDINEI Start - Mensal', cycle: 'MONTHLY' },
+  essential_annual: { value: 468, name: 'JARDINEI Start - Anual', cycle: 'YEARLY' }, // R$39/mês x 12
+  pro_monthly: { value: 99, name: 'JARDINEI Pro - Mensal', cycle: 'MONTHLY' },
+  pro_annual: { value: 948, name: 'JARDINEI Pro - Anual', cycle: 'YEARLY' }, // R$79/mês x 12
 };
 
+// Domínios permitidos
+const ALLOWED_ORIGINS = [
+  'https://www.jardinei.com',
+  'https://jardinei.com',
+  'https://verdepro-proposals.vercel.app',
+  'http://localhost:8080',
+  'http://localhost:3000',
+];
+
 export default async function handler(req, res) {
-  // CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // CORS restrito
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();

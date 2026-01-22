@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { useCatalog } from "@/contexts/CatalogContext";
 import { getSupabase } from "@/lib/supabase";
 import { PrimeirosPassos } from "@/components/PrimeirosPassos";
 import {
@@ -47,7 +46,6 @@ export default function Propostas() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { proposals, markAsSent, duplicateProposal, deleteProposal, isLoading } = useProposals();
-  const { items } = useCatalog();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
@@ -58,12 +56,14 @@ export default function Propostas() {
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null);
   const [tourCompleted, setTourCompleted] = useState(false);
+  const [hasCustomCatalogItem, setHasCustomCatalogItem] = useState(false);
 
   // Check if user has profile filled and onboarding status
   useEffect(() => {
     const checkProfile = async () => {
       if (!user) return;
       try {
+        // Buscar perfil
         const { data } = await getSupabase()
           .from("profiles")
           .select("company_name, logo_url, onboarding_completed, show_tour")
@@ -72,10 +72,20 @@ export default function Propostas() {
         setHasProfile(!!(data?.company_name || data?.logo_url));
         setOnboardingCompleted(data?.onboarding_completed || false);
         setTourCompleted(data?.show_tour === false);
+
+        // Verificar se tem item customizado no catálogo
+        const { data: catalogData } = await getSupabase()
+          .from("catalog_items")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("is_custom", true)
+          .limit(1);
+        setHasCustomCatalogItem((catalogData?.length ?? 0) > 0);
       } catch {
         setHasProfile(false);
         setOnboardingCompleted(false);
         setTourCompleted(false);
+        setHasCustomCatalogItem(false);
       } finally {
         setProfileLoaded(true);
       }
@@ -92,8 +102,6 @@ export default function Propostas() {
     return () => window.removeEventListener("tourComplete", handleTourComplete);
   }, []);
 
-  // Check if has custom catalog items (IDs > 1000000000 are custom)
-  const hasCustomItem = items.some((item) => item.id > 1000000000);
   const hasProposal = proposals.length > 0;
 
   const periods: { value: PeriodFilter; label: string }[] = [
@@ -266,7 +274,7 @@ export default function Propostas() {
           <PrimeirosPassos
             hasProposal={hasProposal}
             hasProfile={hasProfile}
-            hasCustomItem={hasCustomItem}
+            hasCustomItem={hasCustomCatalogItem}
             tourCompleted={tourCompleted}
             onDismiss={() => setShowOnboarding(false)}
             onComplete={() => setOnboardingCompleted(true)}

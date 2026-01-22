@@ -4,7 +4,7 @@ import { useAuth } from "./AuthContext";
 
 export interface Notification {
   id: string;
-  type: "proposal_viewed" | "proposal_approved" | "proposal_expired" | "system";
+  type: "proposal_viewed" | "proposal_approved" | "proposal_expired" | "payment_confirmed" | "payment_overdue" | "plan_expired" | "plan_upgraded" | "system";
   title: string;
   message: string;
   read: boolean;
@@ -13,6 +13,8 @@ export interface Notification {
     proposalId?: string;
     proposalTitle?: string;
     clientName?: string;
+    plan?: string;
+    amount?: number;
   };
 }
 
