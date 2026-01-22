@@ -25,7 +25,7 @@ const isUUID = (str: string): boolean => {
 
 // Limites de propostas por plano
 export const PLAN_LIMITS = {
-  free: { proposalsPerMonth: 3 },
+  free: { proposalsPerMonth: 5 },
   essential: { proposalsPerMonth: 30 },
   pro: { proposalsPerMonth: Infinity },
 };

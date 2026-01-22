@@ -11,7 +11,7 @@ export function PricingSection() {
       cta: "Começar Grátis",
       popular: false,
       features: [
-        { text: "3 propostas por mês", included: true },
+        { text: "5 propostas por mês", included: true },
         { text: "Envio direto por WhatsApp", included: true },
         { text: "Catálogo de plantas", included: true },
         { text: "Veja quando o cliente abriu", included: false },
@@ -37,16 +37,17 @@ export function PricingSection() {
       ],
     },
     {
-      name: "Pro",
+      name: "ProMax",
       description: "Sem limites para crescer",
       price: "R$ 74",
       originalPrice: "R$ 87",
       period: "/mês",
-      cta: "Quero ser Pro",
+      cta: "Quero ser ProMax",
       popular: false,
       features: [
         { text: "Propostas ilimitadas", included: true },
         { text: "Tudo do Start +", included: true },
+        { text: "Sem marca JARDINEI nas propostas", included: true },
         { text: "Alerta no WhatsApp quando abrir/aprovar", included: true },
         { text: "Itens próprios ilimitados no catálogo", included: true },
         { text: "Suporte prioritário via WhatsApp", included: true },
@@ -155,7 +156,10 @@ export function PricingSection() {
         </div>
 
         {/* Money back guarantee */}
-        <div className="text-center mt-10">
+        <div className="text-center mt-10 space-y-2">
+          <p className="text-xs text-amber-600 font-medium">
+            🚀 Preço de lançamento — aproveite antes que aumente
+          </p>
           <p className="text-sm text-neutral-500">
             Garantia de 7 dias — não gostou, devolvemos seu dinheiro
           </p>

@@ -120,7 +120,7 @@ export default function Upgrade() {
       annualPrice: 0,
       icon: Zap,
       features: [
-        "3 propostas por mês",
+        "5 propostas por mês",
         "Envio direto por WhatsApp",
         "Catálogo de plantas",
       ],
@@ -147,7 +147,7 @@ export default function Upgrade() {
     },
     {
       id: "pro",
-      name: "Pro",
+      name: "ProMax",
       description: "Sem limites para crescer",
       monthlyPrice: 87,
       annualPrice: 74,
@@ -155,12 +155,13 @@ export default function Upgrade() {
       features: [
         "Propostas ilimitadas",
         "Tudo do Start +",
+        "Sem marca JARDINEI nas propostas",
         "Alerta no WhatsApp quando abrir/aprovar",
         "Itens próprios ilimitados no catálogo",
         "Suporte prioritário via WhatsApp",
       ],
       highlighted: currentPlanId === "essential",
-      cta: "Quero ser Pro",
+      cta: "Quero ser ProMax",
     },
   ].map(plan => ({
     ...plan,
@@ -265,6 +266,18 @@ export default function Upgrade() {
                 : `Você está no ${user?.plan}. Veja o que está perdendo.`}
             </p>
 
+            {/* Prova Social */}
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <div className="flex -space-x-2">
+                <div className="w-8 h-8 rounded-full bg-verde-200 border-2 border-white flex items-center justify-center text-xs">🧑‍🌾</div>
+                <div className="w-8 h-8 rounded-full bg-verde-300 border-2 border-white flex items-center justify-center text-xs">👨‍🌾</div>
+                <div className="w-8 h-8 rounded-full bg-verde-400 border-2 border-white flex items-center justify-center text-xs">👩‍🌾</div>
+              </div>
+              <span className="text-sm text-muted-foreground">
+                <strong className="text-foreground">+500 jardineiros</strong> já usam
+              </span>
+            </div>
+
             {/* Billing Toggle */}
             <div className="inline-flex items-center gap-4 p-1 bg-card rounded-full border border-border">
               <button
@@ -292,6 +305,11 @@ export default function Upgrade() {
                 </span>
               </button>
             </div>
+
+            {/* Urgência */}
+            <p className="text-xs text-amber-600 mt-4 font-medium">
+              🚀 Preço de lançamento — aproveite antes que aumente
+            </p>
           </div>
         </div>
 
