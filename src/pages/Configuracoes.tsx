@@ -152,7 +152,7 @@ export default function Configuracoes() {
     }
   };
 
-  // Fetch payment history
+  // Fetch payment history from Supabase
   const fetchPayments = async () => {
     if (!user) return;
     try {
@@ -166,11 +166,11 @@ export default function Configuracoes() {
       if (!error && data) {
         setPayments(data.map(p => ({
           id: p.id,
-          date: p.created_at,
+          date: p.paid_at || p.created_at,
           amount: p.amount,
-          status: p.status === "approved" ? "paid" : p.status === "pending" ? "pending" : "failed",
-          plan: p.plan === "essential" ? "Start" : p.plan === "pro" ? "Pro" : "Basic",
-          invoiceUrl: undefined,
+          status: p.status === "paid" ? "paid" : p.status === "pending" ? "pending" : "failed",
+          plan: userPlan === "essential" ? "Start" : userPlan === "pro" ? "Pro" : "Basic",
+          invoiceUrl: p.invoice_url || undefined,
         })));
       }
     } catch (error) {

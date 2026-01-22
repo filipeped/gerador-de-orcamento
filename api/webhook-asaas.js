@@ -193,6 +193,15 @@ export default async function handler(req, res) {
         console.error('Erro ao buscar dados do usuário:', userError);
       }
 
+      // Calcular data de expiração do plano
+      const now = new Date();
+      const expiresAt = new Date(now);
+      if (planPeriod === 'annual') {
+        expiresAt.setFullYear(expiresAt.getFullYear() + 1); // +1 ano
+      } else {
+        expiresAt.setDate(expiresAt.getDate() + 30); // +30 dias
+      }
+
       // Atualizar perfil do usuário diretamente pelo user_id
       const { error: updateError } = await supabase
         .from('profiles')
@@ -200,8 +209,10 @@ export default async function handler(req, res) {
           plan: plan,
           plan_status: 'active',
           plan_period: planPeriod,
-          plan_started_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
+          plan_started_at: now.toISOString(),
+          plan_expires_at: expiresAt.toISOString(),
+          plan_overdue_since: null, // Limpar atraso anterior se houver
+          updated_at: now.toISOString(),
         })
         .eq('user_id', userId);
 
@@ -211,16 +222,20 @@ export default async function handler(req, res) {
       }
 
       // Registrar no histórico de pagamentos
-      await supabase
+      const { error: historyError } = await supabase
         .from('payment_history')
         .insert({
           user_id: userId,
+          asaas_payment_id: payment.id,
           amount: value,
-          status: 'approved',
-          plan: plan,
-          payment_type: 'asaas',
-          external_id: payment.id,
+          status: 'paid',
+          paid_at: now.toISOString(),
+          invoice_url: payment.invoiceUrl || null,
         });
+
+      if (historyError) {
+        console.error('Erro ao registrar histórico:', historyError);
+      }
 
       console.log('Perfil atualizado com sucesso! User:', userId, 'Plano:', plan);
 

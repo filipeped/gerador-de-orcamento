@@ -74,6 +74,51 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     fetchNotifications();
+
+    // 🔔 Realtime: escutar novas notificações
+    if (!user) return;
+
+    const channel = getSupabase()
+      .channel('notifications-realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${user.id}`,
+        },
+        (payload) => {
+          const n = payload.new as {
+            id: string;
+            type: Notification['type'];
+            title: string;
+            message: string;
+            read: boolean;
+            created_at: string;
+            metadata?: Notification['metadata'];
+          };
+
+          // Adicionar nova notificação no topo
+          setNotifications((prev) => [
+            {
+              id: n.id,
+              type: n.type,
+              title: n.title,
+              message: n.message,
+              read: n.read,
+              createdAt: n.created_at,
+              metadata: n.metadata,
+            },
+            ...prev,
+          ]);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      getSupabase().removeChannel(channel);
+    };
   }, [user]);
 
   const refreshNotifications = async () => {
