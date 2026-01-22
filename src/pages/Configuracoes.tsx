@@ -814,7 +814,7 @@ export default function Configuracoes() {
                 <h3 className="text-base font-semibold text-neutral-900 mb-4">Estilo do Orçamento</h3>
 
               {/* Cor do orçamento */}
-              <div className="mb-5">
+              <div className="mb-5" data-tour="estilo-orcamento">
                 <p className="text-xs text-neutral-500 mb-2">Cor principal</p>
                 <div className="flex items-center gap-2">
                   {[
@@ -933,7 +933,7 @@ export default function Configuracoes() {
               </div>
 
               {/* Preview REAL do Orçamento */}
-              <div className="mb-6">
+              <div className="mb-6" data-tour="previa-orcamento">
                 <p className="text-sm font-medium mb-3">Prévia do Orçamento (como o cliente verá)</p>
                 <div className="bg-slate-100 p-3 rounded-xl">
                   <div className="bg-white shadow-lg rounded-sm border border-slate-200 overflow-hidden transform scale-[0.85] origin-top">
