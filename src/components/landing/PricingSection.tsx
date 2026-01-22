@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { Link } from "react-router-dom";
 import { Check, X, Sparkles, Crown } from "lucide-react";
 
-export function PricingSection() {
+export const PricingSection = memo(function PricingSection() {
   const plans = [
     {
       name: "Basic",
@@ -167,4 +168,4 @@ export function PricingSection() {
       </div>
     </section>
   );
-}
+});

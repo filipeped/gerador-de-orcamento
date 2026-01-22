@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,25 +9,37 @@ import { ProposalsProvider } from "@/contexts/ProposalsContext";
 import { CatalogProvider } from "@/contexts/CatalogContext";
 import { NotificationsProvider } from "@/contexts/NotificationsContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import LandingPage from "./pages/LandingPage";
-import Login from "./pages/Login";
-import Cadastro from "./pages/Cadastro";
-import Catalogo from "./pages/Catalogo";
-import Propostas from "./pages/Propostas";
-import NovaProposta from "./pages/NovaProposta";
-import PropostaDetalhe from "./pages/PropostaDetalhe";
-import EditarProposta from "./pages/EditarProposta";
-import PropostaPublica from "./pages/PropostaPublica";
-import Configuracoes from "./pages/Configuracoes";
-import EsqueciSenha from "./pages/EsqueciSenha";
-import ResetPassword from "./pages/ResetPassword";
-import Upgrade from "./pages/Upgrade";
-import Termos from "./pages/Termos";
-import Privacidade from "./pages/Privacidade";
-import NotFound from "./pages/NotFound";
-import AuthCallback from "./pages/AuthCallback";
+
+// Lazy load all pages for code splitting
+const LandingPage = lazy(() => import("./pages/LandingPage"));
+const Login = lazy(() => import("./pages/Login"));
+const Cadastro = lazy(() => import("./pages/Cadastro"));
+const Catalogo = lazy(() => import("./pages/Catalogo"));
+const Propostas = lazy(() => import("./pages/Propostas"));
+const NovaProposta = lazy(() => import("./pages/NovaProposta"));
+const PropostaDetalhe = lazy(() => import("./pages/PropostaDetalhe"));
+const EditarProposta = lazy(() => import("./pages/EditarProposta"));
+const PropostaPublica = lazy(() => import("./pages/PropostaPublica"));
+const Configuracoes = lazy(() => import("./pages/Configuracoes"));
+const EsqueciSenha = lazy(() => import("./pages/EsqueciSenha"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Upgrade = lazy(() => import("./pages/Upgrade"));
+const Termos = lazy(() => import("./pages/Termos"));
+const Privacidade = lazy(() => import("./pages/Privacidade"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 
 const queryClient = new QueryClient();
+
+// Loading fallback for Suspense
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-muted">
+    <div className="flex flex-col items-center gap-4">
+      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      <p className="text-muted-foreground">Carregando...</p>
+    </div>
+  </div>
+);
 
 // Redirect to /auth/callback if OAuth tokens are in URL
 function OAuthRedirector({ children }: { children: React.ReactNode }) {
@@ -57,14 +69,7 @@ function OAuthRedirector({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!ready) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-muted">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-          <p className="text-muted-foreground">Carregando...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return <>{children}</>;
@@ -81,32 +86,34 @@ const App = () => (
             <NotificationsProvider>
               <ProposalsProvider>
                 <CatalogProvider>
-                <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/cadastro" element={<Cadastro />} />
-              <Route path="/esqueci-senha" element={<EsqueciSenha />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/termos" element={<Termos />} />
-              <Route path="/privacidade" element={<Privacidade />} />
-              <Route path="/auth/callback" element={<AuthCallback />} />
+                  <Suspense fallback={<PageLoader />}>
+                    <Routes>
+                      <Route path="/" element={<LandingPage />} />
+                      <Route path="/login" element={<Login />} />
+                      <Route path="/cadastro" element={<Cadastro />} />
+                      <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+                      <Route path="/reset-password" element={<ResetPassword />} />
+                      <Route path="/termos" element={<Termos />} />
+                      <Route path="/privacidade" element={<Privacidade />} />
+                      <Route path="/auth/callback" element={<AuthCallback />} />
 
-              {/* Public Proposal View (for clients) */}
-              <Route path="/p/:id" element={<PropostaPublica />} />
+                      {/* Public Proposal View (for clients) */}
+                      <Route path="/p/:id" element={<PropostaPublica />} />
 
-              {/* Protected Routes */}
-              <Route path="/dashboard" element={<Navigate to="/propostas" replace />} />
-              <Route path="/propostas" element={<ProtectedRoute><Propostas /></ProtectedRoute>} />
-              <Route path="/propostas/nova" element={<ProtectedRoute><NovaProposta /></ProtectedRoute>} />
-              <Route path="/propostas/:id" element={<ProtectedRoute><PropostaDetalhe /></ProtectedRoute>} />
-              <Route path="/propostas/:id/editar" element={<ProtectedRoute><EditarProposta /></ProtectedRoute>} />
-              <Route path="/meus-itens" element={<ProtectedRoute><Catalogo /></ProtectedRoute>} />
-              <Route path="/configuracoes" element={<ProtectedRoute><Configuracoes /></ProtectedRoute>} />
-              <Route path="/upgrade" element={<ProtectedRoute><Upgrade /></ProtectedRoute>} />
+                      {/* Protected Routes */}
+                      <Route path="/dashboard" element={<Navigate to="/propostas" replace />} />
+                      <Route path="/propostas" element={<ProtectedRoute><Propostas /></ProtectedRoute>} />
+                      <Route path="/propostas/nova" element={<ProtectedRoute><NovaProposta /></ProtectedRoute>} />
+                      <Route path="/propostas/:id" element={<ProtectedRoute><PropostaDetalhe /></ProtectedRoute>} />
+                      <Route path="/propostas/:id/editar" element={<ProtectedRoute><EditarProposta /></ProtectedRoute>} />
+                      <Route path="/meus-itens" element={<ProtectedRoute><Catalogo /></ProtectedRoute>} />
+                      <Route path="/configuracoes" element={<ProtectedRoute><Configuracoes /></ProtectedRoute>} />
+                      <Route path="/upgrade" element={<ProtectedRoute><Upgrade /></ProtectedRoute>} />
 
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-              </CatalogProvider>
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </Suspense>
+                </CatalogProvider>
               </ProposalsProvider>
             </NotificationsProvider>
           </AuthProvider>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
@@ -47,7 +47,16 @@ export default function Propostas() {
   const { user } = useAuth();
   const { proposals, markAsSent, duplicateProposal, deleteProposal, isLoading } = useProposals();
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("all");
+
+  // Debounce search input (300ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [shareLink, setShareLink] = useState("");
   const [period, setPeriod] = useState<PeriodFilter>("30dias");
@@ -111,8 +120,8 @@ export default function Propostas() {
     { value: "total", label: "Total" },
   ];
 
-  // Filtrar propostas por período
-  const getFilteredByPeriod = () => {
+  // Filtrar propostas por período (memoized)
+  const periodProposals = useMemo(() => {
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -135,16 +144,22 @@ export default function Propostas() {
           return true;
       }
     });
-  };
+  }, [proposals, period]);
 
-  const periodProposals = getFilteredByPeriod();
-  const approvedProposals = periodProposals.filter((p) => p.status === "approved");
-  const pendingProposals = periodProposals.filter((p) => ["sent", "viewed"].includes(p.status));
-  const totalApproved = approvedProposals.reduce((sum, p) => sum + p.total, 0);
-  const totalPending = pendingProposals.reduce((sum, p) => sum + p.total, 0);
-  const approvalRate = periodProposals.length > 0
-    ? Math.round((approvedProposals.length / periodProposals.length) * 100)
-    : 0;
+  // Stats calculations (memoized)
+  const stats = useMemo(() => {
+    const approved = periodProposals.filter((p) => p.status === "approved");
+    const pending = periodProposals.filter((p) => ["sent", "viewed"].includes(p.status));
+    const totalApproved = approved.reduce((sum, p) => sum + p.total, 0);
+    const totalPending = pending.reduce((sum, p) => sum + p.total, 0);
+    const approvalRate = periodProposals.length > 0
+      ? Math.round((approved.length / periodProposals.length) * 100)
+      : 0;
+
+    return { approved, pending, totalApproved, totalPending, approvalRate };
+  }, [periodProposals]);
+
+  const { approved: approvedProposals, totalApproved, totalPending, approvalRate } = stats;
 
   const filters = [
     { value: "all", label: "Todas" },
@@ -160,57 +175,60 @@ export default function Propostas() {
     expired: { label: "Expirada", icon: Clock, color: "text-neutral-400" },
   };
 
-  const filteredProposals = proposals.filter((proposal) => {
-    const matchesSearch =
-      proposal.client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      proposal.title.toLowerCase().includes(searchTerm.toLowerCase());
+  // Filtered proposals (memoized with debounced search)
+  const filteredProposals = useMemo(() => {
+    return proposals.filter((proposal) => {
+      const matchesSearch =
+        proposal.client.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+        proposal.title.toLowerCase().includes(debouncedSearch.toLowerCase());
 
-    let matchesFilter = true;
-    if (selectedFilter === "pending") {
-      matchesFilter = ["draft", "sent", "viewed"].includes(proposal.status);
-    } else if (selectedFilter === "approved") {
-      matchesFilter = proposal.status === "approved";
-    }
-    // "all" shows everything
+      let matchesFilter = true;
+      if (selectedFilter === "pending") {
+        matchesFilter = ["draft", "sent", "viewed"].includes(proposal.status);
+      } else if (selectedFilter === "approved") {
+        matchesFilter = proposal.status === "approved";
+      }
+      // "all" shows everything
 
-    return matchesSearch && matchesFilter;
-  });
+      return matchesSearch && matchesFilter;
+    });
+  }, [proposals, debouncedSearch, selectedFilter]);
 
-  const handleView = (id: string) => {
+  const handleView = useCallback((id: string) => {
     navigate(`/propostas/${id}`);
-  };
+  }, [navigate]);
 
-  const handleEdit = (id: string) => {
+  const handleEdit = useCallback((id: string) => {
     navigate(`/propostas/${id}/editar`);
-  };
+  }, [navigate]);
 
-  const handleDuplicate = (id: string) => {
+  const handleDuplicate = useCallback((id: string) => {
     const duplicated = duplicateProposal(id);
     if (duplicated) {
       toast.success("Proposta duplicada!");
     }
-  };
+  }, [duplicateProposal]);
 
-  const handleDelete = (id: string) => {
+  const handleDelete = useCallback((id: string) => {
     deleteProposal(id);
     toast.success("Proposta excluida!");
-  };
+  }, [deleteProposal]);
 
-  const handleSend = (id: string) => {
+  const handleSend = useCallback((id: string) => {
     markAsSent(id);
     const proposal = proposals.find(p => p.id === id);
     const link = `https://verproposta.online/p/${proposal?.shortId || id}`;
     setShareLink(link);
     setShareDialogOpen(true);
     toast.success("Proposta enviada!");
-  };
+  }, [markAsSent, proposals]);
 
-  const handleCopyLink = (id: string) => {
+  const handleCopyLink = useCallback((id: string) => {
     const proposal = proposals.find(p => p.id === id);
     const link = `https://verproposta.online/p/${proposal?.shortId || id}`;
     navigator.clipboard.writeText(link);
     toast.success("Link copiado!");
-  };
+  }, [proposals]);
 
   const formatCurrency = (value: number, short = false) => {
     if (short && value >= 1000) {

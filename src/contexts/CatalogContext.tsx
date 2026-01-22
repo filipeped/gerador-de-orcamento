@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback, useMemo } from "react";
 import { useAuth } from "./AuthContext";
 import { getSupabase } from "@/lib/supabase";
 
@@ -123,8 +123,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     loadCatalogFromDb();
   }, [loadCatalogFromDb]);
 
-  // Montar lista de itens combinando padrão + banco
-  const items: CatalogItem[] = (() => {
+  // Montar lista de itens combinando padrão + banco (memoized)
+  const items: CatalogItem[] = useMemo(() => {
     // Itens ocultos pelo usuário
     const hiddenIds = dbItems.filter(item => item.is_hidden).map(item => item.item_id);
 
@@ -167,7 +167,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     }));
 
     return [...defaultWithCustom, ...userCatalogItems].sort((a, b) => a.name.localeCompare(b.name));
-  })();
+  }, [dbItems]);
 
   const getPrice = (id: number): number => {
     const item = items.find(i => i.id === id);

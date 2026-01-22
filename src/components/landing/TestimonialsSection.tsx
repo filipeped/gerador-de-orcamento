@@ -1,6 +1,7 @@
+import { memo } from "react";
 import { Star, Quote } from "lucide-react";
 
-export function TestimonialsSection() {
+export const TestimonialsSection = memo(function TestimonialsSection() {
   const testimonials = [
     {
       name: "Roberto Almeida",
@@ -122,4 +123,4 @@ export function TestimonialsSection() {
       </div>
     </section>
   );
-}
+});

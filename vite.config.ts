@@ -18,4 +18,36 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    sourcemap: false,
+    chunkSizeWarningLimit: 500,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Core React dependencies
+          vendor: ["react", "react-dom", "react-router-dom"],
+          // Supabase client
+          supabase: ["@supabase/supabase-js"],
+          // UI components (Radix primitives)
+          ui: [
+            "@radix-ui/react-dialog",
+            "@radix-ui/react-dropdown-menu",
+            "@radix-ui/react-popover",
+            "@radix-ui/react-select",
+            "@radix-ui/react-tabs",
+            "@radix-ui/react-toast",
+            "@radix-ui/react-tooltip",
+            "@radix-ui/react-accordion",
+            "@radix-ui/react-alert-dialog",
+          ],
+          // Form and validation
+          forms: ["react-hook-form", "@hookform/resolvers", "zod"],
+          // Date utilities
+          dates: ["date-fns", "react-day-picker"],
+          // React Query
+          query: ["@tanstack/react-query"],
+        },
+      },
+    },
+  },
 }));

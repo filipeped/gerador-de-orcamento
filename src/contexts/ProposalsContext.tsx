@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useMemo, useCallback } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "./AuthContext";
 import {
@@ -193,8 +193,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   const monthlyLimit = PLAN_LIMITS[userPlan].proposalsPerMonth;
 
-  // Contar propostas criadas no mês atual
-  const getMonthlyProposalsCount = () => {
+  // Contar propostas criadas no mês atual (memoized)
+  const monthlyProposalsCount = useMemo(() => {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
@@ -202,12 +202,11 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       const createdAt = new Date(p.createdAt);
       return createdAt >= startOfMonth;
     }).length;
-  };
+  }, [proposals]);
 
-  const monthlyProposalsCount = getMonthlyProposalsCount();
   const canCreateProposal = monthlyProposalsCount < monthlyLimit;
 
-  // Fetch proposals from Supabase
+  // Fetch proposals from Supabase (optimized with JOIN)
   const fetchProposals = async () => {
     // Aguardar autenticação carregar antes de definir estado
     if (isAuthLoading) {
@@ -221,61 +220,59 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     }
 
     try {
+      // Single query with JOIN to fetch proposals and items together
       const { data: proposalsData, error } = await getSupabase()
         .from("proposals")
-        .select("*")
+        .select(`
+          *,
+          proposal_items (*)
+        `)
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
 
-      // Fetch items for each proposal
-      const proposalsWithItems: Proposal[] = await Promise.all(
-        (proposalsData || []).map(async (p) => {
-          const { data: items } = await getSupabase()
-            .from("proposal_items")
-            .select("*")
-            .eq("proposal_id", p.id);
-
-          return {
-            id: p.id,
-            shortId: p.short_id,
-            client: {
-              id: p.client_id || "",
-              name: p.client_name,
-              email: p.client_email || "",
-              phone: p.client_phone || "",
-            },
-            serviceType: p.service_type as ServiceType,
-            title: p.title,
-            description: p.description || "",
-            items: (items || []).map((item) => ({
-              id: item.id,
-              name: item.name,
-              description: item.description || "",
-              quantity: item.quantity,
-              unitPrice: Number(item.unit_price),
-              imageUrl: item.image_url,
-              photos: item.photos || [],
-            })),
-            notes: p.notes || "",
-            validUntil: p.valid_until,
-            status: p.status as Proposal["status"],
-            total: Number(p.total),
-            createdAt: p.created_at,
-            sentAt: p.sent_at,
-            viewedAt: p.viewed_at,
-            approvedAt: p.approved_at,
-            signature: p.signature,
-            company: p.company_name ? {
-              name: p.company_name,
-              logoUrl: p.company_logo || undefined,
-              phone: p.company_phone || undefined,
-              email: p.company_email || undefined,
-            } : undefined,
-          };
-        })
-      );
+      // Transform data
+      const proposalsWithItems: Proposal[] = (proposalsData || []).map((p) => {
+        const items = p.proposal_items || [];
+        return {
+          id: p.id,
+          shortId: p.short_id,
+          client: {
+            id: p.client_id || "",
+            name: p.client_name,
+            email: p.client_email || "",
+            phone: p.client_phone || "",
+          },
+          serviceType: p.service_type as ServiceType,
+          title: p.title,
+          description: p.description || "",
+          items: items.map((item: { id: string; name: string; description?: string; quantity: number; unit_price: number; image_url?: string; photos?: string[] }) => ({
+            id: item.id,
+            name: item.name,
+            description: item.description || "",
+            quantity: item.quantity,
+            unitPrice: Number(item.unit_price),
+            imageUrl: item.image_url,
+            photos: item.photos || [],
+          })),
+          notes: p.notes || "",
+          validUntil: p.valid_until,
+          status: p.status as Proposal["status"],
+          total: Number(p.total),
+          createdAt: p.created_at,
+          sentAt: p.sent_at,
+          viewedAt: p.viewed_at,
+          approvedAt: p.approved_at,
+          signature: p.signature,
+          company: p.company_name ? {
+            name: p.company_name,
+            logoUrl: p.company_logo || undefined,
+            phone: p.company_phone || undefined,
+            email: p.company_email || undefined,
+          } : undefined,
+        };
+      });
 
       setProposals(proposalsWithItems);
     } catch (error) {

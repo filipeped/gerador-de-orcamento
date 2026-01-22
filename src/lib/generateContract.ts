@@ -1,4 +1,3 @@
-import html2pdf from "html2pdf.js";
 import { Proposal } from "@/contexts/ProposalsContext";
 import { getSupabase } from "./supabase";
 
@@ -251,6 +250,8 @@ export async function generateContractPDF(data: ContractData): Promise<void> {
   try {
     const element = container.querySelector("#contract-content");
     if (element) {
+      // Dynamic import of html2pdf.js (lazy load ~200KB)
+      const html2pdf = (await import("html2pdf.js")).default;
       await html2pdf().set(options).from(element).save();
     }
   } finally {

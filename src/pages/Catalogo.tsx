@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useCatalog } from "@/contexts/CatalogContext";
 import {
@@ -25,7 +25,16 @@ export default function Catalogo() {
   const { items, updatePrice, getPrice, addItem, updateItem, deleteItem } = useCatalog();
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
+
+  // Debounce search input (300ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
   const [editingPrice, setEditingPrice] = useState<number | null>(null);
   const [tempPrice, setTempPrice] = useState("");
   const [showAddItem, setShowAddItem] = useState(false);
@@ -51,18 +60,20 @@ export default function Catalogo() {
   // Delete confirmation state
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
 
-  // Filter and sort items alphabetically
-  const filteredItems = items
-    .filter((item) => {
-      const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-      const isService = item.category === "Serviços";
-      const matchesCategory =
-        selectedCategory === "Todos" ||
-        (selectedCategory === "Serviços" && isService) ||
-        (selectedCategory === "Plantas" && !isService);
-      return matchesSearch && matchesCategory;
-    })
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  // Filter and sort items alphabetically (memoized with debounced search)
+  const filteredItems = useMemo(() => {
+    return items
+      .filter((item) => {
+        const matchesSearch = item.name.toLowerCase().includes(debouncedSearch.toLowerCase());
+        const isService = item.category === "Serviços";
+        const matchesCategory =
+          selectedCategory === "Todos" ||
+          (selectedCategory === "Serviços" && isService) ||
+          (selectedCategory === "Plantas" && !isService);
+        return matchesSearch && matchesCategory;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  }, [items, debouncedSearch, selectedCategory]);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("pt-BR", {
@@ -135,7 +146,6 @@ export default function Catalogo() {
       priceG: item.sizePrices?.G.toString() || "",
     });
     setShowEditItem(true);
-    setOpenMenu(null);
   };
 
   const handleSaveEdit = () => {
@@ -184,11 +194,12 @@ export default function Catalogo() {
     setDeleteConfirm(null);
   };
 
-  const categories = [
+  // Categories with counts (memoized)
+  const categories = useMemo(() => [
     { id: "Todos", label: "Todos", icon: Package, count: items.length },
     { id: "Plantas", label: "Plantas", icon: Sprout, count: items.filter(i => i.category !== "Serviços").length },
     { id: "Serviços", label: "Serviços", icon: Wrench, count: items.filter(i => i.category === "Serviços").length },
-  ];
+  ], [items]);
 
   return (
     <DashboardLayout>

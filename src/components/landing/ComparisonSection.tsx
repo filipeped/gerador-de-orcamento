@@ -1,6 +1,7 @@
+import { memo } from "react";
 import { X, Check, Image, FileText, PenLine, Bell, Leaf } from "lucide-react";
 
-export function ComparisonSection() {
+export const ComparisonSection = memo(function ComparisonSection() {
   return (
     <section className="py-20 md:py-28 bg-neutral-50 overflow-hidden">
       <div className="container mx-auto px-4">
@@ -206,4 +207,4 @@ export function ComparisonSection() {
       </div>
     </section>
   );
-}
+});

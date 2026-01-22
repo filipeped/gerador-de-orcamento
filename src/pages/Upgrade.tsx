@@ -240,56 +240,36 @@ export default function Upgrade() {
               : `Você está no ${user?.plan}. Veja o que está perdendo.`}
           </p>
 
-          {/* Social Proof */}
-          <div className="inline-flex items-center gap-3 bg-white border border-neutral-200/80 px-4 py-2.5 rounded-full text-sm shadow-sm mb-6">
-            <div className="flex -space-x-2">
-              <div className="w-7 h-7 rounded-full bg-emerald-100 border-2 border-white flex items-center justify-center text-xs">🧑‍🌾</div>
-              <div className="w-7 h-7 rounded-full bg-emerald-200 border-2 border-white flex items-center justify-center text-xs">👨‍🌾</div>
-              <div className="w-7 h-7 rounded-full bg-emerald-300 border-2 border-white flex items-center justify-center text-xs">👩‍🌾</div>
-            </div>
-            <span className="text-neutral-600">
-              <strong className="text-neutral-900">+500 jardineiros</strong> já usam
-            </span>
-          </div>
-
           {/* Billing Toggle */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="inline-flex items-center p-1 bg-white rounded-full border border-neutral-200/80 shadow-sm">
-              <button
-                onClick={() => setIsAnnual(false)}
-                className={cn(
-                  "px-5 py-2 rounded-full text-sm font-medium transition-all",
-                  !isAnnual
-                    ? "bg-emerald-500 text-white shadow-sm"
-                    : "text-neutral-500 hover:text-neutral-900"
-                )}
-              >
-                Mensal
-              </button>
-              <button
-                onClick={() => setIsAnnual(true)}
-                className={cn(
-                  "px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2",
-                  isAnnual
-                    ? "bg-emerald-500 text-white shadow-sm"
-                    : "text-neutral-500 hover:text-neutral-900"
-                )}
-              >
-                Anual
-                <span className={cn(
-                  "text-xs px-2 py-0.5 rounded-full font-semibold",
-                  isAnnual ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-700"
-                )}>
-                  -15%
-                </span>
-              </button>
-            </div>
-
-            {/* Urgency */}
-            <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium px-4 py-2 rounded-full mt-2">
-              <Clock size={14} />
-              Preço de lançamento — aproveite antes que aumente
-            </div>
+          <div className="inline-flex items-center p-1 bg-white rounded-full border border-neutral-200/80 shadow-sm">
+            <button
+              onClick={() => setIsAnnual(false)}
+              className={cn(
+                "px-5 py-2 rounded-full text-sm font-medium transition-all",
+                !isAnnual
+                  ? "bg-emerald-500 text-white shadow-sm"
+                  : "text-neutral-500 hover:text-neutral-900"
+              )}
+            >
+              Mensal
+            </button>
+            <button
+              onClick={() => setIsAnnual(true)}
+              className={cn(
+                "px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2",
+                isAnnual
+                  ? "bg-emerald-500 text-white shadow-sm"
+                  : "text-neutral-500 hover:text-neutral-900"
+              )}
+            >
+              Anual
+              <span className={cn(
+                "text-xs px-2 py-0.5 rounded-full font-semibold",
+                isAnnual ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-700"
+              )}>
+                -15%
+              </span>
+            </button>
           </div>
         </div>
 
@@ -435,30 +415,14 @@ export default function Upgrade() {
         </div>
 
         {/* Guarantee */}
-        <div className="relative bg-gradient-to-br from-emerald-50 to-emerald-100/50 border border-emerald-200 rounded-2xl p-8 md:p-10 mb-8 overflow-hidden">
-          {/* Background decoration */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-200/30 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-emerald-200/20 rounded-full blur-xl translate-y-1/2 -translate-x-1/2" />
-
-          <div className="relative flex flex-col md:flex-row items-center gap-6 md:gap-8">
-            {/* Icon */}
-            <div className="flex-shrink-0">
-              <div className="w-20 h-20 bg-white rounded-2xl shadow-lg flex items-center justify-center border border-emerald-100">
-                <ShieldCheck className="text-emerald-500" size={40} />
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="text-center md:text-left flex-1">
-              <h2 className="text-2xl font-semibold text-emerald-900 mb-2">Garantia de 7 dias</h2>
-              <p className="text-emerald-700 text-lg mb-3">
-                Teste sem risco. Se não sentir diferença nas suas propostas, devolvemos <strong>100% do valor</strong>.
-              </p>
-              <p className="text-emerald-600 text-sm font-medium">
-                Sem perguntas. Sem burocracia. Sem letras pequenas.
-              </p>
-            </div>
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center gap-3 mb-3">
+            <ShieldCheck className="text-emerald-500" size={24} />
+            <span className="text-lg font-semibold text-neutral-900">Garantia de 7 dias</span>
           </div>
+          <p className="text-neutral-600 max-w-md mx-auto">
+            Teste sem risco. Se não sentir diferença nas suas propostas, devolvemos <strong className="text-neutral-900">100% do valor</strong>. Sem perguntas.
+          </p>
         </div>
 
         {/* Help */}

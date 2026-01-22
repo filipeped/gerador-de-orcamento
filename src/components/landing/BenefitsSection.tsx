@@ -1,6 +1,7 @@
+import { memo } from "react";
 import { Sprout, Smartphone, Bell, FileCheck, Palette, BarChart } from "lucide-react";
 
-export function BenefitsSection() {
+export const BenefitsSection = memo(function BenefitsSection() {
   const benefits = [
     {
       icon: Sprout,
@@ -71,4 +72,4 @@ export function BenefitsSection() {
       </div>
     </section>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
 import { supabase, getSupabase, getStoredSession, clearStoredSession, SESSION_STORAGE_KEY, isTokenExpired, refreshSession } from "@/lib/supabase";
 
 interface User {
@@ -115,36 +115,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) {
         console.log("AuthContext: Found session for:", session.user.email);
         try {
-          // Ensure profile exists for this user
+          // Ensure profile exists and get data in single upsert query
           const fullName = session.user.user_metadata?.full_name ||
                           session.user.user_metadata?.name ||
                           session.user.email?.split("@")[0] || "Usuario";
 
-          // Check if profile exists first
-          const { data: existingProfile } = await getSupabase()
+          // Upsert profile and get data in one query
+          const { data: profile, error: upsertError } = await getSupabase()
             .from("profiles")
-            .select("user_id")
-            .eq("user_id", session.user.id)
-            .maybeSingle();
+            .upsert({
+              user_id: session.user.id,
+              full_name: fullName,
+            }, {
+              onConflict: "user_id",
+              ignoreDuplicates: false
+            })
+            .select("*")
+            .single();
 
-          // Only insert if profile doesn't exist
-          if (!existingProfile) {
-            const { error: insertError } = await getSupabase()
-              .from("profiles")
-              .insert({
-                user_id: session.user.id,
-                full_name: fullName,
-                plan: "free",
-                plan_status: "active",
-              });
-            if (insertError) {
-              console.log("Profile insert error:", insertError.message);
-            }
+          if (upsertError) {
+            console.log("Profile upsert error:", upsertError.message);
           }
 
-          const userData = await getUserData(session.user);
-          setUser(userData);
-          console.log("AuthContext: User loaded:", userData.email);
+          // Build user data from profile (avoiding extra query)
+          const name = profile?.full_name || fullName;
+          const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
+          const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "Pro" };
+
+          setUser({
+            id: session.user.id,
+            name,
+            email: session.user.email || "",
+            initials,
+            plan: planNames[profile?.plan || "free"] || "Basic",
+            planStatus: profile?.plan_status || "active",
+            company: profile?.company_name || "",
+          });
+          console.log("AuthContext: User loaded:", session.user.email);
         } catch (err) {
           console.error("AuthContext: getUserData error:", err);
           // Still set basic user
@@ -204,35 +211,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
 
-        // Create profile if it doesn't exist (for users who confirmed email)
+        // Upsert profile and get data in single query
         const fullName = data.user.user_metadata?.full_name ||
                         data.user.user_metadata?.name ||
                         data.user.email?.split("@")[0] || "Usuario";
 
-        // Check if profile exists first
-        const { data: existingProfile } = await getSupabase()
+        const { data: profile } = await getSupabase()
           .from("profiles")
-          .select("user_id")
-          .eq("user_id", data.user.id)
-          .maybeSingle();
+          .upsert({
+            user_id: data.user.id,
+            full_name: fullName,
+          }, {
+            onConflict: "user_id",
+            ignoreDuplicates: false
+          })
+          .select("*")
+          .single();
 
-        // Only insert if profile doesn't exist
-        if (!existingProfile) {
-          const { error: insertError } = await getSupabase()
-            .from("profiles")
-            .insert({
-              user_id: data.user.id,
-              full_name: fullName,
-              plan: "free",
-              plan_status: "active",
-            });
-          if (insertError) {
-            console.log("Profile insert error on login:", insertError.message);
-          }
-        }
+        // Build user data from profile directly
+        const name = profile?.full_name || fullName;
+        const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
+        const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "Pro" };
 
-        const userData = await getUserData(data.user);
-        setUser(userData);
+        setUser({
+          id: data.user.id,
+          name,
+          email: data.user.email || "",
+          initials,
+          plan: planNames[profile?.plan || "free"] || "Basic",
+          planStatus: profile?.plan_status || "active",
+          company: profile?.company_name || "",
+        });
         return { success: true };
       }
 
@@ -242,10 +251,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     clearStoredSession();
     setUser(null);
-  };
+  }, []);
 
   const register = async (name: string, email: string, password: string): Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }> => {
     try {
@@ -312,7 +321,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const resetPassword = async (email: string): Promise<{ success: boolean; error?: string }> => {
+  const resetPassword = useCallback(async (email: string): Promise<{ success: boolean; error?: string }> => {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
@@ -334,7 +343,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       return { success: false, error: "Erro de conexao. Tente novamente." };
     }
-  };
+  }, []);
 
   return (
     <AuthContext.Provider

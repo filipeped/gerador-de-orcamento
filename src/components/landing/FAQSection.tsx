@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -5,7 +6,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-export function FAQSection() {
+export const FAQSection = memo(function FAQSection() {
   const faqs = [
     {
       question: "Preciso pagar para comecar?",
@@ -77,4 +78,4 @@ export function FAQSection() {
       </div>
     </section>
   );
-}
+});

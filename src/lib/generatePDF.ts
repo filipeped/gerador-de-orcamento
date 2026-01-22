@@ -1,5 +1,3 @@
-import html2pdf from "html2pdf.js";
-
 export async function generateProposalPDF(elementId: string, filename: string): Promise<void> {
   const element = document.getElementById(elementId);
 
@@ -7,6 +5,9 @@ export async function generateProposalPDF(elementId: string, filename: string): 
     console.error("Element not found:", elementId);
     return;
   }
+
+  // Dynamic import of html2pdf.js (lazy load ~200KB)
+  const html2pdf = (await import("html2pdf.js")).default;
 
   const options = {
     margin: 10,
