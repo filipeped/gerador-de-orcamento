@@ -714,6 +714,10 @@ export default function Configuracoes() {
                     <Label htmlFor="profileName">Seu nome</Label>
                     <Input id="profileName" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} placeholder="Ex: João Silva" />
                   </div>
+                  <div className="space-y-2 mb-3">
+                    <Label htmlFor="profileEmail">Email da conta</Label>
+                    <Input id="profileEmail" value={user?.email || ""} disabled className="bg-neutral-50 text-neutral-500 cursor-not-allowed" />
+                  </div>
                   <Button
                     variant="outline"
                     size="sm"
