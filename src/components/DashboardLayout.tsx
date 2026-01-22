@@ -471,14 +471,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         )}
 
-        {/* Banner de Trial - Período de teste */}
+        {/* Banner de Trial - Período de teste do Basic */}
         {planStatus === 'trial' && trialDaysLeft !== null && (
           <div className="bg-emerald-500 px-4 py-2.5">
             <div className="flex items-center justify-center gap-3 max-w-4xl mx-auto flex-wrap">
               <div className="flex items-center gap-2 text-white">
                 <Sparkles className="w-4 h-4" />
                 <span className="text-sm font-medium">
-                  Teste grátis do Pro
+                  Período de teste
                 </span>
                 <span className="text-emerald-100">•</span>
                 <span className="text-sm">
@@ -489,7 +489,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 to="/upgrade"
                 className="px-4 py-1.5 bg-white hover:bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full transition-colors"
               >
-                Assinar Agora
+                Escolher Plano
               </Link>
             </div>
           </div>

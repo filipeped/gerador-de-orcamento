@@ -137,8 +137,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.log("Profile upsert error:", upsertError.message);
           }
 
-          // Novos usuários começam no Basic (free) - sem trial automático
-          // O trial só é ativado manualmente ou por promoção
+          // Novos usuários: Basic com 7 dias de teste
+          // Depois de 7 dias, precisa assinar Start ou ProMax
+          if (profile && profile.plan === 'free' && !profile.plan_started_at) {
+            const trialEnds = new Date();
+            trialEnds.setDate(trialEnds.getDate() + 7);
+
+            const { error: trialError } = await getSupabase()
+              .from("profiles")
+              .update({
+                plan_status: 'trial',
+                plan_started_at: new Date().toISOString(),
+                plan_expires_at: trialEnds.toISOString(),
+                show_tour: true,
+              })
+              .eq("user_id", session.user.id);
+
+            if (!trialError) {
+              profile.plan_status = 'trial';
+              profile.plan_expires_at = trialEnds.toISOString();
+              console.log("⏰ Basic trial de 7 dias ativado para:", session.user.email);
+            }
+          }
 
           // Build user data from profile (avoiding extra query)
           const name = profile?.full_name || fullName;
