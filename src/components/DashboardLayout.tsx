@@ -116,6 +116,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             .update({ show_tour: false })
             .eq("user_id", user.id);
         }
+
+        // Notify other components that tour is complete
+        window.dispatchEvent(new CustomEvent("tourComplete"));
       } catch (error) {
         console.error("Error updating tour status:", error);
       }

@@ -57,6 +57,7 @@ export default function Propostas() {
   const [hasProfile, setHasProfile] = useState(false);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null);
+  const [tourCompleted, setTourCompleted] = useState(false);
 
   // Check if user has profile filled and onboarding status
   useEffect(() => {
@@ -65,20 +66,31 @@ export default function Propostas() {
       try {
         const { data } = await getSupabase()
           .from("profiles")
-          .select("company_name, logo_url, onboarding_completed")
+          .select("company_name, logo_url, onboarding_completed, show_tour")
           .eq("user_id", user.id)
           .single();
         setHasProfile(!!(data?.company_name || data?.logo_url));
         setOnboardingCompleted(data?.onboarding_completed || false);
+        setTourCompleted(data?.show_tour === false);
       } catch {
         setHasProfile(false);
         setOnboardingCompleted(false);
+        setTourCompleted(false);
       } finally {
         setProfileLoaded(true);
       }
     };
     checkProfile();
   }, [user]);
+
+  // Listen for tour completion event
+  useEffect(() => {
+    const handleTourComplete = () => {
+      setTourCompleted(true);
+    };
+    window.addEventListener("tourComplete", handleTourComplete);
+    return () => window.removeEventListener("tourComplete", handleTourComplete);
+  }, []);
 
   // Check if has custom catalog items (IDs > 1000000000 are custom)
   const hasCustomItem = items.some((item) => item.id > 1000000000);
@@ -249,13 +261,13 @@ export default function Propostas() {
           </Link>
         </header>
 
-        {/* Primeiros Passos - Onboarding (mostra até completar todas as tarefas) */}
-        {/* Só renderiza quando os dados carregaram e onboarding não foi completado */}
-        {showOnboarding && profileLoaded && !isLoading && onboardingCompleted === false && (
+        {/* Primeiros Passos - Checklist (mostra após tour terminar) */}
+        {showOnboarding && profileLoaded && !isLoading && tourCompleted && (
           <PrimeirosPassos
             hasProposal={hasProposal}
             hasProfile={hasProfile}
             hasCustomItem={hasCustomItem}
+            tourCompleted={tourCompleted}
             onDismiss={() => setShowOnboarding(false)}
             onComplete={() => setOnboardingCompleted(true)}
             userId={user?.id}

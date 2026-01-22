@@ -8,6 +8,7 @@ interface PrimeirosPassosProps {
   hasProposal: boolean;
   hasProfile: boolean;
   hasCustomItem: boolean;
+  tourCompleted: boolean;
   onDismiss: () => void;
   onComplete: () => void;
   userId?: string;
@@ -17,13 +18,40 @@ export function PrimeirosPassos({
   hasProposal,
   hasProfile,
   hasCustomItem,
+  tourCompleted,
   onDismiss,
   onComplete,
   userId,
 }: PrimeirosPassosProps) {
   const [dismissed, setDismissed] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const allTasksComplete = hasProposal && hasProfile && hasCustomItem;
+  // Check if checklist was dismissed from database
+  useEffect(() => {
+    const checkDismissed = async () => {
+      if (!userId) {
+        setIsLoading(false);
+        return;
+      }
+      try {
+        const { data } = await getSupabase()
+          .from("profiles")
+          .select("checklist_dismissed")
+          .eq("user_id", userId)
+          .single();
+        if (data?.checklist_dismissed) {
+          setDismissed(true);
+        }
+      } catch (error) {
+        console.error("Error checking checklist:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    checkDismissed();
+  }, [userId]);
+
+  const allTasksComplete = tourCompleted && hasProposal && hasProfile && hasCustomItem;
 
   // Quando todas as tarefas forem completadas, salva no banco
   useEffect(() => {
@@ -46,10 +74,10 @@ export function PrimeirosPassos({
   const steps = [
     {
       id: 1,
-      title: "Crie seu primeiro orçamento",
-      description: "Envie uma proposta para um cliente",
-      completed: hasProposal,
-      href: "/propostas/nova",
+      title: "Conhecer o Jardinei",
+      description: "Faça o tour pelo sistema",
+      completed: tourCompleted,
+      href: "#",
     },
     {
       id: 2,
@@ -65,6 +93,13 @@ export function PrimeirosPassos({
       completed: hasCustomItem,
       href: "/meus-itens",
     },
+    {
+      id: 4,
+      title: "Crie seu primeiro orçamento",
+      description: "Envie uma proposta para um cliente",
+      completed: hasProposal,
+      href: "/propostas/nova",
+    },
   ];
 
   const completedCount = steps.filter((s) => s.completed).length;
@@ -73,12 +108,22 @@ export function PrimeirosPassos({
   // Find the first incomplete step (current step)
   const currentStepIndex = steps.findIndex((s) => !s.completed);
 
-  const handleDismiss = () => {
+  const handleDismiss = async () => {
     setDismissed(true);
+    if (userId) {
+      try {
+        await getSupabase()
+          .from("profiles")
+          .update({ checklist_dismissed: true })
+          .eq("user_id", userId);
+      } catch (error) {
+        console.error("Error dismissing checklist:", error);
+      }
+    }
     onDismiss();
   };
 
-  if (dismissed || allCompleted) return null;
+  if (isLoading || dismissed || allCompleted) return null;
 
   return (
     <div className="bg-white rounded-xl border border-neutral-200 mb-5 overflow-hidden">
