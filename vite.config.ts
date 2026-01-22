@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     sourcemap: false,
-    chunkSizeWarningLimit: 500,
+    chunkSizeWarningLimit: 1000, // html2pdf é ~982KB mas é lazy loaded
     rollupOptions: {
       output: {
         manualChunks: {
