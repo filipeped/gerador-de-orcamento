@@ -29,7 +29,19 @@ const Privacidade = lazy(() => import("./pages/Privacidade"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 
-const queryClient = new QueryClient();
+// React Query com cache otimizado
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Stale-while-revalidate: mostra cache enquanto atualiza em background
+      staleTime: 1000 * 60 * 5, // 5 minutos - dados são "frescos" por 5 min
+      gcTime: 1000 * 60 * 30, // 30 minutos - mantém no cache por 30 min
+      refetchOnWindowFocus: false, // Não refetch ao focar janela
+      refetchOnReconnect: true, // Refetch ao reconectar internet
+      retry: 1, // Tentar 1 vez em caso de erro
+    },
+  },
+});
 
 // Loading fallback for Suspense
 const PageLoader = () => (

@@ -60,6 +60,7 @@ export default function Propostas() {
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [shareLink, setShareLink] = useState("");
   const [period, setPeriod] = useState<PeriodFilter>("30dias");
+  const [visibleCount, setVisibleCount] = useState(20); // Paginação: mostra 20 por vez
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [hasProfile, setHasProfile] = useState(false);
   const [profileLoaded, setProfileLoaded] = useState(false);
@@ -193,6 +194,17 @@ export default function Propostas() {
       return matchesSearch && matchesFilter;
     });
   }, [proposals, debouncedSearch, selectedFilter]);
+
+  // Propostas visíveis (paginação)
+  const visibleProposals = useMemo(() => {
+    return filteredProposals.slice(0, visibleCount);
+  }, [filteredProposals, visibleCount]);
+
+  const hasMoreProposals = filteredProposals.length > visibleCount;
+
+  const loadMore = useCallback(() => {
+    setVisibleCount(prev => prev + 20);
+  }, []);
 
   const handleView = useCallback((id: string) => {
     navigate(`/propostas/${id}`);
@@ -437,7 +449,7 @@ export default function Propostas() {
           ) : (
             <div className="bg-white rounded-xl border border-neutral-200/80 overflow-hidden">
             <div className="divide-y divide-neutral-100">
-              {filteredProposals.map((proposal) => {
+              {visibleProposals.map((proposal) => {
                 const StatusIcon = statusConfig[proposal.status].icon;
                 const statusColor = statusConfig[proposal.status].color;
 
@@ -517,6 +529,15 @@ export default function Propostas() {
                 );
               })}
             </div>
+            {/* Botão Carregar Mais */}
+            {hasMoreProposals && (
+              <button
+                onClick={loadMore}
+                className="w-full py-3 text-sm font-medium text-primary hover:bg-primary/5 transition-colors border-t border-neutral-100"
+              >
+                Carregar mais ({filteredProposals.length - visibleCount} restantes)
+              </button>
+            )}
           </div>
           )
         )}

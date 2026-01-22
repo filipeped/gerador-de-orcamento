@@ -79,6 +79,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [showTour, setShowTour] = useState(false);
   const [planStatus, setPlanStatus] = useState<string | null>(null);
+  const [daysUntilDowngrade, setDaysUntilDowngrade] = useState<number | null>(null);
+
+  const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -86,7 +89,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       try {
         const { data } = await getSupabase()
           .from("profiles")
-          .select("avatar_url, show_tour, plan_status")
+          .select("avatar_url, show_tour, plan_status, plan_overdue_since, plan_expires_at")
           .eq("user_id", user.id)
           .single();
         if (data?.avatar_url) {
@@ -94,6 +97,24 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         }
         if (data?.plan_status) {
           setPlanStatus(data.plan_status);
+        }
+        // Calcular dias restantes do trial
+        if (data?.plan_status === 'trial' && data?.plan_expires_at) {
+          const expiresAt = new Date(data.plan_expires_at);
+          const now = new Date();
+          const diffTime = expiresAt.getTime() - now.getTime();
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          setTrialDaysLeft(Math.max(0, diffDays));
+        }
+        // Calcular dias restantes até downgrade (7 dias de carência)
+        if (data?.plan_overdue_since) {
+          const overdueDate = new Date(data.plan_overdue_since);
+          const downgradeDate = new Date(overdueDate);
+          downgradeDate.setDate(downgradeDate.getDate() + 7);
+          const now = new Date();
+          const diffTime = downgradeDate.getTime() - now.getTime();
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          setDaysUntilDowngrade(Math.max(0, diffDays));
         }
         if (data?.show_tour === true) {
           // Delay to allow DOM to render
@@ -426,10 +447,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-amber-800">
-                  Pagamento pendente
+                  Pagamento pendente {daysUntilDowngrade !== null && daysUntilDowngrade > 0 && (
+                    <span className="font-bold">• {daysUntilDowngrade} {daysUntilDowngrade === 1 ? 'dia' : 'dias'} restantes</span>
+                  )}
                 </p>
                 <p className="text-xs text-amber-600">
-                  Regularize seu pagamento para continuar usando todos os recursos.
+                  {daysUntilDowngrade !== null && daysUntilDowngrade > 0
+                    ? `Regularize em até ${daysUntilDowngrade} dias para não perder acesso ao plano.`
+                    : 'Regularize seu pagamento para continuar usando todos os recursos.'}
                 </p>
               </div>
               <Link
@@ -437,6 +462,32 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 className="flex-shrink-0 px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-full transition-colors"
               >
                 Regularizar
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Banner de Trial - Período de teste */}
+        {planStatus === 'trial' && trialDaysLeft !== null && (
+          <div className="bg-gradient-to-r from-verde-50 to-emerald-50 border-b border-verde-200 px-4 py-3">
+            <div className="flex items-center gap-3 max-w-4xl mx-auto">
+              <Sparkles className="w-5 h-5 text-verde-600 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-verde-800">
+                  🎁 Você está no período de teste gratuito!
+                  <span className="font-bold ml-1">
+                    {trialDaysLeft > 0 ? `${trialDaysLeft} ${trialDaysLeft === 1 ? 'dia' : 'dias'} restantes` : 'Último dia!'}
+                  </span>
+                </p>
+                <p className="text-xs text-verde-600">
+                  Aproveite todos os recursos do plano Pro. Assine antes do fim do trial para não perder acesso.
+                </p>
+              </div>
+              <Link
+                to="/upgrade"
+                className="flex-shrink-0 px-4 py-1.5 bg-verde-600 hover:bg-verde-700 text-white text-xs font-medium rounded-full transition-colors"
+              >
+                Assinar Agora
               </Link>
             </div>
           </div>

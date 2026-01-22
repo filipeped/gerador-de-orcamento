@@ -128,11 +128,27 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  // Conectar ao Supabase para logs
+  const supabaseLog = createClient(supabaseUrl, supabaseServiceKey);
+  let logId = null;
+
   try {
     const event = req.body;
 
     console.log('Webhook Asaas recebido:', event.event, event.payment?.id);
-    console.log('Dados do pagamento:', JSON.stringify(event.payment));
+
+    // 📝 Salvar log do webhook
+    const { data: logData } = await supabaseLog
+      .from('webhook_logs')
+      .insert({
+        event_type: event.event || 'UNKNOWN',
+        payload: event,
+        status: 'processing',
+      })
+      .select('id')
+      .single();
+
+    logId = logData?.id;
 
     // Tipos de evento do Asaas
     // PAYMENT_CONFIRMED - Pagamento confirmado
@@ -341,10 +357,24 @@ export default async function handler(req, res) {
       return res.status(200).json({ received: true });
     }
 
+    // ✅ Atualizar log como sucesso
+    if (logId) {
+      await supabaseLog.from('webhook_logs').update({ status: 'success' }).eq('id', logId);
+    }
+
     return res.status(200).json({ received: true });
 
   } catch (error) {
     console.error('Erro no webhook Asaas:', error);
+
+    // ❌ Atualizar log como erro
+    if (logId) {
+      await supabaseLog.from('webhook_logs').update({
+        status: 'error',
+        error_message: error.message || 'Unknown error',
+      }).eq('id', logId);
+    }
+
     return res.status(500).json({ error: 'Internal server error' });
   }
 }

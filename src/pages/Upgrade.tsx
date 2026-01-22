@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Check, ArrowLeft, Zap, Crown, Rocket, Clock, ShieldCheck } from "lucide-react";
+import { Check, ArrowLeft, Zap, Crown, Rocket, ShieldCheck, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
@@ -16,8 +16,13 @@ export default function Upgrade() {
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [cpfCnpj, setCpfCnpj] = useState("");
-  const [showCpfInput, setShowCpfInput] = useState(false);
+  const [showCpfModal, setShowCpfModal] = useState(false);
+  const [pendingPlanId, setPendingPlanId] = useState<string | null>(null);
   const hasTracked = useRef(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponDiscount, setCouponDiscount] = useState<number | null>(null);
+  const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
+  const [couponError, setCouponError] = useState("");
 
   useEffect(() => {
     if (!hasTracked.current) {
@@ -66,25 +71,83 @@ export default function Upgrade() {
     setCpfCnpj(formatted.slice(0, 18));
   };
 
-  const saveCpfCnpj = async () => {
-    if (!user?.id || !cpfCnpj) return false;
+  // Validar cupom de desconto
+  const validateCoupon = async () => {
+    if (!couponCode.trim()) return;
+
+    setIsValidatingCoupon(true);
+    setCouponError("");
+    setCouponDiscount(null);
+
+    try {
+      const response = await fetch("/api/validate-coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: couponCode.trim(),
+          plan: pendingPlanId,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.valid) {
+        setCouponDiscount(data.discount_percent);
+        toast.success(`Cupom aplicado! ${data.discount_percent}% de desconto`);
+      } else {
+        setCouponError(data.error || "Cupom inválido");
+        setCouponDiscount(null);
+      }
+    } catch (error) {
+      setCouponError("Erro ao validar cupom");
+    } finally {
+      setIsValidatingCoupon(false);
+    }
+  };
+
+  const handleCpfSubmit = async () => {
+    if (!user?.id || !cpfCnpj || !pendingPlanId) return;
     const numbers = cpfCnpj.replace(/\D/g, "");
     if (numbers.length !== 11 && numbers.length !== 14) {
       toast.error("CPF deve ter 11 dígitos ou CNPJ deve ter 14 dígitos");
-      return false;
+      return;
     }
+
+    setIsLoading(true);
+
     try {
+      // Save CPF/CNPJ first
       const { error } = await supabase
         .from("profiles")
         .update({ cnpj: cpfCnpj })
         .eq("user_id", user.id);
       if (error) throw error;
-      setShowCpfInput(false);
-      return true;
+
+      // Now proceed with payment
+      const response = await fetch("/api/create-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: pendingPlanId,
+          period: isAnnual ? "annual" : "monthly",
+          userId: user.id,
+          customerEmail: user.email,
+          customerName: user.name || user.email,
+          cpfCnpj: cpfCnpj,
+          couponCode: couponDiscount ? couponCode : undefined,
+          discountPercent: couponDiscount || undefined,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.paymentUrl) {
+        throw new Error(data.error || "Erro ao criar pagamento");
+      }
+      window.location.href = data.paymentUrl;
     } catch (error) {
-      console.error("Erro ao salvar CPF/CNPJ:", error);
-      toast.error("Erro ao salvar CPF/CNPJ");
-      return false;
+      console.error("Erro:", error);
+      const errorMessage = error instanceof Error ? error.message : "Erro ao processar. Tente novamente.";
+      toast.error(errorMessage);
+      setIsLoading(false);
     }
   };
 
@@ -159,12 +222,10 @@ export default function Upgrade() {
       toast.error("Erro: usuário não identificado. Faça login novamente.");
       return;
     }
-    if (showCpfInput) {
-      const saved = await saveCpfCnpj();
-      if (!saved) return;
-    }
+
     setIsLoading(true);
     setSelectedPlan(planId);
+
     try {
       const response = await fetch("/api/create-payment", {
         method: "POST",
@@ -175,17 +236,16 @@ export default function Upgrade() {
           userId: user.id,
           customerEmail: user.email,
           customerName: user.name || user.email,
-          cpfCnpj: cpfCnpj || undefined,
         }),
       });
       const data = await response.json();
       if (!response.ok || !data.paymentUrl) {
         if (data.needsCpfCnpj) {
-          setShowCpfInput(true);
+          setPendingPlanId(planId);
+          setShowCpfModal(true);
           setCpfCnpj("");
           setIsLoading(false);
           setSelectedPlan(null);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
         throw new Error(data.error || "Erro ao criar pagamento");
@@ -273,26 +333,6 @@ export default function Upgrade() {
           </div>
         </div>
 
-        {/* CPF/CNPJ Input */}
-        {showCpfInput && (
-          <div className="bg-white rounded-2xl border border-emerald-200 p-6 mb-8 max-w-md mx-auto shadow-sm">
-            <h3 className="font-semibold text-neutral-900 mb-2">Informe seu CPF ou CNPJ</h3>
-            <p className="text-sm text-neutral-500 mb-4">
-              Para assinar um plano, precisamos do seu CPF ou CNPJ.
-            </p>
-            <div className="space-y-2">
-              <Label htmlFor="cpfCnpj">CPF ou CNPJ</Label>
-              <Input
-                id="cpfCnpj"
-                value={cpfCnpj}
-                onChange={handleCpfCnpjChange}
-                placeholder="000.000.000-00 ou 00.000.000/0000-00"
-                autoFocus
-                className="border-neutral-200"
-              />
-            </div>
-          </div>
-        )}
 
         {/* Plans Grid */}
         <div className="grid md:grid-cols-3 gap-5 mb-12">
@@ -382,7 +422,7 @@ export default function Upgrade() {
               {/* CTA */}
               <button
                 onClick={() => !plan.current && !plan.isDowngrade && handleSelectPlan(plan.id)}
-                disabled={plan.current || plan.isDowngrade || (isLoading && selectedPlan === plan.id) || (showCpfInput && !cpfCnpj && plan.id !== "free")}
+                disabled={plan.current || plan.isDowngrade || (isLoading && selectedPlan === plan.id)}
                 className={cn(
                   "w-full py-3 rounded-full text-sm font-medium transition-all",
                   plan.current
@@ -438,6 +478,84 @@ export default function Upgrade() {
           </a>
         </div>
       </div>
+
+      {/* CPF/CNPJ Modal */}
+      {showCpfModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => {
+              setShowCpfModal(false);
+              setPendingPlanId(null);
+            }}
+          />
+
+          {/* Modal */}
+          <div className="relative bg-white rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            {/* Close button */}
+            <button
+              onClick={() => {
+                setShowCpfModal(false);
+                setPendingPlanId(null);
+              }}
+              className="absolute top-4 right-4 p-2 text-neutral-400 hover:text-neutral-600 transition-colors"
+            >
+              <X size={20} />
+            </button>
+
+            {/* Content */}
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <ShieldCheck className="text-emerald-500" size={32} />
+              </div>
+              <h2 className="text-xl font-semibold text-neutral-900 mb-2">
+                Último passo antes do pagamento
+              </h2>
+              <p className="text-neutral-500 text-sm">
+                Para gerar sua cobrança, precisamos do seu CPF ou CNPJ.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="cpfCnpj" className="text-neutral-700">CPF ou CNPJ</Label>
+                <Input
+                  id="cpfCnpj"
+                  value={cpfCnpj}
+                  onChange={handleCpfCnpjChange}
+                  placeholder="000.000.000-00"
+                  autoFocus
+                  className="h-12 text-center text-lg tracking-wider border-neutral-200 focus:border-emerald-500 focus:ring-emerald-500"
+                />
+              </div>
+
+              <button
+                onClick={handleCpfSubmit}
+                disabled={isLoading || cpfCnpj.replace(/\D/g, "").length < 11}
+                className={cn(
+                  "w-full py-3 rounded-full text-sm font-medium transition-all",
+                  "bg-emerald-500 hover:bg-emerald-600 text-white",
+                  "disabled:bg-neutral-200 disabled:text-neutral-400 disabled:cursor-not-allowed"
+                )}
+              >
+                {isLoading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Processando...
+                  </span>
+                ) : (
+                  "Continuar para pagamento"
+                )}
+              </button>
+
+              <p className="text-xs text-neutral-400 text-center">
+                Seus dados estão seguros e protegidos.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

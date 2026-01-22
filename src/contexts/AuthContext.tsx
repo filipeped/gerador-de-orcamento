@@ -137,6 +137,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.log("Profile upsert error:", upsertError.message);
           }
 
+          // 🎁 Trial: Dar 7 dias de Pro grátis para novos usuários
+          if (profile && profile.plan === 'free' && !profile.plan_started_at) {
+            const trialEnds = new Date();
+            trialEnds.setDate(trialEnds.getDate() + 7);
+
+            await getSupabase()
+              .from("profiles")
+              .update({
+                plan: 'pro',
+                plan_status: 'trial',
+                plan_started_at: new Date().toISOString(),
+                plan_expires_at: trialEnds.toISOString(),
+              })
+              .eq("user_id", session.user.id);
+
+            // Atualizar profile local para refletir trial
+            profile.plan = 'pro';
+            profile.plan_status = 'trial';
+            console.log("🎁 Trial de 7 dias ativado para:", session.user.email);
+          }
+
           // Build user data from profile (avoiding extra query)
           const name = profile?.full_name || fullName;
           const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
