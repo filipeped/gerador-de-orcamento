@@ -156,11 +156,44 @@ export default function Propostas() {
     const approvalRate = periodProposals.length > 0
       ? Math.round((approved.length / periodProposals.length) * 100)
       : 0;
+    const avgTicket = approved.length > 0
+      ? Math.round(totalApproved / approved.length)
+      : 0;
 
-    return { approved, pending, totalApproved, totalPending, approvalRate };
-  }, [periodProposals]);
+    // Calcular período anterior para comparação
+    const now = new Date();
+    let previousStart: Date | null = null;
+    let previousEnd: Date | null = null;
 
-  const { approved: approvedProposals, totalApproved, totalPending, approvalRate } = stats;
+    if (period === "7dias") {
+      previousStart = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+      previousEnd = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    } else if (period === "30dias") {
+      previousStart = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+      previousEnd = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    }
+
+    let previousApproved = 0;
+    let growthPercent: number | null = null;
+
+    if (previousStart && previousEnd) {
+      const previousPeriodApproved = proposals.filter((p) => {
+        const createdAt = new Date(p.createdAt);
+        return p.status === "approved" && createdAt >= previousStart && createdAt < previousEnd;
+      });
+      previousApproved = previousPeriodApproved.reduce((sum, p) => sum + p.total, 0);
+
+      if (previousApproved > 0) {
+        growthPercent = Math.round(((totalApproved - previousApproved) / previousApproved) * 100);
+      } else if (totalApproved > 0) {
+        growthPercent = 100; // 100% de crescimento se não tinha nada antes
+      }
+    }
+
+    return { approved, pending, totalApproved, totalPending, approvalRate, avgTicket, growthPercent };
+  }, [periodProposals, proposals, period]);
+
+  const { approved: approvedProposals, totalApproved, totalPending, approvalRate, avgTicket, growthPercent } = stats;
 
   const filters = [
     { value: "all", label: "Todas" },
@@ -341,12 +374,23 @@ export default function Propostas() {
                 <TrendingUp className="w-3.5 h-3.5" />
               </div>
               <span className="text-xs font-medium text-white/80">Faturamento</span>
+              {growthPercent !== null && (
+                <span className={cn(
+                  "text-xs font-medium px-1.5 py-0.5 rounded-full",
+                  growthPercent >= 0 ? "bg-white/20 text-white" : "bg-red-500/30 text-white"
+                )}>
+                  {growthPercent >= 0 ? "+" : ""}{growthPercent}%
+                </span>
+              )}
             </div>
             <p className="text-3xl font-semibold tracking-tight leading-none mb-1">
               {formatCurrency(totalApproved)}
             </p>
             <p className="text-xs text-white/70">
               {approvedProposals.length} {approvedProposals.length === 1 ? 'aprovada' : 'aprovadas'}
+              {growthPercent !== null && period !== "total" && period !== "hoje" && (
+                <span className="ml-1">• vs período anterior</span>
+              )}
             </p>
           </div>
           <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10" />
@@ -354,10 +398,14 @@ export default function Propostas() {
         </div>
 
         {/* Performance Stats */}
-        <div className="grid grid-cols-3 gap-2 mb-6">
+        <div className="grid grid-cols-4 gap-2 mb-6">
           <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
             <p className="text-[11px] text-neutral-500 mb-0.5">Em aberto</p>
             <p className="text-lg font-semibold text-neutral-900">{formatCurrency(totalPending, true)}</p>
+          </div>
+          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
+            <p className="text-[11px] text-neutral-500 mb-0.5">Ticket médio</p>
+            <p className="text-lg font-semibold text-neutral-900">{avgTicket > 0 ? formatCurrency(avgTicket, true) : "-"}</p>
           </div>
           <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
             <p className="text-[11px] text-neutral-500 mb-0.5">Conversão</p>

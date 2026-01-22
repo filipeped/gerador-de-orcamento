@@ -106,6 +106,17 @@ export default function Configuracoes() {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [planStatus, setPlanStatus] = useState<string | null>(null);
   const [planExpiresAt, setPlanExpiresAt] = useState<string | null>(null);
+  const [planPeriod, setPlanPeriod] = useState<string | null>(null);
+  const [daysRemaining, setDaysRemaining] = useState<number | null>(null);
+  const [nextBillingDate, setNextBillingDate] = useState<string | null>(null);
+
+  // Referral state
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralStats, setReferralStats] = useState<{
+    totalReferrals: number;
+    convertedReferrals: number;
+    credits: number;
+  } | null>(null);
   const [isReactivating, setIsReactivating] = useState(false);
   const [isSavingStyle, setIsSavingStyle] = useState(false);
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
@@ -283,6 +294,15 @@ export default function Configuracoes() {
         setAvatarUrl(data.avatar_url || null);
         setPlanStatus(data.plan_status || null);
         setPlanExpiresAt(data.plan_expires_at || null);
+        setPlanPeriod(data.plan_period || null);
+
+        // Calcular dias restantes
+        if (data.plan_expires_at) {
+          const expiresAt = new Date(data.plan_expires_at);
+          const diffDays = Math.ceil((expiresAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+          setDaysRemaining(Math.max(0, diffDays));
+          setNextBillingDate(expiresAt.toISOString());
+        }
       } else {
         // Use user data if no profile exists
         setProfile({
@@ -315,6 +335,25 @@ export default function Configuracoes() {
     }
   }, [user]);
 
+  // Fetch referral stats
+  const fetchReferralStats = async () => {
+    if (!user) return;
+    try {
+      const response = await fetch(`/api/referrals?userId=${user.id}`);
+      if (response.ok) {
+        const data = await response.json();
+        setReferralCode(data.referralCode);
+        setReferralStats({
+          totalReferrals: data.totalReferrals,
+          convertedReferrals: data.convertedReferrals,
+          credits: data.credits,
+        });
+      }
+    } catch (error) {
+      console.log("Referral stats not available:", error);
+    }
+  };
+
   // Fetch additional data in background
   useEffect(() => {
     if (user) {
@@ -322,6 +361,7 @@ export default function Configuracoes() {
       fetchClientsCount();
       fetchPayments();
       fetchProposalSettings();
+      fetchReferralStats();
     }
   }, [user]);
 
@@ -1268,15 +1308,61 @@ export default function Configuracoes() {
                 <div className="flex items-center justify-between flex-wrap gap-4">
                   <div>
                     <p className="text-sm text-neutral-500">Plano atual</p>
-                    <p className="text-2xl font-bold text-primary capitalize">
-                      {userPlan === "free" ? "Basic" : userPlan === "essential" ? "Start" : "Pro"}
-                    </p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-2xl font-bold text-primary capitalize">
+                        {userPlan === "free" ? "Basic" : userPlan === "essential" ? "Start" : "Pro"}
+                      </p>
+                      {planStatus === "trial" && (
+                        <span className="px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-700 rounded-full">
+                          Trial
+                        </span>
+                      )}
+                      {planStatus === "overdue" && (
+                        <span className="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full">
+                          Vencido
+                        </span>
+                      )}
+                      {planStatus === "cancelled" && (
+                        <span className="px-2 py-0.5 text-xs font-medium bg-neutral-100 text-neutral-700 rounded-full">
+                          Cancelado
+                        </span>
+                      )}
+                    </div>
                     <p className="text-sm text-neutral-500">
-                      {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? "R$ 39/mês" : "R$ 79/mês"}
+                      {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? (planPeriod === "annual" ? "R$ 39/mês (anual)" : "R$ 49/mês") : (planPeriod === "annual" ? "R$ 79/mês (anual)" : "R$ 99/mês")}
                     </p>
                   </div>
                   <Button variant="hero" asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>
                 </div>
+
+                {/* Info adicional do plano pago */}
+                {userPlan !== "free" && daysRemaining !== null && (
+                  <div className="mt-4 pt-4 border-t border-verde-200 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <div>
+                      <p className="text-xs text-neutral-500">Status</p>
+                      <p className="font-medium text-neutral-900">
+                        {planStatus === "active" ? "Ativo" : planStatus === "trial" ? "Período de teste" : planStatus === "overdue" ? "Pagamento pendente" : planStatus === "cancelled" ? "Cancelado" : "Ativo"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-neutral-500">
+                        {planStatus === "cancelled" ? "Acesso até" : planStatus === "trial" ? "Trial termina em" : "Próxima cobrança"}
+                      </p>
+                      <p className="font-medium text-neutral-900">
+                        {nextBillingDate ? new Date(nextBillingDate).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) : "-"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-neutral-500">Dias restantes</p>
+                      <p className={cn(
+                        "font-medium",
+                        daysRemaining <= 3 ? "text-red-600" : daysRemaining <= 7 ? "text-amber-600" : "text-neutral-900"
+                      )}>
+                        {daysRemaining} {daysRemaining === 1 ? "dia" : "dias"}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="space-y-4">
                 <h3 className="font-medium">Uso do plano</h3>
