@@ -48,14 +48,14 @@ const tourSteps: TourStep[] = [
     title: "🎨 Personalize",
     description: "Escolha a cor do seu orçamento e o que mostrar para o cliente.",
     position: "bottom",
-    navigateTo: "/configuracoes",
+    navigateTo: "/configuracoes?tab=proposal",
   },
   {
     target: "[data-tour='previa-orcamento']",
     title: "👀 Veja o Resultado",
     description: "É assim que seu orçamento fica para o cliente!",
     position: "top",
-    navigateTo: "/configuracoes",
+    navigateTo: "/configuracoes?tab=proposal",
   },
   {
     target: "[data-tour='nova-proposta']",

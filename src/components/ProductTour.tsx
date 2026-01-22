@@ -82,22 +82,28 @@ export function ProductTour({ steps, userId, onComplete, onSkip }: ProductTourPr
     if (currentStep === null || !step?.navigateTo) return;
 
     const targetPath = step.navigateTo;
-    const currentPath = location.pathname;
+    const currentPath = location.pathname + location.search;
+
+    // Extract just the pathname for comparison
+    const targetPathname = targetPath.split('?')[0];
+    const currentPathname = location.pathname;
 
     console.log(`[Tour] Step ${currentStep}: need=${targetPath}, at=${currentPath}`);
 
-    if (currentPath !== targetPath) {
+    // Navigate if not on correct page, or if query params differ
+    if (currentPathname !== targetPathname || (targetPath.includes('?') && currentPath !== targetPath)) {
       console.log(`[Tour] Navigating to ${targetPath}`);
       navigate(targetPath);
     }
-  }, [currentStep, step?.navigateTo, location.pathname, navigate]);
+  }, [currentStep, step?.navigateTo, location.pathname, location.search, navigate]);
 
   // Find target element when on correct page
   useEffect(() => {
     if (currentStep === null || !step?.target) return;
 
-    // Check if we're on the correct page
-    if (step.navigateTo && location.pathname !== step.navigateTo) {
+    // Check if we're on the correct page (compare only pathname)
+    const targetPathname = step.navigateTo?.split('?')[0];
+    if (step.navigateTo && location.pathname !== targetPathname) {
       setIsVisible(false);
       setTargetRect(null);
       return;
