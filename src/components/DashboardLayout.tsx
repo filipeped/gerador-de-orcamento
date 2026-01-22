@@ -469,23 +469,21 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         {/* Banner de Trial - Período de teste */}
         {planStatus === 'trial' && trialDaysLeft !== null && (
-          <div className="bg-gradient-to-r from-verde-50 to-emerald-50 border-b border-verde-200 px-4 py-3">
-            <div className="flex items-center gap-3 max-w-4xl mx-auto">
-              <Sparkles className="w-5 h-5 text-verde-600 flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-verde-800">
-                  🎁 Você está no período de teste gratuito!
-                  <span className="font-bold ml-1">
-                    {trialDaysLeft > 0 ? `${trialDaysLeft} ${trialDaysLeft === 1 ? 'dia' : 'dias'} restantes` : 'Último dia!'}
-                  </span>
-                </p>
-                <p className="text-xs text-verde-600">
-                  Aproveite todos os recursos do plano Pro. Assine antes do fim do trial para não perder acesso.
-                </p>
+          <div className="bg-emerald-500 px-4 py-2.5">
+            <div className="flex items-center justify-center gap-3 max-w-4xl mx-auto flex-wrap">
+              <div className="flex items-center gap-2 text-white">
+                <Sparkles className="w-4 h-4" />
+                <span className="text-sm font-medium">
+                  Teste grátis do Pro
+                </span>
+                <span className="text-emerald-100">•</span>
+                <span className="text-sm">
+                  {trialDaysLeft > 0 ? `${trialDaysLeft} ${trialDaysLeft === 1 ? 'dia' : 'dias'} restantes` : 'Último dia!'}
+                </span>
               </div>
               <Link
                 to="/upgrade"
-                className="flex-shrink-0 px-4 py-1.5 bg-verde-600 hover:bg-verde-700 text-white text-xs font-medium rounded-full transition-colors"
+                className="px-4 py-1.5 bg-white hover:bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full transition-colors"
               >
                 Assinar Agora
               </Link>
