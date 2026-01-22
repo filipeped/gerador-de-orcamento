@@ -51,16 +51,18 @@ export default function Catalogo() {
   // Delete confirmation state
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
 
-  // Filter items
-  const filteredItems = items.filter((item) => {
-    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const isService = item.category === "Serviços";
-    const matchesCategory =
-      selectedCategory === "Todos" ||
-      (selectedCategory === "Serviços" && isService) ||
-      (selectedCategory === "Plantas" && !isService);
-    return matchesSearch && matchesCategory;
-  });
+  // Filter and sort items alphabetically
+  const filteredItems = items
+    .filter((item) => {
+      const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const isService = item.category === "Serviços";
+      const matchesCategory =
+        selectedCategory === "Todos" ||
+        (selectedCategory === "Serviços" && isService) ||
+        (selectedCategory === "Plantas" && !isService);
+      return matchesSearch && matchesCategory;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("pt-BR", {
