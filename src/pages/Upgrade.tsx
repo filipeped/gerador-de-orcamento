@@ -102,6 +102,7 @@ export default function Upgrade() {
         "Catálogo de plantas",
       ],
       highlighted: false,
+      badge: null,
       cta: "Plano atual",
     },
     {
@@ -120,6 +121,7 @@ export default function Upgrade() {
         "Até 20 itens próprios no catálogo",
       ],
       highlighted: currentPlanId === "free",
+      badge: "Mais escolhido",
       cta: "Começar agora",
     },
     {
@@ -137,7 +139,8 @@ export default function Upgrade() {
         "Itens próprios ilimitados no catálogo",
         "Suporte prioritário via WhatsApp",
       ],
-      highlighted: currentPlanId === "essential",
+      highlighted: currentPlanId === "free" || currentPlanId === "essential",
+      badge: "Mais completo",
       cta: "Quero ser ProMax",
     },
   ].map(plan => ({
@@ -317,13 +320,14 @@ export default function Upgrade() {
             <div
               key={plan.id}
               className={cn(
-                "relative bg-white rounded-2xl p-6 md:p-8 transition-all duration-300 flex flex-col",
+                "relative bg-white rounded-2xl p-6 md:p-8 transition-all duration-300 flex flex-col cursor-pointer",
+                "hover:-translate-y-1 hover:shadow-xl active:scale-[0.98]",
                 plan.current
-                  ? "border-2 border-emerald-500 shadow-lg md:scale-[1.02] z-10"
+                  ? "border-2 border-emerald-500 shadow-lg md:scale-[1.02] z-10 hover:shadow-emerald-200/50"
                   : plan.highlighted
-                  ? "border-2 border-emerald-500 shadow-xl md:scale-[1.03] z-10"
-                  : "border border-neutral-200/80 hover:border-neutral-300 hover:shadow-md",
-                plan.isDowngrade && "opacity-50"
+                  ? "border-2 border-emerald-500 shadow-xl md:scale-[1.02] z-10 hover:shadow-emerald-200/50"
+                  : "border border-neutral-200/80 hover:border-emerald-300",
+                plan.isDowngrade && "opacity-50 hover:translate-y-0 hover:shadow-none cursor-not-allowed"
               )}
             >
               {/* Badge */}
@@ -334,11 +338,11 @@ export default function Upgrade() {
                     Seu plano
                   </span>
                 </div>
-              ) : plan.highlighted && (
+              ) : plan.highlighted && plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="inline-flex items-center gap-1.5 bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow">
-                    <Crown size={12} />
-                    Mais escolhido
+                    {plan.id === "pro" ? <Rocket size={12} /> : <Crown size={12} />}
+                    {plan.badge}
                   </span>
                 </div>
               )}
