@@ -435,14 +435,30 @@ export default function Upgrade() {
         </div>
 
         {/* Guarantee */}
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 md:p-8 text-center mb-8">
-          <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <ShieldCheck className="text-emerald-600" size={28} />
+        <div className="relative bg-gradient-to-br from-emerald-50 to-emerald-100/50 border border-emerald-200 rounded-2xl p-8 md:p-10 mb-8 overflow-hidden">
+          {/* Background decoration */}
+          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-200/30 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-emerald-200/20 rounded-full blur-xl translate-y-1/2 -translate-x-1/2" />
+
+          <div className="relative flex flex-col md:flex-row items-center gap-6 md:gap-8">
+            {/* Icon */}
+            <div className="flex-shrink-0">
+              <div className="w-20 h-20 bg-white rounded-2xl shadow-lg flex items-center justify-center border border-emerald-100">
+                <ShieldCheck className="text-emerald-500" size={40} />
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="text-center md:text-left flex-1">
+              <h2 className="text-2xl font-semibold text-emerald-900 mb-2">Garantia de 7 dias</h2>
+              <p className="text-emerald-700 text-lg mb-3">
+                Teste sem risco. Se não sentir diferença nas suas propostas, devolvemos <strong>100% do valor</strong>.
+              </p>
+              <p className="text-emerald-600 text-sm font-medium">
+                Sem perguntas. Sem burocracia. Sem letras pequenas.
+              </p>
+            </div>
           </div>
-          <h2 className="text-xl font-semibold text-emerald-900 mb-2">Teste sem risco</h2>
-          <p className="text-emerald-700 max-w-xl mx-auto">
-            Se em 7 dias você não sentir diferença nas suas propostas, devolvemos 100% do valor. <strong>Sem perguntas.</strong>
-          </p>
         </div>
 
         {/* Help */}
