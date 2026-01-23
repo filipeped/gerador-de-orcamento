@@ -1096,9 +1096,10 @@ export default function Configuracoes() {
               </div>
 
               <Button
+                type="button"
                 onClick={handleSaveProposalSettings}
                 className={cn(
-                  "w-full mt-6 transition-all",
+                  "w-full mt-6 transition-all touch-manipulation",
                   showSaveSuccess && "bg-emerald-500 hover:bg-emerald-500"
                 )}
                 disabled={isSavingStyle}
