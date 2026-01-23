@@ -24,10 +24,13 @@ const isUUID = (str: string): boolean => {
 };
 
 // Limites de propostas por plano
+// - free: Bloqueado (trial expirou ou nunca teve plano)
+// - essential (Basic): 10 propostas/mês - GRÁTIS por 7 dias de teste
+// - pro: Ilimitado - PLANO PAGO
 export const PLAN_LIMITS = {
-  free: { proposalsPerMonth: 0 }, // Bloqueado - precisa assinar
-  essential: { proposalsPerMonth: 10 }, // Basic - 10 propostas/mês
-  pro: { proposalsPerMonth: Infinity }, // Pro - ilimitado
+  free: { proposalsPerMonth: 0 },
+  essential: { proposalsPerMonth: 10 },
+  pro: { proposalsPerMonth: Infinity },
 };
 
 export interface ProposalItem {
@@ -199,7 +202,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           if (data.plan_status === "trial" && data.plan_expires_at) {
             const expiresAt = new Date(data.plan_expires_at);
             if (expiresAt > now) {
-              // Trial ativo - usa o plano que tem (essential = 30 propostas)
+              // Trial ativo - usa o plano Basic (essential = 10 propostas grátis por 7 dias)
               setUserPlan(data.plan as "free" | "essential" | "pro");
               return;
             } else {

@@ -142,44 +142,44 @@ export default function Agenda() {
         {/* Header */}
         <header className="flex items-center justify-between pb-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900">
               Agenda
             </h1>
-            <p className="text-sm text-neutral-500 mt-1">
-              Visualize suas propostas no calendário
+            <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
+              Visualize suas propostas
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={goToToday}>
+          <Button variant="outline" size="sm" onClick={goToToday} className="h-8 text-xs sm:text-sm">
             Hoje
           </Button>
         </header>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Calendar */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
+          <div className="lg:col-span-2 bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-5">
             {/* Month Navigation */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-3 sm:mb-4">
               <button
                 onClick={goToPreviousMonth}
-                className="p-2 rounded-lg hover:bg-neutral-100 transition-colors"
+                className="p-1.5 sm:p-2 rounded-lg hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
               >
-                <ChevronLeft size={20} />
+                <ChevronLeft size={18} className="sm:w-5 sm:h-5" />
               </button>
-              <h2 className="text-lg font-semibold capitalize">{monthName}</h2>
+              <h2 className="text-base sm:text-lg font-semibold capitalize">{monthName}</h2>
               <button
                 onClick={goToNextMonth}
-                className="p-2 rounded-lg hover:bg-neutral-100 transition-colors"
+                className="p-1.5 sm:p-2 rounded-lg hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
               >
-                <ChevronRight size={20} />
+                <ChevronRight size={18} className="sm:w-5 sm:h-5" />
               </button>
             </div>
 
             {/* Week Days Header */}
-            <div className="grid grid-cols-7 gap-1 mb-2">
+            <div className="grid grid-cols-7 gap-0.5 sm:gap-1 mb-1 sm:mb-2">
               {weekDays.map((day) => (
                 <div
                   key={day}
-                  className="text-center text-xs font-medium text-neutral-500 py-2"
+                  className="text-center text-[10px] sm:text-xs font-medium text-neutral-500 py-1.5 sm:py-2"
                 >
                   {day}
                 </div>
@@ -187,18 +187,18 @@ export default function Agenda() {
             </div>
 
             {/* Calendar Grid */}
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
               {calendarDays.map((day, index) => (
                 <button
                   key={index}
                   onClick={() => setSelectedDate(day.date)}
                   className={cn(
-                    "aspect-square p-1 rounded-lg text-sm transition-all relative",
+                    "aspect-square p-0.5 sm:p-1 rounded-md sm:rounded-lg text-xs sm:text-sm transition-all relative",
                     day.isCurrentMonth
-                      ? "hover:bg-neutral-100"
+                      ? "hover:bg-neutral-100 active:bg-neutral-200"
                       : "text-neutral-300",
-                    isToday(day.date) && "bg-primary/10 text-primary font-semibold",
-                    isSelected(day.date) && "ring-2 ring-primary bg-primary/5"
+                    isToday(day.date) && "bg-emerald-100 text-emerald-700 font-semibold",
+                    isSelected(day.date) && "ring-2 ring-emerald-500 bg-emerald-50"
                   )}
                 >
                   <span className="block">{day.date.getDate()}</span>
@@ -209,15 +209,15 @@ export default function Agenda() {
                         <div
                           key={i}
                           className={cn(
-                            "w-1.5 h-1.5 rounded-full",
+                            "w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full",
                             p.status === "approved" ? "bg-emerald-500" :
-                            p.status === "viewed" ? "bg-blue-500" :
+                            p.status === "viewed" ? "bg-emerald-300" :
                             p.status === "sent" ? "bg-amber-500" : "bg-neutral-300"
                           )}
                         />
                       ))}
                       {day.proposals.length > 3 && (
-                        <span className="text-[8px] text-neutral-400">+{day.proposals.length - 3}</span>
+                        <span className="text-[6px] sm:text-[8px] text-neutral-400">+{day.proposals.length - 3}</span>
                       )}
                     </div>
                   )}
@@ -225,53 +225,53 @@ export default function Agenda() {
               ))}
             </div>
 
-            {/* Legend */}
-            <div className="flex items-center gap-4 mt-4 pt-4 border-t border-neutral-100">
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                <span className="text-xs text-neutral-500">Aprovada</span>
+            {/* Legend - horizontal scroll on mobile */}
+            <div className="flex items-center gap-3 sm:gap-4 mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-neutral-100 overflow-x-auto pb-1">
+              <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500" />
+                <span className="text-[10px] sm:text-xs text-neutral-500">Aprovada</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-                <span className="text-xs text-neutral-500">Visualizada</span>
+              <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-300" />
+                <span className="text-[10px] sm:text-xs text-neutral-500">Visualizada</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                <span className="text-xs text-neutral-500">Enviada</span>
+              <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500" />
+                <span className="text-[10px] sm:text-xs text-neutral-500">Enviada</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
-                <span className="text-xs text-neutral-500">Rascunho</span>
+              <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-neutral-300" />
+                <span className="text-[10px] sm:text-xs text-neutral-500">Rascunho</span>
               </div>
             </div>
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {/* Month Stats */}
-            <div className="bg-white rounded-2xl border border-neutral-200 p-4">
-              <h3 className="font-semibold text-neutral-900 mb-3 capitalize">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4">
+              <h3 className="font-semibold text-neutral-900 mb-2 sm:mb-3 capitalize text-sm sm:text-base">
                 {currentDate.toLocaleDateString("pt-BR", { month: "long" })}
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-neutral-500">Propostas</span>
-                  <span className="font-semibold">{monthStats.total}</span>
+                  <span className="text-xs sm:text-sm text-neutral-500">Propostas</span>
+                  <span className="font-semibold text-sm sm:text-base">{monthStats.total}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-neutral-500">Aprovadas</span>
-                  <span className="font-semibold text-emerald-600">{monthStats.approved}</span>
+                  <span className="text-xs sm:text-sm text-neutral-500">Aprovadas</span>
+                  <span className="font-semibold text-emerald-600 text-sm sm:text-base">{monthStats.approved}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-neutral-500">Faturamento</span>
-                  <span className="font-semibold text-primary">{formatCurrency(monthStats.revenue)}</span>
+                  <span className="text-xs sm:text-sm text-neutral-500">Faturamento</span>
+                  <span className="font-semibold text-emerald-600 text-sm sm:text-base">{formatCurrency(monthStats.revenue)}</span>
                 </div>
               </div>
             </div>
 
             {/* Selected Day */}
-            <div className="bg-white rounded-2xl border border-neutral-200 p-4">
-              <h3 className="font-semibold text-neutral-900 mb-3">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4">
+              <h3 className="font-semibold text-neutral-900 mb-2 sm:mb-3 text-sm sm:text-base">
                 {selectedDate
                   ? selectedDate.toLocaleDateString("pt-BR", {
                       weekday: "long",
@@ -282,9 +282,9 @@ export default function Agenda() {
               </h3>
 
               {selectedDate && selectedDayProposals.length === 0 ? (
-                <div className="text-center py-6">
-                  <Calendar className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
-                  <p className="text-sm text-neutral-500">Nenhuma proposta neste dia</p>
+                <div className="text-center py-4 sm:py-6">
+                  <Calendar className="w-8 h-8 sm:w-10 sm:h-10 text-neutral-300 mx-auto mb-2" />
+                  <p className="text-xs sm:text-sm text-neutral-500">Nenhuma proposta neste dia</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -292,29 +292,29 @@ export default function Agenda() {
                     <Link
                       key={proposal.id}
                       to={`/propostas/${proposal.id}`}
-                      className="flex items-center gap-3 p-3 rounded-lg bg-neutral-50 hover:bg-neutral-100 transition-colors"
+                      className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
                     >
                       <div className={cn(
-                        "w-8 h-8 rounded-lg flex items-center justify-center",
+                        "w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center",
                         proposal.status === "approved" ? "bg-emerald-100" :
-                        proposal.status === "viewed" ? "bg-blue-100" :
+                        proposal.status === "viewed" ? "bg-emerald-50" :
                         proposal.status === "sent" ? "bg-amber-100" : "bg-neutral-200"
                       )}>
                         {proposal.status === "approved" ? (
-                          <CheckCircle size={16} className="text-emerald-600" />
+                          <CheckCircle size={14} className="sm:w-4 sm:h-4 text-emerald-600" />
                         ) : proposal.status === "viewed" ? (
-                          <Eye size={16} className="text-blue-600" />
+                          <Eye size={14} className="sm:w-4 sm:h-4 text-emerald-500" />
                         ) : proposal.status === "sent" ? (
-                          <Clock size={16} className="text-amber-600" />
+                          <Clock size={14} className="sm:w-4 sm:h-4 text-amber-600" />
                         ) : (
-                          <FileText size={16} className="text-neutral-500" />
+                          <FileText size={14} className="sm:w-4 sm:h-4 text-neutral-500" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm text-neutral-900 truncate">
+                        <p className="font-medium text-xs sm:text-sm text-neutral-900 truncate">
                           {proposal.client.name}
                         </p>
-                        <p className="text-xs text-neutral-500">
+                        <p className="text-[10px] sm:text-xs text-neutral-500">
                           {formatCurrency(proposal.total)}
                         </p>
                       </div>

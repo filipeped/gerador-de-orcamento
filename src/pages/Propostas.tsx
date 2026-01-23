@@ -433,7 +433,7 @@ export default function Propostas() {
         </div>
 
         {/* Hero Card - Faturamento */}
-        <div className="relative overflow-hidden rounded-2xl bg-primary p-5 text-white mb-4">
+        <div className="relative overflow-hidden rounded-2xl bg-primary p-5 text-white mb-4 animate-card-in">
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
@@ -464,7 +464,7 @@ export default function Propostas() {
         </div>
 
         {/* Gráfico de Faturamento Mensal */}
-        <div className="bg-white rounded-2xl border border-neutral-200 p-4 mb-4">
+        <div className="bg-white rounded-2xl border border-neutral-200 p-4 mb-4 animate-card-in" style={{ animationDelay: '0.1s' }}>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold text-neutral-900">Faturamento Mensal</h2>
             <span className="text-[10px] text-neutral-400">Últimos 6 meses</span>
@@ -593,16 +593,17 @@ export default function Propostas() {
               </p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-neutral-200/80 overflow-hidden">
+            <div className="bg-white rounded-xl border border-neutral-200/80 overflow-hidden animate-card-in">
             <div className="divide-y divide-neutral-100">
-              {visibleProposals.map((proposal) => {
+              {visibleProposals.map((proposal, index) => {
                 const StatusIcon = statusConfig[proposal.status].icon;
                 const statusColor = statusConfig[proposal.status].color;
 
                 return (
                   <div
                     key={proposal.id}
-                    className="flex items-center gap-3 p-3 hover:bg-neutral-50 transition-colors"
+                    className="flex items-center gap-3 p-3 hover:bg-neutral-50 active:bg-neutral-100 transition-colors touch-feedback"
+                    style={{ animationDelay: `${Math.min(index * 0.03, 0.3)}s` }}
                   >
                     <div
                       onClick={() => handleView(proposal.id)}

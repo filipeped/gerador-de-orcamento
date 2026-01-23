@@ -191,131 +191,153 @@ export default function EditarProposta() {
   }
 
   return (
-    <div className="min-h-screen bg-muted flex flex-col">
-      {/* Simple Header */}
-      <header className="sticky top-0 z-40 bg-card border-b border-border">
-        <div className="px-4 h-14 flex items-center gap-3">
+    <div className="min-h-screen bg-gradient-to-b from-neutral-50 to-neutral-100 flex flex-col">
+      {/* Header */}
+      <header className="sticky top-0 z-40 bg-white border-b border-neutral-200">
+        <div className="px-3 sm:px-4 h-14 sm:h-16 flex items-center gap-2 sm:gap-3 max-w-lg mx-auto">
           <Link
             to={`/propostas/${id}`}
-            className="p-2 -ml-2 hover:bg-muted rounded-lg"
+            className="p-2 -ml-2 hover:bg-neutral-100 active:bg-neutral-200 rounded-lg sm:rounded-xl transition-colors"
             aria-label="Voltar"
           >
-            <ArrowLeft size={22} />
+            <ArrowLeft size={20} className="text-neutral-600" />
           </Link>
-          <h1 className="text-lg font-semibold">Editar Proposta</h1>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-base sm:text-lg font-bold text-neutral-900">Editar Proposta</h1>
+            {proposal.clientName && (
+              <p className="text-[11px] sm:text-xs text-neutral-500 truncate">{proposal.clientName}</p>
+            )}
+          </div>
         </div>
       </header>
 
       {/* Main Content - Scrollable */}
-      <main className="flex-1 overflow-y-auto pb-32">
-        <div className="max-w-lg mx-auto px-4 py-4 space-y-4">
+      <main className="flex-1 overflow-y-auto pb-36 sm:pb-44">
+        <div className="max-w-lg mx-auto px-3 sm:px-4 py-4 space-y-3 sm:space-y-4">
 
           {/* Step 1: Cliente */}
-          <div className="bg-card rounded-xl border border-border p-4">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-              1. Cliente
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4 shadow-sm">
+            <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3">
+              Cliente
             </p>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
                 <Input
                   placeholder="Nome do cliente"
                   value={proposal.clientName}
                   onChange={(e) => setProposal({ ...proposal, clientName: e.target.value })}
-                  className="pl-10 h-12 text-base"
+                  className="pl-10 h-11 sm:h-12 text-sm sm:text-base rounded-lg sm:rounded-xl border-neutral-200"
                 />
               </div>
               <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
                 <Input
                   placeholder="(11) 99999-9999"
                   value={proposal.clientPhone}
                   onChange={(e) => setProposal({ ...proposal, clientPhone: formatPhone(e.target.value) })}
-                  className="pl-10 h-12 text-base"
+                  className="pl-10 h-11 sm:h-12 text-sm sm:text-base rounded-lg sm:rounded-xl border-neutral-200"
                 />
               </div>
             </div>
           </div>
 
           {/* Step 2: Add Items */}
-          <div className="bg-card rounded-xl border border-border p-4">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-              2. Itens
-            </p>
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">
+                Itens
+              </p>
+              {proposal.items.length > 0 && (
+                <span className="text-xs text-neutral-400">{proposal.items.length} {proposal.items.length === 1 ? 'item' : 'itens'}</span>
+              )}
+            </div>
 
             {proposal.items.length === 0 ? (
               <button
                 onClick={() => setShowCatalog(true)}
-                className="w-full h-24 border-2 border-dashed border-primary bg-verde-50/50 rounded-xl flex flex-col items-center justify-center text-primary hover:bg-verde-50 transition-colors"
+                className="w-full h-20 sm:h-24 border-2 border-dashed border-neutral-300 bg-neutral-50 rounded-lg sm:rounded-xl flex flex-col items-center justify-center text-neutral-500 hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-600 transition-all active:scale-[0.98]"
               >
-                <Plus size={24} className="mb-1" />
-                <span className="text-sm font-medium">Adicionar do Catálogo</span>
+                <Plus size={22} className="mb-1" />
+                <span className="text-xs sm:text-sm font-medium">Adicionar do Catálogo</span>
               </button>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {proposal.items.map((item, index) => (
-                  <div key={item.id} className="bg-muted/50 rounded-xl p-3 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <Input
-                        placeholder="Nome do item"
-                        value={item.name}
-                        onChange={(e) => updateItem(item.id, "name", e.target.value)}
-                        className="h-11 text-base font-medium border-0 bg-transparent px-0 focus-visible:ring-0"
-                      />
+                  <div key={item.id} className="bg-neutral-50 rounded-lg sm:rounded-xl p-2.5 sm:p-3 border border-neutral-100">
+                    {/* Item Header with Image */}
+                    <div className="flex items-start gap-2.5 sm:gap-3 mb-2.5">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="w-11 h-11 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl object-cover flex-shrink-0"
+                        />
+                      ) : (
+                        <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                          <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm sm:text-base font-semibold text-neutral-900 truncate">
+                          {item.name}
+                        </p>
+                        {item.unitPrice > 0 && (
+                          <p className="text-xs text-emerald-600 font-medium">
+                            {item.quantity > 1 ? `${item.quantity}x ${formatCurrency(item.unitPrice)} = ` : ''}{formatCurrency(item.quantity * item.unitPrice)}
+                          </p>
+                        )}
+                      </div>
                       <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => removeItem(item.id)}
-                        className="text-muted-foreground hover:text-destructive h-8 w-8 -mr-1"
+                        className="text-neutral-400 hover:text-red-500 hover:bg-red-50 h-7 w-7 sm:h-8 sm:w-8 rounded-lg -mr-1"
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={15} />
                       </Button>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-2">
+
+                    {/* Quantity and Price Controls */}
+                    <div className="flex items-center gap-2 sm:gap-3 bg-white rounded-lg p-1.5 sm:p-2 border border-neutral-200">
+                      <div className="flex items-center gap-0.5 sm:gap-1">
                         <button
                           onClick={() => updateItem(item.id, "quantity", Math.max(1, item.quantity - 1))}
-                          className="w-9 h-9 rounded-lg bg-background border border-border flex items-center justify-center font-bold text-lg hover:bg-muted"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-neutral-100 hover:bg-neutral-200 active:bg-neutral-300 flex items-center justify-center font-bold text-neutral-600 transition-colors"
                         >
                           -
                         </button>
-                        <span className="w-8 text-center font-semibold">{item.quantity}</span>
+                        <span className="w-8 sm:w-10 text-center font-bold text-base sm:text-lg">{item.quantity}</span>
                         <button
                           onClick={() => updateItem(item.id, "quantity", item.quantity + 1)}
-                          className="w-9 h-9 rounded-lg bg-background border border-border flex items-center justify-center font-bold text-lg hover:bg-muted"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-emerald-100 hover:bg-emerald-200 active:bg-emerald-300 flex items-center justify-center font-bold text-emerald-700 transition-colors"
                         >
                           +
                         </button>
                       </div>
-                      <div className="flex-1">
-                        <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                            R$
-                          </span>
-                          <Input
-                            type="number"
-                            placeholder="0,00"
-                            value={item.unitPrice || ""}
-                            onChange={(e) => updateItem(item.id, "unitPrice", parseFloat(e.target.value) || 0)}
-                            className="h-11 pl-10 text-base"
-                          />
-                        </div>
+                      <div className="h-5 sm:h-6 w-px bg-neutral-200" />
+                      <div className="flex-1 relative">
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-neutral-400 text-xs sm:text-sm font-medium">
+                          R$
+                        </span>
+                        <Input
+                          type="number"
+                          placeholder="0,00"
+                          value={item.unitPrice || ""}
+                          onChange={(e) => updateItem(item.id, "unitPrice", parseFloat(e.target.value) || 0)}
+                          className="h-8 sm:h-9 pl-8 sm:pl-9 text-sm sm:text-base font-semibold border-0 bg-transparent focus-visible:ring-0"
+                        />
                       </div>
                     </div>
-                    {item.quantity > 1 && item.unitPrice > 0 && (
-                      <p className="text-right text-sm text-muted-foreground">
-                        Subtotal: {formatCurrency(item.quantity * item.unitPrice)}
-                      </p>
-                    )}
                   </div>
                 ))}
 
                 <button
                   onClick={() => setShowCatalog(true)}
-                  className="w-full h-12 border-2 border-dashed border-border rounded-xl flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                  className="w-full h-10 sm:h-12 border-2 border-dashed border-neutral-200 rounded-lg sm:rounded-xl flex items-center justify-center text-neutral-500 hover:border-emerald-400 hover:text-emerald-600 hover:bg-emerald-50/50 transition-all active:scale-[0.98]"
                 >
-                  <Plus size={18} className="mr-2" />
-                  <span className="text-sm font-medium">Adicionar do Catálogo</span>
+                  <Plus size={16} className="mr-1.5" />
+                  <span className="text-xs sm:text-sm font-medium">Adicionar mais itens</span>
                 </button>
               </div>
             )}
@@ -323,15 +345,15 @@ export default function EditarProposta() {
 
           {/* Optional: Title */}
           {proposal.items.length > 0 && (
-            <div className="bg-card rounded-xl border border-border p-4">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-                3. Titulo (opcional)
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4 shadow-sm">
+              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3">
+                Título <span className="text-neutral-400 font-normal">(opcional)</span>
               </p>
               <Input
                 placeholder={proposal.clientName ? `Proposta para ${proposal.clientName}` : "Ex: Manutenção mensal"}
                 value={proposal.title}
                 onChange={(e) => setProposal({ ...proposal, title: e.target.value })}
-                className="h-12 text-base"
+                className="h-11 sm:h-12 text-sm sm:text-base rounded-lg sm:rounded-xl border-neutral-200"
               />
             </div>
           )}
@@ -339,12 +361,15 @@ export default function EditarProposta() {
       </main>
 
       {/* Fixed Bottom Bar with Total */}
-      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 safe-area-bottom">
-        <div className="max-w-lg mx-auto">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] safe-area-bottom">
+        <div className="max-w-lg mx-auto p-3 sm:p-4">
           {proposal.items.length > 0 && (
             <div className="flex items-center justify-between mb-3">
-              <span className="text-muted-foreground">Total</span>
-              <span className="text-2xl font-bold text-primary">
+              <div>
+                <span className="text-[10px] sm:text-xs text-neutral-500 font-medium uppercase tracking-wide">Total</span>
+                <p className="text-[10px] sm:text-xs text-neutral-400">{proposal.items.length} {proposal.items.length === 1 ? 'item' : 'itens'}</p>
+              </div>
+              <span className="text-xl sm:text-2xl font-bold text-emerald-600">
                 {formatCurrency(calculateTotal())}
               </span>
             </div>
@@ -352,11 +377,11 @@ export default function EditarProposta() {
           <Button
             variant="hero"
             size="xl"
-            className="w-full h-14 text-base"
+            className="w-full h-12 sm:h-14 text-sm sm:text-base rounded-xl"
             onClick={handleSave}
             disabled={proposal.items.length === 0}
           >
-            <Save size={20} className="mr-2" />
+            <Save size={18} className="mr-2" />
             Salvar Alterações
           </Button>
         </div>

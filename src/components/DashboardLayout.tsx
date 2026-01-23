@@ -263,7 +263,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 to={item.href}
                 data-tour={tourId}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all touch-feedback",
                   isActive
                     ? "bg-emerald-50 text-emerald-600"
                     : "text-neutral-600 hover:bg-neutral-100 active:bg-neutral-200"
@@ -351,7 +351,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 to={item.href}
                 onClick={() => setIsSidebarOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all",
+                  "flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all touch-feedback btn-press",
                   isActive
                     ? "bg-emerald-50 text-emerald-600"
                     : "text-neutral-600 active:bg-neutral-100"
@@ -564,7 +564,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         )}
 
         {/* Page Content */}
-        <main className="p-4 lg:p-6">
+        <main className="p-4 lg:p-6 animate-page-in">
           {children}
         </main>
       </div>

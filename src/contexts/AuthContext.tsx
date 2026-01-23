@@ -146,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const { error: trialError } = await getSupabase()
               .from("profiles")
               .update({
-                plan: 'essential', // Já começa no Basic (30 propostas)
+                plan: 'essential', // Basic GRÁTIS: 10 propostas, 7 dias para testar
                 plan_status: 'trial',
                 plan_started_at: new Date().toISOString(),
                 plan_expires_at: trialEnds.toISOString(),
@@ -165,7 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Build user data from profile (avoiding extra query)
           const name = profile?.full_name || fullName;
           const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
-          const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "Pro" };
+          const planNames: Record<string, string> = { free: "Bloqueado", essential: "Basic", pro: "Pro" };
 
           setUser({
             id: session.user.id,
@@ -256,7 +256,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Build user data from profile directly
         const name = profile?.full_name || fullName;
         const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
-        const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "Pro" };
+        const planNames: Record<string, string> = { free: "Bloqueado", essential: "Basic", pro: "Pro" };
 
         setUser({
           id: data.user.id,
