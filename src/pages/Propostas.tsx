@@ -391,7 +391,7 @@ export default function Propostas() {
           <Link
             to="/propostas/nova"
             data-tour="nova-proposta"
-            className="flex items-center justify-center gap-2 h-10 px-4 bg-primary hover:bg-primary/90 active:bg-primary/80 text-white rounded-full transition-colors text-sm font-medium"
+            className="flex items-center justify-center gap-2 h-10 px-4 bg-primary text-white rounded-full text-sm font-medium fab shadow-lg shadow-primary/25"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Nova Proposta</span>
@@ -529,7 +529,7 @@ export default function Propostas() {
 
           <Link
             to="/propostas/nova"
-            className="flex items-center justify-center gap-2 h-10 w-10 sm:w-auto sm:px-4 bg-primary hover:bg-primary/90 active:bg-primary/80 text-white rounded-full transition-colors text-sm font-medium shrink-0"
+            className="flex items-center justify-center gap-2 h-10 w-10 sm:w-auto sm:px-4 bg-primary text-white rounded-full text-sm font-medium shrink-0 fab shadow-lg shadow-primary/25"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Nova Proposta</span>
@@ -543,7 +543,7 @@ export default function Propostas() {
               key={filter.value}
               onClick={() => setSelectedFilter(filter.value)}
               className={cn(
-                "px-2 py-1.5 text-xs font-medium rounded-full transition-all whitespace-nowrap",
+                "px-2 py-1.5 text-xs font-medium rounded-full transition-all whitespace-nowrap touch-feedback",
                 selectedFilter === filter.value
                   ? "bg-primary text-white"
                   : "text-neutral-500 hover:bg-neutral-100 active:bg-neutral-200"
@@ -602,7 +602,7 @@ export default function Propostas() {
                 return (
                   <div
                     key={proposal.id}
-                    className="flex items-center gap-3 p-3 hover:bg-neutral-50 active:bg-neutral-100 transition-colors touch-feedback"
+                    className="flex items-center gap-3 p-3 hover:bg-neutral-50 active:bg-neutral-100 transition-all touch-feedback list-item-interactive"
                     style={{ animationDelay: `${Math.min(index * 0.03, 0.3)}s` }}
                   >
                     <div

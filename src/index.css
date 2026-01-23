@@ -637,3 +637,258 @@ button, a, input, select, textarea, [role="button"] {
     transform: scale(1);
   }
 }
+
+/* ========================================
+   PREMIUM MICRO-INTERACTIONS
+   ======================================== */
+
+/* Input focus glow effect */
+input:focus, textarea:focus, select:focus {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+  border-color: rgb(16, 185, 129) !important;
+}
+
+/* Image smooth load */
+.img-load {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.img-load.loaded {
+  opacity: 1;
+}
+
+/* Notification badge pulse */
+.badge-pulse {
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0);
+  }
+}
+
+/* Value change animation */
+.value-change {
+  animation: valueChange 0.3s ease-out;
+}
+
+@keyframes valueChange {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+    color: rgb(16, 185, 129);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Floating action button */
+.fab {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease-out;
+}
+
+.fab:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 25px -5px rgba(16, 185, 129, 0.4);
+}
+
+.fab:active {
+  transform: scale(0.95);
+}
+
+/* Icon hover micro-animation */
+.icon-hover {
+  transition: transform 0.2s ease-out;
+}
+
+.icon-hover:hover {
+  transform: scale(1.1);
+}
+
+.icon-hover:active {
+  transform: scale(0.9);
+}
+
+/* Subtle icon rotate on hover */
+.icon-rotate:hover svg {
+  transform: rotate(15deg);
+  transition: transform 0.2s ease-out;
+}
+
+/* Card lift effect on hover (desktop only) */
+@media (hover: hover) {
+  .card-lift {
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+  }
+
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* Smooth color transition for status */
+.status-transition {
+  transition: background-color 0.3s ease-out, color 0.3s ease-out;
+}
+
+/* Subtle border glow for active elements */
+.glow-active {
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+/* Progress bar animation */
+.progress-animate {
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Switch toggle smooth */
+.switch-smooth {
+  transition: background-color 0.2s ease-out;
+}
+
+.switch-smooth [data-state="checked"] {
+  animation: switchOn 0.2s ease-out;
+}
+
+@keyframes switchOn {
+  0% {
+    transform: scale(0.9);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Dropdown menu appear */
+[data-radix-popper-content-wrapper] {
+  animation: dropdownIn 0.15s ease-out;
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Toast notification slide */
+[data-sonner-toast] {
+  animation: toastSlide 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes toastSlide {
+  from {
+    opacity: 0;
+    transform: translateY(100%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Checkbox/Radio check animation */
+input[type="checkbox"]:checked, input[type="radio"]:checked {
+  animation: checkBounce 0.2s ease-out;
+}
+
+@keyframes checkBounce {
+  0% {
+    transform: scale(0.8);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Avatar/Image container subtle effect */
+.avatar-ring {
+  position: relative;
+}
+
+.avatar-ring::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0)) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+
+.avatar-ring:hover::after {
+  opacity: 1;
+}
+
+/* Subtle scale on list items */
+.list-item-interactive {
+  transition: transform 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+.list-item-interactive:active {
+  transform: scale(0.98);
+}
+
+/* Count badge bounce */
+.count-badge {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.count-badge.updated {
+  animation: countBounce 0.3s ease-out;
+}
+
+@keyframes countBounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+/* Ripple effect for buttons (optional, add via JS) */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,0.3) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.ripple:active::after {
+  opacity: 1;
+}
