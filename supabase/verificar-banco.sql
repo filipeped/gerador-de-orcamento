@@ -23,7 +23,7 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS avatar_url TEXT;
 
 -- Plano e assinatura
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS plan TEXT DEFAULT 'free'; -- free, essential, pro
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS plan_status TEXT DEFAULT 'active'; -- active, trial, cancelled, expired, overdue, pending
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS plan_status TEXT DEFAULT 'active'; -- active, cancelled, expired, overdue
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS plan_period TEXT; -- monthly, annual
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS plan_started_at TIMESTAMPTZ;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS plan_expires_at TIMESTAMPTZ;
@@ -40,9 +40,6 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS notifications_email BOOLEAN DEFAUL
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS notifications_whatsapp BOOLEAN DEFAULT true;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS notifications_proposal_viewed BOOLEAN DEFAULT true;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS notifications_proposal_approved BOOLEAN DEFAULT true;
-
--- Trial emails (NOVO - para sequência de emails)
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS trial_emails_sent TEXT[] DEFAULT '{}';
 
 -- Timestamps
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
@@ -348,15 +345,15 @@ CREATE POLICY "Users can manage own contracts" ON contracts FOR ALL USING (auth.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO public.profiles (user_id, full_name, email, plan, plan_status, plan_started_at, plan_expires_at)
+  -- Novo usuário: plano Basic (free) grátis pra sempre
+  INSERT INTO public.profiles (user_id, full_name, email, plan, plan_status, plan_started_at)
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'name', ''),
     NEW.email,
     'free',
-    'trial',
-    NOW(),
-    NOW() + INTERVAL '7 days'
+    'active',
+    NOW()
   );
   RETURN NEW;
 END;

@@ -83,67 +83,6 @@ async function trackCompleteRegistration(userData: { email: string; name?: strin
   }
 }
 
-// Tracking StartTrial - início do período de teste
-async function trackStartTrial(userData: { email: string; name?: string }) {
-  try {
-    console.log('🚀 START TRIAL: Iniciando tracking...');
-
-    const eventId = await DeduplicationEngine.generateEventId('start_trial');
-    const externalId = await DeduplicationEngine.getValidExternalId();
-    const fbp = await CookieManager.getFbpWithPixelWait();
-    const fbc = CookieManager.getFbcWithFallback();
-    const clientIP = await IPDetector.getClientIPForCAPI();
-    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
-
-    const hashedEmail = await hashSHA256(userData.email);
-    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
-
-    const capiUserData: Record<string, any> = {
-      external_id: externalId,
-      client_user_agent: navigator.userAgent,
-      ...(fbp && { fbp }),
-      ...(fbc && { fbc }),
-      ...(formattedIP && { client_ip_address: formattedIP }),
-      ...(hashedEmail && { em: hashedEmail }),
-      ...(geoData?.ct && { ct: geoData.ct }),
-      ...(geoData?.st && { st: geoData.st }),
-      ...(geoData?.zp && { zp: geoData.zp }),
-      ...(geoData?.country && { country: geoData.country }),
-    };
-
-    const customData = {
-      content_name: 'trial_jardinei_7_dias',
-      predicted_ltv: 500, // Valor estimado do cliente
-      value: 0,
-      currency: 'BRL'
-    };
-
-    // Disparar Pixel
-    let pixelSuccess = false;
-    try {
-      pixelSuccess = BrowserPixelProvider.trackEvent('StartTrial', customData, { eventID: eventId });
-      console.log('✅ StartTrial Pixel:', pixelSuccess);
-    } catch (err) {
-      console.error('❌ Erro Pixel StartTrial:', err);
-    }
-
-    // Disparar CAPI
-    let capiSuccess = false;
-    try {
-      const capiPayload = RealCAPIProvider.prepareCAPIPayload('StartTrial', eventId, capiUserData, customData);
-      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
-      console.log('✅ StartTrial CAPI:', capiSuccess);
-    } catch (err) {
-      console.error('❌ Erro CAPI StartTrial:', err);
-    }
-
-    return pixelSuccess || capiSuccess;
-  } catch (error) {
-    console.error('❌ START TRIAL: Erro crítico:', error);
-    return false;
-  }
-}
-
 // Tracking de Lead para cadastro via Google
 async function trackGoogleSignupLead(userData: { email: string; name?: string }) {
   try {
@@ -315,11 +254,6 @@ export default function AuthCallback() {
             // 2. CompleteRegistration (cadastro completo)
             trackCompleteRegistration(trackingData).then((success) => {
               console.log('✅ CompleteRegistration tracking:', success ? 'sucesso' : 'falhou');
-            });
-
-            // 3. StartTrial (início do trial de 7 dias)
-            trackStartTrial(trackingData).then((success) => {
-              console.log('🚀 StartTrial tracking:', success ? 'sucesso' : 'falhou');
             });
 
             setStatus("Login realizado! Redirecionando...");

@@ -88,7 +88,7 @@ function getPlanCache() {
 }
 
 // Salvar cache do plano
-function setPlanCache(data: { planStatus: string | null; trialDaysLeft: number | null; daysUntilDowngrade: number | null }) {
+function setPlanCache(data: { planStatus: string | null; daysUntilDowngrade: number | null }) {
   try {
     sessionStorage.setItem(PLAN_CACHE_KEY, JSON.stringify(data));
   } catch {
@@ -109,7 +109,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const cachedPlan = getPlanCache();
   const [planStatus, setPlanStatus] = useState<string | null>(cachedPlan?.planStatus ?? null);
   const [daysUntilDowngrade, setDaysUntilDowngrade] = useState<number | null>(cachedPlan?.daysUntilDowngrade ?? null);
-  const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(cachedPlan?.trialDaysLeft ?? null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -125,22 +124,13 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         }
 
         let newPlanStatus: string | null = null;
-        let newTrialDaysLeft: number | null = null;
         let newDaysUntilDowngrade: number | null = null;
 
         if (data?.plan_status) {
           newPlanStatus = data.plan_status;
           setPlanStatus(newPlanStatus);
         }
-        // Calcular dias restantes do trial
-        if (data?.plan_status === 'trial' && data?.plan_expires_at) {
-          const expiresAt = new Date(data.plan_expires_at);
-          const now = new Date();
-          const diffTime = expiresAt.getTime() - now.getTime();
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          newTrialDaysLeft = Math.max(0, diffDays);
-          setTrialDaysLeft(newTrialDaysLeft);
-        }
+
         // Calcular dias restantes até downgrade (7 dias de carência)
         if (data?.plan_overdue_since) {
           const overdueDate = new Date(data.plan_overdue_since);
@@ -156,7 +146,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         // Salvar no cache para evitar flash nas próximas navegações
         setPlanCache({
           planStatus: newPlanStatus,
-          trialDaysLeft: newTrialDaysLeft,
           daysUntilDowngrade: newDaysUntilDowngrade
         });
 
@@ -295,7 +284,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 <div className="flex-1 text-left min-w-0">
                   <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
                   <p className="text-xs text-neutral-500">
-                    {planStatus === 'trial' ? 'Teste grátis' : `Plano ${user?.plan || "Basic"}`}
+                    {`Plano ${user?.plan || "Basic"}`}
                   </p>
                 </div>
               </button>
@@ -386,7 +375,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || "Usuario"}</p>
               <p className="text-xs text-neutral-500">
-                {planStatus === 'trial' ? 'Teste grátis' : `Plano ${user?.plan || "Basic"}`}
+                {`Plano ${user?.plan || "Basic"}`}
               </p>
             </div>
           </Link>
@@ -515,30 +504,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 className="flex-shrink-0 px-4 py-2 bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-semibold rounded-full transition-colors"
               >
                 Regularizar
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Banner de Trial - Período de teste do Basic */}
-        {planStatus === 'trial' && trialDaysLeft !== null && (
-          <div className="bg-emerald-500 px-4 py-2.5">
-            <div className="flex items-center justify-center gap-3 max-w-4xl mx-auto flex-wrap">
-              <div className="flex items-center gap-2 text-white">
-                <Sparkles className="w-4 h-4" />
-                <span className="text-sm font-medium">
-                  Período de teste
-                </span>
-                <span className="text-emerald-100">•</span>
-                <span className="text-sm">
-                  {trialDaysLeft > 0 ? `${trialDaysLeft} ${trialDaysLeft === 1 ? 'dia' : 'dias'} restantes` : 'Último dia!'}
-                </span>
-              </div>
-              <Link
-                to="/upgrade"
-                className="px-4 py-1.5 bg-white hover:bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full transition-colors"
-              >
-                Escolher Plano
               </Link>
             </div>
           </div>

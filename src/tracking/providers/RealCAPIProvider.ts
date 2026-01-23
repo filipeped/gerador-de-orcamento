@@ -11,7 +11,6 @@ export class RealCAPIProvider {
     'CompleteRegistration', // Registro completo
     'Purchase',          // Compra/Pagamento
     'Subscribe',         // Assinatura
-    'StartTrial',        // Início de trial
     'InitiateCheckout',  // Início de checkout
   ];
 
