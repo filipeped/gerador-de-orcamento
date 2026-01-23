@@ -3,9 +3,10 @@ export class RealCAPIProvider {
   private static readonly CAPI_URL = "https://cap.jardinei.com/api/events";
   private static readonly ACCESS_TOKEN = "EAAQfmxkTTZCcBQtOrgALugR9F8Ju1Qaz5aS67CFYaG05fY0wkSxuYk6jZCTNZBSyPvdR0QZAn3cA6gNi7FIdCkokmbTRPZAPtA94ZAHPyj4udXBVD75QAVz3XPZBvbzfPx5mh6zY3mZC8ReIOnXhKpwVY3wkJEfyrgNititqfBrbaQTDJRnhsoA2fhV1QsjAjQZDZD";
 
-  // Eventos de CONVERSÃO que devem ir pro CAPI (importante para Meta Ads)
-  // PageView e ViewContent ficam só no Pixel (redundante enviar pro CAPI)
+  // Eventos que devem ir pro CAPI (dual tracking completo)
   private static readonly CONVERSION_EVENTS = [
+    'PageView',          // Visualização de página
+    'ViewContent',       // Visualização de conteúdo
     'Lead',              // Cadastro
     'CompleteRegistration', // Registro completo
     'Purchase',          // Compra/Pagamento
