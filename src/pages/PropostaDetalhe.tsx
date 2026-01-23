@@ -289,7 +289,7 @@ export default function PropostaDetalhe() {
             {/* Mobile/Tablet Layout */}
             <div className="lg:hidden space-y-3">
               {proposal.items.map((item, index) => (
-                <div key={item.id} className="bg-muted/30 rounded-xl p-3 transition-all touch-feedback" style={{ animationDelay: `${index * 50}ms` }}
+                <div key={item.id} className="bg-muted/30 rounded-xl p-3 transition-all touch-feedback" style={{ animationDelay: `${index * 50}ms` }}>
                   <p className="font-medium text-sm mb-1">{item.name}</p>
                   {item.description && (
                     <p className="text-xs text-muted-foreground mb-2">{item.description}</p>

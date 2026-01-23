@@ -203,30 +203,22 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             return;
           }
 
-          // Backward compatibility: usuários antigos com trial
-          if (data.plan_status === "trial" && data.plan_expires_at) {
-            const expiresAt = new Date(data.plan_expires_at);
-            if (expiresAt > now) {
-              // Trial ainda ativo
-              setUserPlan(data.plan as "free" | "essential" | "pro");
-              return;
-            } else {
-              // Trial expirou - volta pro Basic
-              setUserPlan("free");
-              setIsBlocked(false);
-              setBlockReason(null);
+          // Backward compatibility: usuários antigos com trial -> volta pro Basic
+          if (data.plan_status === "trial") {
+            setUserPlan("free");
+            setIsBlocked(false);
+            setBlockReason(null);
 
-              await getSupabase()
-                .from("profiles")
-                .update({
-                  plan: "free",
-                  plan_status: "active",
-                  updated_at: new Date().toISOString(),
-                })
-                .eq("user_id", user.id);
+            await getSupabase()
+              .from("profiles")
+              .update({
+                plan: "free",
+                plan_status: "active",
+                updated_at: new Date().toISOString(),
+              })
+              .eq("user_id", user.id);
 
-              return;
-            }
+            return;
           }
 
           // Assinatura cancelada
@@ -364,6 +356,30 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
     // Verificar limite de propostas do plano
     if (monthlyProposalsCount >= monthlyLimit) {
+      // Enviar notificação de limite atingido (apenas uma vez por mês)
+      const limitKey = `jardinei_limit_notified_${new Date().getMonth()}_${new Date().getFullYear()}`;
+      if (!localStorage.getItem(limitKey)) {
+        localStorage.setItem(limitKey, "true");
+        // Buscar telefone e enviar WhatsApp
+        const { data: profile } = await getSupabase()
+          .from("profiles")
+          .select("phone, full_name")
+          .eq("user_id", user.id)
+          .single();
+
+        if (profile?.phone) {
+          fetch("/api/notifications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              channel: "whatsapp",
+              to: profile.phone,
+              type: "limit_reached",
+              data: { name: profile.full_name?.split(" ")[0] || "Cliente" },
+            }),
+          }).catch(() => {}); // Silently fail
+        }
+      }
       throw new Error(`Limite de ${monthlyLimit} propostas/mês atingido. Faça upgrade para criar mais propostas.`);
     }
 

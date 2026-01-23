@@ -182,10 +182,12 @@ Olá ${nome}!
 
 Seu plano *JARDINEI ${planoNome}* expira em 3 dias.
 
-Renove agora para não perder:
+Renove agora para continuar com:
 • Propostas ilimitadas
 • Sua marca nos orçamentos
 • Notificações em tempo real
+
+🎁 Renove hoje e ganhe *1 mês extra* no plano anual!
 
 👉 jardinei.com/configuracoes?tab=billing
 

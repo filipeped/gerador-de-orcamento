@@ -72,23 +72,18 @@ const EMAIL_TEMPLATES = {
     `,
   }),
 
-  welcome_trial: (data) => ({
-    subject: '🎁 Bem-vindo ao JARDINEI - 7 dias grátis!',
+  welcome_basic: (data) => ({
+    subject: 'Bem-vindo ao JARDINEI!',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="text-align: center; margin-bottom: 30px;">
           <h1 style="color: #16a34a; margin: 0;">JARDINEI</h1>
         </div>
         <div style="background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border-radius: 12px; padding: 24px; margin-bottom: 20px;">
-          <h2 style="color: #166534; margin-top: 0;">Bem-vindo ao JARDINEI! 🎁</h2>
+          <h2 style="color: #166534; margin-top: 0;">Bem-vindo ao JARDINEI!</h2>
           <p>Olá <strong>${data.name}</strong>,</p>
-          <p>Você ganhou <strong>7 dias grátis</strong> do plano Pro!</p>
-          <ul style="color: #166534;">
-            <li>Propostas ilimitadas</li>
-            <li>Sua marca nas propostas</li>
-            <li>Veja quando o cliente abre</li>
-            <li>Aprovação digital</li>
-          </ul>
+          <p>Sua conta foi criada! Você está no plano <strong>Basic</strong> com <strong>5 propostas grátis por mês</strong>.</p>
+          <p style="color: #166534;">Quer propostas ilimitadas e sua marca nos orçamentos? Conheça os planos Start e ProMax!</p>
         </div>
         <div style="text-align: center; margin-top: 30px;">
           <a href="https://www.jardinei.com/propostas" style="background: #16a34a; color: white; padding: 12px 24px; border-radius: 25px; text-decoration: none; font-weight: bold;">Criar Primeira Proposta</a>
@@ -104,16 +99,19 @@ const WHATSAPP_TEMPLATES = {
 
 Olá ${data.name}! 👋
 
-Sua conta foi criada com sucesso.
+Sua conta está pronta!
 
-Agora você pode criar orçamentos profissionais e enviar para seus clientes em segundos.
+Crie orçamentos profissionais em segundos e envie direto pro WhatsApp do cliente.
 
-🎁 Você tem *5 propostas grátis* por mês no plano Basic.
+🎁 Você tem *5 propostas grátis* todo mês.
 
-Quer propostas ilimitadas? Conheça nossos planos:
-👉 jardinei.com/upgrade
+👉 Crie sua primeira proposta agora:
+jardinei.com/propostas/nova
 
-Qualquer dúvida, é só responder aqui!
+Quer propostas *ilimitadas*? A partir de R$ 67/mês:
+jardinei.com/upgrade
+
+Qualquer dúvida, responda aqui!
 
 — JARDINEI`,
 
@@ -175,6 +173,37 @@ O cliente *${data.clientName}* aprovou sua proposta:
 👉 Ver detalhes: jardinei.com/propostas
 
 Bom trabalho! 💪
+
+— JARDINEI`,
+
+  limit_reached: (data) => `⚠️ *Limite de propostas atingido*
+
+Olá ${data.name},
+
+Você usou suas *5 propostas grátis* deste mês.
+
+Quer continuar fechando novos clientes?
+
+🚀 Assine o plano *Start* por apenas *R$ 67/mês* e tenha:
+• Propostas ilimitadas
+• Sua marca nos orçamentos
+• Notificações em tempo real
+
+🎁 Use *UPGRADE20* para 20% OFF no primeiro mês!
+
+👉 jardinei.com/upgrade
+
+— JARDINEI`,
+
+  monthly_reset: (data) => `🔄 *Suas propostas renovaram!*
+
+Olá ${data.name}! 🎉
+
+Suas *5 propostas grátis* do mês acabam de renovar.
+
+Aproveite para criar novos orçamentos e fechar mais clientes!
+
+👉 jardinei.com/propostas/nova
 
 — JARDINEI`,
 };

@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     // 1. Buscar dados da proposta
     const { data: proposal, error: fetchError } = await supabase
       .from('proposals')
-      .select('id, user_id, title, client_name, status')
+      .select('id, user_id, title, client_name, status, total')
       .eq('id', proposalId)
       .single();
 
@@ -101,6 +101,7 @@ export default async function handler(req, res) {
         if (phoneNumber.length === 11) phoneNumber = '55' + phoneNumber;
 
         const nomeDono = profile.full_name?.split(' ')[0] || '';
+        const totalFormatado = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(proposal.total || 0);
 
         const message = `🎉 *Proposta Aprovada!*
 
@@ -109,6 +110,7 @@ Parabéns${nomeDono ? ` ${nomeDono}` : ''}! 🏆
 O cliente *${proposal.client_name}* aprovou sua proposta:
 
 📋 *${proposal.title}*
+💰 *${totalFormatado}*
 
 ✅ Fechamento confirmado!
 
