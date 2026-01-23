@@ -10,12 +10,12 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ASAAS_URL = 'https://api.asaas.com/v3';
 
-// Preços dos planos
+// Preços dos planos - SINCRONIZADO COM CREATE-PAYMENT.JS E UPGRADE.TSX
 const PLANS = {
-  essential_monthly: { value: 49, name: 'JARDINEI Start - Mensal', cycle: 'MONTHLY' },
-  essential_annual: { value: 468, name: 'JARDINEI Start - Anual', cycle: 'YEARLY' },
-  pro_monthly: { value: 99, name: 'JARDINEI Pro - Mensal', cycle: 'MONTHLY' },
-  pro_annual: { value: 948, name: 'JARDINEI Pro - Anual', cycle: 'YEARLY' },
+  essential_monthly: { value: 67, name: 'JARDINEI Start - Mensal', cycle: 'MONTHLY' },
+  essential_annual: { value: 684, name: 'JARDINEI Start - Anual', cycle: 'YEARLY' }, // R$57/mês x 12
+  pro_monthly: { value: 87, name: 'JARDINEI ProMax - Mensal', cycle: 'MONTHLY' },
+  pro_annual: { value: 888, name: 'JARDINEI ProMax - Anual', cycle: 'YEARLY' }, // R$74/mês x 12
 };
 
 // Domínios permitidos

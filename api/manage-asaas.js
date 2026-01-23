@@ -1,0 +1,275 @@
+/**
+ * API de gerenciamento de links e dados do Asaas
+ * POST /api/manage-asaas?action=get-payment-link|get-subscription|list-payments
+ */
+
+const asaasToken = process.env.ASAAS_API_KEY;
+const ASAAS_URL = 'https://api.asaas.com/v3';
+
+// Domínios permitidos
+const ALLOWED_ORIGINS = [
+  'https://www.jardinei.com',
+  'https://jardinei.com',
+  'https://verdepro-proposals.vercel.app',
+  'http://localhost:8080',
+  'http://localhost:3000',
+];
+
+export default async function handler(req, res) {
+  // CORS restrito
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const { action } = req.query;
+
+  try {
+    switch (action) {
+      case 'get-payment-link':
+        return await handleGetPaymentLink(req, res);
+      case 'get-subscription':
+        return await handleGetSubscription(req, res);
+      case 'list-payments':
+        return await handleListPayments(req, res);
+      default:
+        return res.status(400).json({ error: 'Action inválida. Use: get-payment-link, get-subscription, list-payments' });
+    }
+  } catch (error) {
+    console.error('Erro na API manage-asaas:', error);
+    return res.status(500).json({ error: 'Erro interno do servidor' });
+  }
+}
+
+// ========== GET PAYMENT LINK ==========
+// Retorna o link de pagamento para o próximo pagamento pendente
+async function handleGetPaymentLink(req, res) {
+  const { userId, userEmail } = req.body;
+
+  if (!userId && !userEmail) {
+    return res.status(400).json({ error: 'userId ou userEmail é obrigatório' });
+  }
+
+  // Buscar assinatura por userId ou email
+  let subscription = null;
+
+  if (userId) {
+    const searchByRef = await fetch(
+      `${ASAAS_URL}/subscriptions?externalReference=${userId}&status=ACTIVE`,
+      { headers: { 'access_token': asaasToken } }
+    );
+    const refData = await searchByRef.json();
+    if (refData.data && refData.data.length > 0) {
+      subscription = refData.data[0];
+    }
+  }
+
+  if (!subscription && userEmail) {
+    const customerSearch = await fetch(
+      `${ASAAS_URL}/customers?email=${encodeURIComponent(userEmail)}`,
+      { headers: { 'access_token': asaasToken } }
+    );
+    const customerData = await customerSearch.json();
+
+    if (customerData.data && customerData.data.length > 0) {
+      const customerId = customerData.data[0].id;
+      const searchByCust = await fetch(
+        `${ASAAS_URL}/subscriptions?customer=${customerId}&status=ACTIVE`,
+        { headers: { 'access_token': asaasToken } }
+      );
+      const custData = await searchByCust.json();
+      if (custData.data && custData.data.length > 0) {
+        subscription = custData.data[0];
+      }
+    }
+  }
+
+  if (!subscription) {
+    return res.status(404).json({ error: 'Nenhuma assinatura ativa encontrada' });
+  }
+
+  // Buscar pagamentos pendentes da assinatura
+  const paymentsResponse = await fetch(
+    `${ASAAS_URL}/subscriptions/${subscription.id}/payments?status=PENDING`,
+    { headers: { 'access_token': asaasToken } }
+  );
+  const paymentsData = await paymentsResponse.json();
+
+  if (!paymentsData.data || paymentsData.data.length === 0) {
+    // Se não tem pendente, buscar o mais recente
+    const allPaymentsResponse = await fetch(
+      `${ASAAS_URL}/subscriptions/${subscription.id}/payments`,
+      { headers: { 'access_token': asaasToken } }
+    );
+    const allPaymentsData = await allPaymentsResponse.json();
+
+    if (allPaymentsData.data && allPaymentsData.data.length > 0) {
+      const latestPayment = allPaymentsData.data[0];
+      return res.status(200).json({
+        success: true,
+        paymentUrl: latestPayment.invoiceUrl,
+        status: latestPayment.status,
+        dueDate: latestPayment.dueDate,
+        value: latestPayment.value,
+      });
+    }
+
+    return res.status(404).json({ error: 'Nenhum pagamento encontrado' });
+  }
+
+  const pendingPayment = paymentsData.data[0];
+  return res.status(200).json({
+    success: true,
+    paymentUrl: pendingPayment.invoiceUrl,
+    status: pendingPayment.status,
+    dueDate: pendingPayment.dueDate,
+    value: pendingPayment.value,
+  });
+}
+
+// ========== GET SUBSCRIPTION ==========
+// Retorna detalhes da assinatura
+async function handleGetSubscription(req, res) {
+  const { userId, userEmail } = req.body;
+
+  if (!userId && !userEmail) {
+    return res.status(400).json({ error: 'userId ou userEmail é obrigatório' });
+  }
+
+  let subscription = null;
+  let customerId = null;
+
+  // Buscar por userId
+  if (userId) {
+    const searchByRef = await fetch(
+      `${ASAAS_URL}/subscriptions?externalReference=${userId}`,
+      { headers: { 'access_token': asaasToken } }
+    );
+    const refData = await searchByRef.json();
+    if (refData.data && refData.data.length > 0) {
+      subscription = refData.data[0];
+    }
+  }
+
+  // Buscar por email
+  if (!subscription && userEmail) {
+    const customerSearch = await fetch(
+      `${ASAAS_URL}/customers?email=${encodeURIComponent(userEmail)}`,
+      { headers: { 'access_token': asaasToken } }
+    );
+    const customerData = await customerSearch.json();
+
+    if (customerData.data && customerData.data.length > 0) {
+      customerId = customerData.data[0].id;
+      const searchByCust = await fetch(
+        `${ASAAS_URL}/subscriptions?customer=${customerId}`,
+        { headers: { 'access_token': asaasToken } }
+      );
+      const custData = await searchByCust.json();
+      if (custData.data && custData.data.length > 0) {
+        subscription = custData.data[0];
+      }
+    }
+  }
+
+  if (!subscription) {
+    return res.status(404).json({ error: 'Nenhuma assinatura encontrada' });
+  }
+
+  return res.status(200).json({
+    success: true,
+    subscription: {
+      id: subscription.id,
+      status: subscription.status,
+      value: subscription.value,
+      cycle: subscription.cycle,
+      description: subscription.description,
+      nextDueDate: subscription.nextDueDate,
+      billingType: subscription.billingType,
+      dateCreated: subscription.dateCreated,
+    },
+  });
+}
+
+// ========== LIST PAYMENTS ==========
+// Lista histórico de pagamentos do cliente
+async function handleListPayments(req, res) {
+  const { userId, userEmail, limit = 10 } = req.body;
+
+  if (!userId && !userEmail) {
+    return res.status(400).json({ error: 'userId ou userEmail é obrigatório' });
+  }
+
+  let customerId = null;
+
+  // Buscar cliente por userId via assinatura
+  if (userId) {
+    const searchByRef = await fetch(
+      `${ASAAS_URL}/subscriptions?externalReference=${userId}`,
+      { headers: { 'access_token': asaasToken } }
+    );
+    const refData = await searchByRef.json();
+    if (refData.data && refData.data.length > 0) {
+      customerId = refData.data[0].customer;
+    }
+  }
+
+  // Buscar cliente por email
+  if (!customerId && userEmail) {
+    const customerSearch = await fetch(
+      `${ASAAS_URL}/customers?email=${encodeURIComponent(userEmail)}`,
+      { headers: { 'access_token': asaasToken } }
+    );
+    const customerData = await customerSearch.json();
+    if (customerData.data && customerData.data.length > 0) {
+      customerId = customerData.data[0].id;
+    }
+  }
+
+  if (!customerId) {
+    return res.status(404).json({ error: 'Cliente não encontrado no Asaas' });
+  }
+
+  // Buscar pagamentos do cliente
+  const paymentsResponse = await fetch(
+    `${ASAAS_URL}/payments?customer=${customerId}&limit=${limit}`,
+    { headers: { 'access_token': asaasToken } }
+  );
+  const paymentsData = await paymentsResponse.json();
+
+  if (!paymentsData.data || paymentsData.data.length === 0) {
+    return res.status(200).json({
+      success: true,
+      payments: [],
+      message: 'Nenhum pagamento encontrado',
+    });
+  }
+
+  const payments = paymentsData.data.map((p) => ({
+    id: p.id,
+    status: p.status,
+    value: p.value,
+    dueDate: p.dueDate,
+    paymentDate: p.paymentDate,
+    billingType: p.billingType,
+    description: p.description,
+    invoiceUrl: p.invoiceUrl,
+  }));
+
+  return res.status(200).json({
+    success: true,
+    payments,
+    total: paymentsData.totalCount || payments.length,
+  });
+}
