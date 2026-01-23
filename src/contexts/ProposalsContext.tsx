@@ -105,6 +105,9 @@ interface ProposalsContextType {
   monthlyLimit: number;
   canCreateProposal: boolean;
   userPlan: "free" | "essential" | "pro";
+  // Bloqueio por inadimplência
+  isBlocked: boolean;
+  blockReason: string | null;
 }
 
 const ProposalsContext = createContext<ProposalsContextType | undefined>(undefined);
@@ -119,6 +122,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [userPlan, setUserPlan] = useState<"free" | "essential" | "pro">("free");
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [blockReason, setBlockReason] = useState<string | null>(null);
 
   // Buscar plano do usuário do banco de dados
   useEffect(() => {
@@ -131,6 +136,10 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           .eq("user_id", user.id)
           .single();
 
+        // Resetar bloqueio
+        setIsBlocked(false);
+        setBlockReason(null);
+
         if (data?.plan && ["free", "essential", "pro"].includes(data.plan)) {
           const now = new Date();
 
@@ -140,8 +149,10 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             const daysSinceOverdue = Math.floor((now.getTime() - overdueSince.getTime()) / (1000 * 60 * 60 * 24));
 
             if (daysSinceOverdue >= 7) {
-              // Período de graça expirou, rebaixar para free
+              // Período de graça expirou - BLOQUEAR TOTALMENTE
               setUserPlan("free");
+              setIsBlocked(true);
+              setBlockReason("Seu pagamento está pendente há mais de 7 dias. Regularize para voltar a criar propostas.");
 
               // Atualizar no banco
               await getSupabase()
@@ -153,15 +164,49 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
                 })
                 .eq("user_id", user.id);
 
-              // Criar notificação
-              await getSupabase().from("notifications").insert({
-                user_id: user.id,
-                type: "plan_expired",
-                title: "Plano Expirado",
-                message: "Seu plano foi rebaixado para gratuito devido ao pagamento pendente.",
-                read: false,
-              });
+              // Criar notificação (verificar se já não existe)
+              const { data: existingNotification } = await getSupabase()
+                .from("notifications")
+                .select("id")
+                .eq("user_id", user.id)
+                .eq("type", "plan_expired")
+                .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+                .single();
 
+              if (!existingNotification) {
+                await getSupabase().from("notifications").insert({
+                  user_id: user.id,
+                  type: "plan_expired",
+                  title: "Conta Bloqueada",
+                  message: "Seu plano expirou. Regularize o pagamento para continuar criando propostas.",
+                  read: false,
+                });
+              }
+
+              return;
+            }
+          }
+
+          // Verificar se o plano está expirado (já foi rebaixado anteriormente)
+          if (data.plan_status === "expired") {
+            setUserPlan("free");
+            setIsBlocked(true);
+            setBlockReason("Seu plano expirou. Faça upgrade para voltar a criar propostas.");
+            return;
+          }
+
+          // Verificar se está em período de trial (7 dias grátis)
+          if (data.plan_status === "trial" && data.plan_expires_at) {
+            const expiresAt = new Date(data.plan_expires_at);
+            if (expiresAt > now) {
+              // Trial ativo - dar benefícios do plano essential
+              setUserPlan("essential");
+              return;
+            } else {
+              // Trial expirou - bloquear até assinar
+              setUserPlan("free");
+              setIsBlocked(true);
+              setBlockReason("Seu período de teste de 7 dias terminou. Escolha um plano para continuar.");
               return;
             }
           }
@@ -173,12 +218,11 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
               // Still has access until expiration
               setUserPlan(data.plan as "free" | "essential" | "pro");
             } else {
-              // Subscription expired, revert to free
+              // Subscription expired, revert to free and block
               setUserPlan("free");
+              setIsBlocked(true);
+              setBlockReason("Seu plano foi cancelado. Faça upgrade para voltar a criar propostas.");
             }
-          } else if (data.plan_status === "expired") {
-            // Já expirou
-            setUserPlan("free");
           } else {
             // Active subscription or free plan
             setUserPlan(data.plan as "free" | "essential" | "pro");
@@ -204,7 +248,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     }).length;
   }, [proposals]);
 
-  const canCreateProposal = monthlyProposalsCount < monthlyLimit;
+  // Pode criar proposta se: não está bloqueado E não atingiu o limite mensal
+  const canCreateProposal = !isBlocked && monthlyProposalsCount < monthlyLimit;
 
   // Fetch proposals from Supabase (optimized with JOIN)
   const fetchProposals = async () => {
@@ -294,8 +339,13 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   const createProposal = async (data: Omit<Proposal, "id" | "createdAt" | "status" | "total">): Promise<Proposal | null> => {
     if (!user) return null;
 
+    // Verificar se está bloqueado por inadimplência
+    if (isBlocked) {
+      throw new Error(blockReason || "Sua conta está bloqueada. Regularize o pagamento para criar propostas.");
+    }
+
     // Verificar limite de propostas do plano
-    if (!canCreateProposal) {
+    if (monthlyProposalsCount >= monthlyLimit) {
       throw new Error(`Limite de ${monthlyLimit} propostas/mês atingido. Faça upgrade para criar mais propostas.`);
     }
 
@@ -682,6 +732,9 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
         monthlyLimit,
         canCreateProposal,
         userPlan,
+        // Bloqueio por inadimplência
+        isBlocked,
+        blockReason,
       }}
     >
       {children}
