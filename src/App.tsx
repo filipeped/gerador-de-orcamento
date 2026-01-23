@@ -24,6 +24,7 @@ const Configuracoes = lazy(() => import("./pages/Configuracoes"));
 const EsqueciSenha = lazy(() => import("./pages/EsqueciSenha"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Upgrade = lazy(() => import("./pages/Upgrade"));
+const PagamentoSucesso = lazy(() => import("./pages/PagamentoSucesso"));
 const Termos = lazy(() => import("./pages/Termos"));
 const Privacidade = lazy(() => import("./pages/Privacidade"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -121,6 +122,7 @@ const App = () => (
                       <Route path="/meus-itens" element={<ProtectedRoute><Catalogo /></ProtectedRoute>} />
                       <Route path="/configuracoes" element={<ProtectedRoute><Configuracoes /></ProtectedRoute>} />
                       <Route path="/upgrade" element={<ProtectedRoute><Upgrade /></ProtectedRoute>} />
+                      <Route path="/pagamento-sucesso" element={<ProtectedRoute><PagamentoSucesso /></ProtectedRoute>} />
 
                       <Route path="*" element={<NotFound />} />
                     </Routes>

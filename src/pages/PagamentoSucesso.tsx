@@ -1,0 +1,294 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { CheckCircle, Sparkles, ArrowRight } from "lucide-react";
+import { Logo } from "@/components/Logo";
+import { useAuth } from "@/contexts/AuthContext";
+import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
+import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
+import { RealCAPIProvider } from "@/tracking/providers/RealCAPIProvider";
+import { CookieManager } from "@/tracking/utils/CookieManager";
+import { IPDetector } from "@/tracking/utils/IPDetector";
+import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
+
+// Função para hash SHA256
+async function hashSHA256(value: string): Promise<string> {
+  if (!value || typeof value !== 'string') return '';
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(value.toLowerCase().trim());
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
+// Tracking Purchase + Subscribe - pagamento confirmado
+async function trackPurchaseAndSubscribe(purchaseData: {
+  value: number;
+  plan: string;
+  planName: string;
+  paymentId?: string;
+  userEmail?: string;
+}) {
+  try {
+    // Verificar se já disparou nesta sessão (evitar duplicata)
+    const purchaseKey = `purchase_tracked_${purchaseData.paymentId || purchaseData.plan}`;
+    if (sessionStorage.getItem(purchaseKey)) {
+      console.log('💰 Purchase/Subscribe: Já disparado nesta sessão, ignorando...');
+      return false;
+    }
+
+    console.log('💰 PURCHASE + SUBSCRIBE: Iniciando tracking...');
+
+    const eventId = await DeduplicationEngine.generateEventId(`purchase_${purchaseData.paymentId || Date.now()}`);
+    const externalId = await DeduplicationEngine.getValidExternalId();
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback();
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    const hashedEmail = purchaseData.userEmail ? await hashSHA256(purchaseData.userEmail) : '';
+    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+    const capiUserData: Record<string, any> = {
+      external_id: externalId,
+      client_user_agent: navigator.userAgent,
+      ...(fbp && { fbp }),
+      ...(fbc && { fbc }),
+      ...(formattedIP && { client_ip_address: formattedIP }),
+      ...(hashedEmail && { em: hashedEmail }),
+      ...(geoData?.ct && { ct: geoData.ct }),
+      ...(geoData?.st && { st: geoData.st }),
+      ...(geoData?.zp && { zp: geoData.zp }),
+      ...(geoData?.country && { country: geoData.country }),
+    };
+
+    const customData = {
+      content_name: purchaseData.planName,
+      content_category: 'subscription',
+      content_type: 'product',
+      content_ids: [purchaseData.plan],
+      value: purchaseData.value,
+      currency: 'BRL',
+      num_items: 1,
+      order_id: purchaseData.paymentId,
+    };
+
+    // Disparar Pixel
+    let pixelSuccess = false;
+    let pixelAttempts = 0;
+    const maxAttempts = 3;
+
+    while (!pixelSuccess && pixelAttempts < maxAttempts) {
+      try {
+        pixelSuccess = BrowserPixelProvider.trackEvent('Purchase', customData, { eventID: eventId });
+        if (!pixelSuccess) throw new Error('Pixel não retornou sucesso');
+        console.log('✅ Purchase Pixel:', pixelSuccess);
+      } catch (err) {
+        pixelAttempts++;
+        console.error(`❌ Erro Pixel Purchase (tentativa ${pixelAttempts}/${maxAttempts}):`, err);
+        if (pixelAttempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 300 * pixelAttempts));
+        }
+      }
+    }
+
+    // Disparar CAPI
+    let capiSuccess = false;
+    let capiAttempts = 0;
+
+    while (!capiSuccess && capiAttempts < maxAttempts) {
+      try {
+        const capiPayload = RealCAPIProvider.prepareCAPIPayload('Purchase', eventId, capiUserData, customData);
+        capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+        if (!capiSuccess) throw new Error('CAPI não retornou sucesso');
+        console.log('✅ Purchase CAPI:', capiSuccess);
+      } catch (err) {
+        capiAttempts++;
+        console.error(`❌ Erro CAPI Purchase (tentativa ${capiAttempts}/${maxAttempts}):`, err);
+        if (capiAttempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 300 * capiAttempts));
+        }
+      }
+    }
+
+    // Também disparar Subscribe (assinatura)
+    const subscribeEventId = await DeduplicationEngine.generateEventId(`subscribe_${purchaseData.paymentId || Date.now()}`);
+
+    // Subscribe Pixel
+    try {
+      BrowserPixelProvider.trackEvent('Subscribe', {
+        ...customData,
+        predicted_ltv: purchaseData.value * 12, // LTV estimado de 1 ano
+      }, { eventID: subscribeEventId });
+      console.log('✅ Subscribe Pixel: true');
+    } catch (err) {
+      console.error('❌ Erro Pixel Subscribe:', err);
+    }
+
+    // Subscribe CAPI
+    try {
+      const subscribePayload = RealCAPIProvider.prepareCAPIPayload('Subscribe', subscribeEventId, capiUserData, {
+        ...customData,
+        predicted_ltv: purchaseData.value * 12,
+      });
+      await RealCAPIProvider.sendEvent(subscribePayload);
+      console.log('✅ Subscribe CAPI: true');
+    } catch (err) {
+      console.error('❌ Erro CAPI Subscribe:', err);
+    }
+
+    // Marcar como disparado
+    sessionStorage.setItem(purchaseKey, 'true');
+
+    console.log('💰 PURCHASE + SUBSCRIBE: Resultado:', { pixelSuccess, capiSuccess, value: purchaseData.value, plan: purchaseData.plan });
+    return pixelSuccess || capiSuccess;
+
+  } catch (error) {
+    console.error('❌ PURCHASE: Erro crítico:', error);
+    return false;
+  }
+}
+
+export default function PagamentoSucesso() {
+  const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const hasTracked = useRef(false);
+  const [showConfetti, setShowConfetti] = useState(true);
+
+  // Pegar dados do pagamento da URL
+  const plan = searchParams.get('plan') || 'pro';
+  const value = parseFloat(searchParams.get('value') || '0');
+  const paymentId = searchParams.get('payment_id') || '';
+
+  const planNames: Record<string, string> = {
+    essential: 'JARDINEI Start',
+    pro: 'JARDINEI ProMax',
+  };
+
+  useEffect(() => {
+    if (!hasTracked.current && value > 0) {
+      hasTracked.current = true;
+
+      // 🎯 TRACKING: Purchase + Subscribe (Pixel + CAPI)
+      trackPurchaseAndSubscribe({
+        value: value,
+        plan: plan,
+        planName: planNames[plan] || `JARDINEI ${plan}`,
+        paymentId: paymentId,
+        userEmail: user?.email,
+      }).then((success) => {
+        console.log('💰 Purchase + Subscribe tracking:', success ? 'sucesso' : 'falhou');
+      });
+    }
+
+    // Esconder confetti após 3 segundos
+    const timer = setTimeout(() => setShowConfetti(false), 3000);
+    return () => clearTimeout(timer);
+  }, [value, plan, paymentId, user?.email]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white flex flex-col items-center justify-center p-4">
+      {/* Confetti animation */}
+      {showConfetti && (
+        <div className="fixed inset-0 pointer-events-none overflow-hidden">
+          {[...Array(20)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute animate-bounce"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `-${Math.random() * 20}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                animationDuration: `${2 + Math.random() * 2}s`,
+              }}
+            >
+              <Sparkles className="text-gold-400" size={24} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="max-w-md w-full text-center">
+        {/* Logo */}
+        <div className="mb-8">
+          <Logo size="lg" />
+        </div>
+
+        {/* Success Icon */}
+        <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-in zoom-in duration-500">
+          <CheckCircle className="w-12 h-12 text-emerald-500" />
+        </div>
+
+        {/* Title */}
+        <h1 className="text-3xl font-bold text-neutral-900 mb-3">
+          Pagamento Confirmado!
+        </h1>
+
+        {/* Subtitle */}
+        <p className="text-lg text-neutral-600 mb-2">
+          Bem-vindo ao <span className="font-semibold text-emerald-600">{planNames[plan] || 'JARDINEI'}</span>
+        </p>
+
+        {value > 0 && (
+          <p className="text-neutral-500 mb-8">
+            Valor: R$ {value.toFixed(2).replace('.', ',')}
+          </p>
+        )}
+
+        {/* Benefits */}
+        <div className="bg-white rounded-2xl border border-neutral-200 p-6 mb-8 text-left">
+          <h3 className="font-semibold text-neutral-900 mb-4">Agora você pode:</h3>
+          <ul className="space-y-3">
+            {plan === 'pro' ? (
+              <>
+                <li className="flex items-center gap-3 text-neutral-600">
+                  <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                  Criar propostas ilimitadas
+                </li>
+                <li className="flex items-center gap-3 text-neutral-600">
+                  <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                  Remover marca JARDINEI das propostas
+                </li>
+                <li className="flex items-center gap-3 text-neutral-600">
+                  <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                  Receber alertas no WhatsApp
+                </li>
+              </>
+            ) : (
+              <>
+                <li className="flex items-center gap-3 text-neutral-600">
+                  <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                  Criar até 30 propostas por mês
+                </li>
+                <li className="flex items-center gap-3 text-neutral-600">
+                  <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                  Adicionar sua logo nas propostas
+                </li>
+                <li className="flex items-center gap-3 text-neutral-600">
+                  <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                  Ver quando cliente abriu a proposta
+                </li>
+              </>
+            )}
+          </ul>
+        </div>
+
+        {/* CTA */}
+        <Link
+          to="/propostas"
+          className="inline-flex items-center justify-center gap-2 w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors"
+        >
+          Criar minha primeira proposta
+          <ArrowRight size={20} />
+        </Link>
+
+        <p className="text-sm text-neutral-400 mt-4">
+          Qualquer dúvida, fale com a gente no WhatsApp
+        </p>
+      </div>
+    </div>
+  );
+}
