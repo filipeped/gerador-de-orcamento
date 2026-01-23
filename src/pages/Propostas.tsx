@@ -421,7 +421,7 @@ export default function Propostas() {
               key={p.value}
               onClick={() => setPeriod(p.value)}
               className={cn(
-                "px-3 py-1.5 text-xs font-medium rounded-full transition-all whitespace-nowrap flex-shrink-0",
+                "px-3 py-1.5 text-xs font-medium rounded-full transition-all whitespace-nowrap flex-shrink-0 touch-feedback",
                 period === p.value
                   ? "bg-primary text-white"
                   : "text-neutral-500 hover:bg-neutral-100 active:bg-neutral-200"
@@ -497,19 +497,19 @@ export default function Propostas() {
 
         {/* Performance Stats */}
         <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mb-6">
-          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden">
+          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden card-lift">
             <p className="text-[10px] sm:text-[11px] text-neutral-500 mb-0.5 truncate">Em aberto</p>
             <p className="text-sm sm:text-lg font-semibold text-neutral-900 truncate">{formatCurrency(totalPending, true)}</p>
           </div>
-          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden">
+          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden card-lift">
             <p className="text-[10px] sm:text-[11px] text-neutral-500 mb-0.5 truncate">Ticket médio</p>
             <p className="text-sm sm:text-lg font-semibold text-neutral-900 truncate">{avgTicket > 0 ? formatCurrency(avgTicket, true) : "-"}</p>
           </div>
-          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden">
+          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden card-lift">
             <p className="text-[10px] sm:text-[11px] text-neutral-500 mb-0.5 truncate">Conversão</p>
             <p className="text-sm sm:text-lg font-semibold text-neutral-900 truncate">{approvalRate}%</p>
           </div>
-          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden">
+          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden card-lift">
             <p className="text-[10px] sm:text-[11px] text-neutral-500 mb-0.5 truncate">Total</p>
             <p className="text-sm sm:text-lg font-semibold text-neutral-900 truncate">{periodProposals.length}</p>
           </div>

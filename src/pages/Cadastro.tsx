@@ -439,7 +439,7 @@ export default function Cadastro() {
           {/* Google Signup */}
           <button
             onClick={handleGoogleSignup}
-            className="w-full py-3 border border-neutral-200 hover:bg-neutral-50 active:bg-neutral-100 rounded-full text-sm font-medium transition-colors flex items-center justify-center gap-2 mb-6"
+            className="w-full py-3 border border-neutral-200 hover:bg-neutral-50 active:bg-neutral-100 active:scale-[0.98] rounded-full text-sm font-medium transition-all flex items-center justify-center gap-2 mb-6 touch-feedback"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path
@@ -614,7 +614,7 @@ export default function Cadastro() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-colors flex items-center justify-center"
+              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
             >
               {isLoading ? (
                 <>

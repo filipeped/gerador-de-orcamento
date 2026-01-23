@@ -803,7 +803,7 @@ export default function Configuracoes() {
             isRefreshing ? "opacity-0" : "opacity-100"
           )}>
             {/* Seu Perfil */}
-            <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6 mb-4 animate-card-in">
+            <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6 mb-4 animate-card-in card-lift">
               <h2 className="text-base font-semibold text-neutral-900 mb-4">Seu Perfil</h2>
               <div className="flex items-center gap-4">
                 {avatarUrl ? (
@@ -851,7 +851,7 @@ export default function Configuracoes() {
             </div>
 
             {/* Dados da Empresa */}
-            <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6">
+            <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6 animate-card-in stagger-1 card-lift">
               <h2 className="text-base font-semibold text-neutral-900 mb-4" data-tour="dados-empresa">Sua Empresa</h2>
               <div className="space-y-4 max-w-xl">
                 <div className="space-y-2">
