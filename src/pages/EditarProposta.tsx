@@ -375,9 +375,8 @@ export default function EditarProposta() {
             </div>
           )}
           <Button
-            variant="hero"
-            size="xl"
-            className="w-full h-12 sm:h-14 text-sm sm:text-base rounded-xl"
+            size="lg"
+            className="w-full h-12 sm:h-14 text-sm sm:text-base"
             onClick={handleSave}
             disabled={proposal.items.length === 0}
           >

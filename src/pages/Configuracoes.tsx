@@ -785,7 +785,7 @@ export default function Configuracoes() {
                 key={tab.value}
                 onClick={() => handleTabChange(tab.value)}
                 className={cn(
-                  "flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-full transition-all whitespace-nowrap flex-shrink-0",
+                  "flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-full transition-all whitespace-nowrap flex-shrink-0 touch-feedback btn-press",
                   activeTab === tab.value
                     ? "bg-primary text-white"
                     : "text-neutral-500 hover:bg-neutral-100 active:bg-neutral-200"
@@ -803,7 +803,7 @@ export default function Configuracoes() {
             isRefreshing ? "opacity-0" : "opacity-100"
           )}>
             {/* Seu Perfil */}
-            <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6 mb-4">
+            <div className="bg-white rounded-xl border border-neutral-200/80 p-4 sm:p-6 mb-4 animate-card-in">
               <h2 className="text-base font-semibold text-neutral-900 mb-4">Seu Perfil</h2>
               <div className="flex items-center gap-4">
                 {avatarUrl ? (
