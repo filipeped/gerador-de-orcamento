@@ -302,26 +302,18 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     try {
       const total = calculateTotal(data.items as ProposalItem[]);
 
-      // Gerar slug único baseado no nome do cliente
-      const baseSlug = generateSlug(data.client.name);
-      let shortId = baseSlug;
-
-      // Verificar se já existe uma proposta com esse slug para este usuário
-      const { data: existingProposals } = await getSupabase()
+      // Contar total de propostas do usuário para gerar número único
+      const { count: proposalCount } = await getSupabase()
         .from("proposals")
-        .select("short_id")
-        .eq("user_id", user.id)
-        .like("short_id", `${baseSlug}%`);
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id);
 
-      if (existingProposals && existingProposals.length > 0) {
-        // Encontrar o próximo número disponível
-        const existingSlugs = existingProposals.map(p => p.short_id);
-        let counter = 2;
-        while (existingSlugs.includes(shortId)) {
-          shortId = `${baseSlug}-${counter}`;
-          counter++;
-        }
-      }
+      // Gerar número do orçamento (próximo número sequencial)
+      const proposalNumber = String((proposalCount || 0) + 1).padStart(4, "0");
+
+      // Gerar slug único: numero-nome_cliente
+      const clientSlug = generateSlug(data.client.name);
+      const shortId = `${proposalNumber}-${clientSlug}`;
 
       // Fetch company info from user profile
       const { data: profile } = await getSupabase()
