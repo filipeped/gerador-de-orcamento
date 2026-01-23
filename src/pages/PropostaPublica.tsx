@@ -187,11 +187,32 @@ export default function PropostaPublica() {
 
   const handleAccept = async () => {
     setIsAccepting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    markAsApproved(proposal.id, proposal.client.name);
-    setAccepted(true);
-    setIsAccepting(false);
-    setShowPaymentOption(true);
+    try {
+      // Chamar API para aprovar (não requer autenticação)
+      const response = await fetch('/api/approve-proposal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          proposalId: proposal.id,
+          clientName: proposal.client.name,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setAccepted(true);
+        setShowPaymentOption(true);
+      } else {
+        console.error('Erro ao aprovar:', data);
+        alert('Erro ao aprovar proposta. Tente novamente.');
+      }
+    } catch (error) {
+      console.error('Erro ao aprovar proposta:', error);
+      alert('Erro ao aprovar proposta. Tente novamente.');
+    } finally {
+      setIsAccepting(false);
+    }
   };
 
   const handleCreatePayment = async () => {
