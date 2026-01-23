@@ -111,6 +111,7 @@ const App = () => (
                       <Route path="/auth/callback" element={<AuthCallback />} />
 
                       {/* Public Proposal View (for clients) */}
+                      <Route path="/p/:code/:name" element={<PropostaPublica />} />
                       <Route path="/p/:id" element={<PropostaPublica />} />
 
                       {/* Protected Routes */}

@@ -59,7 +59,9 @@ const isUUID = (str: string): boolean => {
 };
 
 export default function PropostaPublica() {
-  const { id } = useParams<{ id: string }>();
+  const { id, code, name } = useParams<{ id?: string; code?: string; name?: string }>();
+  // Combinar code/name no formato do short_id ou usar id diretamente
+  const proposalId = code && name ? `${code}/${name}` : id;
   const { getProposal, getProposalById, markAsViewed, markAsApproved } = useProposals();
   const [isAccepting, setIsAccepting] = useState(false);
   const [accepted, setAccepted] = useState(false);
@@ -150,19 +152,19 @@ export default function PropostaPublica() {
   };
 
   useEffect(() => {
-    if (id) {
-      fetchProposalStyleAndProfile(id);
+    if (proposalId) {
+      fetchProposalStyleAndProfile(proposalId);
     }
-  }, [id]);
+  }, [proposalId]);
 
   useEffect(() => {
     const fetchProposal = async () => {
-      if (!id) {
+      if (!proposalId) {
         setIsLoading(false);
         return;
       }
 
-      const localProposal = getProposal(id);
+      const localProposal = getProposal(proposalId);
       if (localProposal) {
         setProposal(localProposal);
         setIsLoading(false);
@@ -170,7 +172,7 @@ export default function PropostaPublica() {
       }
 
       try {
-        const dbProposal = await getProposalById(id);
+        const dbProposal = await getProposalById(proposalId);
         setProposal(dbProposal);
       } catch (error) {
         console.error("Erro ao buscar proposta:", error);
@@ -180,7 +182,7 @@ export default function PropostaPublica() {
     };
 
     fetchProposal();
-  }, [id, getProposal, getProposalById]);
+  }, [proposalId, getProposal, getProposalById]);
 
   useEffect(() => {
     if (proposal && proposal.status === "sent") {
