@@ -1,9 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+const supabaseUrl = process.env.VITE_SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+// Debug: verificar se as variáveis estão definidas
+if (!supabaseUrl || !supabaseKey) {
+  console.error('Missing env vars:', {
+    hasUrl: !!supabaseUrl,
+    hasKey: !!supabaseKey
+  });
+}
+
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 export default async function handler(req, res) {
   const { id } = req.query;
@@ -17,19 +25,19 @@ export default async function handler(req, res) {
     let proposal;
 
     // Primeiro tenta buscar por shortId
-    const { data: proposalByShortId } = await supabase
+    const { data: proposalByShortId, error: error1 } = await supabase
       .from('proposals')
-      .select('*, profiles:user_id(company_name, logo_url)')
+      .select('*')
       .eq('short_id', id)
       .single();
 
     if (proposalByShortId) {
       proposal = proposalByShortId;
     } else {
-      // Se não encontrar, tenta por id
-      const { data: proposalById } = await supabase
+      // Se não encontrar, tenta por id (UUID)
+      const { data: proposalById, error: error2 } = await supabase
         .from('proposals')
-        .select('*, profiles:user_id(company_name, logo_url)')
+        .select('*')
         .eq('id', id)
         .single();
 
@@ -37,13 +45,21 @@ export default async function handler(req, res) {
     }
 
     if (!proposal) {
+      console.error('Proposta não encontrada:', { id, error: error1 });
       return res.status(404).send('Proposta não encontrada');
     }
 
-    const companyName = proposal.profiles?.company_name || 'Orçamento';
+    // Buscar perfil separadamente
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('company_name, logo_url')
+      .eq('user_id', proposal.user_id)
+      .single();
+
+    const companyName = proposal.company_name || profile?.company_name || 'Orçamento';
     const clientName = proposal.client_name || 'Cliente';
     const total = proposal.total || 0;
-    const logoUrl = proposal.profiles?.logo_url || 'https://verproposta.online/icons/icon-512x512.png';
+    const logoUrl = proposal.company_logo || profile?.logo_url || 'https://verproposta.online/icons/icon-512x512.png';
 
     const formattedTotal = new Intl.NumberFormat('pt-BR', {
       style: 'currency',
