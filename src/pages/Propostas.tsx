@@ -203,8 +203,8 @@ export default function Propostas() {
 
   const statusConfig: Record<string, { label: string; icon: typeof CheckCircle; color: string }> = {
     draft: { label: "Rascunho", icon: FileText, color: "text-neutral-400" },
-    sent: { label: "Enviada", icon: Send, color: "text-blue-500" },
-    viewed: { label: "Visualizada", icon: Eye, color: "text-amber-500" },
+    sent: { label: "Enviada", icon: Send, color: "text-primary" },
+    viewed: { label: "Visualizada", icon: Eye, color: "text-primary" },
     approved: { label: "Aprovada", icon: CheckCircle, color: "text-primary" },
     expired: { label: "Expirada", icon: Clock, color: "text-neutral-400" },
   };
@@ -268,11 +268,27 @@ export default function Propostas() {
     toast.success("Proposta enviada!");
   }, [markAsSent, proposals]);
 
-  const handleCopyLink = useCallback((id: string) => {
+  const handleCopyLink = useCallback(async (id: string) => {
     const proposal = proposals.find(p => p.id === id);
     const link = `https://verproposta.online/p/${proposal?.shortId || id}`;
-    navigator.clipboard.writeText(link);
-    toast.success("Link copiado!");
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(link);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = link;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+      }
+      toast.success("Link copiado!");
+    } catch (err) {
+      toast.error("Não foi possível copiar o link");
+    }
   }, [proposals]);
 
   const formatCurrency = (value: number, short = false) => {
