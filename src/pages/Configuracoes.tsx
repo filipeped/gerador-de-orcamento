@@ -263,6 +263,7 @@ export default function Configuracoes() {
     email: "",
     phone: "",
   });
+  const [originalPhone, setOriginalPhone] = useState<string | null>(null);
 
   // Company state
   const [company, setCompany] = useState({
@@ -350,6 +351,7 @@ export default function Configuracoes() {
           email: user.email || "",
           phone: data.phone || "",
         });
+        setOriginalPhone(data.phone || "");
         setCompany({
           name: data.company_name || "",
           cnpj: data.cnpj || "",
@@ -646,6 +648,28 @@ export default function Configuracoes() {
           footer_text: proposalSettings.footerText,
           updated_at: new Date().toISOString(),
         }, { onConflict: "user_id" });
+
+      // 📱 Enviar mensagem de boas-vindas se telefone foi cadastrado pela primeira vez
+      const phoneWasEmpty = !originalPhone || originalPhone.trim() === "";
+      const phoneIsNowFilled = profile.phone && profile.phone.trim().length >= 10;
+
+      if (phoneWasEmpty && phoneIsNowFilled) {
+        try {
+          await fetch("/api/notifications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              channel: "whatsapp",
+              to: profile.phone,
+              type: "welcome",
+              data: { name: profile.name?.split(" ")[0] || "Cliente" },
+            }),
+          });
+          setOriginalPhone(profile.phone); // Atualizar para não enviar de novo
+        } catch (err) {
+          console.error("Erro ao enviar boas-vindas:", err);
+        }
+      }
 
       toast.success("Configurações salvas!");
       // Animação de refresh - tela branca brevemente
@@ -1478,11 +1502,6 @@ export default function Configuracoes() {
                       <p className="text-2xl font-bold text-primary capitalize">
                         {userPlan === "free" ? "Basic" : userPlan === "essential" ? "Start" : "Pro"}
                       </p>
-                      {planStatus === "trial" && (
-                        <span className="px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-700 rounded-full">
-                          Trial
-                        </span>
-                      )}
                       {planStatus === "overdue" && (
                         <span className="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full">
                           Vencido
@@ -1507,12 +1526,12 @@ export default function Configuracoes() {
                     <div>
                       <p className="text-xs text-neutral-500">Status</p>
                       <p className="font-medium text-neutral-900">
-                        {planStatus === "active" ? "Ativo" : planStatus === "trial" ? "Período de teste" : planStatus === "overdue" ? "Pagamento pendente" : planStatus === "cancelled" ? "Cancelado" : "Ativo"}
+                        {planStatus === "active" ? "Ativo" : planStatus === "overdue" ? "Pagamento pendente" : planStatus === "cancelled" ? "Cancelado" : "Ativo"}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-neutral-500">
-                        {planStatus === "cancelled" ? "Acesso até" : planStatus === "trial" ? "Trial termina em" : "Próxima cobrança"}
+                        {planStatus === "cancelled" ? "Acesso até" : "Próxima cobrança"}
                       </p>
                       <p className="font-medium text-neutral-900">
                         {nextBillingDate ? new Date(nextBillingDate).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) : "-"}

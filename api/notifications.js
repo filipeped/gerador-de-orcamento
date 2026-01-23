@@ -98,6 +98,87 @@ const EMAIL_TEMPLATES = {
   }),
 };
 
+// Templates de WhatsApp
+const WHATSAPP_TEMPLATES = {
+  welcome: (data) => `🌱 *Bem-vindo ao JARDINEI!*
+
+Olá ${data.name}! 👋
+
+Sua conta foi criada com sucesso.
+
+Agora você pode criar orçamentos profissionais e enviar para seus clientes em segundos.
+
+🎁 Você tem *5 propostas grátis* por mês no plano Basic.
+
+Quer propostas ilimitadas? Conheça nossos planos:
+👉 jardinei.com/upgrade
+
+Qualquer dúvida, é só responder aqui!
+
+— JARDINEI`,
+
+  first_proposal: (data) => `🚀 *Primeira proposta criada!*
+
+Olá ${data.name}!
+
+Você acabou de criar sua primeira proposta no JARDINEI. Parabéns! 🎉
+
+📋 *${data.proposalTitle}*
+👤 Cliente: ${data.clientName}
+💰 ${data.proposalTotal}
+
+Agora é só enviar para o cliente pelo WhatsApp ou copiar o link.
+
+💡 *Dica:* Você será notificado quando o cliente abrir!
+
+— JARDINEI`,
+
+  proposal_reminder: (data) => `📋 *Proposta aguardando resposta*
+
+Olá ${data.name},
+
+Sua proposta para *${data.clientName}* foi enviada há ${data.days} dias e ainda não foi visualizada.
+
+📋 *${data.proposalTitle}*
+💰 ${data.proposalTotal}
+
+💡 *Dica:* Envie novamente o link ou ligue para o cliente!
+
+👉 Ver proposta: jardinei.com/propostas
+
+— JARDINEI`,
+
+  viewed: (data) => `👀 *Cliente abriu sua proposta!*
+
+${data.ownerName ? `${data.ownerName}, seu` : 'Seu'} cliente *${data.clientName}* acabou de visualizar:
+
+📋 *${data.proposalTitle}*
+💰 *${data.proposalTotal}*
+
+💡 *Dica:* Esse é o melhor momento para entrar em contato e tirar dúvidas!
+
+👉 Ver proposta: jardinei.com/propostas
+
+— JARDINEI`,
+
+  approved: (data) => `🎉 *Proposta Aprovada!*
+
+Parabéns${data.ownerName ? ` ${data.ownerName}` : ''}! 🏆
+
+O cliente *${data.clientName}* aprovou sua proposta:
+
+📋 *${data.proposalTitle}*
+💰 *${data.proposalTotal}*
+
+✅ Fechamento confirmado!
+
+👉 Ver detalhes: jardinei.com/propostas
+
+Bom trabalho! 💪
+
+— JARDINEI`,
+};
+
 // Enviar WhatsApp
 async function sendWhatsApp(to, message, type, data) {
   if (!EVOLUTION_API_KEY) {
@@ -111,11 +192,18 @@ async function sendWhatsApp(to, message, type, data) {
   }
 
   let finalMessage = message;
+
+  // Se não tem mensagem mas tem tipo, usar template
+  if (!finalMessage && type && WHATSAPP_TEMPLATES[type]) {
+    finalMessage = WHATSAPP_TEMPLATES[type](data || {});
+  }
+
+  // Fallback para tipos antigos (compatibilidade)
   if (!finalMessage && data) {
     if (type === 'viewed') {
-      finalMessage = `👀 *Proposta Visualizada!*\n\nO cliente *${data.clientName || 'Seu cliente'}* acabou de abrir a proposta:\n📋 ${data.proposalTitle || 'Orçamento'}\n💰 ${data.proposalTotal || ''}\n\n_Esse é um bom momento para entrar em contato!_`;
+      finalMessage = WHATSAPP_TEMPLATES.viewed(data);
     } else if (type === 'approved') {
-      finalMessage = `🎉 *Proposta Aprovada!*\n\nO cliente *${data.clientName || 'Seu cliente'}* aprovou a proposta:\n📋 ${data.proposalTitle || 'Orçamento'}\n💰 ${data.proposalTotal || ''}\n\n✅ _Parabéns pelo fechamento!_`;
+      finalMessage = WHATSAPP_TEMPLATES.approved(data);
     }
   }
 

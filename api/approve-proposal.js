@@ -100,10 +100,23 @@ export default async function handler(req, res) {
         let phoneNumber = profile.phone.replace(/\D/g, '');
         if (phoneNumber.length === 11) phoneNumber = '55' + phoneNumber;
 
-        const message = `🎉 *Proposta Aprovada!*\n\n` +
-          `Cliente: ${proposal.client_name}\n` +
-          `Proposta: ${proposal.title}\n\n` +
-          `Acesse o JARDINEI para ver os detalhes.`;
+        const nomeDono = profile.full_name?.split(' ')[0] || '';
+
+        const message = `🎉 *Proposta Aprovada!*
+
+Parabéns${nomeDono ? ` ${nomeDono}` : ''}! 🏆
+
+O cliente *${proposal.client_name}* aprovou sua proposta:
+
+📋 *${proposal.title}*
+
+✅ Fechamento confirmado!
+
+👉 Ver detalhes: jardinei.com/propostas
+
+Bom trabalho! 💪
+
+— JARDINEI`;
 
         try {
           await fetch(`${EVOLUTION_URL}/message/sendText/${EVOLUTION_INSTANCE}`, {

@@ -1,10 +1,10 @@
 /**
  * API unificada de cron jobs
- * GET/POST /api/cron?job=check-plans|trial-emails|recurring|monthly-report
+ * GET/POST /api/cron?job=check-plans|recurring|monthly-report|proposal-reminders
  *
  * Configurar no vercel.json:
  * - /api/cron?job=check-plans → 0 8 * * * (diário 8h)
- * - /api/cron?job=trial-emails → 0 9 * * * (diário 9h)
+ * - /api/cron?job=proposal-reminders → 0 10 * * * (diário 10h)
  * - /api/cron?job=recurring → 0 7 1 * * (dia 1 do mês)
  * - /api/cron?job=monthly-report → 0 10 1 * * (dia 1 do mês)
  */
@@ -70,14 +70,14 @@ export default async function handler(req, res) {
     switch (job) {
       case 'check-plans':
         return await checkPlans(req, res);
-      case 'trial-emails':
-        return await sendTrialEmails(req, res);
+      case 'proposal-reminders':
+        return await sendProposalReminders(req, res);
       case 'recurring':
         return await processRecurring(req, res);
       case 'monthly-report':
         return await sendMonthlyReport(req, res);
       default:
-        return res.status(400).json({ error: 'Job inválido. Use: check-plans, trial-emails, recurring, monthly-report' });
+        return res.status(400).json({ error: 'Job inválido. Use: check-plans, proposal-reminders, recurring, monthly-report' });
     }
   } catch (error) {
     console.error('Erro no cron:', error);
@@ -86,37 +86,17 @@ export default async function handler(req, res) {
 }
 
 // ========== CHECK PLANS ==========
+// Fluxo SEM trial:
+// - Usuário novo: Basic (grátis pra sempre, 5 propostas/mês)
+// - Pagou: Start ou ProMax
+// - Atrasou: Overdue (7 dias de carência)
+// - Não pagou em 7 dias: Volta pro Basic
 async function checkPlans(req, res) {
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
   const now = new Date();
-  const results = { trialsExpired: 0, plansExpired: 0, reminders: 0 };
+  const results = { plansExpired: 0, overdueDowngraded: 0, reminders: 0 };
 
-  // Trials expirados (usuarios antigos) - volta pro Basic
-  const { data: expiredTrials } = await supabase
-    .from('profiles')
-    .select('user_id, full_name, phone')
-    .eq('plan_status', 'trial')
-    .lt('plan_expires_at', now.toISOString());
-
-  for (const user of expiredTrials || []) {
-    await supabase.from('profiles').update({
-      plan: 'free', plan_status: 'active', updated_at: now.toISOString(), // Volta pro Basic ATIVO
-    }).eq('user_id', user.user_id);
-
-    await supabase.from('notifications').insert({
-      user_id: user.user_id, type: 'trial_expired',
-      title: 'Plano alterado para Basic',
-      message: 'Voce agora tem 5 propostas/mes gratis. Assine Start ou ProMax para mais!',
-      read: false,
-    });
-
-    if (user.phone) {
-      await sendWhatsApp(user.phone, `📋 *Plano alterado para Basic*\n\nOla ${user.full_name?.split(' ')[0]}!\n\nVoce agora tem 5 propostas/mes gratis.\n\nQuer mais? 👉 jardinei.com/upgrade`);
-    }
-    results.trialsExpired++;
-  }
-
-  // Planos pagos expirados
+  // Planos pagos expirados → muda para overdue (7 dias de carência)
   const { data: expiredPlans } = await supabase
     .from('profiles')
     .select('user_id, full_name, phone, plan')
@@ -131,103 +111,162 @@ async function checkPlans(req, res) {
     results.plansExpired++;
   }
 
-  // Lembretes (3 dias antes)
+  // Overdue há mais de 7 dias → volta pro Basic
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const { data: overdueUsers } = await supabase
+    .from('profiles')
+    .select('user_id, full_name, phone')
+    .eq('plan_status', 'overdue')
+    .lt('plan_overdue_since', sevenDaysAgo.toISOString());
+
+  for (const user of overdueUsers || []) {
+    await supabase.from('profiles').update({
+      plan: 'free', plan_status: 'active', plan_overdue_since: null, updated_at: now.toISOString(),
+    }).eq('user_id', user.user_id);
+
+    await supabase.from('notifications').insert({
+      user_id: user.user_id, type: 'plan_downgraded',
+      title: 'Plano alterado para Basic',
+      message: 'Voce agora tem 5 propostas/mes gratis. Assine Start ou ProMax para mais!',
+      read: false,
+    });
+
+    if (user.phone) {
+      const nome = user.full_name?.split(' ')[0] || 'Cliente';
+      const msg = `📋 *Seu plano foi alterado*
+
+Olá ${nome},
+
+Seu plano foi alterado para *Basic* pois o pagamento não foi identificado.
+
+Você agora tem 5 propostas grátis por mês.
+
+Quer voltar a ter propostas ilimitadas?
+
+🎁 Use o cupom *BEMVINDO* para 20% OFF!
+👉 jardinei.com/upgrade
+
+— JARDINEI`;
+      await sendWhatsApp(user.phone, msg);
+    }
+    results.overdueDowngraded++;
+  }
+
+  // Lembretes de renovação (3 dias antes de expirar) - apenas planos pagos
   const threeDays = new Date(now);
   threeDays.setDate(threeDays.getDate() + 3);
   const { data: expiringSoon } = await supabase
     .from('profiles')
     .select('user_id, full_name, phone, plan')
-    .in('plan_status', ['active', 'trial'])
+    .eq('plan_status', 'active')
+    .in('plan', ['essential', 'pro'])
     .gte('plan_expires_at', new Date(threeDays.setHours(0,0,0,0)).toISOString())
     .lte('plan_expires_at', new Date(threeDays.setHours(23,59,59,999)).toISOString());
 
   for (const user of expiringSoon || []) {
     await supabase.from('notifications').insert({
       user_id: user.user_id, type: 'plan_expiring_soon',
-      title: 'Plano expira em 3 dias ⏰',
-      message: 'Renove para continuar usando!',
+      title: 'Plano expira em 3 dias',
+      message: 'Renove para continuar usando todos os recursos!',
       read: false,
     });
+
+    // 📱 Enviar WhatsApp de lembrete
+    if (user.phone) {
+      const nome = user.full_name?.split(' ')[0] || 'Cliente';
+      const planoNome = user.plan === 'pro' ? 'ProMax' : 'Start';
+      const msg = `⏰ *Seu plano expira em 3 dias*
+
+Olá ${nome}!
+
+Seu plano *JARDINEI ${planoNome}* expira em 3 dias.
+
+Renove agora para não perder:
+• Propostas ilimitadas
+• Sua marca nos orçamentos
+• Notificações em tempo real
+
+👉 jardinei.com/configuracoes?tab=billing
+
+— JARDINEI`;
+      await sendWhatsApp(user.phone, msg);
+    }
     results.reminders++;
   }
 
   return res.status(200).json({ success: true, job: 'check-plans', results });
 }
 
-// ========== TRIAL EMAILS ==========
-async function sendTrialEmails(req, res) {
+// ========== PROPOSAL REMINDERS ==========
+// Envia lembrete para propostas enviadas há 3+ dias sem visualização
+async function sendProposalReminders(req, res) {
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
   const now = new Date();
-  const results = { day1: 0, day3: 0, day5: 0, day7: 0 };
+  const results = { sent: 0, skipped: 0 };
 
-  const { data: trialUsers } = await supabase
-    .from('profiles')
-    .select('user_id, full_name, plan_started_at, trial_emails_sent')
-    .eq('plan_status', 'trial');
+  // Propostas enviadas há 3 dias que ainda estão com status "sent" (não visualizadas)
+  const threeDaysAgo = new Date(now);
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+  const fourDaysAgo = new Date(now);
+  fourDaysAgo.setDate(fourDaysAgo.getDate() - 4);
 
-  for (const user of trialUsers || []) {
-    const { data: authUser } = await supabase.auth.admin.getUserById(user.user_id);
-    const email = authUser?.user?.email;
-    if (!email) continue;
+  const { data: pendingProposals } = await supabase
+    .from('proposals')
+    .select('id, user_id, client_name, title, total, sent_at')
+    .eq('status', 'sent')
+    .gte('sent_at', fourDaysAgo.toISOString())
+    .lte('sent_at', threeDaysAgo.toISOString());
 
-    const daysSinceStart = Math.floor((now.getTime() - new Date(user.plan_started_at).getTime()) / (1000 * 60 * 60 * 24));
-    const emailsSent = user.trial_emails_sent || [];
-    const name = user.full_name?.split(' ')[0] || 'Cliente';
+  for (const proposal of pendingProposals || []) {
+    // Buscar dados do dono
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name, phone')
+      .eq('user_id', proposal.user_id)
+      .single();
 
-    // Day 1
-    if (daysSinceStart <= 1 && !emailsSent.includes('day1')) {
-      const sent = await sendEmail(email, '🌱 Bem-vindo ao JARDINEI!', getTrialEmailHtml('day1', name));
-      if (sent) {
-        await supabase.from('profiles').update({ trial_emails_sent: [...emailsSent, 'day1'] }).eq('user_id', user.user_id);
-        results.day1++;
-      }
+    if (!profile?.phone) {
+      results.skipped++;
+      continue;
     }
-    // Day 3
-    if (daysSinceStart >= 3 && daysSinceStart <= 4 && !emailsSent.includes('day3')) {
-      const sent = await sendEmail(email, '💡 3 dicas para fechar mais orçamentos', getTrialEmailHtml('day3', name));
-      if (sent) {
-        await supabase.from('profiles').update({ trial_emails_sent: [...emailsSent, 'day3'] }).eq('user_id', user.user_id);
-        results.day3++;
-      }
-    }
-    // Day 5
-    if (daysSinceStart >= 5 && daysSinceStart <= 6 && !emailsSent.includes('day5')) {
-      const sent = await sendEmail(email, '⏰ Faltam 2 dias do seu trial', getTrialEmailHtml('day5', name));
-      if (sent) {
-        await supabase.from('profiles').update({ trial_emails_sent: [...emailsSent, 'day5'] }).eq('user_id', user.user_id);
-        results.day5++;
-      }
-    }
-    // Day 7
-    if (daysSinceStart >= 7 && !emailsSent.includes('day7')) {
-      const sent = await sendEmail(email, '😢 Seu trial acabou', getTrialEmailHtml('day7', name));
-      if (sent) {
-        await supabase.from('profiles').update({ trial_emails_sent: [...emailsSent, 'day7'] }).eq('user_id', user.user_id);
-        results.day7++;
-      }
+
+    const nome = profile.full_name?.split(' ')[0] || 'Cliente';
+    const totalFormatted = formatCurrency(proposal.total || 0);
+
+    const msg = `📋 *Proposta aguardando resposta*
+
+Olá ${nome},
+
+Sua proposta para *${proposal.client_name}* foi enviada há 3 dias e ainda não foi visualizada.
+
+📋 *${proposal.title}*
+💰 ${totalFormatted}
+
+💡 *Dica:* Envie novamente o link ou ligue para o cliente!
+
+👉 Ver proposta: jardinei.com/propostas
+
+— JARDINEI`;
+
+    const sent = await sendWhatsApp(profile.phone, msg);
+    if (sent) {
+      results.sent++;
+      // Criar notificação in-app também
+      await supabase.from('notifications').insert({
+        user_id: proposal.user_id,
+        type: 'proposal_reminder',
+        title: 'Proposta sem resposta',
+        message: `Sua proposta para ${proposal.client_name} ainda não foi visualizada.`,
+        metadata: { proposal_id: proposal.id },
+        read: false,
+      });
+    } else {
+      results.skipped++;
     }
   }
 
-  return res.status(200).json({ success: true, job: 'trial-emails', results });
-}
-
-function getTrialEmailHtml(day, name) {
-  const baseStyle = 'font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;';
-  const btnStyle = 'background:#16a34a;color:white;padding:14px 28px;border-radius:25px;text-decoration:none;font-weight:bold;display:inline-block;';
-
-  if (day === 'day1') {
-    return `<div style="${baseStyle}"><h2 style="color:#16a34a">Bem-vindo, ${name}! 🌱</h2><p>Seus 7 dias grátis começaram!</p><p>Durante o trial você tem propostas ilimitadas, sua marca nas propostas, e aprovação digital.</p><a href="https://www.jardinei.com/propostas/nova" style="${btnStyle}">Criar Primeira Proposta</a></div>`;
-  }
-  if (day === 'day3') {
-    return `<div style="${baseStyle}"><h2 style="color:#16a34a">Olá ${name}! 💡</h2><p>3 dicas para fechar mais orçamentos:</p><ol><li>Responda rápido</li><li>Seja profissional</li><li>Facilite a aprovação</li></ol><a href="https://www.jardinei.com/propostas" style="${btnStyle}">Ver Propostas</a></div>`;
-  }
-  if (day === 'day5') {
-    return `<div style="${baseStyle}"><h2 style="color:#92400e">⏰ ${name}, faltam 2 dias!</h2><p>Seu trial termina em breve. Use o cupom <b>BEMVINDO</b> para 20% OFF!</p><a href="https://www.jardinei.com/upgrade" style="${btnStyle}">Assinar Agora</a></div>`;
-  }
-  if (day === 'day7') {
-    return `<div style="${baseStyle}"><h2 style="color:#991b1b">Seu trial acabou 😢</h2><p>Olá ${name}, você foi rebaixado para o plano gratuito.</p><p>Use <b>BEMVINDO</b> para 20% OFF e recupere o acesso Pro!</p><a href="https://www.jardinei.com/upgrade" style="${btnStyle}">Recuperar Acesso</a></div>`;
-  }
-  return '';
+  return res.status(200).json({ success: true, job: 'proposal-reminders', results });
 }
 
 // ========== RECURRING PROPOSALS ==========

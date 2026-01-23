@@ -334,7 +334,30 @@ export default async function handler(req, res) {
 
       // 📱 Enviar WhatsApp de confirmação
       if (userData?.phone) {
-        const whatsappMsg = `🎉 *Pagamento Confirmado!*\n\nOlá ${userData?.full_name?.split(' ')[0] || 'Cliente'}!\n\nSeu plano *JARDINEI ${planName}* foi ativado com sucesso.\n\nValor: R$ ${value.toFixed(2).replace('.', ',')}\n\nAcesse: jardinei.com/dashboard`;
+        const nome = userData?.full_name?.split(' ')[0] || 'Cliente';
+        const valorFormatado = value.toFixed(2).replace('.', ',');
+        const dataRenovacao = expiresAt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+        const whatsappMsg = `✅ *Pagamento Confirmado!*
+
+Olá ${nome}! 🎉
+
+Seu plano *JARDINEI ${planName}* está ativo.
+
+💰 Valor: R$ ${valorFormatado}
+📅 Válido até: ${dataRenovacao}
+
+Agora você tem acesso completo:
+• Propostas ilimitadas
+• Sua marca nos orçamentos
+• Notificação quando cliente abre
+• Aprovação digital
+
+👉 Acesse: jardinei.com/dashboard
+
+Obrigado por confiar no JARDINEI! 💚
+
+— JARDINEI`;
         await sendWhatsAppMessage(userData.phone, whatsappMsg);
       }
 
@@ -428,7 +451,23 @@ export default async function handler(req, res) {
             .single();
 
           if (overdueUser?.phone) {
-            const overdueMsg = `⚠️ *Pagamento Pendente*\n\nOlá ${overdueUser?.full_name?.split(' ')[0] || 'Cliente'}!\n\nSeu pagamento de R$ ${payment.value.toFixed(2).replace('.', ',')} está pendente.\n\nRegularize para não perder acesso ao seu plano.\n\nAcesse: jardinei.com/upgrade`;
+            const nome = overdueUser?.full_name?.split(' ')[0] || 'Cliente';
+            const valorFormatado = payment.value.toFixed(2).replace('.', ',');
+
+            const overdueMsg = `⚠️ *Atenção: Pagamento Pendente*
+
+Olá ${nome},
+
+Não conseguimos processar seu pagamento de *R$ ${valorFormatado}*.
+
+Você tem *7 dias* para regularizar e manter seu plano ativo. Após esse prazo, sua conta volta para o plano Basic.
+
+🔄 Atualize seus dados de pagamento:
+👉 jardinei.com/configuracoes?tab=billing
+
+Precisa de ajuda? Responda esta mensagem.
+
+— JARDINEI`;
             await sendWhatsAppMessage(overdueUser.phone, overdueMsg);
           }
         } else if (event.event === 'PAYMENT_REFUNDED') {

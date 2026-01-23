@@ -88,21 +88,40 @@ export default async function handler(req, res) {
     }).format(proposal.total || 0);
 
     // Montar mensagem
+    const nomeCliente = clientName || proposal.client_name;
+    const nomeDono = profile.full_name?.split(' ')[0] || '';
+
     let message;
     if (type === 'viewed') {
-      message = `👀 *Proposta Visualizada!*\n\n` +
-        `O cliente *${clientName || proposal.client_name}* acabou de abrir sua proposta:\n\n` +
-        `📋 *${proposal.title}*\n` +
-        `💰 ${totalFormatted}\n\n` +
-        `💡 _Esse é um bom momento para entrar em contato!_\n\n` +
-        `— JARDINEI`;
+      message = `👀 *Cliente abriu sua proposta!*
+
+${nomeDono ? `${nomeDono}, seu` : 'Seu'} cliente *${nomeCliente}* acabou de visualizar:
+
+📋 *${proposal.title}*
+💰 *${totalFormatted}*
+
+💡 *Dica:* Esse é o melhor momento para entrar em contato e tirar dúvidas!
+
+👉 Ver proposta: jardinei.com/propostas
+
+— JARDINEI`;
     } else if (type === 'approved') {
-      message = `🎉 *Proposta Aprovada!*\n\n` +
-        `Parabéns! O cliente *${clientName || proposal.client_name}* aprovou sua proposta:\n\n` +
-        `📋 *${proposal.title}*\n` +
-        `💰 ${totalFormatted}\n\n` +
-        `✅ _Fechamento confirmado!_\n\n` +
-        `— JARDINEI`;
+      message = `🎉 *Proposta Aprovada!*
+
+Parabéns${nomeDono ? ` ${nomeDono}` : ''}! 🏆
+
+O cliente *${nomeCliente}* aprovou sua proposta:
+
+📋 *${proposal.title}*
+💰 *${totalFormatted}*
+
+✅ Fechamento confirmado!
+
+👉 Ver detalhes: jardinei.com/propostas
+
+Bom trabalho! 💪
+
+— JARDINEI`;
     } else {
       return res.status(400).json({ error: 'Tipo inválido' });
     }
