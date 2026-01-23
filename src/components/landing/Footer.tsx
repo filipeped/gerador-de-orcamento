@@ -11,7 +11,7 @@ export function Footer() {
     platform: [
       { label: "Login", href: "/login" },
       { label: "Criar Conta", href: "/cadastro" },
-      { label: "Dashboard", href: "/dashboard" },
+      { label: "Propostas", href: "/propostas" },
     ],
     legal: [
       { label: "Termos de Uso", href: "/termos" },

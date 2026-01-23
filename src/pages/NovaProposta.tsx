@@ -63,7 +63,7 @@ export default function NovaProposta() {
   const { items: catalogItems, getPrice } = useCatalog();
   const remainingProposals = monthlyLimit - monthlyProposalsCount;
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [uploadingItemId, setUploadingItemId] = useState<number | null>(null);
+  const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
   const [proposal, setProposal] = useState({
     clientName: "",
@@ -126,7 +126,7 @@ export default function NovaProposta() {
   // Aplicar template
   const applyTemplate = (template: ProposalTemplate) => {
     const newItems: ProposalItem[] = template.items.map((item, index) => ({
-      id: Date.now() + index,
+      id: String(Date.now() + index),
       name: item.name || "",
       description: item.description || "",
       quantity: item.quantity || 1,
@@ -178,7 +178,7 @@ export default function NovaProposta() {
     } else {
       // Add new item
       const newItem: ProposalItem = {
-        id: Date.now(),
+        id: String(Date.now()),
         name: catalogItem.name,
         description: "",
         quantity: 1,
@@ -198,7 +198,7 @@ export default function NovaProposta() {
 
   const addManualItem = () => {
     const newItem: ProposalItem = {
-      id: Date.now(),
+      id: String(Date.now()),
       name: "",
       description: "",
       quantity: 1,
@@ -209,7 +209,7 @@ export default function NovaProposta() {
   };
 
   // Upload de foto para o item
-  const handlePhotoUpload = async (itemId: number, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (itemId: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
 
@@ -265,7 +265,7 @@ export default function NovaProposta() {
   };
 
   // Remover foto do item
-  const removePhoto = (itemId: number, photoUrl: string) => {
+  const removePhoto = (itemId: string, photoUrl: string) => {
     setProposal((prev) => ({
       ...prev,
       items: prev.items.map((item) =>
@@ -277,7 +277,7 @@ export default function NovaProposta() {
     toast.success("Foto removida");
   };
 
-  const updateItem = (id: number, field: keyof ProposalItem, value: string | number) => {
+  const updateItem = (id: string, field: keyof ProposalItem, value: string | number) => {
     setProposal({
       ...proposal,
       items: proposal.items.map((item) =>
@@ -286,7 +286,7 @@ export default function NovaProposta() {
     });
   };
 
-  const removeItem = (id: number) => {
+  const removeItem = (id: string) => {
     setProposal({
       ...proposal,
       items: proposal.items.filter((item) => item.id !== id),

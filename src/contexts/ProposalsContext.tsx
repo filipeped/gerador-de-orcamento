@@ -401,6 +401,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   const updateProposal = async (id: string, data: Partial<Proposal>) => {
     try {
+      console.log("🔄 updateProposal chamado:", { id, data });
       const updateData: Record<string, unknown> = {};
 
       if (data.client) {
@@ -416,10 +417,15 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       if (data.status) updateData.status = data.status;
       if (data.items) updateData.total = calculateTotal(data.items);
 
-      const { error } = await getSupabase()
+      console.log("📤 Enviando para Supabase:", { id, updateData });
+
+      const { error, data: result } = await getSupabase()
         .from("proposals")
         .update(updateData)
-        .eq("id", id);
+        .eq("id", id)
+        .select();
+
+      console.log("📥 Resposta Supabase:", { error, result });
 
       if (error) throw error;
 

@@ -19,7 +19,7 @@ export default function Login() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const hasTracked = useRef(false);
 
-  const from = location.state?.from?.pathname || "/dashboard";
+  const from = location.state?.from?.pathname || "/propostas";
 
   // 🎯 Tracking: PageView
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function Login() {
   // Redirect if already authenticated
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
-      navigate("/dashboard", { replace: true });
+      navigate("/propostas", { replace: true });
     }
   }, [isAuthenticated, authLoading, navigate]);
 

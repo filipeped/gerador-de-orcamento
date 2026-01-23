@@ -370,7 +370,7 @@ export default function Cadastro() {
         setShowEmailModal(true);
       } else {
         toast.success("Conta criada com sucesso! Bem-vindo!");
-        navigate("/dashboard");
+        navigate("/propostas");
       }
     } else {
       toast.error(result.error || "Erro ao criar conta. Tente novamente.");

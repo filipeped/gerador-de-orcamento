@@ -11,6 +11,9 @@ import {
   Eye,
   CheckCircle,
   Package,
+  Users,
+  BarChart3,
+  CalendarDays,
   AlertTriangle,
   CreditCard,
   Sparkles,
@@ -70,6 +73,25 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
+// Cache keys para sessionStorage
+const PLAN_CACHE_KEY = 'jardinei_plan_cache';
+
+// Carregar cache do plano
+function getPlanCache() {
+  try {
+    const cached = sessionStorage.getItem(PLAN_CACHE_KEY);
+    if (cached) return JSON.parse(cached);
+  } catch {}
+  return null;
+}
+
+// Salvar cache do plano
+function setPlanCache(data: { planStatus: string | null; trialDaysLeft: number | null; daysUntilDowngrade: number | null }) {
+  try {
+    sessionStorage.setItem(PLAN_CACHE_KEY, JSON.stringify(data));
+  } catch {}
+}
+
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -78,10 +100,12 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [showTour, setShowTour] = useState(false);
-  const [planStatus, setPlanStatus] = useState<string | null>(null);
-  const [daysUntilDowngrade, setDaysUntilDowngrade] = useState<number | null>(null);
 
-  const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(null);
+  // Inicializar com cache para evitar flash
+  const cachedPlan = getPlanCache();
+  const [planStatus, setPlanStatus] = useState<string | null>(cachedPlan?.planStatus ?? null);
+  const [daysUntilDowngrade, setDaysUntilDowngrade] = useState<number | null>(cachedPlan?.daysUntilDowngrade ?? null);
+  const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(cachedPlan?.trialDaysLeft ?? null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -95,8 +119,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         if (data?.avatar_url) {
           setAvatarUrl(data.avatar_url);
         }
+
+        let newPlanStatus: string | null = null;
+        let newTrialDaysLeft: number | null = null;
+        let newDaysUntilDowngrade: number | null = null;
+
         if (data?.plan_status) {
-          setPlanStatus(data.plan_status);
+          newPlanStatus = data.plan_status;
+          setPlanStatus(newPlanStatus);
         }
         // Calcular dias restantes do trial
         if (data?.plan_status === 'trial' && data?.plan_expires_at) {
@@ -104,7 +134,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           const now = new Date();
           const diffTime = expiresAt.getTime() - now.getTime();
           const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          setTrialDaysLeft(Math.max(0, diffDays));
+          newTrialDaysLeft = Math.max(0, diffDays);
+          setTrialDaysLeft(newTrialDaysLeft);
         }
         // Calcular dias restantes até downgrade (7 dias de carência)
         if (data?.plan_overdue_since) {
@@ -114,8 +145,17 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           const now = new Date();
           const diffTime = downgradeDate.getTime() - now.getTime();
           const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          setDaysUntilDowngrade(Math.max(0, diffDays));
+          newDaysUntilDowngrade = Math.max(0, diffDays);
+          setDaysUntilDowngrade(newDaysUntilDowngrade);
         }
+
+        // Salvar no cache para evitar flash nas próximas navegações
+        setPlanCache({
+          planStatus: newPlanStatus,
+          trialDaysLeft: newTrialDaysLeft,
+          daysUntilDowngrade: newDaysUntilDowngrade
+        });
+
         if (data?.show_tour === true) {
           // Delay to allow DOM to render
           setTimeout(() => setShowTour(true), 500);
@@ -186,7 +226,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const navigation = [
     { name: "Propostas", icon: FileText, href: "/propostas" },
+    { name: "Clientes", icon: Users, href: "/clientes" },
+    { name: "Agenda", icon: CalendarDays, href: "/agenda" },
     { name: "Meus Itens", icon: Package, href: "/meus-itens" },
+    { name: "Relatórios", icon: BarChart3, href: "/relatorios" },
     { name: "Configurações", icon: Settings, href: "/configuracoes" },
   ];
 
@@ -446,24 +489,26 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         {/* Banner de Aviso - Pagamento Atrasado */}
         {planStatus === 'overdue' && (
-          <div className="bg-amber-50 border-b border-amber-200 px-4 py-3">
+          <div className="bg-neutral-900 px-4 py-3">
             <div className="flex items-center gap-3 max-w-4xl mx-auto">
-              <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
+              <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
+                <CreditCard className="w-4 h-4 text-red-400" />
+              </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-amber-800">
+                <p className="text-sm font-medium text-white">
                   Pagamento pendente {daysUntilDowngrade !== null && daysUntilDowngrade > 0 && (
-                    <span className="font-bold">• {daysUntilDowngrade} {daysUntilDowngrade === 1 ? 'dia' : 'dias'} restantes</span>
+                    <span className="text-red-400">• {daysUntilDowngrade} {daysUntilDowngrade === 1 ? 'dia restante' : 'dias restantes'}</span>
                   )}
                 </p>
-                <p className="text-xs text-amber-600">
+                <p className="text-xs text-neutral-400">
                   {daysUntilDowngrade !== null && daysUntilDowngrade > 0
-                    ? `Regularize em até ${daysUntilDowngrade} dias para não perder acesso ao plano.`
+                    ? `Regularize para manter acesso ao plano.`
                     : 'Regularize seu pagamento para continuar usando todos os recursos.'}
                 </p>
               </div>
               <Link
                 to="/upgrade"
-                className="flex-shrink-0 px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-full transition-colors"
+                className="flex-shrink-0 px-4 py-2 bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-semibold rounded-full transition-colors"
               >
                 Regularizar
               </Link>

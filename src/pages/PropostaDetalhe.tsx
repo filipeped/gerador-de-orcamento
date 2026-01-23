@@ -28,6 +28,7 @@ import {
   Calendar,
   Clock,
   CheckCircle,
+  XCircle,
   Eye,
   FileText,
   Phone,
@@ -45,7 +46,7 @@ export default function PropostaDetalhe() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { getProposal, markAsSent, duplicateProposal, deleteProposal, isLoading } = useProposals();
+  const { getProposal, markAsSent, markAsApproved, updateProposal, duplicateProposal, deleteProposal, isLoading } = useProposals();
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
@@ -162,6 +163,16 @@ export default function PropostaDetalhe() {
     }
   };
 
+  const handleApprove = () => {
+    markAsApproved(proposal.id, "Aprovado manualmente");
+    toast.success("Proposta marcada como aprovada!");
+  };
+
+  const handleUnapprove = async () => {
+    await updateProposal(proposal.id, { status: "sent" });
+    toast.success("Aprovação removida!");
+  };
+
   return (
     <DashboardLayout>
       <div className="max-w-4xl mx-auto">
@@ -206,6 +217,24 @@ export default function PropostaDetalhe() {
                   <Copy size={16} className="mr-2" />
                   Duplicar
                 </DropdownMenuItem>
+                {proposal.status !== "approved" && proposal.status !== "draft" && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleApprove} className="text-emerald-600">
+                      <CheckCircle size={16} className="mr-2" />
+                      Marcar Aprovada
+                    </DropdownMenuItem>
+                  </>
+                )}
+                {proposal.status === "approved" && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleUnapprove} className="text-amber-600">
+                      <XCircle size={16} className="mr-2" />
+                      Remover Aprovação
+                    </DropdownMenuItem>
+                  </>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => setShowDeleteDialog(true)}

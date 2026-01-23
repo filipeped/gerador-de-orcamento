@@ -7,6 +7,7 @@ import {
   X,
   Trash2,
   Pencil,
+  Copy,
   AlertTriangle,
   Upload,
   Loader2,
@@ -22,7 +23,7 @@ import { toast } from "sonner";
 import { uploadImage } from "@/lib/storage";
 
 export default function Catalogo() {
-  const { items, updatePrice, getPrice, addItem, updateItem, deleteItem } = useCatalog();
+  const { items, updatePrice, getPrice, addItem, updateItem, deleteItem, duplicateItem } = useCatalog();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -194,6 +195,13 @@ export default function Catalogo() {
     setDeleteConfirm(null);
   };
 
+  const handleDuplicate = async (item: typeof items[0]) => {
+    const newItem = await duplicateItem(item.id);
+    if (newItem) {
+      toast.success(`"${item.name}" duplicado!`);
+    }
+  };
+
   // Categories with counts (memoized)
   const categories = useMemo(() => [
     { id: "Todos", label: "Todos", icon: Package, count: items.length },
@@ -314,25 +322,34 @@ export default function Catalogo() {
                         </div>
                       )}
 
-                      {/* Action Buttons - Clean */}
-                      <div className="absolute top-1.5 right-1.5 flex gap-0.5 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                      {/* Action Buttons - Sempre visível no mobile */}
+                      <div className="absolute top-1.5 right-1.5 flex gap-1">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             handleOpenEdit(item);
                           }}
-                          className="w-6 h-6 rounded-full bg-black/50 flex items-center justify-center hover:bg-black/70 transition-colors"
+                          className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/90 shadow-sm flex items-center justify-center hover:bg-white active:scale-95 transition-all sm:opacity-0 sm:group-hover:opacity-100"
                         >
-                          <Pencil size={12} className="text-white" />
+                          <Pencil size={14} className="text-neutral-600 sm:w-3 sm:h-3" />
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDuplicate(item);
+                          }}
+                          className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/90 shadow-sm flex items-center justify-center hover:bg-blue-50 active:scale-95 transition-all sm:opacity-0 sm:group-hover:opacity-100"
+                        >
+                          <Copy size={14} className="text-blue-500 sm:w-3 sm:h-3" />
                         </button>
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             setDeleteConfirm({ id: item.id, name: item.name });
                           }}
-                          className="w-6 h-6 rounded-full bg-black/50 flex items-center justify-center hover:bg-red-500 transition-colors"
+                          className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/90 shadow-sm flex items-center justify-center hover:bg-red-50 active:scale-95 transition-all sm:opacity-0 sm:group-hover:opacity-100"
                         >
-                          <Trash2 size={12} className="text-white" />
+                          <Trash2 size={14} className="text-red-500 sm:w-3 sm:h-3" />
                         </button>
                       </div>
 
@@ -344,9 +361,35 @@ export default function Catalogo() {
                         {item.name}
                       </h3>
 
-                      <p className="text-sm sm:text-base font-bold text-primary truncate">
-                        {formatCurrency(item.sizePrices?.P ?? price)}
-                      </p>
+                      {/* Edição inline do preço */}
+                      {editingPrice === item.id ? (
+                        <div className="flex items-center gap-1">
+                          <span className="text-xs text-neutral-400">R$</span>
+                          <input
+                            type="number"
+                            value={tempPrice}
+                            onChange={(e) => setTempPrice(e.target.value)}
+                            onBlur={() => handleSavePrice(item.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") handleSavePrice(item.id);
+                              if (e.key === "Escape") setEditingPrice(null);
+                            }}
+                            className="w-16 text-sm font-bold text-primary bg-primary/10 rounded px-1 py-0.5 border-0 outline-none focus:ring-1 focus:ring-primary"
+                            autoFocus
+                          />
+                        </div>
+                      ) : (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingPrice(item.id);
+                            setTempPrice((item.sizePrices?.P ?? price).toString());
+                          }}
+                          className="text-sm sm:text-base font-bold text-primary truncate hover:bg-primary/10 rounded px-1 -ml-1 transition-colors"
+                        >
+                          {formatCurrency(item.sizePrices?.P ?? price)}
+                        </button>
+                      )}
                       {item.unit && (
                         <p className="text-[10px] sm:text-xs text-neutral-400">/{item.unit}</p>
                       )}

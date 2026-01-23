@@ -326,7 +326,7 @@ export default function AuthCallback() {
 
             // Redirect without hash (clean URL)
             setTimeout(() => {
-              window.location.href = "/dashboard";
+              window.location.href = "/propostas";
             }, 500);
             return;
 

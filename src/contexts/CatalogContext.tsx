@@ -40,6 +40,7 @@ interface CatalogContextType {
   addItem: (name: string, category: string, price: number, imageUrl?: string) => Promise<CatalogItem>;
   updateItem: (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => Promise<void>;
   deleteItem: (id: number) => Promise<void>;
+  duplicateItem: (id: number) => Promise<CatalogItem | null>;
   restoreDefaults: () => Promise<void>;
   refreshCatalog: () => Promise<void>;
 }
@@ -365,6 +366,21 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     await loadCatalogFromDb();
   };
 
+  // Duplicar item
+  const duplicateItem = async (id: number): Promise<CatalogItem | null> => {
+    const item = items.find(i => i.id === id);
+    if (!item) return null;
+
+    const price = getPrice(id);
+    const newItem = await addItem(
+      `${item.name} (cópia)`,
+      item.category,
+      price,
+      item.imageUrl
+    );
+    return newItem;
+  };
+
   // Restaurar itens padrão ocultos
   const restoreDefaults = async () => {
     if (!user?.id) return;
@@ -399,6 +415,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         addItem,
         updateItem,
         deleteItem,
+        duplicateItem,
         restoreDefaults,
         refreshCatalog,
       }}

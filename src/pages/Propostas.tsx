@@ -17,6 +17,7 @@ import {
   Copy,
   Link as LinkIcon,
   CheckCircle,
+  XCircle,
   Clock,
   Loader2,
   TrendingUp,
@@ -42,10 +43,20 @@ import { cn } from "@/lib/utils";
 
 type PeriodFilter = "hoje" | "7dias" | "30dias" | "total";
 
+// Formatar moeda
+const formatCurrencyShort = (value: number) => {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+};
+
 export default function Propostas() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { proposals, markAsSent, duplicateProposal, deleteProposal, isLoading } = useProposals();
+  const { proposals, markAsSent, markAsApproved, updateProposal, duplicateProposal, deleteProposal, isLoading } = useProposals();
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -195,6 +206,35 @@ export default function Propostas() {
 
   const { approved: approvedProposals, totalApproved, totalPending, approvalRate, avgTicket, growthPercent } = stats;
 
+  // Dados para o gráfico de faturamento mensal (últimos 6 meses)
+  const chartData = useMemo(() => {
+    const months: { month: string; revenue: number; count: number }[] = [];
+    const now = new Date();
+
+    for (let i = 5; i >= 0; i--) {
+      const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
+      const monthName = monthStart.toLocaleDateString("pt-BR", { month: "short" });
+
+      const monthProposals = proposals.filter((p) => {
+        const date = new Date(p.createdAt);
+        return date >= monthStart && date <= monthEnd && p.status === "approved";
+      });
+
+      const revenue = monthProposals.reduce((sum, p) => sum + p.total, 0);
+
+      months.push({
+        month: monthName.replace(".", ""),
+        revenue,
+        count: monthProposals.length,
+      });
+    }
+
+    return months;
+  }, [proposals]);
+
+  const maxRevenue = Math.max(...chartData.map((d) => d.revenue), 1);
+
   const filters = [
     { value: "all", label: "Todas" },
     { value: "pending", label: "Pendentes" },
@@ -267,6 +307,16 @@ export default function Propostas() {
     setShareDialogOpen(true);
     toast.success("Proposta enviada!");
   }, [markAsSent, proposals]);
+
+  const handleApprove = useCallback((id: string) => {
+    markAsApproved(id, "Aprovado manualmente");
+    toast.success("Proposta marcada como aprovada!");
+  }, [markAsApproved]);
+
+  const handleUnapprove = useCallback(async (id: string) => {
+    await updateProposal(id, { status: "sent" });
+    toast.success("Aprovação removida!");
+  }, [updateProposal]);
 
   const handleCopyLink = useCallback(async (id: string) => {
     const proposal = proposals.find(p => p.id === id);
@@ -411,6 +461,38 @@ export default function Propostas() {
           </div>
           <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10" />
           <div className="absolute -right-4 -bottom-12 w-28 h-28 rounded-full bg-white/5" />
+        </div>
+
+        {/* Gráfico de Faturamento Mensal */}
+        <div className="bg-white rounded-2xl border border-neutral-200 p-4 mb-4">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-semibold text-neutral-900">Faturamento Mensal</h2>
+            <span className="text-[10px] text-neutral-400">Últimos 6 meses</span>
+          </div>
+
+          {/* Chart */}
+          <div className="flex items-end justify-between gap-1.5 h-28">
+            {chartData.map((data, index) => (
+              <div key={index} className="flex-1 flex flex-col items-center gap-1">
+                <span className="text-[10px] font-medium text-neutral-600">
+                  {data.revenue > 0 ? formatCurrencyShort(data.revenue) : "-"}
+                </span>
+                <div className="w-full bg-neutral-100 rounded-t-lg relative" style={{ height: "70px" }}>
+                  <div
+                    className={cn(
+                      "absolute bottom-0 left-0 right-0 rounded-t-lg transition-all duration-500",
+                      index === chartData.length - 1 ? "bg-primary" : "bg-primary/60"
+                    )}
+                    style={{
+                      height: `${maxRevenue > 0 ? (data.revenue / maxRevenue) * 100 : 0}%`,
+                      minHeight: data.revenue > 0 ? "4px" : "0",
+                    }}
+                  />
+                </div>
+                <span className="text-[10px] text-neutral-500 capitalize">{data.month}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Performance Stats */}
@@ -579,6 +661,18 @@ export default function Propostas() {
                           <Copy className="w-4 h-4 mr-2" />
                           Duplicar
                         </DropdownMenuItem>
+                        {proposal.status !== "approved" && proposal.status !== "draft" && (
+                          <DropdownMenuItem onClick={() => handleApprove(proposal.id)} className="rounded-lg text-emerald-600">
+                            <CheckCircle className="w-4 h-4 mr-2" />
+                            Marcar Aprovada
+                          </DropdownMenuItem>
+                        )}
+                        {proposal.status === "approved" && (
+                          <DropdownMenuItem onClick={() => handleUnapprove(proposal.id)} className="rounded-lg text-amber-600">
+                            <XCircle className="w-4 h-4 mr-2" />
+                            Remover Aprovação
+                          </DropdownMenuItem>
+                        )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           onClick={() => handleDelete(proposal.id)}

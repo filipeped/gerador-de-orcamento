@@ -53,7 +53,7 @@ export default function EditarProposta() {
 
   const addItem = () => {
     const newItem: ProposalItem = {
-      id: Date.now(),
+      id: String(Date.now()),
       name: "",
       description: "",
       quantity: 1,
@@ -62,7 +62,7 @@ export default function EditarProposta() {
     setProposal({ ...proposal, items: [...proposal.items, newItem] });
   };
 
-  const updateItem = (itemId: number, field: keyof ProposalItem, value: string | number) => {
+  const updateItem = (itemId: string, field: keyof ProposalItem, value: string | number) => {
     setProposal({
       ...proposal,
       items: proposal.items.map((item) =>
@@ -71,7 +71,7 @@ export default function EditarProposta() {
     });
   };
 
-  const removeItem = (itemId: number) => {
+  const removeItem = (itemId: string) => {
     setProposal({
       ...proposal,
       items: proposal.items.filter((item) => item.id !== itemId),
@@ -123,7 +123,7 @@ export default function EditarProposta() {
       setProposal({ ...proposal, items: updatedItems });
     } else {
       const newItem: ProposalItem = {
-        id: Date.now(),
+        id: String(Date.now()),
         name: catalogItem.name,
         description: "",
         quantity: 1,
@@ -140,7 +140,7 @@ export default function EditarProposta() {
     return item?.quantity || 0;
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (proposal.items.length === 0) {
       toast.error("Adicione pelo menos um item");
       return;
@@ -152,7 +152,10 @@ export default function EditarProposta() {
       return;
     }
 
-    updateProposal(id!, {
+    const total = proposal.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+    console.log("📝 Salvando proposta:", { id, items: proposal.items, total });
+
+    await updateProposal(id!, {
       client: {
         id: existingProposal?.client?.id || Date.now(),
         name: proposal.clientName || "Cliente",

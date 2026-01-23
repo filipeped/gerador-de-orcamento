@@ -42,7 +42,7 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      navigate("/dashboard");
+      navigate("/propostas");
     }
   }, [isAuthenticated, isLoading, navigate]);
 

@@ -15,6 +15,10 @@ const LandingPage = lazy(() => import("./pages/LandingPage"));
 const Login = lazy(() => import("./pages/Login"));
 const Cadastro = lazy(() => import("./pages/Cadastro"));
 const Catalogo = lazy(() => import("./pages/Catalogo"));
+const Clientes = lazy(() => import("./pages/Clientes"));
+// Dashboard removido - redirecionado para Propostas
+const Relatorios = lazy(() => import("./pages/Relatorios"));
+const Agenda = lazy(() => import("./pages/Agenda"));
 const Propostas = lazy(() => import("./pages/Propostas"));
 const NovaProposta = lazy(() => import("./pages/NovaProposta"));
 const PropostaDetalhe = lazy(() => import("./pages/PropostaDetalhe"));
@@ -121,6 +125,9 @@ const App = () => (
                       <Route path="/propostas/:id" element={<ProtectedRoute><PropostaDetalhe /></ProtectedRoute>} />
                       <Route path="/propostas/:id/editar" element={<ProtectedRoute><EditarProposta /></ProtectedRoute>} />
                       <Route path="/meus-itens" element={<ProtectedRoute><Catalogo /></ProtectedRoute>} />
+                      <Route path="/clientes" element={<ProtectedRoute><Clientes /></ProtectedRoute>} />
+                      <Route path="/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
+                      <Route path="/agenda" element={<ProtectedRoute><Agenda /></ProtectedRoute>} />
                       <Route path="/configuracoes" element={<ProtectedRoute><Configuracoes /></ProtectedRoute>} />
                       <Route path="/upgrade" element={<ProtectedRoute><Upgrade /></ProtectedRoute>} />
                       <Route path="/pagamento-sucesso" element={<ProtectedRoute><PagamentoSucesso /></ProtectedRoute>} />
