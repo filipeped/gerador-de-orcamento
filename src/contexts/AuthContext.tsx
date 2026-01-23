@@ -137,8 +137,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.log("Profile upsert error:", upsertError.message);
           }
 
-          // Novos usuários: Basic com 7 dias de teste
-          // Depois de 7 dias, precisa assinar Start ou ProMax
+          // Novos usuários: Plano Basic (essential) com 7 dias para testar
+          // Depois de 7 dias, se não pagou, bloqueia
           if (profile && profile.plan === 'free' && !profile.plan_started_at) {
             const trialEnds = new Date();
             trialEnds.setDate(trialEnds.getDate() + 7);
@@ -146,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const { error: trialError } = await getSupabase()
               .from("profiles")
               .update({
+                plan: 'essential', // Já começa no Basic (30 propostas)
                 plan_status: 'trial',
                 plan_started_at: new Date().toISOString(),
                 plan_expires_at: trialEnds.toISOString(),
@@ -154,9 +155,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .eq("user_id", session.user.id);
 
             if (!trialError) {
+              profile.plan = 'essential';
               profile.plan_status = 'trial';
               profile.plan_expires_at = trialEnds.toISOString();
-              console.log("⏰ Basic trial de 7 dias ativado para:", session.user.email);
+              console.log("✅ Plano Basic (7 dias teste) ativado para:", session.user.email);
             }
           }
 

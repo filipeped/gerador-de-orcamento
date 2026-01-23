@@ -25,9 +25,9 @@ const isUUID = (str: string): boolean => {
 
 // Limites de propostas por plano
 export const PLAN_LIMITS = {
-  free: { proposalsPerMonth: 5 },
-  essential: { proposalsPerMonth: 30 },
-  pro: { proposalsPerMonth: Infinity },
+  free: { proposalsPerMonth: 0 }, // Bloqueado - precisa assinar
+  essential: { proposalsPerMonth: 10 }, // Basic - 10 propostas/mês
+  pro: { proposalsPerMonth: Infinity }, // Pro - ilimitado
 };
 
 export interface ProposalItem {
@@ -195,18 +195,28 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             return;
           }
 
-          // Verificar se está em período de trial (7 dias grátis)
+          // Verificar se está em período de trial (7 dias para testar)
           if (data.plan_status === "trial" && data.plan_expires_at) {
             const expiresAt = new Date(data.plan_expires_at);
             if (expiresAt > now) {
-              // Trial ativo - dar benefícios do plano essential
-              setUserPlan("essential");
+              // Trial ativo - usa o plano que tem (essential = 30 propostas)
+              setUserPlan(data.plan as "free" | "essential" | "pro");
               return;
             } else {
-              // Trial expirou - bloquear até assinar
+              // Trial expirou (7 dias passaram sem pagar) - BLOQUEAR
               setUserPlan("free");
               setIsBlocked(true);
-              setBlockReason("Seu período de teste de 7 dias terminou. Escolha um plano para continuar.");
+              setBlockReason("Seu período de teste de 7 dias terminou. Assine um plano para continuar criando propostas.");
+
+              // Atualizar status no banco
+              await getSupabase()
+                .from("profiles")
+                .update({
+                  plan_status: "expired",
+                  updated_at: new Date().toISOString(),
+                })
+                .eq("user_id", user.id);
+
               return;
             }
           }
