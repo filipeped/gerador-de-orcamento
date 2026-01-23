@@ -190,9 +190,7 @@ export default async function handler(req, res) {
       console.log('Cliente criado:', customerId);
     }
 
-    // 2. Criar assinatura com externalReference e callback de sucesso
-    const successUrl = `https://www.jardinei.com/pagamento-sucesso?plan=${plan}&value=${finalValue}`;
-
+    // 2. Criar assinatura com externalReference (callback URL será atualizado depois com payment_id)
     const subscriptionResponse = await fetch(`${ASAAS_URL}/subscriptions`, {
       method: 'POST',
       headers: {
@@ -207,10 +205,6 @@ export default async function handler(req, res) {
         cycle: planConfig.cycle,
         description: validatedDiscount > 0 ? `${planConfig.name} (-${validatedDiscount}%)` : planConfig.name,
         externalReference: userId, // User ID do JARDINEI
-        callback: {
-          successUrl: successUrl,
-          autoRedirect: true,
-        },
       }),
     });
 
@@ -240,20 +234,41 @@ export default async function handler(req, res) {
       }
     }
 
-    // 3. Buscar o primeiro pagamento da assinatura para pegar a URL
+    // 3. Buscar o primeiro pagamento da assinatura para pegar a URL e payment_id
     const paymentsResponse = await fetch(`${ASAAS_URL}/subscriptions/${subscriptionData.id}/payments`, {
       headers: { 'access_token': asaasToken },
     });
     const paymentsData = await paymentsResponse.json();
 
     let paymentUrl = null;
+    let paymentId = null;
     if (paymentsData.data && paymentsData.data.length > 0) {
       paymentUrl = paymentsData.data[0].invoiceUrl;
+      paymentId = paymentsData.data[0].id;
     }
+
+    // 4. Atualizar assinatura com callback URL incluindo payment_id para deduplicação de tracking
+    const successUrl = `https://www.jardinei.com/pagamento-sucesso?plan=${plan}&value=${finalValue}&payment_id=${paymentId}`;
+    await fetch(`${ASAAS_URL}/subscriptions/${subscriptionData.id}`, {
+      method: 'PUT',
+      headers: {
+        'access_token': asaasToken,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        callback: {
+          successUrl: successUrl,
+          autoRedirect: true,
+        },
+      }),
+    });
+
+    console.log('Callback URL atualizado com payment_id:', paymentId);
 
     return res.status(200).json({
       success: true,
       subscriptionId: subscriptionData.id,
+      paymentId: paymentId, // Para deduplicação de tracking
       paymentUrl: paymentUrl || `https://www.asaas.com/c/${subscriptionData.id}`,
     });
 

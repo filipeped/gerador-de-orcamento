@@ -66,15 +66,17 @@ function hashSHA256(value) {
   }
 }
 
-// Gerar event_id único para deduplicação Pixel/CAPI
-function generateEventId(prefix = 'purchase') {
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+// Gerar event_id determinístico para deduplicação Pixel/CAPI
+// Usa payment.id do Asaas para garantir que webhook e PagamentoSucesso gerem o mesmo ID
+function generateEventId(paymentId) {
+  return `purchase_asaas_${paymentId}`;
 }
 
 // Enviar evento Purchase para Facebook CAPI
+// Usa event_id determinístico baseado no payment.id para deduplicação com PagamentoSucesso.tsx
 async function sendPurchaseToFacebook(userData, paymentData) {
   try {
-    const eventId = generateEventId('purchase_asaas');
+    const eventId = generateEventId(paymentData.paymentId);
 
     // Hashear dados PII
     const hashedEmail = hashSHA256(userData.email);
@@ -231,26 +233,26 @@ export default async function handler(req, res) {
       const value = payment.value || 0;
       const description = (payment.description || '').toLowerCase();
 
-      // Detectar plano pela descrição ou valor
-      // Pro: R$99/mês ou R$948/ano | Start/Essential: R$49/mês ou R$468/ano
-      if (description.includes('pro') || value >= 99 || value >= 948) {
+      // Detectar plano pela descrição ou valor - SINCRONIZADO COM CREATE-PAYMENT.JS
+      // ProMax: R$87/mês ou R$888/ano | Start: R$67/mês ou R$684/ano
+      if (description.includes('promax') || description.includes('pro') || value >= 87 || value >= 888) {
         plan = 'pro';
-      } else if (description.includes('start') || description.includes('essencial') || value >= 49 || value >= 468) {
+      } else if (description.includes('start') || description.includes('essencial') || value >= 67 || value >= 684) {
         plan = 'essential';
       }
 
       // Detectar período (mensal ou anual)
       let planPeriod = 'monthly';
-      if (description.includes('anual') || value === 468 || value === 948) {
+      if (description.includes('anual') || value === 684 || value === 888) {
         planPeriod = 'annual';
       }
 
       console.log('Plano detectado:', plan, 'período:', planPeriod, 'valor:', value, 'descrição:', description);
 
-      // Buscar dados do usuário para o Facebook CAPI
+      // Buscar dados do usuário para o Facebook CAPI e verificar se é renovação
       const { data: userData, error: userError } = await supabase
         .from('profiles')
-        .select('full_name, phone')
+        .select('full_name, phone, plan_status, plan')
         .eq('user_id', userId)
         .single();
 
@@ -261,6 +263,17 @@ export default async function handler(req, res) {
       if (userError) {
         console.error('Erro ao buscar dados do usuário:', userError);
       }
+
+      // Verificar se é primeira compra ou renovação
+      // É primeira compra se: status é trial, expired, cancelled, overdue, ou plano é free
+      const isFirstPurchase = !userData?.plan_status ||
+        userData.plan_status === 'trial' ||
+        userData.plan_status === 'expired' ||
+        userData.plan_status === 'cancelled' ||
+        userData.plan_status === 'overdue' ||
+        userData.plan === 'free';
+
+      console.log('Tipo de pagamento:', isFirstPurchase ? 'PRIMEIRA COMPRA' : 'RENOVAÇÃO', 'status atual:', userData?.plan_status);
 
       // Calcular data de expiração do plano
       const now = new Date();
@@ -325,29 +338,36 @@ export default async function handler(req, res) {
         await sendWhatsAppMessage(userData.phone, whatsappMsg);
       }
 
-      // 🎯 FACEBOOK CAPI: Enviar evento Purchase
-      const fbUserData = {
-        user_id: userId,
-        email: userEmail,
-        full_name: userData?.full_name || '',
-        phone: userData?.phone || '',
-      };
+      // 🎯 FACEBOOK CAPI: Enviar evento Purchase apenas para PRIMEIRA COMPRA
+      // Renovações não devem ser contadas como novas conversões
+      let fbSuccess = false;
+      if (isFirstPurchase) {
+        const fbUserData = {
+          user_id: userId,
+          email: userEmail,
+          full_name: userData?.full_name || '',
+          phone: userData?.phone || '',
+        };
 
-      const fbPaymentData = {
-        value: value,
-        plan: plan,
-        planName: description || `JARDINEI ${plan}`,
-        paymentId: payment.id,
-      };
+        const fbPaymentData = {
+          value: value,
+          plan: plan,
+          planName: description || `JARDINEI ${plan}`,
+          paymentId: payment.id,
+        };
 
-      const fbSuccess = await sendPurchaseToFacebook(fbUserData, fbPaymentData);
-      console.log('🎯 Facebook Purchase:', fbSuccess ? 'enviado com sucesso' : 'falhou');
+        fbSuccess = await sendPurchaseToFacebook(fbUserData, fbPaymentData);
+        console.log('🎯 Facebook Purchase (primeira compra):', fbSuccess ? 'enviado com sucesso' : 'falhou');
+      } else {
+        console.log('⏭️ Facebook Purchase ignorado - é renovação, não primeira compra');
+      }
 
       return res.status(200).json({
         received: true,
         user_id: userId,
         plan: plan,
         status: 'active',
+        isFirstPurchase: isFirstPurchase,
         facebook_purchase: fbSuccess,
       });
     }

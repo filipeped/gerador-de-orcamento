@@ -25,6 +25,7 @@ async function hashSHA256(value: string): Promise<string> {
 }
 
 // Tracking Purchase + Subscribe - pagamento confirmado
+// Usa event_id determinístico baseado no payment_id do Asaas para deduplicação com webhook
 async function trackPurchaseAndSubscribe(purchaseData: {
   value: number;
   plan: string;
@@ -33,7 +34,7 @@ async function trackPurchaseAndSubscribe(purchaseData: {
   userEmail?: string;
 }) {
   try {
-    // Verificar se já disparou nesta sessão (evitar duplicata)
+    // Verificar se já disparou nesta sessão (evitar duplicata local)
     const purchaseKey = `purchase_tracked_${purchaseData.paymentId || purchaseData.plan}`;
     if (sessionStorage.getItem(purchaseKey)) {
       console.log('💰 Purchase/Subscribe: Já disparado nesta sessão, ignorando...');
@@ -42,7 +43,11 @@ async function trackPurchaseAndSubscribe(purchaseData: {
 
     console.log('💰 PURCHASE + SUBSCRIBE: Iniciando tracking...');
 
-    const eventId = await DeduplicationEngine.generateEventId(`purchase_${purchaseData.paymentId || Date.now()}`);
+    // Event ID determinístico para deduplicação com webhook-asaas.js
+    // Formato: purchase_asaas_{payment_id} - mesmo usado no webhook
+    const eventId = purchaseData.paymentId
+      ? `purchase_asaas_${purchaseData.paymentId}`
+      : await DeduplicationEngine.generateEventId(`purchase_${Date.now()}`);
     const externalId = await DeduplicationEngine.getValidExternalId();
     const fbp = await CookieManager.getFbpWithPixelWait();
     const fbc = CookieManager.getFbcWithFallback();
@@ -115,7 +120,10 @@ async function trackPurchaseAndSubscribe(purchaseData: {
     }
 
     // Também disparar Subscribe (assinatura)
-    const subscribeEventId = await DeduplicationEngine.generateEventId(`subscribe_${purchaseData.paymentId || Date.now()}`);
+    // Event ID determinístico para Subscribe também
+    const subscribeEventId = purchaseData.paymentId
+      ? `subscribe_asaas_${purchaseData.paymentId}`
+      : await DeduplicationEngine.generateEventId(`subscribe_${Date.now()}`);
 
     // Subscribe Pixel
     try {
