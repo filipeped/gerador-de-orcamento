@@ -372,8 +372,9 @@ export default function Catalogo() {
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-xl">Novo Item</h2>
                 <button
+                  type="button"
                   onClick={() => setShowAddItem(false)}
-                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors touch-manipulation"
                 >
                   <X size={22} />
                 </button>
@@ -477,8 +478,9 @@ export default function Catalogo() {
               </div>
 
               <Button
+                type="button"
                 onClick={handleAddCustomItem}
-                className="w-full h-12 text-base font-semibold"
+                className="w-full h-12 text-base font-semibold touch-manipulation"
                 disabled={!newItem.name.trim() || !newItem.price || isUploading}
               >
                 Adicionar ao Catálogo
@@ -500,60 +502,72 @@ export default function Catalogo() {
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-xl">Editar Item</h2>
                 <button
+                  type="button"
                   onClick={() => { setShowEditItem(false); setEditItem(null); }}
-                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors touch-manipulation"
                 >
                   <X size={22} />
                 </button>
               </div>
             </div>
 
-            <div className="px-5 pb-6 space-y-4">
-              {/* Name */}
-              <Input
-                placeholder="Nome do item..."
-                value={editItem.name}
-                onChange={(e) => setEditItem({ ...editItem, name: e.target.value })}
-                className="h-12 rounded-xl text-base"
-              />
+            <div className="px-5 pb-6 space-y-5">
+              {/* Nome */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-neutral-700">Nome</label>
+                <Input
+                  placeholder="Nome do item..."
+                  value={editItem.name}
+                  onChange={(e) => setEditItem({ ...editItem, name: e.target.value })}
+                  className="h-12 rounded-xl text-base"
+                />
+              </div>
 
-              {/* Price */}
-              {editItem.hasSizes ? (
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-neutral-600">Preços por tamanho</p>
-                  <div className="grid grid-cols-3 gap-3">
-                    {(["P", "M", "G"] as const).map((size) => (
-                      <div key={size}>
-                        <label className="text-xs text-neutral-500 mb-1 block text-center font-medium">{size}</label>
-                        <div className="relative">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-neutral-500">R$</span>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            value={editItem[`price${size}` as keyof typeof editItem] as string}
-                            onChange={(e) => setEditItem({ ...editItem, [`price${size}`]: e.target.value })}
-                            className="h-11 pl-8 rounded-lg font-semibold text-center"
-                          />
+              <hr className="border-neutral-200" />
+
+              {/* Preço */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-neutral-700">Preço</label>
+                {editItem.hasSizes ? (
+                  <div className="space-y-2">
+                    <p className="text-xs text-neutral-500">Preços por tamanho</p>
+                    <div className="grid grid-cols-3 gap-3">
+                      {(["P", "M", "G"] as const).map((size) => (
+                        <div key={size}>
+                          <label className="text-xs text-neutral-500 mb-1 block text-center font-medium">{size}</label>
+                          <div className="relative">
+                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-neutral-500">R$</span>
+                            <Input
+                              type="number"
+                              placeholder="0"
+                              value={editItem[`price${size}` as keyof typeof editItem] as string}
+                              onChange={(e) => setEditItem({ ...editItem, [`price${size}`]: e.target.value })}
+                              className="h-11 pl-8 rounded-lg font-semibold text-center"
+                            />
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-medium">R$</span>
-                  <Input
-                    type="number"
-                    placeholder="0,00"
-                    value={editItem.price}
-                    onChange={(e) => setEditItem({ ...editItem, price: e.target.value })}
-                    className="h-12 pl-12 rounded-xl font-semibold text-base"
-                  />
-                </div>
-              )}
+                ) : (
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-medium">R$</span>
+                    <Input
+                      type="number"
+                      placeholder="0,00"
+                      value={editItem.price}
+                      onChange={(e) => setEditItem({ ...editItem, price: e.target.value })}
+                      className="h-12 pl-12 rounded-xl font-semibold text-base"
+                    />
+                  </div>
+                )}
+              </div>
 
-              {/* Image Upload */}
-              <div>
+              <hr className="border-neutral-200" />
+
+              {/* Imagem */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-neutral-700">Imagem</label>
                 <input
                   ref={editFileInputRef}
                   type="file"
@@ -578,14 +592,16 @@ export default function Catalogo() {
                       <p className="font-medium text-sm">Imagem atual</p>
                       <div className="flex gap-3 mt-1">
                         <button
+                          type="button"
                           onClick={() => editFileInputRef.current?.click()}
-                          className="text-sm text-primary hover:underline"
+                          className="text-sm text-primary hover:underline touch-manipulation"
                         >
                           Trocar
                         </button>
                         <button
+                          type="button"
                           onClick={() => setEditItem({ ...editItem, imageUrl: "" })}
-                          className="text-sm text-red-500 hover:underline"
+                          className="text-sm text-red-500 hover:underline touch-manipulation"
                         >
                           Remover
                         </button>
@@ -594,9 +610,10 @@ export default function Catalogo() {
                   </div>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => editFileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="w-full h-28 border-2 border-dashed border-neutral-200 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-primary/5/50 transition-all"
+                    className="w-full h-28 border-2 border-dashed border-neutral-200 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-primary/5/50 transition-all touch-manipulation"
                   >
                     {isUploading ? (
                       <Loader2 className="w-7 h-7 animate-spin text-primary" />
@@ -610,10 +627,13 @@ export default function Catalogo() {
                 )}
               </div>
 
+              <hr className="border-neutral-200" />
+
               <Button
+                type="button"
                 onClick={handleSaveEdit}
-                className="w-full h-12 text-base font-semibold"
-                disabled={!editItem.name.trim() || (!editItem.hasSizes && !editItem.price)}
+                className="w-full h-12 text-base font-semibold touch-manipulation"
+                disabled={!editItem.name.trim() || (!editItem.hasSizes && !editItem.price) || isUploading}
               >
                 Salvar Alterações
               </Button>
