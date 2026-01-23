@@ -78,6 +78,13 @@ export default function EditarProposta() {
     }).format(value);
   };
 
+  const formatPhone = (value: string) => {
+    const numbers = value.replace(/\D/g, "").slice(0, 11);
+    if (numbers.length <= 2) return numbers;
+    if (numbers.length <= 7) return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
+  };
+
   const handleSave = () => {
     if (proposal.items.length === 0) {
       toast.error("Adicione pelo menos um item");
@@ -165,7 +172,7 @@ export default function EditarProposta() {
                 <Input
                   placeholder="(11) 99999-9999"
                   value={proposal.clientPhone}
-                  onChange={(e) => setProposal({ ...proposal, clientPhone: e.target.value })}
+                  onChange={(e) => setProposal({ ...proposal, clientPhone: formatPhone(e.target.value) })}
                   className="pl-10 h-12 text-base"
                 />
               </div>
@@ -269,7 +276,7 @@ export default function EditarProposta() {
                 3. Titulo (opcional)
               </p>
               <Input
-                placeholder={proposal.client ? `Proposta para ${proposal.client.name}` : "Ex: Manutenção mensal"}
+                placeholder={proposal.clientName ? `Proposta para ${proposal.clientName}` : "Ex: Manutenção mensal"}
                 value={proposal.title}
                 onChange={(e) => setProposal({ ...proposal, title: e.target.value })}
                 className="h-12 text-base"
@@ -295,7 +302,7 @@ export default function EditarProposta() {
             size="xl"
             className="w-full h-14 text-base"
             onClick={handleSave}
-            disabled={!proposal.client || proposal.items.length === 0}
+            disabled={proposal.items.length === 0}
           >
             <Save size={20} className="mr-2" />
             Salvar Alterações

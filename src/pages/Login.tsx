@@ -122,7 +122,7 @@ export default function Login() {
                     setEmail(e.target.value);
                     if (errors.email) setErrors({ ...errors, email: undefined });
                   }}
-                  className={`pl-10 h-12 rounded-xl border-neutral-200 text-sm ${errors.email ? "border-red-500" : ""}`}
+                  className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.email ? "border-red-500" : ""}`}
                   disabled={isLoading}
                 />
               </div>
@@ -153,7 +153,7 @@ export default function Login() {
                     setPassword(e.target.value);
                     if (errors.password) setErrors({ ...errors, password: undefined });
                   }}
-                  className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-sm ${errors.password ? "border-red-500" : ""}`}
+                  className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-base ${errors.password ? "border-red-500" : ""}`}
                   disabled={isLoading}
                 />
                 <button
