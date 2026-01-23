@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useProposals, ProposalItem } from "@/contexts/ProposalsContext";
+import { useCatalog, CatalogItem } from "@/contexts/CatalogContext";
 import {
   ArrowLeft,
   Plus,
@@ -9,15 +10,21 @@ import {
   Phone,
   AlertCircle,
   Save,
+  Search,
+  X,
+  Leaf,
+  Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export default function EditarProposta() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getProposal, updateProposal } = useProposals();
+  const { items: catalogItems, getPrice } = useCatalog();
 
   const existingProposal = getProposal(id || "");
 
@@ -27,6 +34,10 @@ export default function EditarProposta() {
     title: "",
     items: [] as ProposalItem[],
   });
+
+  const [showCatalog, setShowCatalog] = useState(false);
+  const [catalogSearch, setCatalogSearch] = useState("");
+  const [catalogFilter, setCatalogFilter] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
 
   // Load existing proposal data
   useEffect(() => {
@@ -83,6 +94,50 @@ export default function EditarProposta() {
     if (numbers.length <= 2) return numbers;
     if (numbers.length <= 7) return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
     return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
+  };
+
+  // Filter catalog items
+  const filteredCatalogItems = catalogItems
+    .filter((item) => {
+      const matchesSearch = item.name.toLowerCase().includes(catalogSearch.toLowerCase());
+      const isService = item.id >= 100 && item.id < 1000000000;
+      const matchesCategory =
+        catalogFilter === "Todos" ||
+        (catalogFilter === "Serviços" && isService) ||
+        (catalogFilter === "Plantas" && !isService);
+      return matchesSearch && matchesCategory;
+    })
+    .sort((a, b) => {
+      const aIsService = a.id >= 100 && a.id < 1000000000;
+      const bIsService = b.id >= 100 && b.id < 1000000000;
+      if (aIsService !== bIsService) return aIsService ? 1 : -1;
+      return a.name.localeCompare(b.name, "pt-BR");
+    });
+
+  const addItemFromCatalog = (catalogItem: CatalogItem) => {
+    const existingIndex = proposal.items.findIndex(i => i.name === catalogItem.name);
+
+    if (existingIndex >= 0) {
+      const updatedItems = [...proposal.items];
+      updatedItems[existingIndex].quantity += 1;
+      setProposal({ ...proposal, items: updatedItems });
+    } else {
+      const newItem: ProposalItem = {
+        id: Date.now(),
+        name: catalogItem.name,
+        description: "",
+        quantity: 1,
+        unitPrice: getPrice(catalogItem.id),
+        imageUrl: catalogItem.imageUrl,
+      };
+      setProposal({ ...proposal, items: [...proposal.items, newItem] });
+    }
+    toast.success(`${catalogItem.name} adicionado!`, { duration: 1000 });
+  };
+
+  const getItemQuantityInProposal = (name: string) => {
+    const item = proposal.items.find(i => i.name === name);
+    return item?.quantity || 0;
   };
 
   const handleSave = () => {
@@ -181,23 +236,17 @@ export default function EditarProposta() {
 
           {/* Step 2: Add Items */}
           <div className="bg-card rounded-xl border border-border p-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                2. Itens
-              </p>
-              <Button variant="ghost" size="sm" onClick={addItem} className="h-8 px-2">
-                <Plus size={16} className="mr-1" />
-                Adicionar
-              </Button>
-            </div>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+              2. Itens
+            </p>
 
             {proposal.items.length === 0 ? (
               <button
-                onClick={addItem}
-                className="w-full h-24 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                onClick={() => setShowCatalog(true)}
+                className="w-full h-24 border-2 border-dashed border-primary bg-verde-50/50 rounded-xl flex flex-col items-center justify-center text-primary hover:bg-verde-50 transition-colors"
               >
                 <Plus size={24} className="mb-1" />
-                <span className="text-sm font-medium">Adicionar item</span>
+                <span className="text-sm font-medium">Adicionar do Catálogo</span>
               </button>
             ) : (
               <div className="space-y-3">
@@ -259,11 +308,11 @@ export default function EditarProposta() {
                 ))}
 
                 <button
-                  onClick={addItem}
-                  className="w-full h-12 border border-dashed border-border rounded-xl flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                  onClick={() => setShowCatalog(true)}
+                  className="w-full h-12 border-2 border-dashed border-border rounded-xl flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors"
                 >
                   <Plus size={18} className="mr-2" />
-                  <span className="text-sm font-medium">Mais um item</span>
+                  <span className="text-sm font-medium">Adicionar do Catálogo</span>
                 </button>
               </div>
             )}
@@ -309,6 +358,122 @@ export default function EditarProposta() {
           </Button>
         </div>
       </div>
+
+      {/* Catalog Modal */}
+      {showCatalog && (
+        <div className="fixed inset-0 z-50 bg-black/70 sm:flex sm:items-center sm:justify-center sm:p-4" onClick={() => setShowCatalog(false)}>
+          <div
+            className="fixed bottom-0 left-0 right-0 sm:relative sm:bottom-auto sm:left-auto sm:right-auto bg-background rounded-t-2xl sm:rounded-2xl max-h-[85vh] sm:max-h-[600px] sm:w-full sm:max-w-md flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-3 sm:p-4 border-b border-border">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                <Input
+                  placeholder="Buscar plantas ou serviços..."
+                  value={catalogSearch}
+                  onChange={(e) => setCatalogSearch(e.target.value)}
+                  className="pl-9 sm:pl-11 h-10 sm:h-12 rounded-lg sm:rounded-xl bg-muted border-0 text-sm sm:text-base"
+                />
+                {catalogSearch && (
+                  <button
+                    onClick={() => setCatalogSearch("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-background rounded-full"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+
+              {/* Filter Pills */}
+              <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
+                {(["Todos", "Plantas", "Serviços"] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setCatalogFilter(cat)}
+                    className={cn(
+                      "px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap",
+                      catalogFilter === cat
+                        ? "bg-primary text-white shadow-md"
+                        : "bg-muted text-muted-foreground hover:bg-muted/80"
+                    )}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Items List */}
+            <div className="flex-1 overflow-y-auto px-3 sm:px-4 pb-3 sm:pb-4">
+              {filteredCatalogItems.length === 0 ? (
+                <div className="text-center py-8 sm:py-12">
+                  <span className="text-3xl sm:text-4xl block mb-2 sm:mb-3">🔍</span>
+                  <p className="text-muted-foreground text-sm sm:text-base">Nenhum item encontrado</p>
+                </div>
+              ) : (
+                <div className="space-y-1.5 sm:space-y-2 pt-3">
+                  {filteredCatalogItems.map((item) => {
+                    const qtyInProposal = getItemQuantityInProposal(item.name);
+                    const isService = item.id >= 100 && item.id < 1000000000;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => addItemFromCatalog(item)}
+                        className={cn(
+                          "w-full flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg sm:rounded-xl transition-all text-left",
+                          qtyInProposal > 0
+                            ? "bg-verde-50 border-2 border-primary"
+                            : "bg-muted/50 hover:bg-muted border-2 border-transparent"
+                        )}
+                      >
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover flex-shrink-0"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                            {isService ? (
+                              <Wrench className="w-5 h-5 text-muted-foreground" />
+                            ) : (
+                              <Leaf className="w-5 h-5 text-muted-foreground" />
+                            )}
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm sm:text-base truncate">{item.name}</p>
+                          <p className="text-xs sm:text-sm text-primary font-semibold">
+                            {formatCurrency(getPrice(item.id))}
+                          </p>
+                        </div>
+                        {qtyInProposal > 0 && (
+                          <span className="bg-primary text-white text-xs font-bold px-2 py-1 rounded-full">
+                            {qtyInProposal}x
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="p-3 sm:p-4 border-t border-border safe-area-bottom">
+              <Button
+                onClick={() => setShowCatalog(false)}
+                className="w-full h-10 sm:h-12"
+                variant="default"
+              >
+                Concluir
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

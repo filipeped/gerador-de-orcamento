@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import Cropper from "react-easy-crop";
+import type { Area } from "react-easy-crop";
 import { Link, useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { getSupabase, supabase } from "@/lib/supabase";
@@ -27,6 +29,9 @@ import {
   Plus,
   Eye,
   EyeOff,
+  ZoomIn,
+  ZoomOut,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -126,6 +131,76 @@ export default function Configuracoes() {
   });
   const logoInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  // Image crop states
+  const [showCropModal, setShowCropModal] = useState(false);
+  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+
+  const onCropComplete = useCallback((_croppedArea: Area, croppedAreaPixels: Area) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
+
+  // Function to create cropped image
+  const getCroppedImg = async (imageSrc: string, pixelCrop: Area): Promise<Blob> => {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.src = imageSrc;
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+    });
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("No 2d context");
+
+    canvas.width = pixelCrop.width;
+    canvas.height = pixelCrop.height;
+
+    ctx.drawImage(
+      image,
+      pixelCrop.x,
+      pixelCrop.y,
+      pixelCrop.width,
+      pixelCrop.height,
+      0,
+      0,
+      pixelCrop.width,
+      pixelCrop.height
+    );
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("Canvas is empty"));
+      }, "image/jpeg", 0.95);
+    });
+  };
+
+  // Function to load existing logo for editing
+  const handleEditLogo = async () => {
+    if (!logoUrl) return;
+
+    try {
+      // Fetch the image and convert to base64 to avoid CORS issues
+      const response = await fetch(logoUrl);
+      const blob = await response.blob();
+      const reader = new FileReader();
+      reader.onload = () => {
+        setImageToCrop(reader.result as string);
+        setCrop({ x: 0, y: 0 });
+        setZoom(1);
+        setShowCropModal(true);
+      };
+      reader.readAsDataURL(blob);
+    } catch (error) {
+      console.error("Error loading logo for edit:", error);
+      toast.error("Erro ao carregar logo para edição");
+    }
+  };
 
   // Sync tab with URL params (for tour navigation)
   useEffect(() => {
@@ -390,6 +465,46 @@ export default function Configuracoes() {
       toast.error("Erro ao fazer upload do logo");
     } finally {
       setIsUploadingLogo(false);
+    }
+  };
+
+  const handleCropAndUpload = async () => {
+    if (!imageToCrop || !croppedAreaPixels || !user) return;
+
+    setIsUploadingLogo(true);
+    setShowCropModal(false);
+
+    try {
+      const croppedBlob = await getCroppedImg(imageToCrop, croppedAreaPixels);
+      const fileName = `${user.id}/logo.jpg`;
+
+      // Upload to storage
+      const { error: uploadError } = await getSupabase().storage
+        .from("logos")
+        .upload(fileName, croppedBlob, { upsert: true, contentType: "image/jpeg" });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: urlData } = getSupabase().storage
+        .from("logos")
+        .getPublicUrl(fileName);
+
+      const newLogoUrl = urlData.publicUrl + "?t=" + Date.now();
+
+      // Update profile with logo URL
+      await getSupabase()
+        .from("profiles")
+        .upsert({ user_id: user.id, logo_url: newLogoUrl }, { onConflict: "user_id" });
+
+      setLogoUrl(newLogoUrl);
+      toast.success("Logo atualizado com sucesso!");
+    } catch (error) {
+      console.error("Error uploading logo:", error);
+      toast.error("Erro ao fazer upload do logo");
+    } finally {
+      setIsUploadingLogo(false);
+      setImageToCrop(null);
     }
   };
 
@@ -1267,6 +1382,80 @@ export default function Configuracoes() {
                         </>
                       ) : (
                         "Excluir Conta"
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            {/* Modal de Crop do Logo */}
+            <Dialog open={showCropModal} onOpenChange={(open) => {
+              if (!open) {
+                setShowCropModal(false);
+                setImageToCrop(null);
+              }
+            }}>
+              <DialogContent className="max-w-[95vw] sm:max-w-lg p-0 overflow-hidden max-h-[90vh]">
+                <DialogHeader className="p-4 pb-2">
+                  <DialogTitle>Ajustar Logo</DialogTitle>
+                  <DialogDescription>
+                    Arraste e use o zoom para enquadrar
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="relative w-full h-[250px] sm:h-[300px] bg-neutral-900 touch-none">
+                  {imageToCrop && (
+                    <Cropper
+                      image={imageToCrop}
+                      crop={crop}
+                      zoom={zoom}
+                      aspect={1}
+                      onCropChange={setCrop}
+                      onCropComplete={onCropComplete}
+                      onZoomChange={setZoom}
+                      cropShape="rect"
+                      showGrid={false}
+                      objectFit="contain"
+                    />
+                  )}
+                </div>
+                <div className="p-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <ZoomOut size={20} className="text-neutral-500 flex-shrink-0" />
+                    <input
+                      type="range"
+                      min={1}
+                      max={3}
+                      step={0.05}
+                      value={zoom}
+                      onChange={(e) => setZoom(Number(e.target.value))}
+                      className="flex-1 h-3 bg-neutral-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                    />
+                    <ZoomIn size={20} className="text-neutral-500 flex-shrink-0" />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => {
+                        setShowCropModal(false);
+                        setImageToCrop(null);
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      className="flex-1"
+                      onClick={handleCropAndUpload}
+                      disabled={isUploadingLogo}
+                    >
+                      {isUploadingLogo ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Salvando...
+                        </>
+                      ) : (
+                        "Salvar Logo"
                       )}
                     </Button>
                   </div>
