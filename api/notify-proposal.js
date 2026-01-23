@@ -92,22 +92,12 @@ export default async function handler(req, res) {
     const nomeDono = profile.full_name?.split(' ')[0] || '';
     const proposalLink = proposal.short_id ? `jardinei.com/p/${proposal.short_id}` : 'jardinei.com/propostas';
 
-    let message;
-    if (type === 'viewed') {
-      message = `👀 *Cliente abriu sua proposta!*
+    // Apenas tipo "approved" é suportado (viewed removido - não precisa de WhatsApp)
+    if (type !== 'approved') {
+      return res.status(400).json({ error: 'Tipo inválido. Use apenas: approved' });
+    }
 
-${nomeDono ? `${nomeDono}, seu` : 'Seu'} cliente *${nomeCliente}* acabou de visualizar:
-
-📋 *${proposal.title}*
-💰 *${totalFormatted}*
-
-💡 *Dica:* Esse é o melhor momento para entrar em contato e tirar dúvidas!
-
-👉 Ver: ${proposalLink}
-
-— JARDINEI`;
-    } else if (type === 'approved') {
-      message = `🎉 *Proposta Aprovada!*
+    const message = `🎉 *Proposta Aprovada!*
 
 Parabéns${nomeDono ? ` ${nomeDono}` : ''}! 🏆
 
@@ -123,9 +113,6 @@ O cliente *${nomeCliente}* aprovou sua proposta:
 Bom trabalho! 💪
 
 — JARDINEI`;
-    } else {
-      return res.status(400).json({ error: 'Tipo inválido' });
-    }
 
     console.log('Enviando WhatsApp para:', phoneNumber);
 

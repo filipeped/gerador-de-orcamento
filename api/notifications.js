@@ -93,6 +93,12 @@ const EMAIL_TEMPLATES = {
   }),
 };
 
+// Helper para adicionar UTM aos links
+function addUtm(baseUrl, source, campaign) {
+  const separator = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${separator}utm_source=whatsapp&utm_medium=notification&utm_campaign=${campaign}`;
+}
+
 // Templates de WhatsApp
 const WHATSAPP_TEMPLATES = {
   welcome: (data) => `🌱 *Bem-vindo ao JARDINEI!*
@@ -106,30 +112,12 @@ Crie orçamentos profissionais em segundos e envie direto pro WhatsApp do client
 🎁 Você tem *5 propostas grátis* todo mês.
 
 👉 Crie sua primeira proposta agora:
-jardinei.com/propostas/nova
+${addUtm('jardinei.com/propostas/nova', 'whatsapp', 'welcome')}
 
 Quer propostas *ilimitadas*? A partir de R$ 67/mês:
-jardinei.com/upgrade
+${addUtm('jardinei.com/upgrade', 'whatsapp', 'welcome')}
 
 Qualquer dúvida, responda aqui!
-
-— JARDINEI`,
-
-  first_proposal: (data) => `🚀 *Primeira proposta criada!*
-
-Olá ${data.name}!
-
-Você acabou de criar sua primeira proposta no JARDINEI. Parabéns! 🎉
-
-📋 *${data.proposalTitle}*
-👤 Cliente: ${data.clientName}
-💰 ${data.proposalTotal}
-
-Agora é só enviar para o cliente pelo WhatsApp ou copiar o link.
-
-💡 *Dica:* Você será notificado quando o cliente abrir!
-
-👉 Ver: ${data.proposalLink || 'jardinei.com/propostas'}
 
 — JARDINEI`,
 
@@ -143,19 +131,6 @@ Sua proposta para *${data.clientName}* foi enviada há ${data.days} dias e ainda
 💰 ${data.proposalTotal}
 
 💡 *Dica:* Envie novamente o link ou ligue para o cliente!
-
-👉 Ver: ${data.proposalLink || 'jardinei.com/propostas'}
-
-— JARDINEI`,
-
-  viewed: (data) => `👀 *Cliente abriu sua proposta!*
-
-${data.ownerName ? `${data.ownerName}, seu` : 'Seu'} cliente *${data.clientName}* acabou de visualizar:
-
-📋 *${data.proposalTitle}*
-💰 *${data.proposalTotal}*
-
-💡 *Dica:* Esse é o melhor momento para entrar em contato e tirar dúvidas!
 
 👉 Ver: ${data.proposalLink || 'jardinei.com/propostas'}
 
@@ -191,36 +166,7 @@ Quer continuar fechando novos clientes?
 • Sua marca nos orçamentos
 • Notificações em tempo real
 
-🎁 Use *UPGRADE20* para 20% OFF no primeiro mês!
-
-👉 jardinei.com/upgrade
-
-— JARDINEI`,
-
-  monthly_reset: (data) => `🔄 *Suas propostas renovaram!*
-
-Olá ${data.name}! 🎉
-
-Suas *5 propostas grátis* do mês acabam de renovar.
-
-Aproveite para criar novos orçamentos e fechar mais clientes!
-
-👉 jardinei.com/propostas/nova
-
-— JARDINEI`,
-
-  proposal_expired: (data) => `⏰ *Proposta expirou*
-
-Olá ${data.name},
-
-Sua proposta para *${data.clientName}* expirou sem resposta.
-
-📋 *${data.proposalTitle}*
-💰 ${data.proposalTotal}
-
-💡 *Dica:* Entre em contato com o cliente ou duplique a proposta com nova data!
-
-👉 Ver: ${data.proposalLink || 'jardinei.com/propostas'}
+👉 ${addUtm('jardinei.com/upgrade', 'whatsapp', 'limit_reached')}
 
 — JARDINEI`,
 
@@ -233,7 +179,7 @@ Faz tempo que você não cria um orçamento no JARDINEI.
 Seus clientes estão esperando propostas profissionais! 📋
 
 👉 Crie uma proposta agora:
-jardinei.com/propostas/nova
+${addUtm('jardinei.com/propostas/nova', 'whatsapp', 'inactive')}
 
 — JARDINEI`,
 };
@@ -257,13 +203,9 @@ async function sendWhatsApp(to, message, type, data) {
     finalMessage = WHATSAPP_TEMPLATES[type](data || {});
   }
 
-  // Fallback para tipos antigos (compatibilidade)
-  if (!finalMessage && data) {
-    if (type === 'viewed') {
-      finalMessage = WHATSAPP_TEMPLATES.viewed(data);
-    } else if (type === 'approved') {
-      finalMessage = WHATSAPP_TEMPLATES.approved(data);
-    }
+  // Fallback para tipo approved (compatibilidade)
+  if (!finalMessage && data && type === 'approved') {
+    finalMessage = WHATSAPP_TEMPLATES.approved(data);
   }
 
   try {

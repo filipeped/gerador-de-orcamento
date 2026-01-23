@@ -115,13 +115,13 @@ async function checkPlans(req, res) {
   }
 
   // Overdue há mais de 7 dias → volta pro Basic
-  const sevenDaysAgo = new Date(now);
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const fourteenDaysAgo = new Date(now);
+  fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 7);
   const { data: overdueUsers } = await supabase
     .from('profiles')
     .select('user_id, full_name, phone')
     .eq('plan_status', 'overdue')
-    .lt('plan_overdue_since', sevenDaysAgo.toISOString());
+    .lt('plan_overdue_since', fourteenDaysAgo.toISOString());
 
   for (const user of overdueUsers || []) {
     await supabase.from('profiles').update({
@@ -147,7 +147,6 @@ Você agora tem 5 propostas grátis por mês.
 
 Quer voltar a ter propostas ilimitadas?
 
-🎁 Use o cupom *BEMVINDO* para 20% OFF!
 👉 jardinei.com/upgrade
 
 — JARDINEI`;
@@ -189,8 +188,6 @@ Renove agora para continuar com:
 • Propostas ilimitadas
 • Sua marca nos orçamentos
 • Notificações em tempo real
-
-🎁 Renove hoje e ganhe *1 mês extra* no plano anual!
 
 👉 jardinei.com/configuracoes?tab=billing
 
@@ -332,69 +329,32 @@ Olá ${nome},
 }
 
 // ========== REENGAGEMENT ==========
-// 1. Propostas que expiraram sem resposta
-// 2. Usuários inativos há 7+ dias
+// Usuários inativos há 14+ dias
 async function sendReengagement(req, res) {
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
   const now = new Date();
-  const results = { expired: 0, inactive: 0, skipped: 0 };
+  const results = { inactive: 0, skipped: 0 };
 
-  // 1. Propostas que expiraram (valid_until passou) e ainda estão "sent" ou "viewed"
+  // Propostas expiradas - apenas atualizar status, sem enviar WhatsApp
   const { data: expiredProposals } = await supabase
     .from('proposals')
-    .select('id, user_id, client_name, title, total, valid_until, short_id')
+    .select('id')
     .in('status', ['sent', 'viewed'])
-    .lt('valid_until', now.toISOString())
-    .gt('valid_until', new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()); // Expirou nas últimas 24h
+    .lt('valid_until', now.toISOString());
 
   for (const proposal of expiredProposals || []) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name, phone')
-      .eq('user_id', proposal.user_id)
-      .single();
-
-    if (!profile?.phone) {
-      results.skipped++;
-      continue;
-    }
-
-    const nome = profile.full_name?.split(' ')[0] || 'Cliente';
-    const totalFormatted = formatCurrency(proposal.total || 0);
-    const proposalLink = proposal.short_id ? `jardinei.com/p/${proposal.short_id}` : 'jardinei.com/propostas';
-
-    const msg = `⏰ *Proposta expirou*
-
-Olá ${nome},
-
-Sua proposta para *${proposal.client_name}* expirou sem resposta.
-
-📋 *${proposal.title}*
-💰 ${totalFormatted}
-
-💡 *Dica:* Entre em contato com o cliente ou duplique a proposta com nova data!
-
-👉 Ver: ${proposalLink}
-
-— JARDINEI`;
-
-    const sent = await sendWhatsApp(profile.phone, msg);
-    if (sent) {
-      results.expired++;
-      // Atualizar status para expired
-      await supabase.from('proposals').update({ status: 'expired' }).eq('id', proposal.id);
-    }
+    await supabase.from('proposals').update({ status: 'expired' }).eq('id', proposal.id);
   }
 
-  // 2. Usuários inativos (última proposta há 7+ dias)
-  const sevenDaysAgo = new Date(now);
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  // Usuários inativos (última proposta há 14+ dias)
+  const fourteenDaysAgo = new Date(now);
+  fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14);
 
-  // Buscar usuários que têm propostas mas nenhuma nos últimos 7 dias
+  // Buscar usuários que têm propostas mas nenhuma nos últimos 14 dias
   const { data: activeUsers } = await supabase
     .from('proposals')
     .select('user_id')
-    .gte('created_at', sevenDaysAgo.toISOString());
+    .gte('created_at', fourteenDaysAgo.toISOString());
 
   const activeUserIds = [...new Set((activeUsers || []).map(p => p.user_id))];
 
@@ -406,10 +366,10 @@ Sua proposta para *${proposal.client_name}* expirou sem resposta.
     .not('phone', 'is', null);
 
   for (const user of inactiveUsers || []) {
-    // Verificar se já enviou reengagement nos últimos 7 dias
+    // Verificar se já enviou reengagement nos últimos 14 dias
     if (user.last_reengagement_at) {
       const lastSent = new Date(user.last_reengagement_at);
-      if (now.getTime() - lastSent.getTime() < 7 * 24 * 60 * 60 * 1000) {
+      if (now.getTime() - lastSent.getTime() < 14 * 24 * 60 * 60 * 1000) {
         results.skipped++;
         continue;
       }

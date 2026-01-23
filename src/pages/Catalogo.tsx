@@ -536,13 +536,12 @@ export default function Catalogo() {
 
       {/* Edit Item Modal */}
       {showEditItem && editItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={() => { setShowEditItem(false); setEditItem(null); }}>
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center overflow-y-auto pt-20" onClick={() => { setShowEditItem(false); setEditItem(null); }}>
           <div
-            className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            className="bg-white rounded-2xl w-full max-w-md mx-4 mb-10 animate-in zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="pt-2 px-5 pb-3 sm:pt-5">
-              <div className="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
+              <div className="pt-5 px-5 pb-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-xl">Editar Item</h2>
                 <button

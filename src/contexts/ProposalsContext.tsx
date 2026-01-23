@@ -456,33 +456,6 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       // Refresh proposals list
       await fetchProposals();
 
-      // 📱 Enviar WhatsApp de primeira proposta (apenas uma vez)
-      const isFirstProposal = monthlyProposalsCount === 0;
-      if (isFirstProposal && profile?.phone) {
-        const firstProposalKey = `jardinei_first_proposal_sent_${user.id}`;
-        if (!localStorage.getItem(firstProposalKey)) {
-          localStorage.setItem(firstProposalKey, "true");
-          const totalFormatted = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(total);
-          const proposalLink = newProposal.short_id ? `jardinei.com/p/${newProposal.short_id}` : "jardinei.com/propostas";
-          fetch("/api/notifications", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              channel: "whatsapp",
-              to: profile.phone,
-              type: "first_proposal",
-              data: {
-                name: user.name?.split(" ")[0] || "Cliente",
-                proposalTitle: data.title,
-                clientName: data.client.name,
-                proposalTotal: totalFormatted,
-                proposalLink,
-              },
-            }),
-          }).catch(() => {});
-        }
-      }
-
       // Return the created proposal
       return {
         id: newProposal.id,
@@ -694,7 +667,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
         if (error) throw error;
 
-        // Create notification for proposal owner
+        // Create notification for proposal owner (in-app only, sem WhatsApp)
+        // O jardineiro vê a notificação no dashboard, não precisa de WhatsApp
         if (current.user_id) {
           await createProposalViewedNotification(
             current.user_id,
@@ -702,21 +676,6 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             current.title,
             current.client_name
           );
-
-          // Enviar notificação WhatsApp
-          try {
-            await fetch("/api/notify-proposal", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                proposalId: id,
-                type: "viewed",
-                clientName: current.client_name,
-              }),
-            });
-          } catch (whatsappError) {
-            console.error("Erro ao enviar WhatsApp:", whatsappError);
-          }
         }
       }
     } catch (error) {
@@ -744,7 +703,9 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
       if (error) throw error;
 
-      // Create notification for proposal owner
+      // Create notification for proposal owner (in-app only)
+      // WhatsApp é enviado apenas quando o CLIENTE aprova via /api/approve-proposal
+      // Não enviamos WhatsApp aqui porque é o próprio jardineiro aprovando manualmente
       if (proposal?.user_id) {
         await createProposalApprovedNotification(
           proposal.user_id,
@@ -752,21 +713,6 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           proposal.title,
           proposal.client_name
         );
-
-        // Enviar notificação WhatsApp
-        try {
-          await fetch("/api/notify-proposal", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              proposalId: id,
-              type: "approved",
-              clientName: proposal.client_name,
-            }),
-          });
-        } catch (whatsappError) {
-          console.error("Erro ao enviar WhatsApp:", whatsappError);
-        }
       }
     } catch (error) {
       console.error("Error marking as approved:", error);
