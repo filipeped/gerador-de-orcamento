@@ -11,12 +11,12 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ASAAS_URL = 'https://api.asaas.com/v3';
 
-// Preços dos planos (produção)
+// Preços dos planos (produção) - SINCRONIZADO COM UPGRADE.TSX
 const PLANS = {
-  essential_monthly: { value: 49, name: 'JARDINEI Start - Mensal', cycle: 'MONTHLY' },
-  essential_annual: { value: 468, name: 'JARDINEI Start - Anual', cycle: 'YEARLY' }, // R$39/mês x 12
-  pro_monthly: { value: 99, name: 'JARDINEI Pro - Mensal', cycle: 'MONTHLY' },
-  pro_annual: { value: 948, name: 'JARDINEI Pro - Anual', cycle: 'YEARLY' }, // R$79/mês x 12
+  essential_monthly: { value: 67, name: 'JARDINEI Start - Mensal', cycle: 'MONTHLY' },
+  essential_annual: { value: 684, name: 'JARDINEI Start - Anual', cycle: 'YEARLY' }, // R$57/mês x 12
+  pro_monthly: { value: 87, name: 'JARDINEI ProMax - Mensal', cycle: 'MONTHLY' },
+  pro_annual: { value: 888, name: 'JARDINEI ProMax - Anual', cycle: 'YEARLY' }, // R$74/mês x 12
 };
 
 // Domínios permitidos
@@ -190,7 +190,9 @@ export default async function handler(req, res) {
       console.log('Cliente criado:', customerId);
     }
 
-    // 2. Criar assinatura com externalReference
+    // 2. Criar assinatura com externalReference e callback de sucesso
+    const successUrl = `https://www.jardinei.com/pagamento-sucesso?plan=${plan}&value=${finalValue}`;
+
     const subscriptionResponse = await fetch(`${ASAAS_URL}/subscriptions`, {
       method: 'POST',
       headers: {
@@ -205,6 +207,10 @@ export default async function handler(req, res) {
         cycle: planConfig.cycle,
         description: validatedDiscount > 0 ? `${planConfig.name} (-${validatedDiscount}%)` : planConfig.name,
         externalReference: userId, // User ID do JARDINEI
+        callback: {
+          successUrl: successUrl,
+          autoRedirect: true,
+        },
       }),
     });
 
