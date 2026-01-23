@@ -6,6 +6,13 @@ export class RealCAPIProvider {
   // Enviar evento via CAPI
   static async sendEvent(eventData: any): Promise<boolean> {
     try {
+      // Skip CAPI em domínios não-jardinei para evitar erro de CORS
+      const currentDomain = window.location.hostname;
+      if (!currentDomain.includes('jardinei.com') && !currentDomain.includes('localhost')) {
+        console.log('⏭️ CAPI ignorado - domínio:', currentDomain);
+        return true;
+      }
+
       console.log('🔄 Enviando evento para CAPI...', {
         eventName: eventData?.data?.[0]?.event_name,
         eventId: eventData?.data?.[0]?.event_id,
