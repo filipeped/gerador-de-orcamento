@@ -211,8 +211,8 @@ export default function Agenda() {
                           className={cn(
                             "w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full",
                             p.status === "approved" ? "bg-emerald-500" :
-                            p.status === "viewed" ? "bg-emerald-300" :
-                            p.status === "sent" ? "bg-amber-500" : "bg-neutral-300"
+                            p.status === "viewed" ? "bg-emerald-400" :
+                            p.status === "sent" ? "bg-neutral-400" : "bg-neutral-300"
                           )}
                         />
                       ))}
@@ -236,7 +236,7 @@ export default function Agenda() {
                 <span className="text-[10px] sm:text-xs text-neutral-500">Visualizada</span>
               </div>
               <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
-                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500" />
+                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-neutral-400" />
                 <span className="text-[10px] sm:text-xs text-neutral-500">Enviada</span>
               </div>
               <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
@@ -298,14 +298,14 @@ export default function Agenda() {
                         "w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center",
                         proposal.status === "approved" ? "bg-emerald-100" :
                         proposal.status === "viewed" ? "bg-emerald-50" :
-                        proposal.status === "sent" ? "bg-amber-100" : "bg-neutral-200"
+                        proposal.status === "sent" ? "bg-neutral-100" : "bg-neutral-200"
                       )}>
                         {proposal.status === "approved" ? (
                           <CheckCircle size={14} className="sm:w-4 sm:h-4 text-emerald-600" />
                         ) : proposal.status === "viewed" ? (
                           <Eye size={14} className="sm:w-4 sm:h-4 text-emerald-500" />
                         ) : proposal.status === "sent" ? (
-                          <Clock size={14} className="sm:w-4 sm:h-4 text-amber-600" />
+                          <Clock size={14} className="sm:w-4 sm:h-4 text-neutral-500" />
                         ) : (
                           <FileText size={14} className="sm:w-4 sm:h-4 text-neutral-500" />
                         )}

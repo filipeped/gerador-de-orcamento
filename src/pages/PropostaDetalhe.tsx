@@ -229,7 +229,7 @@ export default function PropostaDetalhe() {
                 {proposal.status === "approved" && (
                   <>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleUnapprove} className="text-amber-600">
+                    <DropdownMenuItem onClick={handleUnapprove} className="text-neutral-600">
                       <XCircle size={16} className="mr-2" />
                       Remover Aprovação
                     </DropdownMenuItem>

@@ -418,12 +418,12 @@ export default function NovaProposta() {
           </div>
         </div>
       ) : remainingProposals <= 2 ? (
-        <div className="bg-amber-500/10 border-b border-amber-500/20 px-3 sm:px-4 py-1.5 sm:py-2">
+        <div className="bg-neutral-100 border-b border-neutral-200 px-3 sm:px-4 py-1.5 sm:py-2">
           <div className="max-w-lg mx-auto flex items-center justify-between">
-            <p className="text-xs sm:text-sm text-amber-700">
+            <p className="text-xs sm:text-sm text-neutral-600">
               <span className="font-medium">{remainingProposals}</span> {remainingProposals === 1 ? "proposta restante" : "propostas restantes"} este mês
             </p>
-            <Link to="/upgrade" className="text-[10px] sm:text-xs text-amber-700 hover:underline font-medium">
+            <Link to="/upgrade" className="text-[10px] sm:text-xs text-emerald-600 hover:underline font-medium">
               Ver planos
             </Link>
           </div>

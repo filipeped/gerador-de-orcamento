@@ -669,7 +669,7 @@ export default function Propostas() {
                           </DropdownMenuItem>
                         )}
                         {proposal.status === "approved" && (
-                          <DropdownMenuItem onClick={() => handleUnapprove(proposal.id)} className="rounded-lg text-amber-600">
+                          <DropdownMenuItem onClick={() => handleUnapprove(proposal.id)} className="rounded-lg text-neutral-600">
                             <XCircle className="w-4 h-4 mr-2" />
                             Remover Aprovação
                           </DropdownMenuItem>

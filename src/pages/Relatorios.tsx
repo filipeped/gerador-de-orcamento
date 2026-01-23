@@ -529,8 +529,8 @@ export default function Relatorios() {
                   <div className={cn(
                     "w-2 h-2 rounded-full flex-shrink-0",
                     proposal.status === "approved" ? "bg-emerald-500" :
-                    proposal.status === "viewed" ? "bg-emerald-300" :
-                    proposal.status === "sent" ? "bg-amber-500" : "bg-neutral-300"
+                    proposal.status === "viewed" ? "bg-emerald-400" :
+                    proposal.status === "sent" ? "bg-neutral-400" : "bg-neutral-300"
                   )} />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-xs sm:text-sm text-neutral-900 truncate">
