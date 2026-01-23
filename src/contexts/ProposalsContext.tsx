@@ -302,18 +302,20 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     try {
       const total = calculateTotal(data.items as ProposalItem[]);
 
-      // Contar total de propostas do usuário para gerar número único
-      const { count: proposalCount } = await getSupabase()
-        .from("proposals")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", user.id);
+      // Gerar código único de 6 caracteres (como o que aparece no orçamento)
+      const generateUniqueCode = () => {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let code = "";
+        for (let i = 0; i < 6; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+      };
 
-      // Gerar número do orçamento (próximo número sequencial)
-      const proposalNumber = String((proposalCount || 0) + 1).padStart(4, "0");
-
-      // Gerar slug único: numero-nome_cliente
+      // Gerar slug único: codigo-nome_cliente
       const clientSlug = generateSlug(data.client.name);
-      const shortId = `${proposalNumber}-${clientSlug}`;
+      const uniqueCode = generateUniqueCode();
+      const shortId = `${uniqueCode}-${clientSlug}`;
 
       // Fetch company info from user profile
       const { data: profile } = await getSupabase()
