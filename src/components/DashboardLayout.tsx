@@ -81,7 +81,9 @@ function getPlanCache() {
   try {
     const cached = sessionStorage.getItem(PLAN_CACHE_KEY);
     if (cached) return JSON.parse(cached);
-  } catch {}
+  } catch {
+    // Ignore - sessionStorage may be unavailable in incognito
+  }
   return null;
 }
 
@@ -89,7 +91,9 @@ function getPlanCache() {
 function setPlanCache(data: { planStatus: string | null; trialDaysLeft: number | null; daysUntilDowngrade: number | null }) {
   try {
     sessionStorage.setItem(PLAN_CACHE_KEY, JSON.stringify(data));
-  } catch {}
+  } catch {
+    // Ignore - sessionStorage may be unavailable in incognito
+  }
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {

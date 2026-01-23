@@ -156,19 +156,19 @@ export default function Agenda() {
 
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Calendar */}
-          <div className="lg:col-span-2 bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-5">
+          <div className="lg:col-span-2 bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-5 animate-card-in">
             {/* Month Navigation */}
             <div className="flex items-center justify-between mb-3 sm:mb-4">
               <button
                 onClick={goToPreviousMonth}
-                className="p-1.5 sm:p-2 rounded-lg hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
+                className="p-1.5 sm:p-2 rounded-lg hover:bg-neutral-100 active:bg-neutral-200 transition-colors touch-feedback btn-press"
               >
                 <ChevronLeft size={18} className="sm:w-5 sm:h-5" />
               </button>
               <h2 className="text-base sm:text-lg font-semibold capitalize">{monthName}</h2>
               <button
                 onClick={goToNextMonth}
-                className="p-1.5 sm:p-2 rounded-lg hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
+                className="p-1.5 sm:p-2 rounded-lg hover:bg-neutral-100 active:bg-neutral-200 transition-colors touch-feedback btn-press"
               >
                 <ChevronRight size={18} className="sm:w-5 sm:h-5" />
               </button>
@@ -249,7 +249,7 @@ export default function Agenda() {
           {/* Sidebar */}
           <div className="space-y-3 sm:space-y-4">
             {/* Month Stats */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4 animate-card-in stagger-1">
               <h3 className="font-semibold text-neutral-900 mb-2 sm:mb-3 capitalize text-sm sm:text-base">
                 {currentDate.toLocaleDateString("pt-BR", { month: "long" })}
               </h3>
@@ -270,7 +270,7 @@ export default function Agenda() {
             </div>
 
             {/* Selected Day */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4 animate-card-in stagger-2">
               <h3 className="font-semibold text-neutral-900 mb-2 sm:mb-3 text-sm sm:text-base">
                 {selectedDate
                   ? selectedDate.toLocaleDateString("pt-BR", {
@@ -292,7 +292,7 @@ export default function Agenda() {
                     <Link
                       key={proposal.id}
                       to={`/propostas/${proposal.id}`}
-                      className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
+                      className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-200 transition-colors touch-feedback"
                     >
                       <div className={cn(
                         "w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center",

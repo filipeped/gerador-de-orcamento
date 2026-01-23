@@ -67,7 +67,7 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
   const planNames: Record<string, string> = {
     free: "Basic",
     essential: "Start",
-    pro: "Pro",
+    pro: "ProMax",
   };
 
   return {
@@ -137,8 +137,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.log("Profile upsert error:", upsertError.message);
           }
 
-          // Novos usuários: Plano Basic (essential) com 7 dias para testar
-          // Depois de 7 dias, se não pagou, bloqueia
+          // Novos usuários: 7 dias de trial do Start (30 propostas) para experimentar
+          // Depois de 7 dias, se não assinou, volta pro Basic (5 propostas grátis pra sempre)
           if (profile && profile.plan === 'free' && !profile.plan_started_at) {
             const trialEnds = new Date();
             trialEnds.setDate(trialEnds.getDate() + 7);
@@ -146,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const { error: trialError } = await getSupabase()
               .from("profiles")
               .update({
-                plan: 'essential', // Basic GRÁTIS: 10 propostas, 7 dias para testar
+                plan: 'essential', // Start por 7 dias de trial (30 propostas)
                 plan_status: 'trial',
                 plan_started_at: new Date().toISOString(),
                 plan_expires_at: trialEnds.toISOString(),
@@ -158,14 +158,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               profile.plan = 'essential';
               profile.plan_status = 'trial';
               profile.plan_expires_at = trialEnds.toISOString();
-              console.log("✅ Plano Basic (7 dias teste) ativado para:", session.user.email);
+              console.log("✅ Trial Start (7 dias) ativado para:", session.user.email);
             }
           }
 
           // Build user data from profile (avoiding extra query)
           const name = profile?.full_name || fullName;
           const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
-          const planNames: Record<string, string> = { free: "Bloqueado", essential: "Basic", pro: "Pro" };
+          const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax" };
 
           setUser({
             id: session.user.id,
@@ -256,7 +256,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Build user data from profile directly
         const name = profile?.full_name || fullName;
         const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
-        const planNames: Record<string, string> = { free: "Bloqueado", essential: "Basic", pro: "Pro" };
+        const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax" };
 
         setUser({
           id: data.user.id,

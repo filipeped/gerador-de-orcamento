@@ -24,12 +24,17 @@ const isUUID = (str: string): boolean => {
 };
 
 // Limites de propostas por plano
-// - free: Bloqueado (trial expirou ou nunca teve plano)
-// - essential (Basic): 10 propostas/mês - GRÁTIS por 7 dias de teste
-// - pro: Ilimitado - PLANO PAGO
+// - free (Basic): 5 propostas/mês - GRÁTIS PRA SEMPRE
+// - essential (Start): 30 propostas/mês - R$ 57/mês (7 dias trial grátis)
+// - pro (ProMax): Ilimitado - R$ 74/mês
+//
+// FLUXO:
+// 1. Novo usuário → Trial do Start por 7 dias (30 propostas)
+// 2. Trial expirou sem pagar → Volta pro Basic (5 propostas grátis pra sempre)
+// 3. Pagou → Start ou ProMax conforme escolheu
 export const PLAN_LIMITS = {
-  free: { proposalsPerMonth: 0 },
-  essential: { proposalsPerMonth: 10 },
+  free: { proposalsPerMonth: 5 },
+  essential: { proposalsPerMonth: 30 },
   pro: { proposalsPerMonth: Infinity },
 };
 
@@ -198,24 +203,26 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             return;
           }
 
-          // Verificar se está em período de trial (7 dias para testar)
+          // Verificar se está em período de trial (7 dias de Start grátis)
           if (data.plan_status === "trial" && data.plan_expires_at) {
             const expiresAt = new Date(data.plan_expires_at);
             if (expiresAt > now) {
-              // Trial ativo - usa o plano Basic (essential = 10 propostas grátis por 7 dias)
+              // Trial ativo - usa o plano Start (essential = 30 propostas)
               setUserPlan(data.plan as "free" | "essential" | "pro");
               return;
             } else {
-              // Trial expirou (7 dias passaram sem pagar) - BLOQUEAR
+              // Trial expirou - volta pro Basic (free = 5 propostas grátis pra sempre)
+              // NÃO bloqueia, só reduz o limite
               setUserPlan("free");
-              setIsBlocked(true);
-              setBlockReason("Seu período de teste de 7 dias terminou. Assine um plano para continuar criando propostas.");
+              setIsBlocked(false); // Não bloqueia!
+              setBlockReason(null);
 
-              // Atualizar status no banco
+              // Atualizar no banco: volta pro Basic com status ativo
               await getSupabase()
                 .from("profiles")
                 .update({
-                  plan_status: "expired",
+                  plan: "free", // Volta pro Basic
+                  plan_status: "active", // Ativo, não expirado
                   updated_at: new Date().toISOString(),
                 })
                 .eq("user_id", user.id);

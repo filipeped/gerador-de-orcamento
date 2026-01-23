@@ -256,7 +256,7 @@ export default function Catalogo() {
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id as typeof selectedCategory)}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap",
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap touch-feedback btn-press",
                   selectedCategory === cat.id
                     ? "bg-primary text-white"
                     : "bg-white text-neutral-600 border border-neutral-200"
@@ -304,7 +304,8 @@ export default function Catalogo() {
                   <div
                     key={item.id}
                     data-tour={index === 0 ? "primeiro-item" : undefined}
-                    className="group relative bg-white rounded-xl sm:rounded-2xl overflow-hidden transition-all border border-neutral-200/80"
+                    className="group relative bg-white rounded-xl sm:rounded-2xl overflow-hidden transition-all border border-neutral-200/80 touch-feedback animate-card-in"
+                    style={{ animationDelay: `${Math.min(index * 0.03, 0.3)}s` }}
                   >
                     {/* Image */}
                     <div className="relative aspect-square bg-neutral-100">

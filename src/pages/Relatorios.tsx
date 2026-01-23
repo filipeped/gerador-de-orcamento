@@ -414,7 +414,7 @@ export default function Relatorios() {
 
         {/* Stats Cards - Otimizado para mobile */}
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-5">
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm animate-card-in">
             <div className="flex items-center gap-2 sm:block">
               <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-neutral-100 flex items-center justify-center sm:mb-2">
                 <FileText size={16} className="text-neutral-500" />
@@ -425,7 +425,7 @@ export default function Relatorios() {
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm animate-card-in stagger-1">
             <div className="flex items-center gap-2 sm:block">
               <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 flex items-center justify-center sm:mb-2">
                 <CheckCircle size={16} className="text-emerald-600" />
@@ -436,7 +436,7 @@ export default function Relatorios() {
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm animate-card-in stagger-2">
             <div className="flex items-center gap-2 sm:block">
               <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 flex items-center justify-center sm:mb-2">
                 <TrendingUp size={16} className="text-emerald-600" />
@@ -447,7 +447,7 @@ export default function Relatorios() {
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm animate-card-in stagger-3">
             <div className="flex items-center gap-2 sm:block">
               <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 flex items-center justify-center sm:mb-2">
                 <TrendingUp size={16} className="text-emerald-600" />
@@ -469,7 +469,7 @@ export default function Relatorios() {
           {/* CSV */}
           <button
             onClick={exportToCSV}
-            className="group relative overflow-hidden bg-white rounded-2xl border border-neutral-100 p-4 sm:p-5 hover:shadow-lg hover:border-emerald-200 transition-all text-left shadow-sm"
+            className="group relative overflow-hidden bg-white rounded-2xl border border-neutral-100 p-4 sm:p-5 hover:shadow-lg hover:border-emerald-200 transition-all text-left shadow-sm touch-feedback btn-press animate-card-in stagger-4"
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-500" />
             <div className="relative">
@@ -491,7 +491,7 @@ export default function Relatorios() {
           <button
             onClick={exportToPDF}
             disabled={isExportingPDF}
-            className="group relative overflow-hidden bg-white rounded-2xl border border-neutral-100 p-4 sm:p-5 hover:shadow-lg hover:border-neutral-300 transition-all text-left shadow-sm disabled:opacity-50"
+            className="group relative overflow-hidden bg-white rounded-2xl border border-neutral-100 p-4 sm:p-5 hover:shadow-lg hover:border-neutral-300 transition-all text-left shadow-sm disabled:opacity-50 touch-feedback btn-press animate-card-in stagger-5"
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-neutral-500/10 to-neutral-500/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-500" />
             <div className="relative">
@@ -516,7 +516,7 @@ export default function Relatorios() {
 
         {/* Proposals List */}
         {monthProposals.length > 0 && (
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-5 mt-4 shadow-sm">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-5 mt-4 shadow-sm animate-card-in stagger-6">
             <h2 className="font-semibold text-neutral-900 mb-3 text-sm sm:text-base">
               Propostas de {formatMonthName(selectedMonth)}
             </h2>
