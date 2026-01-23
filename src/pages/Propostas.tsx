@@ -398,22 +398,22 @@ export default function Propostas() {
         </div>
 
         {/* Performance Stats */}
-        <div className="grid grid-cols-4 gap-2 mb-6">
-          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-500 mb-0.5">Em aberto</p>
-            <p className="text-lg font-semibold text-neutral-900">{formatCurrency(totalPending, true)}</p>
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mb-6">
+          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden">
+            <p className="text-[10px] sm:text-[11px] text-neutral-500 mb-0.5 truncate">Em aberto</p>
+            <p className="text-sm sm:text-lg font-semibold text-neutral-900 truncate">{formatCurrency(totalPending, true)}</p>
           </div>
-          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-500 mb-0.5">Ticket médio</p>
-            <p className="text-lg font-semibold text-neutral-900">{avgTicket > 0 ? formatCurrency(avgTicket, true) : "-"}</p>
+          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden">
+            <p className="text-[10px] sm:text-[11px] text-neutral-500 mb-0.5 truncate">Ticket médio</p>
+            <p className="text-sm sm:text-lg font-semibold text-neutral-900 truncate">{avgTicket > 0 ? formatCurrency(avgTicket, true) : "-"}</p>
           </div>
-          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-500 mb-0.5">Conversão</p>
-            <p className="text-lg font-semibold text-neutral-900">{approvalRate}%</p>
+          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden">
+            <p className="text-[10px] sm:text-[11px] text-neutral-500 mb-0.5 truncate">Conversão</p>
+            <p className="text-sm sm:text-lg font-semibold text-neutral-900 truncate">{approvalRate}%</p>
           </div>
-          <div className="bg-white rounded-xl p-3 border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-500 mb-0.5">Total</p>
-            <p className="text-lg font-semibold text-neutral-900">{periodProposals.length}</p>
+          <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200/80 overflow-hidden">
+            <p className="text-[10px] sm:text-[11px] text-neutral-500 mb-0.5 truncate">Total</p>
+            <p className="text-sm sm:text-lg font-semibold text-neutral-900 truncate">{periodProposals.length}</p>
           </div>
         </div>
 
