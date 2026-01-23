@@ -1498,7 +1498,7 @@ export default function Configuracoes() {
                       {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? (planPeriod === "annual" ? "R$ 39/mês (anual)" : "R$ 49/mês") : (planPeriod === "annual" ? "R$ 79/mês (anual)" : "R$ 99/mês")}
                     </p>
                   </div>
-                  <Button variant="hero" asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>
+                  <Button asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>
                 </div>
 
                 {/* Info adicional do plano pago */}
@@ -1669,7 +1669,6 @@ export default function Configuracoes() {
                   <div className="flex flex-wrap gap-3">
                     {planStatus === "cancelled" ? (
                       <Button
-                        variant="hero"
                         disabled={isReactivating}
                         onClick={async () => {
                           setIsReactivating(true);
