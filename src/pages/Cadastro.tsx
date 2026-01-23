@@ -149,6 +149,126 @@ async function trackLeadWithUserData(userData: { name: string; email: string; ph
   }
 }
 
+// Tracking CompleteRegistration - cadastro completo
+async function trackCompleteRegistration(userData: { email: string; name: string }) {
+  try {
+    console.log('✅ COMPLETE REGISTRATION: Iniciando tracking...');
+
+    const eventId = await DeduplicationEngine.generateEventId('complete_reg');
+    const externalId = await DeduplicationEngine.getValidExternalId();
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback();
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    const hashedEmail = await hashSHA256(userData.email);
+    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+    const capiUserData: Record<string, any> = {
+      external_id: externalId,
+      client_user_agent: navigator.userAgent,
+      ...(fbp && { fbp }),
+      ...(fbc && { fbc }),
+      ...(formattedIP && { client_ip_address: formattedIP }),
+      ...(hashedEmail && { em: hashedEmail }),
+      ...(geoData?.ct && { ct: geoData.ct }),
+      ...(geoData?.st && { st: geoData.st }),
+      ...(geoData?.zp && { zp: geoData.zp }),
+      ...(geoData?.country && { country: geoData.country }),
+    };
+
+    const customData = {
+      content_name: 'cadastro_completo_jardinei',
+      status: 'registered',
+      value: 15,
+      currency: 'BRL'
+    };
+
+    // Disparar Pixel
+    let pixelSuccess = false;
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('CompleteRegistration', customData, { eventID: eventId });
+    } catch (err) {
+      console.error('❌ Erro Pixel CompleteRegistration:', err);
+    }
+
+    // Disparar CAPI
+    let capiSuccess = false;
+    try {
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('CompleteRegistration', eventId, capiUserData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+    } catch (err) {
+      console.error('❌ Erro CAPI CompleteRegistration:', err);
+    }
+
+    console.log('✅ COMPLETE REGISTRATION: Resultado:', { pixelSuccess, capiSuccess });
+    return pixelSuccess || capiSuccess;
+  } catch (error) {
+    console.error('❌ COMPLETE REGISTRATION: Erro crítico:', error);
+    return false;
+  }
+}
+
+// Tracking StartTrial - início do período de teste
+async function trackStartTrial(userData: { email: string; name: string }) {
+  try {
+    console.log('🚀 START TRIAL: Iniciando tracking...');
+
+    const eventId = await DeduplicationEngine.generateEventId('start_trial');
+    const externalId = await DeduplicationEngine.getValidExternalId();
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback();
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    const hashedEmail = await hashSHA256(userData.email);
+    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+    const capiUserData: Record<string, any> = {
+      external_id: externalId,
+      client_user_agent: navigator.userAgent,
+      ...(fbp && { fbp }),
+      ...(fbc && { fbc }),
+      ...(formattedIP && { client_ip_address: formattedIP }),
+      ...(hashedEmail && { em: hashedEmail }),
+      ...(geoData?.ct && { ct: geoData.ct }),
+      ...(geoData?.st && { st: geoData.st }),
+      ...(geoData?.zp && { zp: geoData.zp }),
+      ...(geoData?.country && { country: geoData.country }),
+    };
+
+    const customData = {
+      content_name: 'trial_jardinei_7_dias',
+      predicted_ltv: 500,
+      value: 0,
+      currency: 'BRL'
+    };
+
+    // Disparar Pixel
+    let pixelSuccess = false;
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('StartTrial', customData, { eventID: eventId });
+    } catch (err) {
+      console.error('❌ Erro Pixel StartTrial:', err);
+    }
+
+    // Disparar CAPI
+    let capiSuccess = false;
+    try {
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('StartTrial', eventId, capiUserData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+    } catch (err) {
+      console.error('❌ Erro CAPI StartTrial:', err);
+    }
+
+    console.log('🚀 START TRIAL: Resultado:', { pixelSuccess, capiSuccess });
+    return pixelSuccess || capiSuccess;
+  } catch (error) {
+    console.error('❌ START TRIAL: Erro crítico:', error);
+    return false;
+  }
+}
+
 export default function Cadastro() {
   const navigate = useNavigate();
   const { register } = useAuth();
@@ -228,13 +348,22 @@ export default function Cadastro() {
     const result = await register(formData.name, formData.email, formData.password);
 
     if (result.success) {
-      // 🎯 TRACKING: Disparar Lead com dados do usuário
-      trackLeadWithUserData({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone
-      }).then((success) => {
+      // 🎯 TRACKING: Disparar eventos de conversão
+      const trackingData = { name: formData.name, email: formData.email, phone: formData.phone };
+
+      // 1. Lead (interesse)
+      trackLeadWithUserData(trackingData).then((success) => {
         console.log('🎯 Lead tracking no cadastro:', success ? 'sucesso' : 'falhou');
+      });
+
+      // 2. CompleteRegistration (cadastro completo)
+      trackCompleteRegistration({ email: formData.email, name: formData.name }).then((success) => {
+        console.log('✅ CompleteRegistration tracking:', success ? 'sucesso' : 'falhou');
+      });
+
+      // 3. StartTrial (início do trial de 7 dias)
+      trackStartTrial({ email: formData.email, name: formData.name }).then((success) => {
+        console.log('🚀 StartTrial tracking:', success ? 'sucesso' : 'falhou');
       });
 
       if (result.needsConfirmation) {

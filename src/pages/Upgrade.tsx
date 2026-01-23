@@ -9,6 +9,93 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { trackPageView, trackViewContent } from "@/services/metaPixel";
+import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
+import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
+import { RealCAPIProvider } from "@/tracking/providers/RealCAPIProvider";
+import { CookieManager } from "@/tracking/utils/CookieManager";
+import { IPDetector } from "@/tracking/utils/IPDetector";
+import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
+
+// Função para hash SHA256
+async function hashSHA256(value: string): Promise<string> {
+  if (!value || typeof value !== 'string') return '';
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(value.toLowerCase().trim());
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
+// Tracking InitiateCheckout - quando usuário clica em um plano
+async function trackInitiateCheckout(planData: { planId: string; planName: string; value: number; period: string; userEmail?: string }) {
+  try {
+    console.log('🛒 INITIATE CHECKOUT: Iniciando tracking...');
+
+    const eventId = await DeduplicationEngine.generateEventId('checkout');
+    const externalId = await DeduplicationEngine.getValidExternalId();
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback();
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    // Hashear email se disponível
+    const hashedEmail = planData.userEmail ? await hashSHA256(planData.userEmail) : '';
+
+    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+    const capiUserData: Record<string, any> = {
+      external_id: externalId,
+      client_user_agent: navigator.userAgent,
+      ...(fbp && { fbp }),
+      ...(fbc && { fbc }),
+      ...(formattedIP && { client_ip_address: formattedIP }),
+      ...(hashedEmail && { em: hashedEmail }),
+      ...(geoData?.ct && { ct: geoData.ct }),
+      ...(geoData?.st && { st: geoData.st }),
+      ...(geoData?.zp && { zp: geoData.zp }),
+      ...(geoData?.country && { country: geoData.country }),
+    };
+
+    const customData = {
+      content_name: planData.planName,
+      content_category: 'subscription',
+      content_type: 'product',
+      content_ids: [planData.planId],
+      value: planData.value,
+      currency: 'BRL',
+      num_items: 1,
+    };
+
+    // Disparar Pixel
+    let pixelSuccess = false;
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('InitiateCheckout', customData, { eventID: eventId });
+      console.log('✅ InitiateCheckout Pixel:', pixelSuccess);
+    } catch (err) {
+      console.error('❌ Erro Pixel InitiateCheckout:', err);
+    }
+
+    // Disparar CAPI
+    let capiSuccess = false;
+    try {
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('InitiateCheckout', eventId, capiUserData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+      console.log('✅ InitiateCheckout CAPI:', capiSuccess);
+    } catch (err) {
+      console.error('❌ Erro CAPI InitiateCheckout:', err);
+    }
+
+    console.log('🛒 INITIATE CHECKOUT: Resultado:', { pixelSuccess, capiSuccess, plan: planData.planName, value: planData.value });
+    return pixelSuccess || capiSuccess;
+
+  } catch (error) {
+    console.error('❌ INITIATE CHECKOUT: Erro crítico:', error);
+    return false;
+  }
+}
 
 export default function Upgrade() {
   const { user } = useAuth();
@@ -225,6 +312,19 @@ export default function Upgrade() {
 
     setIsLoading(true);
     setSelectedPlan(planId);
+
+    // 🎯 TRACKING: InitiateCheckout quando usuário clica no plano
+    const selectedPlanData = plans.find(p => p.id === planId);
+    const planValue = isAnnual ? (selectedPlanData?.annualPrice || 0) : (selectedPlanData?.monthlyPrice || 0);
+    trackInitiateCheckout({
+      planId: planId,
+      planName: selectedPlanData?.name || planId,
+      value: planValue,
+      period: isAnnual ? 'annual' : 'monthly',
+      userEmail: user.email,
+    }).then(success => {
+      console.log('🛒 InitiateCheckout tracked:', success);
+    });
 
     try {
       const response = await fetch("/api/create-payment", {
