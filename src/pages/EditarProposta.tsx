@@ -216,7 +216,7 @@ export default function EditarProposta() {
         <div className="max-w-lg mx-auto px-3 sm:px-4 py-4 space-y-3 sm:space-y-4">
 
           {/* Step 1: Cliente */}
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4 shadow-sm">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4 shadow-sm animate-card-in">
             <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3">
               Cliente
             </p>
@@ -243,7 +243,7 @@ export default function EditarProposta() {
           </div>
 
           {/* Step 2: Add Items */}
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4 shadow-sm">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-200 p-3 sm:p-4 shadow-sm animate-card-in stagger-1">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">
                 Itens

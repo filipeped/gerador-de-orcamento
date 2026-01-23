@@ -168,8 +168,8 @@ export default function Dashboard() {
           <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-neutral-500">Propostas</span>
-              <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center">
-                <FileText size={18} className="text-blue-600" />
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center">
+                <FileText size={18} className="text-emerald-600" />
               </div>
             </div>
             <p className="text-2xl font-bold text-neutral-900">
@@ -184,8 +184,8 @@ export default function Dashboard() {
           <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-neutral-500">Conversão</span>
-              <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center">
-                <CheckCircle size={18} className="text-amber-600" />
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center">
+                <CheckCircle size={18} className="text-emerald-600" />
               </div>
             </div>
             <p className="text-2xl font-bold text-neutral-900">

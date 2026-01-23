@@ -339,9 +339,9 @@ export default function Catalogo() {
                             e.stopPropagation();
                             handleDuplicate(item);
                           }}
-                          className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/90 shadow-sm flex items-center justify-center hover:bg-blue-50 active:scale-95 transition-all sm:opacity-0 sm:group-hover:opacity-100"
+                          className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/90 shadow-sm flex items-center justify-center hover:bg-emerald-50 active:scale-95 transition-all sm:opacity-0 sm:group-hover:opacity-100"
                         >
-                          <Copy size={14} className="text-blue-500 sm:w-3 sm:h-3" />
+                          <Copy size={14} className="text-emerald-600 sm:w-3 sm:h-3" />
                         </button>
                         <button
                           onClick={(e) => {
@@ -445,11 +445,11 @@ export default function Catalogo() {
                   className={cn(
                     "p-4 rounded-xl border-2 transition-all text-center",
                     newItem.category === "Serviços"
-                      ? "border-blue-500 bg-blue-50"
+                      ? "border-emerald-500 bg-emerald-50"
                       : "border-neutral-200 hover:border-neutral-300"
                   )}
                 >
-                  <Wrench size={28} className={cn("mx-auto mb-2", newItem.category === "Serviços" ? "text-blue-600" : "text-neutral-400")} />
+                  <Wrench size={28} className={cn("mx-auto mb-2", newItem.category === "Serviços" ? "text-emerald-600" : "text-neutral-400")} />
                   <span className="font-medium">Serviço</span>
                 </button>
               </div>

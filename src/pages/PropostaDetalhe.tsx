@@ -189,7 +189,7 @@ export default function PropostaDetalhe() {
 
         <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
             {proposal.status === "draft" && (
-              <Button variant="hero" size="sm" onClick={handleSend} className="text-xs sm:text-sm">
+              <Button size="sm" onClick={handleSend} className="text-xs sm:text-sm">
                 <Send size={14} className="mr-1.5" />
                 Enviar
               </Button>

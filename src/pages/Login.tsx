@@ -137,7 +137,7 @@ export default function Login() {
                 <label htmlFor="password" className="text-xs font-medium text-neutral-500">Senha</label>
                 <Link
                   to="/esqueci-senha"
-                  className="text-xs text-blue-500 hover:text-blue-600 font-medium"
+                  className="text-xs text-emerald-600 hover:text-emerald-700 font-medium"
                 >
                   Esqueci minha senha
                 </Link>

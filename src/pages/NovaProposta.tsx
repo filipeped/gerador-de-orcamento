@@ -456,7 +456,7 @@ export default function NovaProposta() {
 
           {/* STEP 1: Cliente */}
           {currentStep === 1 && (
-            <div className="space-y-6">
+            <div className="space-y-6 animate-page-in">
               <div className="text-center mb-6">
                 <div className="w-16 h-16 sm:w-20 sm:h-20 bg-verde-50 rounded-full flex items-center justify-center mx-auto mb-4">
                   <User className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
@@ -504,7 +504,7 @@ export default function NovaProposta() {
 
           {/* STEP 2: Itens */}
           {currentStep === 2 && (
-            <div className="space-y-6">
+            <div className="space-y-6 animate-page-in">
               <div className="text-center mb-4">
                 <div className="w-16 h-16 sm:w-20 sm:h-20 bg-verde-50 rounded-full flex items-center justify-center mx-auto mb-4">
                   <ShoppingCart className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
@@ -566,7 +566,7 @@ export default function NovaProposta() {
 
           {/* STEP 3: Review */}
           {currentStep === 3 && (
-            <div className="space-y-6">
+            <div className="space-y-6 animate-page-in">
               <div className="text-center mb-4">
                 <div className="w-16 h-16 sm:w-20 sm:h-20 bg-verde-50 rounded-full flex items-center justify-center mx-auto mb-4">
                   <CheckCircle2 className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
