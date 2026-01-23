@@ -26,6 +26,14 @@ interface ProposalStyle {
   footerText: string;
 }
 
+interface ProfileData {
+  bio: string;
+  instagram: string;
+  cnpj: string;
+  address: string;
+  logoUrl: string;
+}
+
 const defaultStyle: ProposalStyle = {
   showLogo: true,
   showCnpj: true,
@@ -34,6 +42,14 @@ const defaultStyle: ProposalStyle = {
   showBio: true,
   primaryColor: "#16a34a",
   footerText: "",
+};
+
+const defaultProfile: ProfileData = {
+  bio: "",
+  instagram: "",
+  cnpj: "",
+  address: "",
+  logoUrl: "",
 };
 
 // Verifica se é um UUID válido
@@ -50,6 +66,7 @@ export default function PropostaPublica() {
   const [isLoading, setIsLoading] = useState(true);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [style, setStyle] = useState<ProposalStyle>(defaultStyle);
+  const [profileData, setProfileData] = useState<ProfileData>(defaultProfile);
   const hasTracked = useRef(false);
 
   // Payment state
@@ -76,8 +93,8 @@ export default function PropostaPublica() {
     }
   }, []);
 
-  // Load style settings from Supabase based on proposal owner
-  const fetchProposalStyle = async (proposalId: string) => {
+  // Load style settings and profile data from Supabase based on proposal owner
+  const fetchProposalStyleAndProfile = async (proposalId: string) => {
     try {
       // First, get the user_id from the proposal
       const column = isUUID(proposalId) ? "id" : "short_id";
@@ -90,32 +107,51 @@ export default function PropostaPublica() {
 
       if (proposalError || !proposalData?.user_id) return;
 
-      // Then fetch the style settings for that user
-      const { data: styleData, error: styleError } = await getSupabase()
-        .from("proposal_settings")
-        .select("*")
-        .eq("user_id", proposalData.user_id)
-        .maybeSingle();
+      // Fetch style settings and profile data in parallel
+      const [styleResult, profileResult] = await Promise.all([
+        getSupabase()
+          .from("proposal_settings")
+          .select("*")
+          .eq("user_id", proposalData.user_id)
+          .maybeSingle(),
+        getSupabase()
+          .from("profiles")
+          .select("bio, instagram, cnpj, address, logo_url")
+          .eq("user_id", proposalData.user_id)
+          .single()
+      ]);
 
-      if (styleError || !styleData) return;
+      // Set style settings
+      if (!styleResult.error && styleResult.data) {
+        setStyle({
+          showLogo: styleResult.data.show_logo ?? true,
+          showCnpj: styleResult.data.show_cnpj ?? true,
+          showAddress: styleResult.data.show_address ?? true,
+          showInstagram: styleResult.data.show_instagram ?? true,
+          showBio: styleResult.data.show_bio ?? true,
+          primaryColor: styleResult.data.primary_color || "#16a34a",
+          footerText: styleResult.data.footer_text || "",
+        });
+      }
 
-      setStyle({
-        showLogo: styleData.show_logo ?? true,
-        showCnpj: styleData.show_cnpj ?? true,
-        showAddress: styleData.show_address ?? true,
-        showInstagram: styleData.show_instagram ?? true,
-        showBio: styleData.show_bio ?? true,
-        primaryColor: styleData.primary_color || "#16a34a",
-        footerText: styleData.footer_text || "",
-      });
+      // Set profile data
+      if (!profileResult.error && profileResult.data) {
+        setProfileData({
+          bio: profileResult.data.bio || "",
+          instagram: profileResult.data.instagram || "",
+          cnpj: profileResult.data.cnpj || "",
+          address: profileResult.data.address || "",
+          logoUrl: profileResult.data.logo_url || "",
+        });
+      }
     } catch (error) {
-      console.error("Error fetching proposal style:", error);
+      console.error("Error fetching proposal style and profile:", error);
     }
   };
 
   useEffect(() => {
     if (id) {
-      fetchProposalStyle(id);
+      fetchProposalStyleAndProfile(id);
     }
   }, [id]);
 
@@ -292,10 +328,10 @@ export default function PropostaPublica() {
               {/* Empresa */}
               <div className="flex items-start gap-2 sm:gap-4">
                 {style.showLogo && (
-                  proposal.company?.logoUrl ? (
+                  (proposal.company?.logoUrl || profileData.logoUrl) ? (
                     <img
-                      src={proposal.company.logoUrl}
-                      alt={proposal.company.name}
+                      src={profileData.logoUrl || proposal.company?.logoUrl}
+                      alt={proposal.company?.name || "Logo"}
                       className="w-10 h-10 sm:w-16 sm:h-16 object-contain"
                     />
                   ) : (
@@ -311,11 +347,22 @@ export default function PropostaPublica() {
                   <h1 className="text-sm sm:text-xl font-bold text-stone-900 uppercase tracking-wide">
                     {proposal.company?.name || "Empresa"}
                   </h1>
+                  {style.showCnpj && profileData.cnpj && (
+                    <p className="text-stone-500 text-xs sm:text-sm mt-0.5">{profileData.cnpj}</p>
+                  )}
                   {proposal.company?.phone && (
                     <p className="text-stone-600 text-xs sm:text-sm mt-1">{proposal.company.phone}</p>
                   )}
                   {proposal.company?.email && (
                     <p className="text-stone-600 text-xs sm:text-sm">{proposal.company.email}</p>
+                  )}
+                  {style.showAddress && profileData.address && (
+                    <p className="text-stone-500 text-xs sm:text-sm">{profileData.address}</p>
+                  )}
+                  {style.showInstagram && profileData.instagram && (
+                    <p className="text-xs sm:text-sm mt-0.5" style={{ color: style.primaryColor }}>
+                      {profileData.instagram}
+                    </p>
                   )}
                 </div>
               </div>
@@ -376,6 +423,14 @@ export default function PropostaPublica() {
             <p className="text-xs text-stone-400 uppercase tracking-wider mb-1">Referente a</p>
             <p className="font-semibold text-stone-900 text-xs sm:text-base">{proposal.title}</p>
           </div>
+
+          {/* Apresentação da Empresa (Bio) */}
+          {style.showBio && profileData.bio && (
+            <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-stone-200">
+              <p className="text-xs text-stone-400 uppercase tracking-wider mb-1 sm:mb-2">Sobre nós</p>
+              <p className="text-stone-700 text-xs sm:text-sm italic">"{profileData.bio}"</p>
+            </div>
+          )}
 
           {/* Tabela de Itens */}
           <div className="p-3 sm:p-6">
