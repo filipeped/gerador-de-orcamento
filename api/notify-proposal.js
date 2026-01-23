@@ -54,7 +54,7 @@ export default async function handler(req, res) {
     // Buscar proposta
     const { data: proposal, error: proposalError } = await supabase
       .from('proposals')
-      .select('id, user_id, client_name, title, total')
+      .select('id, user_id, client_name, title, total, short_id')
       .eq('id', proposalId)
       .single();
 
@@ -90,6 +90,7 @@ export default async function handler(req, res) {
     // Montar mensagem
     const nomeCliente = clientName || proposal.client_name;
     const nomeDono = profile.full_name?.split(' ')[0] || '';
+    const proposalLink = proposal.short_id ? `jardinei.com/p/${proposal.short_id}` : 'jardinei.com/propostas';
 
     let message;
     if (type === 'viewed') {
@@ -102,7 +103,7 @@ ${nomeDono ? `${nomeDono}, seu` : 'Seu'} cliente *${nomeCliente}* acabou de visu
 
 💡 *Dica:* Esse é o melhor momento para entrar em contato e tirar dúvidas!
 
-👉 Ver proposta: jardinei.com/propostas
+👉 Ver: ${proposalLink}
 
 — JARDINEI`;
     } else if (type === 'approved') {
@@ -117,7 +118,7 @@ O cliente *${nomeCliente}* aprovou sua proposta:
 
 ✅ Fechamento confirmado!
 
-👉 Ver detalhes: jardinei.com/propostas
+👉 Ver: ${proposalLink}
 
 Bom trabalho! 💪
 

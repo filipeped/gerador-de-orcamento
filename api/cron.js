@@ -204,27 +204,27 @@ Renove agora para continuar com:
 }
 
 // ========== PROPOSAL REMINDERS ==========
-// Envia lembrete para propostas enviadas há 3+ dias sem visualização
+// 1. Propostas enviadas há 3+ dias sem visualização
+// 2. Propostas visualizadas há 3+ dias sem aprovação
 async function sendProposalReminders(req, res) {
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
   const now = new Date();
-  const results = { sent: 0, skipped: 0 };
+  const results = { notViewed: 0, notApproved: 0, skipped: 0 };
 
-  // Propostas enviadas há 3 dias que ainda estão com status "sent" (não visualizadas)
   const threeDaysAgo = new Date(now);
   threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
   const fourDaysAgo = new Date(now);
   fourDaysAgo.setDate(fourDaysAgo.getDate() - 4);
 
-  const { data: pendingProposals } = await supabase
+  // 1. Propostas NÃO VISUALIZADAS há 3 dias
+  const { data: notViewedProposals } = await supabase
     .from('proposals')
-    .select('id, user_id, client_name, title, total, sent_at')
+    .select('id, user_id, client_name, title, total, sent_at, short_id')
     .eq('status', 'sent')
     .gte('sent_at', fourDaysAgo.toISOString())
     .lte('sent_at', threeDaysAgo.toISOString());
 
-  for (const proposal of pendingProposals || []) {
-    // Buscar dados do dono
+  for (const proposal of notViewedProposals || []) {
     const { data: profile } = await supabase
       .from('profiles')
       .select('full_name, phone')
@@ -238,6 +238,7 @@ async function sendProposalReminders(req, res) {
 
     const nome = profile.full_name?.split(' ')[0] || 'Cliente';
     const totalFormatted = formatCurrency(proposal.total || 0);
+    const proposalLink = proposal.short_id ? `jardinei.com/p/${proposal.short_id}` : 'jardinei.com/propostas';
 
     const msg = `📋 *Proposta aguardando resposta*
 
@@ -250,19 +251,75 @@ Sua proposta para *${proposal.client_name}* foi enviada há 3 dias e ainda não 
 
 💡 *Dica:* Envie novamente o link ou ligue para o cliente!
 
-👉 Ver proposta: jardinei.com/propostas
+👉 Ver: ${proposalLink}
 
 — JARDINEI`;
 
     const sent = await sendWhatsApp(profile.phone, msg);
     if (sent) {
-      results.sent++;
-      // Criar notificação in-app também
+      results.notViewed++;
       await supabase.from('notifications').insert({
         user_id: proposal.user_id,
         type: 'proposal_reminder',
-        title: 'Proposta sem resposta',
+        title: 'Proposta sem visualização',
         message: `Sua proposta para ${proposal.client_name} ainda não foi visualizada.`,
+        metadata: { proposal_id: proposal.id },
+        read: false,
+      });
+    } else {
+      results.skipped++;
+    }
+  }
+
+  // 2. Propostas VISUALIZADAS mas NÃO APROVADAS há 3 dias
+  const { data: viewedNotApproved } = await supabase
+    .from('proposals')
+    .select('id, user_id, client_name, title, total, viewed_at, short_id')
+    .eq('status', 'viewed')
+    .gte('viewed_at', fourDaysAgo.toISOString())
+    .lte('viewed_at', threeDaysAgo.toISOString());
+
+  for (const proposal of viewedNotApproved || []) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name, phone')
+      .eq('user_id', proposal.user_id)
+      .single();
+
+    if (!profile?.phone) {
+      results.skipped++;
+      continue;
+    }
+
+    const nome = profile.full_name?.split(' ')[0] || 'Cliente';
+    const totalFormatted = formatCurrency(proposal.total || 0);
+    const proposalLink = proposal.short_id ? `jardinei.com/p/${proposal.short_id}` : 'jardinei.com/propostas';
+
+    const msg = `👀 *Cliente viu, mas não respondeu*
+
+Olá ${nome},
+
+*${proposal.client_name}* visualizou sua proposta há 3 dias, mas ainda não aprovou.
+
+📋 *${proposal.title}*
+💰 ${totalFormatted}
+
+💡 *Dica:* Esse é o momento de ligar e tirar dúvidas! Clientes que visualizam têm alto interesse.
+
+📞 Entre em contato hoje!
+
+👉 Ver: ${proposalLink}
+
+— JARDINEI`;
+
+    const sent = await sendWhatsApp(profile.phone, msg);
+    if (sent) {
+      results.notApproved++;
+      await supabase.from('notifications').insert({
+        user_id: proposal.user_id,
+        type: 'proposal_pending_approval',
+        title: 'Cliente viu, aguardando resposta',
+        message: `${proposal.client_name} visualizou sua proposta mas ainda não aprovou.`,
         metadata: { proposal_id: proposal.id },
         read: false,
       });
@@ -285,7 +342,7 @@ async function sendReengagement(req, res) {
   // 1. Propostas que expiraram (valid_until passou) e ainda estão "sent" ou "viewed"
   const { data: expiredProposals } = await supabase
     .from('proposals')
-    .select('id, user_id, client_name, title, total, valid_until')
+    .select('id, user_id, client_name, title, total, valid_until, short_id')
     .in('status', ['sent', 'viewed'])
     .lt('valid_until', now.toISOString())
     .gt('valid_until', new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()); // Expirou nas últimas 24h
@@ -304,6 +361,7 @@ async function sendReengagement(req, res) {
 
     const nome = profile.full_name?.split(' ')[0] || 'Cliente';
     const totalFormatted = formatCurrency(proposal.total || 0);
+    const proposalLink = proposal.short_id ? `jardinei.com/p/${proposal.short_id}` : 'jardinei.com/propostas';
 
     const msg = `⏰ *Proposta expirou*
 
@@ -314,9 +372,9 @@ Sua proposta para *${proposal.client_name}* expirou sem resposta.
 📋 *${proposal.title}*
 💰 ${totalFormatted}
 
-💡 *Dica:* Entre em contato com o cliente ou crie uma nova proposta com data estendida.
+💡 *Dica:* Entre em contato com o cliente ou duplique a proposta com nova data!
 
-👉 jardinei.com/propostas
+👉 Ver: ${proposalLink}
 
 — JARDINEI`;
 

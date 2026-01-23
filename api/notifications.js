@@ -129,6 +129,8 @@ Agora é só enviar para o cliente pelo WhatsApp ou copiar o link.
 
 💡 *Dica:* Você será notificado quando o cliente abrir!
 
+👉 Ver: ${data.proposalLink || 'jardinei.com/propostas'}
+
 — JARDINEI`,
 
   proposal_reminder: (data) => `📋 *Proposta aguardando resposta*
@@ -142,7 +144,7 @@ Sua proposta para *${data.clientName}* foi enviada há ${data.days} dias e ainda
 
 💡 *Dica:* Envie novamente o link ou ligue para o cliente!
 
-👉 Ver proposta: jardinei.com/propostas
+👉 Ver: ${data.proposalLink || 'jardinei.com/propostas'}
 
 — JARDINEI`,
 
@@ -155,7 +157,7 @@ ${data.ownerName ? `${data.ownerName}, seu` : 'Seu'} cliente *${data.clientName}
 
 💡 *Dica:* Esse é o melhor momento para entrar em contato e tirar dúvidas!
 
-👉 Ver proposta: jardinei.com/propostas
+👉 Ver: ${data.proposalLink || 'jardinei.com/propostas'}
 
 — JARDINEI`,
 
@@ -170,7 +172,7 @@ O cliente *${data.clientName}* aprovou sua proposta:
 
 ✅ Fechamento confirmado!
 
-👉 Ver detalhes: jardinei.com/propostas
+👉 Ver: ${data.proposalLink || 'jardinei.com/propostas'}
 
 Bom trabalho! 💪
 
@@ -216,9 +218,9 @@ Sua proposta para *${data.clientName}* expirou sem resposta.
 📋 *${data.proposalTitle}*
 💰 ${data.proposalTotal}
 
-💡 *Dica:* Entre em contato com o cliente ou crie uma nova proposta com data estendida.
+💡 *Dica:* Entre em contato com o cliente ou duplique a proposta com nova data!
 
-👉 jardinei.com/propostas
+👉 Ver: ${data.proposalLink || 'jardinei.com/propostas'}
 
 — JARDINEI`,
 

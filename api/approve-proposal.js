@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     // 1. Buscar dados da proposta
     const { data: proposal, error: fetchError } = await supabase
       .from('proposals')
-      .select('id, user_id, title, client_name, status, total')
+      .select('id, user_id, title, client_name, status, total, short_id')
       .eq('id', proposalId)
       .single();
 
@@ -102,6 +102,7 @@ export default async function handler(req, res) {
 
         const nomeDono = profile.full_name?.split(' ')[0] || '';
         const totalFormatado = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(proposal.total || 0);
+        const proposalLink = proposal.short_id ? `jardinei.com/p/${proposal.short_id}` : 'jardinei.com/propostas';
 
         const message = `🎉 *Proposta Aprovada!*
 
@@ -114,7 +115,7 @@ O cliente *${proposal.client_name}* aprovou sua proposta:
 
 ✅ Fechamento confirmado!
 
-👉 Ver detalhes: jardinei.com/propostas
+👉 Ver: ${proposalLink}
 
 Bom trabalho! 💪
 

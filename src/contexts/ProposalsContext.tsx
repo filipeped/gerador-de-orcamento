@@ -463,6 +463,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
         if (!localStorage.getItem(firstProposalKey)) {
           localStorage.setItem(firstProposalKey, "true");
           const totalFormatted = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(total);
+          const proposalLink = newProposal.short_id ? `jardinei.com/p/${newProposal.short_id}` : "jardinei.com/propostas";
           fetch("/api/notifications", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -475,6 +476,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
                 proposalTitle: data.title,
                 clientName: data.client.name,
                 proposalTotal: totalFormatted,
+                proposalLink,
               },
             }),
           }).catch(() => {});
