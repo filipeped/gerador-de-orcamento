@@ -312,10 +312,10 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
         return code;
       };
 
-      // Gerar slug único: codigo-nome_cliente
+      // Gerar slug único: codigo/nome_cliente (formato URL amigável)
       const clientSlug = generateSlug(data.client.name);
       const uniqueCode = generateUniqueCode();
-      const shortId = `${uniqueCode}-${clientSlug}`;
+      const shortId = `${uniqueCode}/${clientSlug}`;
 
       // Fetch company info from user profile
       const { data: profile } = await getSupabase()

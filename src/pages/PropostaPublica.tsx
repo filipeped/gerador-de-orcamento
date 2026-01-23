@@ -218,7 +218,7 @@ export default function PropostaPublica() {
 
   const whatsappNumber = proposal.company?.phone?.replace(/\D/g, '') || '';
   const whatsappLink = whatsappNumber
-    ? `https://wa.me/55${whatsappNumber}?text=${encodeURIComponent(`Olá! Tenho interesse na proposta #${proposal.id.slice(-6).toUpperCase()}`)}`
+    ? `https://wa.me/55${whatsappNumber}?text=${encodeURIComponent(`Olá! Tenho interesse na proposta #${proposal.shortId?.split('/')[0] || proposal.id.slice(-6).toUpperCase()}`)}`
     : '';
 
   const handleAccept = async () => {
@@ -329,7 +329,7 @@ export default function PropostaPublica() {
               <h2 className="text-2xl sm:text-3xl font-bold text-stone-800 tracking-tight">ORÇAMENTO</h2>
               <div className="text-right">
                 <p className="text-xs text-stone-400 uppercase tracking-wider">Número</p>
-                <p className="text-lg sm:text-xl font-bold text-stone-800">{proposal.id.slice(-6).toUpperCase()}</p>
+                <p className="text-lg sm:text-xl font-bold text-stone-800">{proposal.shortId?.split('/')[0] || proposal.id.slice(-6).toUpperCase()}</p>
               </div>
             </div>
 

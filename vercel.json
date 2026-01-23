@@ -3,7 +3,7 @@
     { "handle": "filesystem" },
     { "src": "/api/(.*)", "dest": "/api/$1" },
     {
-      "src": "/p/(?<id>[^/]+)",
+      "src": "/p/(?<id>[^/]+/[^/]+)",
       "has": [
         {
           "type": "header",

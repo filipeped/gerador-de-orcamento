@@ -66,7 +66,7 @@ export async function generateContractPDF(data: ContractData): Promise<void> {
           CONTRATO DE PRESTACAO DE SERVICOS
         </h1>
         <p style="font-size: 10pt; color: #666; margin-top: 10px;">
-          Contrato N. ${proposal.id.slice(-6).toUpperCase()} / ${today.getFullYear()}
+          Contrato N. ${(proposal.shortId?.split('/')[0] || proposal.id.slice(-6).toUpperCase())} / ${today.getFullYear()}
         </p>
       </div>
 
@@ -215,7 +215,7 @@ export async function generateContractPDF(data: ContractData): Promise<void> {
       <div style="margin-top: 40px; padding: 10px; background: #f1f5f9; font-size: 9pt; color: #666; text-align: center;">
         Documento gerado em ${formatDate(today.toISOString())}
         <br/>
-        Referente ao orcamento #${proposal.id.slice(-6).toUpperCase()} aprovado em ${proposal.approvedAt ? formatDate(proposal.approvedAt) : "N/A"}
+        Referente ao orcamento #${(proposal.shortId?.split('/')[0] || proposal.id.slice(-6).toUpperCase())} aprovado em ${proposal.approvedAt ? formatDate(proposal.approvedAt) : "N/A"}
       </div>
     </div>
   `;
@@ -235,7 +235,7 @@ export async function generateContractPDF(data: ContractData): Promise<void> {
 
   const options = {
     margin: 10,
-    filename: `contrato-${proposal.id.slice(-6).toUpperCase()}.pdf`,
+    filename: `contrato-${(proposal.shortId?.split('/')[0] || proposal.id.slice(-6).toUpperCase())}.pdf`,
     image: { type: "jpeg", quality: 0.98 },
     html2canvas: {
       scale: 2,
