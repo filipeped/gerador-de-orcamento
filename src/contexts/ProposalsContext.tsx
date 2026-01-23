@@ -25,13 +25,12 @@ const isUUID = (str: string): boolean => {
 
 // Limites de propostas por plano
 // - free (Basic): 5 propostas/mês - GRÁTIS PRA SEMPRE
-// - essential (Start): 30 propostas/mês - R$ 57/mês (7 dias trial grátis)
+// - essential (Start): 30 propostas/mês - R$ 57/mês
 // - pro (ProMax): Ilimitado - R$ 74/mês
 //
 // FLUXO:
-// 1. Novo usuário → Trial do Start por 7 dias (30 propostas)
-// 2. Trial expirou sem pagar → Volta pro Basic (5 propostas grátis pra sempre)
-// 3. Pagou → Start ou ProMax conforme escolheu
+// 1. Novo usuário → Basic (5 propostas grátis pra sempre)
+// 2. Se quiser mais → Paga Start ou ProMax
 export const PLAN_LIMITS = {
   free: { proposalsPerMonth: 5 },
   essential: { proposalsPerMonth: 30 },
@@ -203,26 +202,24 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             return;
           }
 
-          // Verificar se está em período de trial (7 dias de Start grátis)
+          // Backward compatibility: usuários antigos com trial
           if (data.plan_status === "trial" && data.plan_expires_at) {
             const expiresAt = new Date(data.plan_expires_at);
             if (expiresAt > now) {
-              // Trial ativo - usa o plano Start (essential = 30 propostas)
+              // Trial ainda ativo
               setUserPlan(data.plan as "free" | "essential" | "pro");
               return;
             } else {
-              // Trial expirou - volta pro Basic (free = 5 propostas grátis pra sempre)
-              // NÃO bloqueia, só reduz o limite
+              // Trial expirou - volta pro Basic
               setUserPlan("free");
-              setIsBlocked(false); // Não bloqueia!
+              setIsBlocked(false);
               setBlockReason(null);
 
-              // Atualizar no banco: volta pro Basic com status ativo
               await getSupabase()
                 .from("profiles")
                 .update({
-                  plan: "free", // Volta pro Basic
-                  plan_status: "active", // Ativo, não expirado
+                  plan: "free",
+                  plan_status: "active",
                   updated_at: new Date().toISOString(),
                 })
                 .eq("user_id", user.id);
