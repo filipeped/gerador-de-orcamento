@@ -7,15 +7,25 @@
 /* Prevent horizontal scroll - app-like behavior */
 html {
   overflow-x: hidden;
-  overflow-y: scroll;
+  overflow-y: auto;
+  min-height: 100%;
+  height: 100%;
+  background-color: hsl(210 20% 98%);
+  overscroll-behavior: none;
 }
 
 body {
   overflow-x: hidden;
+  overflow-y: auto;
   position: relative;
   width: 100%;
   min-width: 100%;
   max-width: 100%;
+  min-height: 100%;
+  height: 100%;
+  background-color: hsl(210 20% 98%);
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 #root {
@@ -23,6 +33,8 @@ body {
   width: 100%;
   min-width: 100%;
   max-width: 100%;
+  min-height: 100%;
+  background-color: hsl(210 20% 98%);
 }
 
 * {
