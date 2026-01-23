@@ -11,6 +11,8 @@ import {
   CheckCircle,
   FileDown,
   Loader2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -333,89 +335,155 @@ export default function Relatorios() {
     <DashboardLayout>
       <div className="max-w-4xl mx-auto">
         {/* Header */}
-        <header className="flex items-center justify-between pb-6">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-              Relatórios
-            </h1>
-            <p className="text-sm text-neutral-500 mt-1">
-              Exporte relatórios mensais do seu negócio
-            </p>
-          </div>
+        <header className="pb-4 sm:pb-6">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900">
+            Relatórios
+          </h1>
+          <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
+            Exporte relatórios mensais
+          </p>
         </header>
 
-        {/* Month Selector */}
-        <div className="bg-white rounded-2xl border border-neutral-200 p-4 mb-6">
-          <div className="flex items-center gap-3 mb-4">
-            <Calendar size={18} className="text-neutral-400" />
-            <span className="font-medium text-neutral-700">Selecione o mês</span>
+        {/* Month Selector - Design elegante e responsivo */}
+        <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-2xl p-4 sm:p-5 mb-5 shadow-lg shadow-emerald-500/20">
+          <div className="flex items-center justify-between gap-2">
+            {/* Botão Anterior */}
+            <button
+              onClick={() => {
+                const currentIndex = availableMonths.indexOf(selectedMonth);
+                if (currentIndex < availableMonths.length - 1) {
+                  setSelectedMonth(availableMonths[currentIndex + 1]);
+                }
+              }}
+              disabled={availableMonths.indexOf(selectedMonth) === availableMonths.length - 1}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white transition-all flex-shrink-0"
+            >
+              <ChevronLeft size={20} />
+            </button>
+
+            {/* Mês Central */}
+            <div className="flex-1 text-center min-w-0">
+              <p className="text-lg sm:text-2xl font-bold text-white capitalize truncate">
+                {formatMonthName(selectedMonth)}
+              </p>
+              {stats.total > 0 && (
+                <p className="text-white/70 text-xs sm:text-sm mt-0.5 truncate">
+                  {stats.total} proposta{stats.total !== 1 ? 's' : ''} • {formatCurrency(stats.revenue)}
+                </p>
+              )}
+            </div>
+
+            {/* Botão Próximo */}
+            <button
+              onClick={() => {
+                const currentIndex = availableMonths.indexOf(selectedMonth);
+                if (currentIndex > 0) {
+                  setSelectedMonth(availableMonths[currentIndex - 1]);
+                }
+              }}
+              disabled={availableMonths.indexOf(selectedMonth) === 0}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white transition-all flex-shrink-0"
+            >
+              <ChevronRight size={20} />
+            </button>
           </div>
-          <div className="flex gap-2 flex-wrap">
-            {availableMonths.map((month) => (
-              <button
-                key={month}
-                onClick={() => setSelectedMonth(month)}
-                className={cn(
-                  "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                  selectedMonth === month
-                    ? "bg-primary text-white"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                )}
-              >
-                {formatMonthName(month)}
-              </button>
-            ))}
+
+          {/* Mini timeline dos últimos meses - scroll horizontal no mobile */}
+          <div className="flex justify-start sm:justify-center gap-1.5 mt-3 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
+            {availableMonths.slice(0, 6).reverse().map((month) => {
+              const isSelected = month === selectedMonth;
+              const [year, m] = month.split("-");
+              const monthShort = new Date(parseInt(year), parseInt(m) - 1).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+              return (
+                <button
+                  key={month}
+                  onClick={() => setSelectedMonth(month)}
+                  className={cn(
+                    "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap flex-shrink-0",
+                    isSelected
+                      ? "bg-white text-emerald-600 shadow-md"
+                      : "bg-white/20 text-white/80 hover:bg-white/30 active:bg-white/40"
+                  )}
+                >
+                  {monthShort}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-          <div className="bg-white rounded-xl border border-neutral-200 p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <FileText size={16} className="text-neutral-400" />
-              <span className="text-xs text-neutral-500">Propostas</span>
+        {/* Stats Cards - Otimizado para mobile */}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-5">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm">
+            <div className="flex items-center gap-2 sm:block">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-neutral-100 flex items-center justify-center sm:mb-2">
+                <FileText size={16} className="text-neutral-500" />
+              </div>
+              <div>
+                <p className="text-[10px] sm:text-xs text-neutral-500 font-medium">Propostas</p>
+                <p className="text-xl sm:text-2xl font-bold text-neutral-900">{stats.total}</p>
+              </div>
             </div>
-            <p className="text-2xl font-bold text-neutral-900">{stats.total}</p>
           </div>
-          <div className="bg-white rounded-xl border border-neutral-200 p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <CheckCircle size={16} className="text-emerald-500" />
-              <span className="text-xs text-neutral-500">Aprovadas</span>
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm">
+            <div className="flex items-center gap-2 sm:block">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 flex items-center justify-center sm:mb-2">
+                <CheckCircle size={16} className="text-emerald-600" />
+              </div>
+              <div>
+                <p className="text-[10px] sm:text-xs text-neutral-500 font-medium">Aprovadas</p>
+                <p className="text-xl sm:text-2xl font-bold text-emerald-600">{stats.approved}</p>
+              </div>
             </div>
-            <p className="text-2xl font-bold text-emerald-600">{stats.approved}</p>
           </div>
-          <div className="bg-white rounded-xl border border-neutral-200 p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <TrendingUp size={16} className="text-primary" />
-              <span className="text-xs text-neutral-500">Faturamento</span>
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm">
+            <div className="flex items-center gap-2 sm:block">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 flex items-center justify-center sm:mb-2">
+                <TrendingUp size={16} className="text-emerald-600" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] sm:text-xs text-neutral-500 font-medium">Faturamento</p>
+                <p className="text-lg sm:text-xl font-bold text-emerald-600 truncate">{formatCurrency(stats.revenue)}</p>
+              </div>
             </div>
-            <p className="text-xl font-bold text-primary">{formatCurrency(stats.revenue)}</p>
           </div>
-          <div className="bg-white rounded-xl border border-neutral-200 p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <TrendingUp size={16} className="text-primary" />
-              <span className="text-xs text-neutral-500">Conversão</span>
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-4 shadow-sm">
+            <div className="flex items-center gap-2 sm:block">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 flex items-center justify-center sm:mb-2">
+                <TrendingUp size={16} className="text-emerald-600" />
+              </div>
+              <div>
+                <p className="text-[10px] sm:text-xs text-neutral-500 font-medium">Conversão</p>
+                <p className="text-xl sm:text-2xl font-bold text-emerald-600">{stats.conversionRate.toFixed(0)}%</p>
+              </div>
             </div>
-            <p className="text-2xl font-bold text-primary">{stats.conversionRate.toFixed(0)}%</p>
           </div>
         </div>
 
         {/* Export Options */}
-        <div className="grid sm:grid-cols-2 gap-4 mb-6">
+        <div className="mb-3">
+          <h2 className="text-base sm:text-lg font-semibold text-neutral-900 mb-0.5">Exportar Relatório</h2>
+          <p className="text-xs sm:text-sm text-neutral-500">Escolha o formato</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 mb-5">
           {/* CSV */}
           <button
             onClick={exportToCSV}
-            className="group relative overflow-hidden bg-white rounded-2xl border border-neutral-200 p-5 hover:shadow-lg hover:border-primary/30 transition-all text-left"
+            className="group relative overflow-hidden bg-white rounded-2xl border border-neutral-100 p-4 sm:p-5 hover:shadow-lg hover:border-emerald-200 transition-all text-left shadow-sm"
           >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-500" />
             <div className="relative">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/20">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center mb-3 sm:mb-4 shadow-lg shadow-emerald-500/25 group-hover:scale-110 transition-transform">
                 <Download size={20} className="text-white" />
               </div>
-              <h3 className="font-semibold text-neutral-900 mb-1">Planilha CSV</h3>
-              <p className="text-sm text-neutral-500">
-                Lista completa para Excel
+              <h3 className="font-bold text-neutral-900 mb-1 text-sm sm:text-base">Planilha CSV</h3>
+              <p className="text-xs sm:text-sm text-neutral-500">
+                Para Excel
               </p>
+              <div className="mt-2 sm:mt-3 flex items-center gap-1 text-emerald-600 text-xs font-medium">
+                <span>Baixar agora</span>
+                <ChevronRight size={14} />
+              </div>
             </div>
           </button>
 
@@ -423,54 +491,58 @@ export default function Relatorios() {
           <button
             onClick={exportToPDF}
             disabled={isExportingPDF}
-            className="group relative overflow-hidden bg-white rounded-2xl border border-neutral-200 p-5 hover:shadow-lg hover:border-primary/30 transition-all text-left disabled:opacity-50"
+            className="group relative overflow-hidden bg-white rounded-2xl border border-neutral-100 p-4 sm:p-5 hover:shadow-lg hover:border-neutral-300 transition-all text-left shadow-sm disabled:opacity-50"
           >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-neutral-500/10 to-neutral-500/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-500" />
             <div className="relative">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-neutral-700 to-neutral-800 flex items-center justify-center mb-3 sm:mb-4 shadow-lg shadow-neutral-500/25 group-hover:scale-110 transition-transform">
                 {isExportingPDF ? (
                   <Loader2 size={20} className="text-white animate-spin" />
                 ) : (
                   <FileDown size={20} className="text-white" />
                 )}
               </div>
-              <h3 className="font-semibold text-neutral-900 mb-1">Relatório PDF</h3>
-              <p className="text-sm text-neutral-500">
-                Visual profissional para imprimir
+              <h3 className="font-bold text-neutral-900 mb-1 text-sm sm:text-base">Relatório PDF</h3>
+              <p className="text-xs sm:text-sm text-neutral-500">
+                Visual profissional
               </p>
+              <div className="mt-2 sm:mt-3 flex items-center gap-1 text-neutral-600 text-xs font-medium">
+                <span>{isExportingPDF ? "Gerando..." : "Baixar agora"}</span>
+                {!isExportingPDF && <ChevronRight size={14} />}
+              </div>
             </div>
           </button>
         </div>
 
         {/* Proposals List */}
         {monthProposals.length > 0 && (
-          <div className="bg-white rounded-2xl border border-neutral-200 p-5 mt-6">
-            <h2 className="font-semibold text-neutral-900 mb-4">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-neutral-100 p-3 sm:p-5 mt-4 shadow-sm">
+            <h2 className="font-semibold text-neutral-900 mb-3 text-sm sm:text-base">
               Propostas de {formatMonthName(selectedMonth)}
             </h2>
             <div className="space-y-2">
               {monthProposals.map((proposal) => (
                 <div
                   key={proposal.id}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-neutral-50"
+                  className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-lg bg-neutral-50"
                 >
                   <div className={cn(
-                    "w-2 h-2 rounded-full",
+                    "w-2 h-2 rounded-full flex-shrink-0",
                     proposal.status === "approved" ? "bg-emerald-500" :
-                    proposal.status === "viewed" ? "bg-blue-500" :
+                    proposal.status === "viewed" ? "bg-emerald-300" :
                     proposal.status === "sent" ? "bg-amber-500" : "bg-neutral-300"
                   )} />
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm text-neutral-900 truncate">
+                    <p className="font-medium text-xs sm:text-sm text-neutral-900 truncate">
                       {proposal.client.name}
                     </p>
-                    <p className="text-xs text-neutral-500 truncate">{proposal.title}</p>
+                    <p className="text-[10px] sm:text-xs text-neutral-500 truncate">{proposal.title}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-sm text-neutral-900">
+                  <div className="text-right flex-shrink-0">
+                    <p className="font-semibold text-xs sm:text-sm text-neutral-900">
                       {formatCurrency(proposal.total)}
                     </p>
-                    <p className="text-xs text-neutral-400">
+                    <p className="text-[10px] sm:text-xs text-neutral-400">
                       {new Date(proposal.createdAt).toLocaleDateString("pt-BR")}
                     </p>
                   </div>
