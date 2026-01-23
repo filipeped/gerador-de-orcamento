@@ -102,7 +102,7 @@ export default function Login() {
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-8">
+        <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-8 animate-card-in">
           <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-8">
             Entrar na sua conta
           </h2>
@@ -173,7 +173,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-colors flex items-center justify-center"
+              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
             >
               {isLoading ? (
                 <>
@@ -199,7 +199,7 @@ export default function Login() {
           {/* Google Login */}
           <button
             onClick={handleGoogleLogin}
-            className="w-full py-3 border border-neutral-200 hover:bg-neutral-50 active:bg-neutral-100 rounded-full text-sm font-medium transition-colors flex items-center justify-center gap-2"
+            className="w-full py-3 border border-neutral-200 hover:bg-neutral-50 active:bg-neutral-100 active:scale-[0.98] rounded-full text-sm font-medium transition-all flex items-center justify-center gap-2 touch-feedback"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path

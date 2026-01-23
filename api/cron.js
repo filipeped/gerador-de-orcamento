@@ -91,7 +91,7 @@ async function checkPlans(req, res) {
   const now = new Date();
   const results = { trialsExpired: 0, plansExpired: 0, reminders: 0 };
 
-  // Trials expirados
+  // Trials expirados (usuarios antigos) - volta pro Basic
   const { data: expiredTrials } = await supabase
     .from('profiles')
     .select('user_id, full_name, phone')
@@ -100,18 +100,18 @@ async function checkPlans(req, res) {
 
   for (const user of expiredTrials || []) {
     await supabase.from('profiles').update({
-      plan: 'free', plan_status: 'expired', updated_at: now.toISOString(),
+      plan: 'free', plan_status: 'active', updated_at: now.toISOString(), // Volta pro Basic ATIVO
     }).eq('user_id', user.user_id);
 
     await supabase.from('notifications').insert({
       user_id: user.user_id, type: 'trial_expired',
-      title: 'Período de teste encerrado',
-      message: 'Seu período de teste gratuito acabou. Assine agora!',
+      title: 'Plano alterado para Basic',
+      message: 'Voce agora tem 5 propostas/mes gratis. Assine Start ou ProMax para mais!',
       read: false,
     });
 
     if (user.phone) {
-      await sendWhatsApp(user.phone, `⏰ *Período de Teste Encerrado*\n\nOlá ${user.full_name?.split(' ')[0]}!\n\nSeu período de teste do JARDINEI acabou.\n\n👉 jardinei.com/upgrade`);
+      await sendWhatsApp(user.phone, `📋 *Plano alterado para Basic*\n\nOla ${user.full_name?.split(' ')[0]}!\n\nVoce agora tem 5 propostas/mes gratis.\n\nQuer mais? 👉 jardinei.com/upgrade`);
     }
     results.trialsExpired++;
   }

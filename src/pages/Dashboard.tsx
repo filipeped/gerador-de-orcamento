@@ -139,7 +139,7 @@ export default function Dashboard() {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
           {/* Faturamento */}
-          <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
+          <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5 animate-card-in card-lift">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-neutral-500">Faturamento</span>
               <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center">
@@ -165,7 +165,7 @@ export default function Dashboard() {
           </div>
 
           {/* Propostas */}
-          <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
+          <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5 animate-card-in stagger-1 card-lift">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-neutral-500">Propostas</span>
               <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center">
@@ -181,7 +181,7 @@ export default function Dashboard() {
           </div>
 
           {/* Conversão */}
-          <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
+          <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5 animate-card-in stagger-2 card-lift">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-neutral-500">Conversão</span>
               <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center">
@@ -197,11 +197,11 @@ export default function Dashboard() {
           </div>
 
           {/* Clientes */}
-          <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
+          <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5 animate-card-in stagger-3 card-lift">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-neutral-500">Clientes</span>
-              <div className="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center">
-                <Users size={18} className="text-purple-600" />
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center">
+                <Users size={18} className="text-emerald-600" />
               </div>
             </div>
             <p className="text-2xl font-bold text-neutral-900">
@@ -215,7 +215,7 @@ export default function Dashboard() {
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Gráfico de Faturamento */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-neutral-200 p-5">
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-neutral-200 p-5 animate-card-in stagger-4">
             <div className="flex items-center justify-between mb-6">
               <h2 className="font-semibold text-neutral-900">Faturamento Mensal</h2>
               <span className="text-xs text-neutral-400">Últimos 6 meses</span>
@@ -247,7 +247,7 @@ export default function Dashboard() {
           </div>
 
           {/* Propostas Recentes */}
-          <div className="bg-white rounded-2xl border border-neutral-200 p-5">
+          <div className="bg-white rounded-2xl border border-neutral-200 p-5 animate-card-in stagger-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold text-neutral-900">Recentes</h2>
               <Link to="/propostas" className="text-xs text-primary hover:underline">
@@ -266,7 +266,7 @@ export default function Dashboard() {
                   <Link
                     key={proposal.id}
                     to={`/propostas/${proposal.id}`}
-                    className="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-neutral-50 transition-colors"
+                    className="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-neutral-50 active:bg-neutral-100 transition-all touch-feedback list-item-interactive"
                   >
                     <div className={cn(
                       "w-2 h-2 rounded-full",

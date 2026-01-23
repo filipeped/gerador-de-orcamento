@@ -156,36 +156,37 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             const daysSinceOverdue = Math.floor((now.getTime() - overdueSince.getTime()) / (1000 * 60 * 60 * 24));
 
             if (daysSinceOverdue >= 7) {
-              // Período de graça expirou - BLOQUEAR TOTALMENTE
+              // Periodo de graca expirou - volta pro Basic (NAO bloqueia)
               setUserPlan("free");
-              setIsBlocked(true);
-              setBlockReason("Seu pagamento está pendente há mais de 7 dias. Regularize para voltar a criar propostas.");
+              setIsBlocked(false);
+              setBlockReason(null);
 
               // Atualizar no banco
               await getSupabase()
                 .from("profiles")
                 .update({
                   plan: "free",
-                  plan_status: "expired",
+                  plan_status: "active", // Volta pro Basic ativo
+                  plan_overdue_since: null,
                   updated_at: new Date().toISOString(),
                 })
                 .eq("user_id", user.id);
 
-              // Criar notificação (verificar se já não existe)
+              // Notificar que voltou pro Basic
               const { data: existingNotification } = await getSupabase()
                 .from("notifications")
                 .select("id")
                 .eq("user_id", user.id)
-                .eq("type", "plan_expired")
+                .eq("type", "plan_downgraded")
                 .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
                 .single();
 
               if (!existingNotification) {
                 await getSupabase().from("notifications").insert({
                   user_id: user.id,
-                  type: "plan_expired",
-                  title: "Conta Bloqueada",
-                  message: "Seu plano expirou. Regularize o pagamento para continuar criando propostas.",
+                  type: "plan_downgraded",
+                  title: "Plano alterado para Basic",
+                  message: "Seu plano foi alterado para Basic (5 propostas/mes). Assine Start ou ProMax para mais.",
                   read: false,
                 });
               }
@@ -194,11 +195,11 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             }
           }
 
-          // Verificar se o plano está expirado (já foi rebaixado anteriormente)
+          // Plano expirado = volta pro Basic (NAO bloqueia)
           if (data.plan_status === "expired") {
             setUserPlan("free");
-            setIsBlocked(true);
-            setBlockReason("Seu plano expirou. Faça upgrade para voltar a criar propostas.");
+            setIsBlocked(false); // NAO bloqueia, volta pro Basic
+            setBlockReason(null);
             return;
           }
 
@@ -228,20 +229,20 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             }
           }
 
-          // Check if subscription is cancelled but not yet expired
+          // Assinatura cancelada
           if (data.plan_status === "cancelled" && data.plan_expires_at) {
             const expiresAt = new Date(data.plan_expires_at);
             if (expiresAt > now) {
-              // Still has access until expiration
+              // Ainda tem acesso ate expirar
               setUserPlan(data.plan as "free" | "essential" | "pro");
             } else {
-              // Subscription expired, revert to free and block
+              // Expirou = volta pro Basic (NAO bloqueia)
               setUserPlan("free");
-              setIsBlocked(true);
-              setBlockReason("Seu plano foi cancelado. Faça upgrade para voltar a criar propostas.");
+              setIsBlocked(false);
+              setBlockReason(null);
             }
           } else {
-            // Active subscription or free plan
+            // Plano ativo ou Basic
             setUserPlan(data.plan as "free" | "essential" | "pro");
           }
         }

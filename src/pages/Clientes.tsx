@@ -135,21 +135,21 @@ export default function Clientes() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
-          <div className="bg-white rounded-lg sm:rounded-xl border border-neutral-200 p-2.5 sm:p-3 animate-card-in">
+          <div className="bg-white rounded-lg sm:rounded-xl border border-neutral-200 p-2.5 sm:p-3 animate-card-in card-lift">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
               <User size={12} className="sm:w-3.5 sm:h-3.5 text-neutral-400" />
               <span className="text-[10px] sm:text-xs text-neutral-500">Clientes</span>
             </div>
             <p className="text-base sm:text-lg font-bold text-neutral-900">{stats.totalClients}</p>
           </div>
-          <div className="bg-white rounded-lg sm:rounded-xl border border-neutral-200 p-2.5 sm:p-3 animate-card-in stagger-1">
+          <div className="bg-white rounded-lg sm:rounded-xl border border-neutral-200 p-2.5 sm:p-3 animate-card-in stagger-1 card-lift">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
               <CheckCircle size={12} className="sm:w-3.5 sm:h-3.5 text-emerald-500" />
               <span className="text-[10px] sm:text-xs text-neutral-500">Aprovadas</span>
             </div>
             <p className="text-base sm:text-lg font-bold text-emerald-600">{stats.totalApproved}</p>
           </div>
-          <div className="bg-white rounded-lg sm:rounded-xl border border-neutral-200 p-2.5 sm:p-3 animate-card-in stagger-2">
+          <div className="bg-white rounded-lg sm:rounded-xl border border-neutral-200 p-2.5 sm:p-3 animate-card-in stagger-2 card-lift">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
               <TrendingUp size={12} className="sm:w-3.5 sm:h-3.5 text-emerald-500" />
               <span className="text-[10px] sm:text-xs text-neutral-500">Total</span>
@@ -195,7 +195,7 @@ export default function Clientes() {
             {filteredClients.map((client, index) => (
               <div
                 key={client.id}
-                className="bg-white rounded-lg sm:rounded-xl border border-neutral-200 p-3 sm:p-4 hover:border-neutral-300 active:bg-neutral-50 transition-colors touch-feedback animate-card-in"
+                className="bg-white rounded-lg sm:rounded-xl border border-neutral-200 p-3 sm:p-4 hover:border-neutral-300 active:bg-neutral-50 transition-all touch-feedback animate-card-in list-item-interactive card-lift"
                 style={{ animationDelay: `${Math.min(index * 0.05, 0.4)}s` }}
               >
                 <div className="flex items-center gap-2.5 sm:gap-3">

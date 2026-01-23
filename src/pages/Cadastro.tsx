@@ -428,7 +428,7 @@ export default function Cadastro() {
         </div>
 
         {/* Card */}
-        <div className="bg-card rounded-2xl shadow-xl border border-border p-8">
+        <div className="bg-card rounded-2xl shadow-xl border border-border p-8 animate-card-in">
           <h2 className="text-2xl font-display font-bold text-center mb-2">
             Crie sua conta grátis
           </h2>
