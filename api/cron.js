@@ -1,10 +1,11 @@
 /**
  * API unificada de cron jobs
- * GET/POST /api/cron?job=check-plans|recurring|monthly-report|proposal-reminders
+ * GET/POST /api/cron?job=check-plans|recurring|monthly-report|proposal-reminders|reengagement
  *
  * Configurar no vercel.json:
  * - /api/cron?job=check-plans → 0 8 * * * (diário 8h)
  * - /api/cron?job=proposal-reminders → 0 10 * * * (diário 10h)
+ * - /api/cron?job=reengagement → 0 11 * * * (diário 11h)
  * - /api/cron?job=recurring → 0 7 1 * * (dia 1 do mês)
  * - /api/cron?job=monthly-report → 0 10 1 * * (dia 1 do mês)
  */
@@ -72,12 +73,14 @@ export default async function handler(req, res) {
         return await checkPlans(req, res);
       case 'proposal-reminders':
         return await sendProposalReminders(req, res);
+      case 'reengagement':
+        return await sendReengagement(req, res);
       case 'recurring':
         return await processRecurring(req, res);
       case 'monthly-report':
         return await sendMonthlyReport(req, res);
       default:
-        return res.status(400).json({ error: 'Job inválido. Use: check-plans, proposal-reminders, recurring, monthly-report' });
+        return res.status(400).json({ error: 'Job inválido. Use: check-plans, proposal-reminders, reengagement, recurring, monthly-report' });
     }
   } catch (error) {
     console.error('Erro no cron:', error);
@@ -269,6 +272,126 @@ Sua proposta para *${proposal.client_name}* foi enviada há 3 dias e ainda não 
   }
 
   return res.status(200).json({ success: true, job: 'proposal-reminders', results });
+}
+
+// ========== REENGAGEMENT ==========
+// 1. Propostas que expiraram sem resposta
+// 2. Usuários inativos há 7+ dias
+async function sendReengagement(req, res) {
+  const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  const now = new Date();
+  const results = { expired: 0, inactive: 0, skipped: 0 };
+
+  // 1. Propostas que expiraram (valid_until passou) e ainda estão "sent" ou "viewed"
+  const { data: expiredProposals } = await supabase
+    .from('proposals')
+    .select('id, user_id, client_name, title, total, valid_until')
+    .in('status', ['sent', 'viewed'])
+    .lt('valid_until', now.toISOString())
+    .gt('valid_until', new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()); // Expirou nas últimas 24h
+
+  for (const proposal of expiredProposals || []) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name, phone')
+      .eq('user_id', proposal.user_id)
+      .single();
+
+    if (!profile?.phone) {
+      results.skipped++;
+      continue;
+    }
+
+    const nome = profile.full_name?.split(' ')[0] || 'Cliente';
+    const totalFormatted = formatCurrency(proposal.total || 0);
+
+    const msg = `⏰ *Proposta expirou*
+
+Olá ${nome},
+
+Sua proposta para *${proposal.client_name}* expirou sem resposta.
+
+📋 *${proposal.title}*
+💰 ${totalFormatted}
+
+💡 *Dica:* Entre em contato com o cliente ou crie uma nova proposta com data estendida.
+
+👉 jardinei.com/propostas
+
+— JARDINEI`;
+
+    const sent = await sendWhatsApp(profile.phone, msg);
+    if (sent) {
+      results.expired++;
+      // Atualizar status para expired
+      await supabase.from('proposals').update({ status: 'expired' }).eq('id', proposal.id);
+    }
+  }
+
+  // 2. Usuários inativos (última proposta há 7+ dias)
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+  // Buscar usuários que têm propostas mas nenhuma nos últimos 7 dias
+  const { data: activeUsers } = await supabase
+    .from('proposals')
+    .select('user_id')
+    .gte('created_at', sevenDaysAgo.toISOString());
+
+  const activeUserIds = [...new Set((activeUsers || []).map(p => p.user_id))];
+
+  // Buscar usuários com propostas antigas que não estão ativos
+  const { data: inactiveUsers } = await supabase
+    .from('profiles')
+    .select('user_id, full_name, phone, last_reengagement_at')
+    .not('user_id', 'in', `(${activeUserIds.length > 0 ? activeUserIds.map(id => `"${id}"`).join(',') : '""'})`)
+    .not('phone', 'is', null);
+
+  for (const user of inactiveUsers || []) {
+    // Verificar se já enviou reengagement nos últimos 7 dias
+    if (user.last_reengagement_at) {
+      const lastSent = new Date(user.last_reengagement_at);
+      if (now.getTime() - lastSent.getTime() < 7 * 24 * 60 * 60 * 1000) {
+        results.skipped++;
+        continue;
+      }
+    }
+
+    // Verificar se usuário tem pelo menos 1 proposta (não é totalmente novo)
+    const { count } = await supabase
+      .from('proposals')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.user_id);
+
+    if (!count || count === 0) {
+      results.skipped++;
+      continue;
+    }
+
+    const nome = user.full_name?.split(' ')[0] || 'Cliente';
+
+    const msg = `👋 *Sentimos sua falta!*
+
+Olá ${nome}!
+
+Faz tempo que você não cria um orçamento no JARDINEI.
+
+Seus clientes estão esperando propostas profissionais! 📋
+
+👉 Crie uma proposta agora:
+jardinei.com/propostas/nova
+
+— JARDINEI`;
+
+    const sent = await sendWhatsApp(user.phone, msg);
+    if (sent) {
+      results.inactive++;
+      // Atualizar última data de reengagement
+      await supabase.from('profiles').update({ last_reengagement_at: now.toISOString() }).eq('user_id', user.user_id);
+    }
+  }
+
+  return res.status(200).json({ success: true, job: 'reengagement', results });
 }
 
 // ========== RECURRING PROPOSALS ==========

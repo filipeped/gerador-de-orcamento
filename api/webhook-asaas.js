@@ -265,13 +265,13 @@ export default async function handler(req, res) {
       }
 
       // Verificar se é primeira compra ou renovação
-      // É primeira compra se: status é trial, expired, cancelled, overdue, ou plano é free
+      // É primeira compra se: plano é free ou status não é active
       const isFirstPurchase = !userData?.plan_status ||
-        userData.plan_status === 'trial' ||
+        userData.plan === 'free' ||
+        userData.plan_status === 'trial' || // backward compat
         userData.plan_status === 'expired' ||
         userData.plan_status === 'cancelled' ||
-        userData.plan_status === 'overdue' ||
-        userData.plan === 'free';
+        userData.plan_status === 'overdue';
 
       console.log('Tipo de pagamento:', isFirstPurchase ? 'PRIMEIRA COMPRA' : 'RENOVAÇÃO', 'status atual:', userData?.plan_status);
 

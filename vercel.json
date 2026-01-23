@@ -21,16 +21,16 @@
       "schedule": "0 8 * * *"
     },
     {
-      "path": "/api/cron?job=trial-emails",
-      "schedule": "0 9 * * *"
-    },
-    {
       "path": "/api/cron?job=recurring",
       "schedule": "0 7 1 * *"
     },
     {
       "path": "/api/cron?job=monthly-report",
       "schedule": "0 10 1 * *"
+    },
+    {
+      "path": "/api/cron?job=reengagement",
+      "schedule": "0 13 * * *"
     }
   ]
 }

@@ -206,6 +206,34 @@ Aproveite para criar novos orçamentos e fechar mais clientes!
 👉 jardinei.com/propostas/nova
 
 — JARDINEI`,
+
+  proposal_expired: (data) => `⏰ *Proposta expirou*
+
+Olá ${data.name},
+
+Sua proposta para *${data.clientName}* expirou sem resposta.
+
+📋 *${data.proposalTitle}*
+💰 ${data.proposalTotal}
+
+💡 *Dica:* Entre em contato com o cliente ou crie uma nova proposta com data estendida.
+
+👉 jardinei.com/propostas
+
+— JARDINEI`,
+
+  inactive: (data) => `👋 *Sentimos sua falta!*
+
+Olá ${data.name}!
+
+Faz tempo que você não cria um orçamento no JARDINEI.
+
+Seus clientes estão esperando propostas profissionais! 📋
+
+👉 Crie uma proposta agora:
+jardinei.com/propostas/nova
+
+— JARDINEI`,
 };
 
 // Enviar WhatsApp

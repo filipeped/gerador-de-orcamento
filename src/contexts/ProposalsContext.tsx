@@ -456,6 +456,31 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       // Refresh proposals list
       await fetchProposals();
 
+      // 📱 Enviar WhatsApp de primeira proposta (apenas uma vez)
+      const isFirstProposal = monthlyProposalsCount === 0;
+      if (isFirstProposal && profile?.phone) {
+        const firstProposalKey = `jardinei_first_proposal_sent_${user.id}`;
+        if (!localStorage.getItem(firstProposalKey)) {
+          localStorage.setItem(firstProposalKey, "true");
+          const totalFormatted = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(total);
+          fetch("/api/notifications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              channel: "whatsapp",
+              to: profile.phone,
+              type: "first_proposal",
+              data: {
+                name: user.name?.split(" ")[0] || "Cliente",
+                proposalTitle: data.title,
+                clientName: data.client.name,
+                proposalTotal: totalFormatted,
+              },
+            }),
+          }).catch(() => {});
+        }
+      }
+
       // Return the created proposal
       return {
         id: newProposal.id,
