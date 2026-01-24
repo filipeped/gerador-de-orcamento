@@ -24,6 +24,8 @@ interface ProposalStyle {
   showBio: boolean;
   primaryColor: string;
   footerText: string;
+  paymentTerms: string;
+  generalTerms: string;
 }
 
 interface ProfileData {
@@ -42,6 +44,8 @@ const defaultStyle: ProposalStyle = {
   showBio: true,
   primaryColor: "#16a34a",
   footerText: "",
+  paymentTerms: "• 50% no fechamento do contrato\n• 50% na conclusão do serviço\n• Formas: transferência ou dinheiro",
+  generalTerms: "• Garantia de 30 dias após a conclusão do serviço\n• Materiais inclusos conforme especificado acima\n• Prazo de execução a combinar após aprovação",
 };
 
 const defaultProfile: ProfileData = {
@@ -133,6 +137,8 @@ export default function PropostaPublica() {
           showBio: styleResult.data.show_bio ?? true,
           primaryColor: styleResult.data.primary_color || "#16a34a",
           footerText: styleResult.data.footer_text || "",
+          paymentTerms: styleResult.data.payment_terms || defaultStyle.paymentTerms,
+          generalTerms: styleResult.data.general_terms || defaultStyle.generalTerms,
         });
       }
 
@@ -500,11 +506,9 @@ export default function PropostaPublica() {
           {/* Condições */}
           <div className="px-3 sm:px-6 py-3 sm:py-5 bg-stone-50 border-t border-stone-200">
             <p className="text-xs text-stone-400 uppercase tracking-wider mb-2 sm:mb-3">Condições de Pagamento</p>
-            <ul className="text-xs text-stone-600 space-y-0.5 sm:space-y-1">
-              <li>• 50% no fechamento do contrato</li>
-              <li>• 50% na conclusão do serviço</li>
-              <li>• Formas: transferência ou dinheiro</li>
-            </ul>
+            <div className="text-xs text-stone-600 space-y-0.5 sm:space-y-1 whitespace-pre-line">
+              {style.paymentTerms}
+            </div>
           </div>
 
           {/* Observações */}
@@ -518,12 +522,10 @@ export default function PropostaPublica() {
           {/* Termos */}
           <div className="px-3 sm:px-6 py-3 sm:py-5 border-t border-stone-200">
             <p className="text-xs text-stone-400 uppercase tracking-wider mb-2 sm:mb-3">Termos</p>
-            <ul className="text-xs text-stone-600 space-y-0.5 sm:space-y-1">
-              <li>• Proposta válida até {formatDateLong(proposal.validUntil)}</li>
-              <li>• Garantia de 30 dias após a conclusão do serviço</li>
-              <li>• Materiais inclusos conforme especificado acima</li>
-              <li>• Prazo de execução a combinar após aprovação</li>
-            </ul>
+            <div className="text-xs text-stone-600 space-y-0.5 sm:space-y-1">
+              <p>• Proposta válida até {formatDateLong(proposal.validUntil)}</p>
+              <div className="whitespace-pre-line">{style.generalTerms}</div>
+            </div>
           </div>
 
           {/* Assinatura / Aprovação */}

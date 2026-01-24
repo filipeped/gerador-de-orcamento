@@ -60,6 +60,8 @@ interface ProposalSettings {
   showBio: boolean;
   primaryColor: string;
   footerText: string;
+  paymentTerms: string;
+  generalTerms: string;
 }
 
 const defaultProposalSettings: ProposalSettings = {
@@ -70,6 +72,8 @@ const defaultProposalSettings: ProposalSettings = {
   showBio: true,
   primaryColor: "#10b981",
   footerText: "",
+  paymentTerms: "• 50% no fechamento do contrato\n• 50% na conclusão do serviço\n• Formas: transferência ou dinheiro",
+  generalTerms: "• Garantia de 30 dias após a conclusão do serviço\n• Materiais inclusos conforme especificado acima\n• Prazo de execução a combinar após aprovação",
 };
 
 interface NotificationSettings {
@@ -325,6 +329,8 @@ export default function Configuracoes() {
           showBio: data.show_bio ?? true,
           primaryColor: data.primary_color || "#10b981",
           footerText: data.footer_text || "",
+          paymentTerms: data.payment_terms || defaultProposalSettings.paymentTerms,
+          generalTerms: data.general_terms || defaultProposalSettings.generalTerms,
         });
       }
     } catch (error) {
@@ -646,6 +652,8 @@ export default function Configuracoes() {
           show_bio: proposalSettings.showBio,
           primary_color: proposalSettings.primaryColor,
           footer_text: proposalSettings.footerText,
+          payment_terms: proposalSettings.paymentTerms,
+          general_terms: proposalSettings.generalTerms,
           updated_at: new Date().toISOString(),
         }, { onConflict: "user_id" });
 
@@ -1085,6 +1093,32 @@ export default function Configuracoes() {
                   placeholder="Ex: Obrigado pela preferência!"
                   maxLength={100}
                 />
+              </div>
+
+              {/* Condições de Pagamento */}
+              <div className="mb-6">
+                <p className="text-sm font-medium mb-2">Condições de Pagamento</p>
+                <textarea
+                  value={proposalSettings.paymentTerms}
+                  onChange={(e) => setProposalSettings({ ...proposalSettings, paymentTerms: e.target.value })}
+                  placeholder="• 50% no fechamento do contrato&#10;• 50% na conclusão do serviço"
+                  className="w-full min-h-[100px] px-3 py-2 text-sm rounded-md border border-input bg-background resize-none"
+                  maxLength={500}
+                />
+                <p className="text-xs text-neutral-500 mt-1">Use "•" no início de cada linha para criar uma lista</p>
+              </div>
+
+              {/* Termos */}
+              <div className="mb-6">
+                <p className="text-sm font-medium mb-2">Termos e Garantias</p>
+                <textarea
+                  value={proposalSettings.generalTerms}
+                  onChange={(e) => setProposalSettings({ ...proposalSettings, generalTerms: e.target.value })}
+                  placeholder="• Garantia de 30 dias após a conclusão&#10;• Materiais inclusos conforme especificado"
+                  className="w-full min-h-[100px] px-3 py-2 text-sm rounded-md border border-input bg-background resize-none"
+                  maxLength={500}
+                />
+                <p className="text-xs text-neutral-500 mt-1">A validade da proposta é adicionada automaticamente</p>
               </div>
 
               {/* Preview REAL do Orçamento */}
