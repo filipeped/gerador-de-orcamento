@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useProposals, ProposalItem } from "@/contexts/ProposalsContext";
 import { useCatalog, CatalogItem } from "@/contexts/CatalogContext";
@@ -13,6 +13,9 @@ import {
   Search,
   X,
   Leaf,
+  Minus,
+  Pencil,
+  Sprout,
   Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +27,7 @@ export default function EditarProposta() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getProposal, updateProposal } = useProposals();
-  const { items: catalogItems, getPrice } = useCatalog();
+  const { items: catalogItems, getPrice, updateItem: updateCatalogItem } = useCatalog();
 
   const existingProposal = getProposal(id || "");
 
@@ -37,7 +40,41 @@ export default function EditarProposta() {
 
   const [showCatalog, setShowCatalog] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [catalogFilter, setCatalogFilter] = useState<"Plantas" | "Serviços">("Plantas");
+  const [catalogPrices, setCatalogPrices] = useState<Record<string, number>>({});
+  const [editingCatalogPrice, setEditingCatalogPrice] = useState<string | null>(null);
+  const [editingCatalogQty, setEditingCatalogQty] = useState<string | null>(null);
+  const [editingCatalogUnit, setEditingCatalogUnit] = useState<string | null>(null);
+  const [editingCatalogObs, setEditingCatalogObs] = useState<string | null>(null);
+  const [catalogUnits, setCatalogUnits] = useState<Record<string, string>>({});
+  const [catalogObs, setCatalogObs] = useState<Record<string, string>>({});
+  const [editingItemPrice, setEditingItemPrice] = useState<string | null>(null);
+  const [editingItemDesc, setEditingItemDesc] = useState<string | null>(null);
+  const [visibleItems, setVisibleItems] = useState(30);
+
+  // Opções de unidades de medida
+  const UNIT_OPTIONS = [
+    { value: "un", label: "Unidade" },
+    { value: "m", label: "Metro (m)" },
+    { value: "m²", label: "Metro² (m²)" },
+    { value: "m³", label: "Metro³ (m³)" },
+    { value: "kg", label: "Quilo (kg)" },
+    { value: "saco", label: "Saco" },
+    { value: "diária", label: "Diária" },
+    { value: "hora", label: "Hora" },
+  ];
+
+  // Debounce da busca (200ms)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(catalogSearch), 200);
+    return () => clearTimeout(timer);
+  }, [catalogSearch]);
+
+  // Reset itens visíveis quando muda filtro/busca
+  useEffect(() => {
+    setVisibleItems(30);
+  }, [debouncedSearch, catalogFilter]);
 
   // Load existing proposal data
   useEffect(() => {
@@ -51,24 +88,198 @@ export default function EditarProposta() {
     }
   }, [existingProposal?.id]);
 
-  const addItem = () => {
-    const newItem: ProposalItem = {
-      id: String(Date.now()),
-      name: "",
-      description: "",
-      quantity: 1,
-      unitPrice: 0,
-    };
-    setProposal({ ...proposal, items: [...proposal.items, newItem] });
+  // Filter and sort catalog items (memoizado para performance)
+  const filteredCatalogItems = useMemo(() => {
+    const searchLower = debouncedSearch.toLowerCase();
+    return catalogItems
+      .filter((item) => {
+        const matchesSearch = item.name.toLowerCase().includes(searchLower);
+        const isService = item.category === "Serviços";
+        const matchesCategory =
+          (catalogFilter === "Serviços" && isService) ||
+          (catalogFilter === "Plantas" && !isService);
+        return matchesSearch && matchesCategory;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  }, [catalogItems, debouncedSearch, catalogFilter]);
+
+  // Itens visíveis (limita renderização)
+  const displayedItems = useMemo(() => {
+    return filteredCatalogItems.slice(0, visibleItems);
+  }, [filteredCatalogItems, visibleItems]);
+
+  const hasMoreItems = filteredCatalogItems.length > visibleItems;
+
+  // Obter preço do catálogo (editado ou original)
+  const getCatalogPrice = (itemId: number | string) => {
+    const key = String(itemId);
+    if (catalogPrices[key] !== undefined) {
+      return catalogPrices[key];
+    }
+    return getPrice(itemId);
   };
 
-  const updateItem = (itemId: string, field: keyof ProposalItem, value: string | number) => {
-    setProposal({
-      ...proposal,
-      items: proposal.items.map((item) =>
-        item.id === itemId ? { ...item, [field]: value } : item
+  // Obter unidade do catálogo (editada ou original)
+  const getCatalogUnit = (item: CatalogItem) => {
+    const key = String(item.id);
+    if (catalogUnits[key] !== undefined) {
+      return catalogUnits[key];
+    }
+    return item.unit || "un";
+  };
+
+  // Formatar exibição da unidade
+  const formatUnit = (unit: string) => {
+    const option = UNIT_OPTIONS.find(u => u.value === unit);
+    return option ? `/${option.value}` : `/${unit}`;
+  };
+
+  // Obter observação do catálogo
+  const getCatalogObs = (itemId: number | string) => {
+    const key = String(itemId);
+    return catalogObs[key] || "";
+  };
+
+  // Salvar preços e unidades editados no banco de dados
+  const saveCatalogChanges = async () => {
+    const priceUpdates = Object.entries(catalogPrices);
+    const unitUpdates = Object.entries(catalogUnits);
+
+    if (priceUpdates.length === 0 && unitUpdates.length === 0) return;
+
+    // Combinar updates de preço e unidade
+    const allUpdates = new Map<string, { price?: number; unit?: string }>();
+
+    for (const [itemId, price] of priceUpdates) {
+      allUpdates.set(itemId, { ...allUpdates.get(itemId), price });
+    }
+
+    for (const [itemId, unit] of unitUpdates) {
+      allUpdates.set(itemId, { ...allUpdates.get(itemId), unit });
+    }
+
+    for (const [itemId, data] of allUpdates) {
+      try {
+        await updateCatalogItem(itemId, data);
+      } catch (error) {
+        console.error("Erro ao salvar alterações:", error);
+      }
+    }
+    // Limpar dados temporários após salvar
+    setCatalogPrices({});
+    setCatalogUnits({});
+  };
+
+  const addItemFromCatalog = (catalogItem: CatalogItem) => {
+    const existingIndex = proposal.items.findIndex(i => i.name === catalogItem.name);
+    const price = getCatalogPrice(catalogItem.id);
+    const obs = getCatalogObs(catalogItem.id);
+    const unit = getCatalogUnit(catalogItem);
+
+    if (existingIndex >= 0) {
+      // Increment quantity and update price if item exists
+      const updatedItems = [...proposal.items];
+      updatedItems[existingIndex].quantity += 1;
+      // Atualiza o preço se foi editado no catálogo
+      if (price > 0) {
+        updatedItems[existingIndex].unitPrice = price;
+      }
+      // Atualiza a descrição e unidade
+      updatedItems[existingIndex].description = obs || "";
+      updatedItems[existingIndex].unit = unit || "un";
+      setProposal({ ...proposal, items: updatedItems });
+    } else {
+      // Add new item
+      const newItem: ProposalItem = {
+        id: String(Date.now()),
+        name: catalogItem.name,
+        description: obs || "",
+        quantity: 1,
+        unitPrice: price,
+        imageUrl: catalogItem.imageUrl,
+        photos: [],
+        unit: unit || "un",
+        nomeCientifico: catalogItem.nomeCientifico,
+      };
+      setProposal({ ...proposal, items: [...proposal.items, newItem] });
+    }
+    toast.success(`${catalogItem.name} adicionado!`, { duration: 1000 });
+  };
+
+  const getItemQuantityInProposal = (name: string) => {
+    const item = proposal.items.find(i => i.name === name);
+    return item?.quantity || 0;
+  };
+
+  // Diminuir quantidade de item do catálogo na proposta
+  const decreaseItemFromCatalog = (catalogItem: CatalogItem) => {
+    const existingIndex = proposal.items.findIndex(i => i.name === catalogItem.name);
+    if (existingIndex >= 0) {
+      const updatedItems = [...proposal.items];
+      if (updatedItems[existingIndex].quantity > 1) {
+        updatedItems[existingIndex].quantity -= 1;
+        setProposal({ ...proposal, items: updatedItems });
+      } else {
+        // Remove item if quantity is 1
+        updatedItems.splice(existingIndex, 1);
+        setProposal({ ...proposal, items: updatedItems });
+      }
+    }
+  };
+
+  // Definir quantidade específica de item do catálogo
+  const setItemQuantityFromCatalog = (catalogItem: CatalogItem, qty: number) => {
+    const existingIndex = proposal.items.findIndex(i => i.name === catalogItem.name);
+    if (qty <= 0) {
+      // Remove item
+      if (existingIndex >= 0) {
+        const updatedItems = [...proposal.items];
+        updatedItems.splice(existingIndex, 1);
+        setProposal({ ...proposal, items: updatedItems });
+      }
+      return;
+    }
+    if (existingIndex >= 0) {
+      const updatedItems = [...proposal.items];
+      updatedItems[existingIndex].quantity = qty;
+      setProposal({ ...proposal, items: updatedItems });
+    }
+  };
+
+  // Atualizar quantidade do item
+  const updateItemQuantity = (itemId: string, delta: number) => {
+    setProposal(prev => ({
+      ...prev,
+      items: prev.items.map(item =>
+        item.id === itemId
+          ? { ...item, quantity: Math.max(1, item.quantity + delta) }
+          : item
       ),
-    });
+    }));
+  };
+
+  // Atualizar preço unitário do item
+  const updateItemPrice = (itemId: string, price: number) => {
+    setProposal(prev => ({
+      ...prev,
+      items: prev.items.map(item =>
+        item.id === itemId
+          ? { ...item, unitPrice: price }
+          : item
+      ),
+    }));
+  };
+
+  // Atualizar descrição/observação do item
+  const updateItemDescription = (itemId: string, description: string) => {
+    setProposal(prev => ({
+      ...prev,
+      items: prev.items.map(item =>
+        item.id === itemId
+          ? { ...item, description }
+          : item
+      ),
+    }));
   };
 
   const removeItem = (itemId: string) => {
@@ -94,47 +305,6 @@ export default function EditarProposta() {
     if (numbers.length <= 2) return numbers;
     if (numbers.length <= 7) return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
     return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
-  };
-
-  // Filter catalog items
-  const filteredCatalogItems = catalogItems
-    .filter((item) => {
-      const matchesSearch = item.name.toLowerCase().includes(catalogSearch.toLowerCase());
-      const isService = item.category === "Serviços";
-      const matchesCategory =
-        (catalogFilter === "Serviços" && isService) ||
-        (catalogFilter === "Plantas" && !isService);
-      return matchesSearch && matchesCategory;
-    })
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-
-  const addItemFromCatalog = (catalogItem: CatalogItem) => {
-    const existingIndex = proposal.items.findIndex(i => i.name === catalogItem.name);
-
-    if (existingIndex >= 0) {
-      const updatedItems = [...proposal.items];
-      updatedItems[existingIndex].quantity += 1;
-      setProposal({ ...proposal, items: updatedItems });
-    } else {
-      const newItem: ProposalItem = {
-        id: String(Date.now()),
-        name: catalogItem.name,
-        description: "",
-        quantity: 1,
-        unitPrice: getPrice(catalogItem.id),
-        imageUrl: catalogItem.imageUrl,
-        photos: [],
-        unit: catalogItem.unit || "un",
-        nomeCientifico: catalogItem.nomeCientifico,
-      };
-      setProposal({ ...proposal, items: [...proposal.items, newItem] });
-    }
-    toast.success(`${catalogItem.name} adicionado!`, { duration: 1000 });
-  };
-
-  const getItemQuantityInProposal = (name: string) => {
-    const item = proposal.items.find(i => i.name === name);
-    return item?.quantity || 0;
   };
 
   const handleSave = async () => {
@@ -259,71 +429,137 @@ export default function EditarProposta() {
                 <span className="text-xs sm:text-sm font-medium">Adicionar do Catálogo</span>
               </button>
             ) : (
-              <div className="space-y-2.5">
-                {proposal.items.map((item, index) => (
-                  <div key={item.id} className="bg-neutral-50 rounded-lg sm:rounded-xl p-2.5 sm:p-3 border border-neutral-100">
-                    {/* Item Header with Image */}
-                    <div className="flex items-start gap-2.5 sm:gap-3 mb-2.5">
+              <div className="space-y-3">
+                {proposal.items.map((item) => (
+                  <div key={item.id} className="bg-white rounded-2xl p-4 border border-border shadow-sm">
+                    {/* Header: imagem, nome, total e excluir */}
+                    <div className="flex items-start gap-3 mb-3">
+                      {/* Imagem */}
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
                           alt={item.name}
-                          className="w-11 h-11 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl object-cover flex-shrink-0"
+                          className="w-12 h-12 object-cover rounded-xl flex-shrink-0 bg-muted"
                         />
                       ) : (
-                        <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                          <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" />
+                        <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center flex-shrink-0">
+                          <Leaf size={20} className="text-muted-foreground" />
                         </div>
                       )}
+
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm sm:text-base font-semibold text-neutral-900 truncate">
-                          {item.name}
-                        </p>
-                        {item.unitPrice > 0 && (
-                          <p className="text-xs text-emerald-600 font-medium">
-                            {item.quantity > 1 ? `${item.quantity}x ${formatCurrency(item.unitPrice)} = ` : ''}{formatCurrency(item.quantity * item.unitPrice)}
-                          </p>
+                        <p className="font-semibold text-base truncate">{item.name}</p>
+                        {/* Observação editável */}
+                        {editingItemDesc === item.id ? (
+                          <input
+                            type="text"
+                            autoFocus
+                            placeholder="Ex: saco 20kg, vaso 40cm..."
+                            defaultValue={item.description || ""}
+                            className="w-full h-7 text-xs bg-white border-2 border-primary rounded px-2 outline-none mt-1"
+                            onBlur={(e) => {
+                              updateItemDescription(item.id, e.target.value);
+                              setEditingItemDesc(null);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                updateItemDescription(item.id, (e.target as HTMLInputElement).value);
+                                setEditingItemDesc(null);
+                              }
+                              if (e.key === "Escape") {
+                                setEditingItemDesc(null);
+                              }
+                            }}
+                          />
+                        ) : (
+                          <button
+                            onClick={() => setEditingItemDesc(item.id)}
+                            className="text-xs text-muted-foreground hover:text-primary transition-colors mt-0.5 text-left"
+                          >
+                            {item.description || "+ adicionar observação"}
+                          </button>
                         )}
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
+
+                      <button
                         onClick={() => removeItem(item.id)}
-                        className="text-neutral-400 hover:text-red-500 hover:bg-red-50 h-7 w-7 sm:h-8 sm:w-8 rounded-lg -mr-1"
+                        className="w-9 h-9 flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors touch-manipulation flex-shrink-0"
                       >
-                        <Trash2 size={15} />
-                      </Button>
+                        <Trash2 size={16} />
+                      </button>
                     </div>
 
-                    {/* Quantity and Price Controls */}
-                    <div className="flex items-center gap-2 sm:gap-3 bg-white rounded-lg p-1.5 sm:p-2 border border-neutral-200">
-                      <div className="flex items-center gap-0.5 sm:gap-1">
+                    {/* Controles: quantidade, preço e total */}
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/50">
+                      {/* Quantidade */}
+                      <div className="flex items-center gap-1">
                         <button
-                          onClick={() => updateItem(item.id, "quantity", Math.max(1, item.quantity - 1))}
-                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-neutral-100 hover:bg-neutral-200 active:bg-neutral-300 flex items-center justify-center font-bold text-neutral-600 transition-colors"
+                          onClick={() => updateItemQuantity(item.id, -1)}
+                          disabled={item.quantity <= 1}
+                          className={cn(
+                            "w-9 h-9 flex items-center justify-center rounded-lg active:scale-95 transition-all touch-manipulation",
+                            item.quantity > 1
+                              ? "text-white bg-primary"
+                              : "text-muted-foreground bg-muted cursor-not-allowed"
+                          )}
                         >
-                          -
+                          <Minus size={16} />
                         </button>
-                        <span className="w-8 sm:w-10 text-center font-bold text-base sm:text-lg">{item.quantity}</span>
+                        <span className="w-8 text-center text-sm font-bold">{item.quantity}</span>
                         <button
-                          onClick={() => updateItem(item.id, "quantity", item.quantity + 1)}
-                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-emerald-100 hover:bg-emerald-200 active:bg-emerald-300 flex items-center justify-center font-bold text-emerald-700 transition-colors"
+                          onClick={() => updateItemQuantity(item.id, 1)}
+                          className="w-9 h-9 flex items-center justify-center text-white bg-primary rounded-lg active:scale-95 transition-all touch-manipulation"
                         >
-                          +
+                          <Plus size={16} />
                         </button>
                       </div>
-                      <div className="h-5 sm:h-6 w-px bg-neutral-200" />
-                      <div className="flex-1 relative">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-neutral-400 text-xs sm:text-sm font-medium">
-                          R$
-                        </span>
-                        <Input
-                          type="number"
-                          placeholder="0,00"
-                          value={item.unitPrice || ""}
-                          onChange={(e) => updateItem(item.id, "unitPrice", parseFloat(e.target.value) || 0)}
-                          className="h-8 sm:h-9 pl-8 sm:pl-9 text-sm sm:text-base font-semibold border-0 bg-transparent focus-visible:ring-0"
-                        />
+
+                      {/* Preço unitário */}
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs text-muted-foreground">×</span>
+                        {editingItemPrice === item.id ? (
+                          <div className="flex items-center bg-white border-2 border-primary rounded-lg overflow-hidden">
+                            <span className="text-xs text-muted-foreground pl-2">R$</span>
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              autoFocus
+                              defaultValue={item.unitPrice || ""}
+                              placeholder="0,00"
+                              className="w-16 h-9 text-sm font-semibold bg-transparent px-1 outline-none"
+                              onBlur={(e) => {
+                                const value = parseFloat(e.target.value) || 0;
+                                updateItemPrice(item.id, value);
+                                setEditingItemPrice(null);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  const value = parseFloat((e.target as HTMLInputElement).value) || 0;
+                                  updateItemPrice(item.id, value);
+                                  setEditingItemPrice(null);
+                                }
+                                if (e.key === "Escape") {
+                                  setEditingItemPrice(null);
+                                }
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setEditingItemPrice(item.id)}
+                            className="h-9 px-2.5 text-sm font-bold text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors touch-manipulation flex items-center gap-1"
+                          >
+                            <Pencil size={10} />
+                            {item.unitPrice > 0 ? formatCurrency(item.unitPrice) : "R$ 0"}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Total do item */}
+                      <div className="text-right">
+                        <p className="text-sm font-bold text-primary">
+                          {formatCurrency(item.quantity * item.unitPrice)}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -331,10 +567,10 @@ export default function EditarProposta() {
 
                 <button
                   onClick={() => setShowCatalog(true)}
-                  className="w-full h-10 sm:h-12 border-2 border-dashed border-neutral-200 rounded-lg sm:rounded-xl flex items-center justify-center text-neutral-500 hover:border-emerald-400 hover:text-emerald-600 hover:bg-emerald-50/50 transition-all active:scale-[0.98]"
+                  className="w-full h-12 border-2 border-dashed border-border rounded-xl flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors gap-2"
                 >
-                  <Plus size={16} className="mr-1.5" />
-                  <span className="text-xs sm:text-sm font-medium">Adicionar mais itens</span>
+                  <Plus size={18} />
+                  <span className="text-sm font-medium">Adicionar mais</span>
                 </button>
               </div>
             )}
@@ -387,121 +623,310 @@ export default function EditarProposta() {
       {showCatalog && (
         <div className="fixed inset-0 z-50 bg-black/70 sm:flex sm:items-center sm:justify-center sm:p-4" onClick={() => setShowCatalog(false)}>
           <div
-            className="fixed top-12 bottom-0 left-0 right-0 sm:relative sm:top-auto sm:bottom-auto sm:left-auto sm:right-auto bg-background rounded-t-2xl sm:rounded-2xl sm:max-h-[600px] sm:w-full sm:max-w-md flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            className="fixed top-12 bottom-0 left-0 right-0 sm:relative sm:top-auto sm:bottom-auto sm:left-auto sm:right-auto bg-background rounded-t-2xl sm:rounded-2xl sm:max-h-[85vh] sm:w-full sm:max-w-md flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="p-3 sm:p-4 border-b border-border flex-shrink-0">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-base">Adicionar do Catálogo</h3>
-                <button
-                  onClick={() => setShowCatalog(false)}
-                  className="p-1.5 hover:bg-muted rounded-lg transition-colors"
-                >
-                  <X size={20} className="text-muted-foreground" />
-                </button>
-              </div>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  placeholder="Buscar plantas ou serviços..."
-                  value={catalogSearch}
-                  onChange={(e) => setCatalogSearch(e.target.value)}
-                  className="pl-9 sm:pl-11 h-10 sm:h-12 rounded-lg sm:rounded-xl bg-muted border-0 text-sm sm:text-base"
-                />
-                {catalogSearch && (
-                  <button
-                    onClick={() => setCatalogSearch("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-background rounded-full"
-                  >
-                    <X size={16} />
-                  </button>
-                )}
+            {/* Modal Header */}
+            <div className="bg-background pt-3 px-3 pb-2 rounded-t-2xl border-b border-border relative">
+              <div className="w-10 h-1 bg-muted-foreground/30 rounded-full mx-auto mb-3 sm:hidden" />
+
+              {/* Botão fechar */}
+              <button
+                onClick={() => setShowCatalog(false)}
+                className="absolute top-2 right-2 w-8 h-8 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center transition-colors"
+              >
+                <X size={16} />
+              </button>
+
+              {/* Search */}
+              <div className="flex gap-2 items-center pr-10">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={14} />
+                  <Input
+                    placeholder="Buscar..."
+                    value={catalogSearch}
+                    onChange={(e) => setCatalogSearch(e.target.value)}
+                    className="pl-8 h-9 rounded-lg bg-muted border-0 text-sm"
+                  />
+                  {catalogSearch && (
+                    <button
+                      onClick={() => setCatalogSearch("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-background rounded-full"
+                    >
+                      <X size={12} className="text-muted-foreground" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Filter Pills */}
-              <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
-                {([
-                  { value: "Plantas", label: "Plantas" },
-                  { value: "Serviços", label: "Serviços e Materiais" },
-                ] as const).map((cat) => (
-                  <button
-                    key={cat.value}
-                    onClick={() => setCatalogFilter(cat.value)}
-                    className={cn(
-                      "px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap",
-                      catalogFilter === cat.value
-                        ? "bg-primary text-white shadow-md"
-                        : "bg-muted text-muted-foreground hover:bg-muted/80"
-                    )}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
+              <div className="flex gap-1.5 mt-2">
+                <button
+                  onClick={() => setCatalogFilter("Plantas")}
+                  className={cn(
+                    "flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all",
+                    catalogFilter === "Plantas"
+                      ? "bg-primary text-white"
+                      : "bg-muted text-muted-foreground"
+                  )}
+                >
+                  <Sprout size={14} />
+                  Plantas
+                </button>
+                <button
+                  onClick={() => setCatalogFilter("Serviços")}
+                  className={cn(
+                    "flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all",
+                    catalogFilter === "Serviços"
+                      ? "bg-primary text-white"
+                      : "bg-muted text-muted-foreground"
+                  )}
+                >
+                  <Wrench size={14} />
+                  Serviços e Materiais
+                </button>
               </div>
             </div>
 
             {/* Items List */}
-            <div className="flex-1 overflow-y-auto px-3 sm:px-4 pb-3 sm:pb-4 min-h-0">
+            <div className="flex-1 overflow-y-auto px-3 pb-2">
+              {/* Contador de resultados */}
+              {filteredCatalogItems.length > 0 && (
+                <p className="text-[11px] text-muted-foreground mb-1.5 mt-1">
+                  {filteredCatalogItems.length} {catalogFilter === "Plantas" ? "plantas" : "itens"}
+                  {debouncedSearch && ` para "${debouncedSearch}"`}
+                </p>
+              )}
+
               {filteredCatalogItems.length === 0 ? (
-                <div className="text-center py-8 sm:py-12">
-                  <span className="text-3xl sm:text-4xl block mb-2 sm:mb-3">🔍</span>
-                  <p className="text-muted-foreground text-sm sm:text-base">Nenhum item encontrado</p>
+                <div className="text-center py-6">
+                  <span className="text-2xl block mb-2">🔍</span>
+                  <p className="text-muted-foreground text-sm">Nenhum item encontrado</p>
                 </div>
               ) : (
-                <div className="space-y-1.5 sm:space-y-2 pt-3">
-                  {filteredCatalogItems.map((item) => {
+                <div className="space-y-1">
+                  {displayedItems.map((item) => {
                     const qtyInProposal = getItemQuantityInProposal(item.name);
-                    const isService = item.category === "Serviços";
+                    const itemKey = String(item.id);
+                    const currentPrice = getCatalogPrice(item.id);
+                    const isEditing = editingCatalogPrice === itemKey;
+
                     return (
-                      <button
+                      <div
                         key={item.id}
-                        onClick={() => addItemFromCatalog(item)}
                         className={cn(
-                          "w-full flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg sm:rounded-xl transition-all text-left",
+                          "w-full flex items-center gap-2 p-2 rounded-lg transition-all",
                           qtyInProposal > 0
                             ? "bg-verde-50 border-2 border-primary"
-                            : "bg-muted/50 hover:bg-muted border-2 border-transparent"
+                            : "bg-card border border-border"
                         )}
                       >
                         {item.imageUrl ? (
                           <img
                             src={item.imageUrl}
                             alt={item.name}
-                            className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover flex-shrink-0"
+                            loading="lazy"
+                            decoding="async"
+                            className="w-10 h-10 object-cover rounded-lg flex-shrink-0 bg-muted"
                           />
                         ) : (
-                          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
-                            {isService ? (
-                              <Wrench className="w-5 h-5 text-muted-foreground" />
-                            ) : (
-                              <Leaf className="w-5 h-5 text-muted-foreground" />
-                            )}
-                          </div>
+                          <span className="text-xl w-10 h-10 flex items-center justify-center flex-shrink-0 bg-muted rounded-lg">{item.image}</span>
                         )}
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm sm:text-base truncate">{item.name}</p>
-                          <p className="text-xs sm:text-sm text-primary font-semibold">
-                            {formatCurrency(getPrice(item.id))}
-                          </p>
+                          <p className="font-medium text-xs leading-tight">{item.name}</p>
+                          {isEditing ? (
+                            <div className="flex items-center gap-1 mt-1">
+                              <span className="text-sm text-muted-foreground">R$</span>
+                              <input
+                                type="number"
+                                inputMode="decimal"
+                                autoFocus
+                                defaultValue={currentPrice || ""}
+                                placeholder="0,00"
+                                className="w-24 h-9 text-base font-bold text-primary bg-white border-2 border-primary rounded-lg px-2 outline-none"
+                                onClick={(e) => e.stopPropagation()}
+                                onBlur={(e) => {
+                                  const value = parseFloat(e.target.value) || 0;
+                                  setCatalogPrices(prev => ({ ...prev, [itemKey]: value }));
+                                  setEditingCatalogPrice(null);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    const value = parseFloat((e.target as HTMLInputElement).value) || 0;
+                                    setCatalogPrices(prev => ({ ...prev, [itemKey]: value }));
+                                    setEditingCatalogPrice(null);
+                                  }
+                                  if (e.key === "Escape") {
+                                    setEditingCatalogPrice(null);
+                                  }
+                                }}
+                              />
+                            </div>
+                          ) : editingCatalogUnit === itemKey ? (
+                            <div className="flex items-center gap-1 mt-1">
+                              <select
+                                autoFocus
+                                defaultValue={getCatalogUnit(item)}
+                                className="h-9 text-sm font-bold text-primary bg-white border-2 border-primary rounded-lg px-2 outline-none"
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={(e) => {
+                                  setCatalogUnits(prev => ({ ...prev, [itemKey]: e.target.value }));
+                                  setEditingCatalogUnit(null);
+                                }}
+                                onBlur={() => setEditingCatalogUnit(null)}
+                              >
+                                {UNIT_OPTIONS.map(opt => (
+                                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                ))}
+                              </select>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1 mt-1">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setEditingCatalogPrice(itemKey);
+                                }}
+                                className="h-9 px-3 text-sm font-bold rounded-l-lg transition-all touch-manipulation flex items-center gap-1.5 border-2 border-r-0 border-dashed text-primary bg-primary/5 border-primary/30 hover:bg-primary/10 hover:border-primary"
+                              >
+                                <Pencil size={12} />
+                                {currentPrice > 0 ? formatCurrency(currentPrice) : "R$ 0"}
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setEditingCatalogUnit(itemKey);
+                                }}
+                                className="h-9 px-2 text-xs font-medium rounded-r-lg transition-all touch-manipulation border-2 border-dashed text-muted-foreground bg-muted/50 border-muted-foreground/30 hover:bg-primary/10 hover:border-primary hover:text-primary"
+                              >
+                                {formatUnit(getCatalogUnit(item))}
+                              </button>
+                            </div>
+                          )}
+                          {/* Campo de observação */}
+                          {editingCatalogObs === itemKey ? (
+                            <input
+                              type="text"
+                              autoFocus
+                              placeholder="Ex: saco 20kg, vaso 40cm..."
+                              defaultValue={getCatalogObs(item.id)}
+                              className="mt-1 w-full h-8 text-xs bg-white border-2 border-primary rounded-lg px-2 outline-none"
+                              onClick={(e) => e.stopPropagation()}
+                              onBlur={(e) => {
+                                setCatalogObs(prev => ({ ...prev, [itemKey]: e.target.value }));
+                                setEditingCatalogObs(null);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  setCatalogObs(prev => ({ ...prev, [itemKey]: (e.target as HTMLInputElement).value }));
+                                  setEditingCatalogObs(null);
+                                }
+                                if (e.key === "Escape") {
+                                  setEditingCatalogObs(null);
+                                }
+                              }}
+                            />
+                          ) : (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingCatalogObs(itemKey);
+                              }}
+                              className="mt-1 text-xs text-muted-foreground hover:text-primary transition-colors truncate max-w-full text-left"
+                            >
+                              {getCatalogObs(item.id) || "+ obs"}
+                            </button>
+                          )}
                         </div>
-                        {qtyInProposal > 0 && (
-                          <span className="bg-primary text-white text-xs font-bold px-2 py-1 rounded-full">
-                            {qtyInProposal}x
-                          </span>
-                        )}
-                      </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => qtyInProposal > 0 ? decreaseItemFromCatalog(item) : null}
+                            disabled={qtyInProposal === 0}
+                            className={cn(
+                              "w-10 h-10 flex items-center justify-center rounded-xl active:scale-95 transition-all touch-manipulation",
+                              qtyInProposal > 0
+                                ? "text-white bg-primary"
+                                : "text-muted-foreground bg-muted cursor-not-allowed"
+                            )}
+                          >
+                            <Minus size={18} />
+                          </button>
+                          {editingCatalogQty === itemKey ? (
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              autoFocus
+                              defaultValue={qtyInProposal}
+                              className="w-14 h-10 text-center text-primary text-base font-bold bg-white rounded-xl border-2 border-primary outline-none"
+                              onBlur={(e) => {
+                                const qty = parseInt(e.target.value) || 0;
+                                setItemQuantityFromCatalog(item, qty);
+                                setEditingCatalogQty(null);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  const qty = parseInt((e.target as HTMLInputElement).value) || 0;
+                                  setItemQuantityFromCatalog(item, qty);
+                                  setEditingCatalogQty(null);
+                                }
+                                if (e.key === "Escape") {
+                                  setEditingCatalogQty(null);
+                                }
+                              }}
+                            />
+                          ) : (
+                            <button
+                              onClick={() => qtyInProposal > 0 ? setEditingCatalogQty(itemKey) : addItemFromCatalog(item)}
+                              className={cn(
+                                "w-14 h-10 text-center text-base font-bold rounded-xl border-2 border-dashed transition-all touch-manipulation flex items-center justify-center",
+                                qtyInProposal > 0
+                                  ? "text-primary bg-primary/10 border-primary/40 hover:border-primary hover:bg-primary/20"
+                                  : "text-muted-foreground bg-muted border-muted-foreground/30 hover:border-primary hover:text-primary hover:bg-primary/10"
+                              )}
+                            >
+                              {qtyInProposal || 0}
+                            </button>
+                          )}
+                          <button
+                            onClick={() => addItemFromCatalog(item)}
+                            className="w-10 h-10 flex items-center justify-center text-white bg-primary rounded-xl active:scale-95 transition-all touch-manipulation"
+                          >
+                            <Plus size={18} />
+                          </button>
+                        </div>
+                      </div>
                     );
                   })}
+
+                  {/* Botão Carregar Mais */}
+                  {hasMoreItems && (
+                    <button
+                      onClick={() => setVisibleItems(prev => prev + 30)}
+                      className="w-full py-3 text-sm font-medium text-primary bg-primary/10 rounded-xl hover:bg-primary/20 transition-colors touch-manipulation"
+                    >
+                      Carregar mais ({filteredCatalogItems.length - visibleItems} restantes)
+                    </button>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* Footer */}
-            <div className="p-3 sm:p-4 border-t border-border pb-6 sm:pb-4 flex-shrink-0">
+            {/* Modal Footer */}
+            <div className="bg-background border-t px-3 py-2 safe-area-bottom">
+              {proposal.items.length > 0 && (
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs text-muted-foreground">
+                    {proposal.items.reduce((sum, i) => sum + i.quantity, 0)} {proposal.items.reduce((sum, i) => sum + i.quantity, 0) === 1 ? "item" : "itens"}
+                  </span>
+                  <span className="font-bold text-primary text-sm">{formatCurrency(calculateTotal())}</span>
+                </div>
+              )}
               <Button
-                onClick={() => setShowCatalog(false)}
-                className="w-full h-10 sm:h-12"
+                onClick={async () => {
+                  await saveCatalogChanges();
+                  setShowCatalog(false);
+                }}
+                className="w-full h-10"
                 variant="default"
               >
                 Concluir
