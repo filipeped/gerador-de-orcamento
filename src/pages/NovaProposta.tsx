@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useProposals, ProposalItem, ServiceType, SERVICE_TYPES } from "@/contexts/ProposalsContext";
 import { useCatalog, CatalogItem } from "@/contexts/CatalogContext";
@@ -78,10 +78,23 @@ export default function NovaProposta() {
 
   const [showCatalog, setShowCatalog] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [catalogFilter, setCatalogFilter] = useState<"Plantas" | "Serviços">("Plantas");
   const [catalogPrices, setCatalogPrices] = useState<Record<string, number>>({});
   const [editingCatalogPrice, setEditingCatalogPrice] = useState<string | null>(null);
   const [editingItemPrice, setEditingItemPrice] = useState<string | null>(null);
+  const [visibleItems, setVisibleItems] = useState(30);
+
+  // Debounce da busca (200ms)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(catalogSearch), 200);
+    return () => clearTimeout(timer);
+  }, [catalogSearch]);
+
+  // Reset itens visíveis quando muda filtro/busca
+  useEffect(() => {
+    setVisibleItems(30);
+  }, [debouncedSearch, catalogFilter]);
   const [showPhotoGallery, setShowPhotoGallery] = useState<number | null>(null);
   const [templates, setTemplates] = useState<ProposalTemplate[]>([]);
   const [showTemplates, setShowTemplates] = useState(false);
@@ -150,26 +163,27 @@ export default function NovaProposta() {
     toast.success(`Template "${template.name}" aplicado!`);
   };
 
-  // Filter and sort catalog items: plants alphabetically first, then services
-  const filteredCatalogItems = catalogItems
-    .filter((item) => {
-      const matchesSearch = item.name.toLowerCase().includes(catalogSearch.toLowerCase());
-      const isService = item.id >= 100 && item.id < 1000000000;
-      const matchesCategory =
-        (catalogFilter === "Serviços" && isService) ||
-        (catalogFilter === "Plantas" && !isService);
-      return matchesSearch && matchesCategory;
-    })
-    .sort((a, b) => {
-      const aIsService = a.id >= 100 && a.id < 1000000000;
-      const bIsService = b.id >= 100 && b.id < 1000000000;
-      // Plants first, then services
-      if (aIsService !== bIsService) {
-        return aIsService ? 1 : -1;
-      }
-      // Within same category, sort alphabetically
-      return a.name.localeCompare(b.name, "pt-BR");
-    });
+  // Filter and sort catalog items (memoizado para performance)
+  const filteredCatalogItems = useMemo(() => {
+    const searchLower = debouncedSearch.toLowerCase();
+    return catalogItems
+      .filter((item) => {
+        const matchesSearch = item.name.toLowerCase().includes(searchLower);
+        const isService = item.id >= 100 && item.id < 1000000000;
+        const matchesCategory =
+          (catalogFilter === "Serviços" && isService) ||
+          (catalogFilter === "Plantas" && !isService);
+        return matchesSearch && matchesCategory;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  }, [catalogItems, debouncedSearch, catalogFilter]);
+
+  // Itens visíveis (limita renderização)
+  const displayedItems = useMemo(() => {
+    return filteredCatalogItems.slice(0, visibleItems);
+  }, [filteredCatalogItems, visibleItems]);
+
+  const hasMoreItems = filteredCatalogItems.length > visibleItems;
 
   // Obter preço do catálogo (editado ou original)
   const getCatalogPrice = (itemId: number | string) => {
@@ -888,6 +902,14 @@ export default function NovaProposta() {
 
             {/* Items List */}
             <div className="flex-1 overflow-y-auto px-3 sm:px-4 pb-3 sm:pb-4">
+              {/* Contador de resultados */}
+              {filteredCatalogItems.length > 0 && (
+                <p className="text-xs text-muted-foreground mb-2">
+                  {filteredCatalogItems.length} {catalogFilter === "Plantas" ? "plantas" : "serviços"}
+                  {debouncedSearch && ` para "${debouncedSearch}"`}
+                </p>
+              )}
+
               {filteredCatalogItems.length === 0 ? (
                 <div className="text-center py-8 sm:py-12">
                   <span className="text-3xl sm:text-4xl block mb-2 sm:mb-3">🔍</span>
@@ -895,7 +917,7 @@ export default function NovaProposta() {
                 </div>
               ) : (
                 <div className="space-y-1.5 sm:space-y-2">
-                  {filteredCatalogItems.map((item) => {
+                  {displayedItems.map((item) => {
                     const qtyInProposal = getItemQuantityInProposal(item.name);
                     const itemKey = String(item.id);
                     const currentPrice = getCatalogPrice(item.id);
@@ -915,7 +937,9 @@ export default function NovaProposta() {
                           <img
                             src={item.imageUrl}
                             alt={item.name}
-                            className="w-12 h-12 object-cover rounded-xl flex-shrink-0"
+                            loading="lazy"
+                            decoding="async"
+                            className="w-12 h-12 object-cover rounded-xl flex-shrink-0 bg-muted"
                           />
                         ) : (
                           <span className="text-2xl w-12 h-12 flex items-center justify-center flex-shrink-0 bg-muted rounded-xl">{item.image}</span>
@@ -994,6 +1018,16 @@ export default function NovaProposta() {
                       </div>
                     );
                   })}
+
+                  {/* Botão Carregar Mais */}
+                  {hasMoreItems && (
+                    <button
+                      onClick={() => setVisibleItems(prev => prev + 30)}
+                      className="w-full py-3 text-sm font-medium text-primary bg-primary/10 rounded-xl hover:bg-primary/20 transition-colors touch-manipulation"
+                    >
+                      Carregar mais ({filteredCatalogItems.length - visibleItems} restantes)
+                    </button>
+                  )}
                 </div>
               )}
             </div>
