@@ -128,12 +128,7 @@ export default function PropostaPublica() {
       ]);
 
       // Set style settings
-      console.log("📋 styleResult:", styleResult);
       if (!styleResult.error && styleResult.data) {
-        console.log("📋 ProposalSettings carregado:", {
-          payment_terms: styleResult.data.payment_terms,
-          general_terms: styleResult.data.general_terms,
-        });
         setStyle({
           showLogo: styleResult.data.show_logo ?? true,
           showCnpj: styleResult.data.show_cnpj ?? true,
@@ -145,8 +140,6 @@ export default function PropostaPublica() {
           paymentTerms: styleResult.data.payment_terms || defaultStyle.paymentTerms,
           generalTerms: styleResult.data.general_terms || defaultStyle.generalTerms,
         });
-      } else {
-        console.log("⚠️ ProposalSettings não encontrado:", { error: styleResult.error, data: styleResult.data });
       }
 
       // Set profile data
