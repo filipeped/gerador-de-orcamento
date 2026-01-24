@@ -128,6 +128,7 @@ export default function PropostaPublica() {
       ]);
 
       // Set style settings
+      console.log("📋 styleResult:", styleResult);
       if (!styleResult.error && styleResult.data) {
         console.log("📋 ProposalSettings carregado:", {
           payment_terms: styleResult.data.payment_terms,
@@ -145,7 +146,7 @@ export default function PropostaPublica() {
           generalTerms: styleResult.data.general_terms || defaultStyle.generalTerms,
         });
       } else {
-        console.log("⚠️ ProposalSettings não encontrado, usando defaults");
+        console.log("⚠️ ProposalSettings não encontrado:", { error: styleResult.error, data: styleResult.data });
       }
 
       // Set profile data
