@@ -1065,10 +1065,10 @@ export default function NovaProposta() {
             </div>
 
             {/* Items List */}
-            <div className="flex-1 overflow-y-auto px-2 pb-2">
+            <div className="flex-1 overflow-y-auto px-3 pb-2">
               {/* Contador de resultados */}
               {filteredCatalogItems.length > 0 && (
-                <p className="text-[10px] text-muted-foreground mb-1 mt-1 px-1">
+                <p className="text-xs text-muted-foreground mb-2 mt-2">
                   {filteredCatalogItems.length} {catalogFilter === "Plantas" ? "plantas" : "itens"}
                   {debouncedSearch && ` • "${debouncedSearch}"`}
                 </p>
@@ -1076,11 +1076,11 @@ export default function NovaProposta() {
 
               {filteredCatalogItems.length === 0 ? (
                 <div className="text-center py-8">
-                  <Search size={24} className="mx-auto mb-2 text-muted-foreground/50" />
-                  <p className="text-muted-foreground text-sm">Nenhum item encontrado</p>
+                  <Search size={28} className="mx-auto mb-2 text-muted-foreground/50" />
+                  <p className="text-muted-foreground">Nenhum item encontrado</p>
                 </div>
               ) : (
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   {displayedItems.map((item) => {
                     const qtyInProposal = getItemQuantityInProposal(item.name);
                     const itemKey = String(item.id);
@@ -1091,7 +1091,7 @@ export default function NovaProposta() {
                       <div
                         key={item.id}
                         className={cn(
-                          "flex items-center gap-2 p-1.5 rounded-lg transition-all",
+                          "flex items-center gap-3 p-2 rounded-xl transition-all",
                           qtyInProposal > 0
                             ? "bg-verde-50/80"
                             : "hover:bg-muted/50"
@@ -1104,17 +1104,17 @@ export default function NovaProposta() {
                             alt=""
                             loading="lazy"
                             decoding="async"
-                            className="w-9 h-9 object-cover rounded-md flex-shrink-0 bg-muted"
+                            className="w-12 h-12 object-cover rounded-lg flex-shrink-0 bg-muted"
                           />
                         ) : (
-                          <span className="text-lg w-9 h-9 flex items-center justify-center flex-shrink-0 bg-muted/50 rounded-md">{item.image}</span>
+                          <span className="text-xl w-12 h-12 flex items-center justify-center flex-shrink-0 bg-muted/50 rounded-lg">{item.image}</span>
                         )}
 
                         {/* Info */}
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-[11px] leading-tight truncate">{item.name}</p>
+                          <p className="font-semibold text-sm leading-tight truncate">{item.name}</p>
 
-                          {/* Preço e unidade - modo compacto */}
+                          {/* Preço e unidade */}
                           {editingCatalogPrice === itemKey ? (
                             <input
                               type="number"
@@ -1122,7 +1122,7 @@ export default function NovaProposta() {
                               autoFocus
                               defaultValue={currentPrice || ""}
                               placeholder="0"
-                              className="w-20 h-6 text-xs font-semibold text-primary bg-white border border-primary rounded px-1.5 outline-none mt-0.5"
+                              className="w-24 h-8 text-sm font-semibold text-primary bg-white border-2 border-primary rounded-lg px-2 outline-none mt-1"
                               onClick={(e) => e.stopPropagation()}
                               onBlur={(e) => {
                                 setCatalogPrices(prev => ({ ...prev, [itemKey]: parseFloat(e.target.value) || 0 }));
@@ -1140,7 +1140,7 @@ export default function NovaProposta() {
                             <select
                               autoFocus
                               defaultValue={getCatalogUnit(item)}
-                              className="h-6 text-xs text-primary bg-white border border-primary rounded px-1 outline-none mt-0.5"
+                              className="h-8 text-sm text-primary bg-white border-2 border-primary rounded-lg px-2 outline-none mt-1"
                               onClick={(e) => e.stopPropagation()}
                               onChange={(e) => {
                                 setCatalogUnits(prev => ({ ...prev, [itemKey]: e.target.value }));
@@ -1158,7 +1158,7 @@ export default function NovaProposta() {
                               autoFocus
                               placeholder="Ex: saco 20kg..."
                               defaultValue={hasObs}
-                              className="w-full h-6 text-[10px] bg-white border border-primary rounded px-1.5 outline-none mt-0.5"
+                              className="w-full h-8 text-xs bg-white border-2 border-primary rounded-lg px-2 outline-none mt-1"
                               onClick={(e) => e.stopPropagation()}
                               onBlur={(e) => {
                                 setCatalogObs(prev => ({ ...prev, [itemKey]: e.target.value }));
@@ -1173,40 +1173,43 @@ export default function NovaProposta() {
                               }}
                             />
                           ) : (
-                            <div className="flex items-center gap-1 mt-0.5">
+                            <div className="flex items-center gap-1.5 mt-1">
                               <button
                                 onClick={(e) => { e.stopPropagation(); setEditingCatalogPrice(itemKey); }}
-                                className="text-[10px] text-primary hover:underline"
+                                className="h-7 px-2 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-md flex items-center gap-1"
                               >
+                                <Pencil size={10} />
                                 {currentPrice > 0 ? formatCurrency(currentPrice) : "R$ --"}
                               </button>
                               <button
                                 onClick={(e) => { e.stopPropagation(); setEditingCatalogUnit(itemKey); }}
-                                className="text-[10px] text-muted-foreground hover:text-primary"
+                                className="h-7 px-2 text-xs text-muted-foreground bg-muted hover:bg-muted/80 rounded-md"
                               >
                                 {formatUnit(getCatalogUnit(item))}
                               </button>
                               <button
                                 onClick={(e) => { e.stopPropagation(); setEditingCatalogObs(itemKey); }}
                                 className={cn(
-                                  "text-[10px] truncate max-w-[60px]",
-                                  hasObs ? "text-muted-foreground" : "text-muted-foreground/50 hover:text-primary"
+                                  "h-7 px-2 text-xs rounded-md truncate max-w-[90px]",
+                                  hasObs
+                                    ? "text-muted-foreground bg-muted hover:bg-muted/80"
+                                    : "text-muted-foreground/60 bg-muted/50 hover:bg-muted"
                                 )}
                               >
-                                {hasObs || "• obs"}
+                                {hasObs || "+ obs"}
                               </button>
                             </div>
                           )}
                         </div>
 
-                        {/* Controles de quantidade - compacto */}
-                        <div className="flex items-center">
+                        {/* Controles de quantidade */}
+                        <div className="flex items-center gap-1">
                           {qtyInProposal > 0 && (
                             <button
                               onClick={() => decreaseItemFromCatalog(item)}
-                              className="w-7 h-7 flex items-center justify-center text-primary hover:bg-primary/10 rounded-md transition-colors"
+                              className="w-9 h-9 flex items-center justify-center text-primary hover:bg-primary/10 rounded-lg transition-colors"
                             >
-                              <Minus size={14} />
+                              <Minus size={18} />
                             </button>
                           )}
                           {editingCatalogQty === itemKey ? (
@@ -1215,7 +1218,7 @@ export default function NovaProposta() {
                               inputMode="numeric"
                               autoFocus
                               defaultValue={qtyInProposal}
-                              className="w-10 h-7 text-center text-xs font-bold text-primary bg-white rounded border border-primary outline-none"
+                              className="w-12 h-9 text-center text-sm font-bold text-primary bg-white rounded-lg border-2 border-primary outline-none"
                               onBlur={(e) => {
                                 setItemQuantityFromCatalog(item, parseInt(e.target.value) || 0);
                                 setEditingCatalogQty(null);
@@ -1232,7 +1235,7 @@ export default function NovaProposta() {
                             <button
                               onClick={() => qtyInProposal > 0 ? setEditingCatalogQty(itemKey) : addItemFromCatalog(item)}
                               className={cn(
-                                "w-10 h-7 text-xs font-bold rounded transition-colors",
+                                "w-12 h-9 text-sm font-bold rounded-lg transition-colors",
                                 qtyInProposal > 0
                                   ? "text-primary bg-primary/10"
                                   : "text-muted-foreground bg-muted/50"
@@ -1243,9 +1246,9 @@ export default function NovaProposta() {
                           )}
                           <button
                             onClick={() => addItemFromCatalog(item)}
-                            className="w-7 h-7 flex items-center justify-center text-white bg-primary rounded-md active:scale-95 transition-all ml-0.5"
+                            className="w-9 h-9 flex items-center justify-center text-white bg-primary rounded-lg active:scale-95 transition-all"
                           >
-                            <Plus size={14} />
+                            <Plus size={18} />
                           </button>
                         </div>
                       </div>
@@ -1256,7 +1259,7 @@ export default function NovaProposta() {
                   {hasMoreItems && (
                     <button
                       onClick={() => setVisibleItems(prev => prev + 30)}
-                      className="w-full py-2 text-xs font-medium text-primary hover:bg-primary/5 rounded-lg transition-colors"
+                      className="w-full py-3 text-sm font-medium text-primary hover:bg-primary/5 rounded-xl transition-colors"
                     >
                       + {filteredCatalogItems.length - visibleItems} itens
                     </button>
