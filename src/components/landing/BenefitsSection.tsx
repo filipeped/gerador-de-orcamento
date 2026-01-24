@@ -5,7 +5,7 @@ export const BenefitsSection = memo(function BenefitsSection() {
   const benefits = [
     {
       icon: Sprout,
-      title: "Catalogo com 500+ plantas",
+      title: "Catalogo com 800+ plantas",
       description: "Fotos profissionais de plantas brasileiras. Adicione na proposta em 1 clique.",
     },
     {

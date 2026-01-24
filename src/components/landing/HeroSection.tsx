@@ -38,7 +38,7 @@ export function HeroSection() {
             {/* Benefits list */}
             <ul className="flex flex-col gap-3 mb-8 max-w-md mx-auto lg:mx-0">
               {[
-                "Catalogo com 500+ plantas brasileiras com fotos",
+                "Catalogo com 800+ plantas brasileiras com fotos",
                 "Notificacao quando o cliente visualizar",
                 "Cliente aceita com assinatura digital"
               ].map((benefit, i) => (
