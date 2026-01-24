@@ -458,9 +458,17 @@ export default function PropostaPublica() {
                         )}
                         <div>
                           <p className="font-medium text-stone-900 text-xs sm:text-base">{item.name}</p>
-                          {item.description && (
-                            <p className="text-xs text-stone-500 mt-0.5 hidden sm:block">{item.description}</p>
+                          {item.nomeCientifico && (
+                            <p className="text-[10px] sm:text-xs text-stone-400 italic">{item.nomeCientifico}</p>
                           )}
+                          <div className="flex flex-wrap gap-x-2 gap-y-0.5 mt-0.5">
+                            {item.unit && item.unit !== "un" && (
+                              <span className="text-[10px] sm:text-xs text-emerald-600 font-medium">/{item.unit}</span>
+                            )}
+                            {item.description && (
+                              <span className="text-[10px] sm:text-xs text-stone-500">{item.description}</span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </td>

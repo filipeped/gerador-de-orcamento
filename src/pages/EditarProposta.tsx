@@ -100,7 +100,7 @@ export default function EditarProposta() {
   const filteredCatalogItems = catalogItems
     .filter((item) => {
       const matchesSearch = item.name.toLowerCase().includes(catalogSearch.toLowerCase());
-      const isService = item.id >= 100 && item.id < 1000000000;
+      const isService = item.category === "Serviços";
       const matchesCategory =
         catalogFilter === "Todos" ||
         (catalogFilter === "Serviços" && isService) ||
@@ -108,8 +108,8 @@ export default function EditarProposta() {
       return matchesSearch && matchesCategory;
     })
     .sort((a, b) => {
-      const aIsService = a.id >= 100 && a.id < 1000000000;
-      const bIsService = b.id >= 100 && b.id < 1000000000;
+      const aIsService = a.category === "Serviços";
+      const bIsService = b.category === "Serviços";
       if (aIsService !== bIsService) return aIsService ? 1 : -1;
       return a.name.localeCompare(b.name, "pt-BR");
     });
@@ -443,7 +443,7 @@ export default function EditarProposta() {
                 <div className="space-y-1.5 sm:space-y-2 pt-3">
                   {filteredCatalogItems.map((item) => {
                     const qtyInProposal = getItemQuantityInProposal(item.name);
-                    const isService = item.id >= 100 && item.id < 1000000000;
+                    const isService = item.category === "Serviços";
                     return (
                       <button
                         key={item.id}

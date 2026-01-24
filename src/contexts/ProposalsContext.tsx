@@ -45,6 +45,8 @@ export interface ProposalItem {
   unitPrice: number;
   imageUrl?: string;
   photos?: string[]; // Galeria de fotos do item
+  unit?: string; // Unidade de medida (un, m, m², kg, etc.)
+  nomeCientifico?: string; // Nome científico da planta
 }
 
 export interface ProposalClient {

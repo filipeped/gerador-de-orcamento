@@ -42,7 +42,7 @@ interface CatalogContextType {
   clearCart: () => void;
   getCartTotal: () => number;
   addItem: (name: string, category: string, price: number, imageUrl?: string, unit?: string) => Promise<CatalogItem>;
-  updateItem: (id: number | string, data: { name?: string; category?: string; price?: number; imageUrl?: string; unit?: string; sizePrices?: { P: number; M: number; G: number } }) => Promise<void>;
+  updateItem: (id: number | string, data: { name?: string; nomeCientifico?: string; descricao?: string; category?: string; price?: number; imageUrl?: string; unit?: string; sizePrices?: { P: number; M: number; G: number } }) => Promise<void>;
   deleteItem: (id: number | string) => Promise<void>;
   duplicateItem: (id: number | string) => Promise<CatalogItem | null>;
   restoreDefaults: () => Promise<void>;
@@ -55,7 +55,7 @@ const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
 const defaultServices: CatalogItem[] = [
   { id: 100, name: "Mão de Obra", category: "Serviços", image: "👷", imageUrl: "https://globalserviceseg.com.br/wp-content/uploads/2021/11/jardinagem.png", defaultPrice: 250, unit: "diária" },
   { id: 101, name: "Frete", category: "Serviços", image: "🚚", imageUrl: "https://comprovei.com/wp-content/uploads/2023/02/frete-valor.jpg", defaultPrice: 150 },
-  { id: 102, name: "Composto Orgânico", category: "Serviços", image: "🌿", imageUrl: "https://fertipell.com.br/assets/site/img/produtos/composto-organico.jpg", defaultPrice: 25, unit: "kg" },
+  { id: 102, name: "Composto Orgânico", category: "Serviços", image: "🌿", imageUrl: "https://compostcheira.eco.br/wp-content/uploads/2021/04/terra_vegetal_composto_organico_55_1_20200920095119.jpg", defaultPrice: 25, unit: "kg" },
   { id: 103, name: "Divisor de Solo", category: "Serviços", image: "🧱", imageUrl: "https://http2.mlstatic.com/D_948662-MLB91915100453_092025-O.jpg", defaultPrice: 45, unit: "metro" },
 ];
 
@@ -78,6 +78,8 @@ interface DbCatalogItem {
   user_id: string;
   item_id: number | string;
   name: string;
+  nome_cientifico: string | null;
+  descricao: string | null;
   category: string;
   image: string;
   image_url: string | null;
@@ -93,17 +95,36 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const [dbItems, setDbItems] = useState<DbCatalogItem[]>([]);
   const [plantas, setPlantas] = useState<CatalogItem[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [plantasLoaded, setPlantasLoaded] = useState(false);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const isLoading = !plantasLoaded || !catalogLoaded;
 
-  // Carregar plantas da tabela `plantas` do Supabase
-  const loadPlantasFromDb = useCallback(async () => {
+  // Carregar plantas da tabela `plantas` do Supabase (com retry)
+  const loadPlantasFromDb = useCallback(async (retryCount = 0) => {
     try {
-      const { data, error } = await getSupabase()
+      // Buscar todas as plantas com limite alto e ordenação
+      const { data, error, count } = await getSupabase()
         .from("plantas")
-        .select("id, nome_popular, nome_cientifico, descricao, imagem_principal, todas_imagens, categorias, preco, unidade");
+        .select("id, nome_popular, nome_cientifico, descricao, imagem_principal, todas_imagens, categorias, preco, unidade", { count: "exact" })
+        .order("nome_popular", { ascending: true })
+        .limit(1000);
 
       if (error) {
         console.error("Erro ao carregar plantas:", error);
+        // Retry até 3 vezes em caso de erro
+        if (retryCount < 3) {
+          console.log(`Tentando novamente... (${retryCount + 1}/3)`);
+          setTimeout(() => loadPlantasFromDb(retryCount + 1), 1000);
+        }
+        return;
+      }
+
+      console.log(`📦 Plantas carregadas: ${data?.length || 0} de ${count || "?"}`);
+
+      // Verificar se carregou menos do esperado (possível problema de conexão)
+      if (data && count && data.length < count && retryCount < 3) {
+        console.log(`⚠️ Carregou apenas ${data.length} de ${count}, tentando novamente...`);
+        setTimeout(() => loadPlantasFromDb(retryCount + 1), 1000);
         return;
       }
 
@@ -137,8 +158,16 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       });
 
       setPlantas(plantasMapeadas);
+      setPlantasLoaded(true);
     } catch (error) {
       console.error("Erro ao carregar plantas:", error);
+      // Retry em caso de exceção
+      if (retryCount < 3) {
+        console.log(`Erro de conexão, tentando novamente... (${retryCount + 1}/3)`);
+        setTimeout(() => loadPlantasFromDb(retryCount + 1), 1500);
+      } else {
+        setPlantasLoaded(true); // Marca como carregado mesmo com erro para não travar a UI
+      }
     }
   }, []);
 
@@ -146,7 +175,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const loadCatalogFromDb = useCallback(async () => {
     if (!user?.id) {
       setDbItems([]);
-      setIsLoading(false);
+      setCatalogLoaded(true);
       return;
     }
 
@@ -165,7 +194,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Erro ao carregar catálogo:", error);
     } finally {
-      setIsLoading(false);
+      setCatalogLoaded(true);
     }
   }, [user?.id]);
 
@@ -176,7 +205,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   // Carregar customizações do usuário
   useEffect(() => {
-    setIsLoading(true);
+    setCatalogLoaded(false);
     loadCatalogFromDb();
   }, [loadCatalogFromDb]);
 
@@ -200,9 +229,13 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
           return {
             ...planta,
             name: custom.name,
+            category: custom.category,
+            nomeCientifico: custom.nome_cientifico || planta.nomeCientifico,
+            descricao: custom.descricao || planta.descricao,
             imageUrl: custom.image_url || planta.imageUrl,
             defaultPrice: Number(custom.default_price),
             customPrice: Number(custom.default_price),
+            unit: custom.unit || planta.unit,
           };
         }
         return planta;
@@ -232,6 +265,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     const userCatalogItems: CatalogItem[] = userItems.map(item => ({
       id: item.item_id,
       name: item.name,
+      nomeCientifico: item.nome_cientifico || undefined,
+      descricao: item.descricao || undefined,
       category: item.category,
       image: item.image,
       imageUrl: item.image_url || undefined,
@@ -342,7 +377,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   };
 
   // Atualizar item (salva no Supabase)
-  const updateItem = async (id: number | string, data: { name?: string; category?: string; price?: number; imageUrl?: string; unit?: string; sizePrices?: { P: number; M: number; G: number } }) => {
+  const updateItem = async (id: number | string, data: { name?: string; nomeCientifico?: string; descricao?: string; category?: string; price?: number; imageUrl?: string; unit?: string; sizePrices?: { P: number; M: number; G: number } }) => {
     if (!user?.id) throw new Error("Usuário não autenticado");
 
     const isService = defaultServices.some(item => item.id === id);
@@ -355,6 +390,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         .from("catalog_items")
         .update({
           name: data.name ?? existingDbItem.name,
+          nome_cientifico: data.nomeCientifico !== undefined ? data.nomeCientifico : existingDbItem.nome_cientifico,
+          descricao: data.descricao !== undefined ? data.descricao : existingDbItem.descricao,
           category: data.category ?? existingDbItem.category,
           image_url: data.imageUrl !== undefined ? data.imageUrl : existingDbItem.image_url,
           default_price: data.price ?? existingDbItem.default_price,
@@ -370,48 +407,55 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         throw error;
       }
     } else if (isService) {
-      // Criar customização de serviço
+      // Criar ou atualizar customização de serviço
       const service = defaultServices.find(item => item.id === id)!;
       const { error } = await getSupabase()
         .from("catalog_items")
-        .insert({
+        .upsert({
           user_id: user.id,
-          item_id: id,
+          item_id: String(id),
           name: data.name ?? service.name,
+          nome_cientifico: data.nomeCientifico ?? null,
+          descricao: data.descricao ?? null,
           category: data.category ?? service.category,
           image: service.image,
           image_url: data.imageUrl ?? service.imageUrl ?? null,
           default_price: data.price ?? service.defaultPrice,
           size_prices: data.sizePrices ?? service.sizePrices ?? null,
-          unit: service.unit ?? null,
+          unit: data.unit ?? service.unit ?? null,
           is_custom: false,
           is_hidden: false,
-        });
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id,item_id' });
 
       if (error) {
-        console.error("Erro ao criar customização:", error);
+        console.error("Erro ao salvar customização:", error);
         throw error;
       }
     } else if (isPlanta) {
-      // Criar customização de planta
+      // Criar ou atualizar customização de planta
       const planta = plantas.find(p => p.id === id)!;
       const { error } = await getSupabase()
         .from("catalog_items")
-        .insert({
+        .upsert({
           user_id: user.id,
           item_id: String(id),
           name: data.name ?? planta.name,
-          category: "Plantas",
+          nome_cientifico: data.nomeCientifico ?? planta.nomeCientifico ?? null,
+          descricao: data.descricao ?? planta.descricao ?? null,
+          category: data.category ?? "Plantas",
           image: "🌿",
           image_url: data.imageUrl ?? planta.imageUrl ?? null,
           default_price: data.price ?? planta.defaultPrice,
           size_prices: data.sizePrices ?? null,
+          unit: data.unit ?? planta.unit ?? null,
           is_custom: false,
           is_hidden: false,
-        });
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id,item_id' });
 
       if (error) {
-        console.error("Erro ao criar customização:", error);
+        console.error("Erro ao salvar customização:", error);
         throw error;
       }
     }
@@ -497,9 +541,11 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     await loadCatalogFromDb();
   };
 
-  // Função para recarregar catálogo manualmente
+  // Função para recarregar catálogo manualmente (plantas + customizações)
   const refreshCatalog = async () => {
-    await loadCatalogFromDb();
+    setPlantasLoaded(false);
+    setCatalogLoaded(false);
+    await Promise.all([loadPlantasFromDb(), loadCatalogFromDb()]);
   };
 
   return (

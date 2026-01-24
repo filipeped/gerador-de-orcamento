@@ -1,4 +1,5 @@
 import { useState, useRef, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useCatalog } from "@/contexts/CatalogContext";
 import {
@@ -18,9 +19,23 @@ import {
   ChevronRight,
   ChevronDown,
   Check,
+  Eye,
 } from "lucide-react";
 
 const ITEMS_PER_PAGE = 20; // 4 colunas x 5 linhas
+
+// Opções de unidades de medida
+const UNIT_OPTIONS = [
+  { value: "", label: "Selecionar..." },
+  { value: "un", label: "Unidade (un)" },
+  { value: "m", label: "Metro (m)" },
+  { value: "m²", label: "Metro² (m²)" },
+  { value: "m³", label: "Metro³ (m³)" },
+  { value: "kg", label: "Quilo (kg)" },
+  { value: "saco", label: "Saco" },
+  { value: "diária", label: "Diária" },
+  { value: "hora", label: "Hora" },
+];
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -32,6 +47,7 @@ export default function Catalogo() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [catalogFilter, setCatalogFilter] = useState<"Plantas" | "Serviços e Materiais">("Plantas");
   const [selectedPlantCategory, setSelectedPlantCategory] = useState<string>("Todas");
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -90,21 +106,30 @@ export default function Catalogo() {
   const filteredItems = useMemo(() => {
     return items
       .filter((item) => {
+        // Filtro por tipo (Plantas ou Serviços e Materiais)
+        const isService = item.category === "Serviços";
+        const matchesType =
+          (catalogFilter === "Serviços e Materiais" && isService) ||
+          (catalogFilter === "Plantas" && !isService);
+
+        if (!matchesType) return false;
+
         // Busca por nome popular OU nome científico
         const searchLower = debouncedSearch.toLowerCase();
         const matchesSearch =
           item.name.toLowerCase().includes(searchLower) ||
           (item.nomeCientifico?.toLowerCase().includes(searchLower) ?? false);
 
-        // Filtro por categoria de planta
+        // Filtro por categoria de planta (só aplica quando está em Plantas)
         const matchesPlantCategory =
+          catalogFilter === "Serviços e Materiais" ||
           selectedPlantCategory === "Todas" ||
           (item.categorias?.includes(selectedPlantCategory) ?? false);
 
         return matchesSearch && matchesPlantCategory;
       })
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  }, [items, debouncedSearch, selectedPlantCategory]);
+  }, [items, debouncedSearch, catalogFilter, selectedPlantCategory]);
 
   // Paginação
   const totalPages = Math.ceil(filteredItems.length / ITEMS_PER_PAGE);
@@ -116,7 +141,7 @@ export default function Catalogo() {
   // Reset página quando mudar filtro/busca
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, selectedPlantCategory]);
+  }, [debouncedSearch, catalogFilter, selectedPlantCategory]);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("pt-BR", {
@@ -268,6 +293,26 @@ export default function Catalogo() {
 
         {/* Search & Filters */}
         <div data-tour="filtros-itens" className="sticky top-14 z-10 bg-neutral-50 -mx-4 px-4 pt-1 pb-3 space-y-2">
+          {/* Filter Pills - Plantas / Serviços e Materiais */}
+          <div className="flex gap-2">
+            {(["Plantas", "Serviços e Materiais"] as const).map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCatalogFilter(cat)}
+                className={cn(
+                  "flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all",
+                  catalogFilter === cat
+                    ? "bg-primary text-white shadow-md"
+                    : "bg-white text-neutral-600 border border-neutral-200 hover:border-primary/50"
+                )}
+              >
+                {cat === "Plantas" && <Sprout size={16} />}
+                {cat === "Serviços e Materiais" && <Wrench size={16} />}
+                {cat}
+              </button>
+            ))}
+          </div>
+
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={16} />
@@ -287,8 +332,8 @@ export default function Catalogo() {
             )}
           </div>
 
-          {/* Filtro por categoria de planta */}
-          {plantCategories.length > 1 && (
+          {/* Filtro por categoria de planta (só em Plantas) */}
+          {catalogFilter === "Plantas" && plantCategories.length > 1 && (
             <div className="relative">
               {/* Botão do dropdown */}
               <button
@@ -348,10 +393,8 @@ export default function Catalogo() {
             ) : (
               <>
                 <span className="font-semibold text-neutral-800">{filteredItems.length}</span>
-                {filteredItems.length !== items.length && (
-                  <> de {items.length}</>
-                )} plantas
-                {selectedPlantCategory !== "Todas" && (
+                {" "}{catalogFilter === "Plantas" ? "plantas" : "itens"}
+                {catalogFilter === "Plantas" && selectedPlantCategory !== "Todas" && (
                   <span className="text-primary"> em {selectedPlantCategory}</span>
                 )}
               </>
@@ -382,15 +425,19 @@ export default function Catalogo() {
           ) : paginatedItems.length === 0 ? (
             <div className="text-center py-12 bg-white rounded-xl border border-neutral-200/80">
               <div className="w-14 h-14 rounded-full bg-primary/5 flex items-center justify-center mx-auto mb-3">
-                <Leaf className="w-7 h-7 text-primary" />
+                {catalogFilter === "Plantas" ? (
+                  <Leaf className="w-7 h-7 text-primary" />
+                ) : (
+                  <Wrench className="w-7 h-7 text-primary" />
+                )}
               </div>
-              <p className="text-base font-semibold text-neutral-900 mb-1">Nenhum item encontrado</p>
+              <p className="text-base font-semibold text-neutral-900 mb-1">Nenhum {catalogFilter === "Plantas" ? "planta" : "item"} encontrado</p>
               <p className="text-sm text-neutral-500 mb-4">
-                {debouncedSearch || selectedPlantCategory !== "Todas"
+                {debouncedSearch || (catalogFilter === "Plantas" && selectedPlantCategory !== "Todas")
                   ? "Tente mudar os filtros"
-                  : "Adicione itens ao catálogo"}
+                  : `Adicione ${catalogFilter === "Plantas" ? "plantas" : "serviços e materiais"} ao catálogo`}
               </p>
-              {(debouncedSearch || selectedPlantCategory !== "Todas") ? (
+              {(debouncedSearch || (catalogFilter === "Plantas" && selectedPlantCategory !== "Todas")) ? (
                 <Button
                   onClick={() => { setSearchTerm(""); setSelectedPlantCategory("Todas"); }}
                   variant="outline"
@@ -415,8 +462,7 @@ export default function Catalogo() {
                   <div
                     key={item.id}
                     data-tour={index === 0 ? "primeiro-item" : undefined}
-                    onClick={() => { setViewItem(item); setSelectedImageIndex(0); }}
-                    className="group relative bg-white rounded-xl sm:rounded-2xl overflow-hidden transition-all border border-neutral-200/80 touch-feedback animate-card-in cursor-pointer"
+                    className="group relative bg-white rounded-xl sm:rounded-2xl overflow-hidden transition-all border border-neutral-200/80 animate-card-in"
                     style={{ animationDelay: `${Math.min(index * 0.03, 0.3)}s` }}
                   >
                     {/* Image */}
@@ -437,6 +483,15 @@ export default function Catalogo() {
 
                       {/* Action Buttons - Sempre visível no mobile */}
                       <div className="absolute top-1.5 right-1.5 flex gap-1">
+                        <button
+                          onClick={() => {
+                            setViewItem(item);
+                            setSelectedImageIndex(0);
+                          }}
+                          className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/90 shadow-sm flex items-center justify-center hover:bg-neutral-100 active:scale-95 transition-all sm:opacity-0 sm:group-hover:opacity-100"
+                        >
+                          <Eye size={14} className="text-neutral-600 sm:w-3 sm:h-3" />
+                        </button>
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -465,7 +520,6 @@ export default function Catalogo() {
                           <Trash2 size={14} className="text-red-500 sm:w-3 sm:h-3" />
                         </button>
                       </div>
-
                     </div>
 
                     {/* Content - Mais compacto no mobile */}
@@ -565,10 +619,11 @@ export default function Catalogo() {
 
 
       {/* Add Item Modal */}
-      {showAddItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center overflow-y-auto pt-20" onClick={() => setShowAddItem(false)}>
+      {showAddItem && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/70" onClick={() => setShowAddItem(false)} />
           <div
-            className="bg-white rounded-2xl w-full max-w-md mx-4 mb-10 animate-in zoom-in-95 duration-300"
+            className="relative bg-white rounded-2xl w-full max-w-md animate-in zoom-in-95 duration-300 max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="pt-5 px-5 pb-3">
@@ -609,13 +664,13 @@ export default function Catalogo() {
                   )}
                 >
                   <Wrench size={28} className={cn("mx-auto mb-2", newItem.category === "Serviços" ? "text-emerald-600" : "text-neutral-400")} />
-                  <span className="font-medium">Serviço</span>
+                  <span className="font-medium text-sm">Serviço ou Material</span>
                 </button>
               </div>
 
               {/* Name */}
               <Input
-                placeholder={newItem.category === "Plantas" ? "Nome da planta..." : "Nome do serviço..."}
+                placeholder={newItem.category === "Plantas" ? "Nome da planta..." : "Nome do serviço ou material..."}
                 value={newItem.name}
                 onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
                 className="h-12 rounded-xl text-base"
@@ -633,13 +688,16 @@ export default function Catalogo() {
                     className="h-12 pl-12 rounded-xl font-semibold text-base"
                   />
                 </div>
-                <div className="w-28">
-                  <Input
-                    placeholder="un, kg, m..."
+                <div className="w-32">
+                  <select
                     value={newItem.unit}
                     onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
-                    className="h-12 rounded-xl text-base text-center"
-                  />
+                    className="w-full h-12 rounded-xl text-sm border border-neutral-200 bg-white px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  >
+                    {UNIT_OPTIONS.map(opt => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -700,14 +758,16 @@ export default function Catalogo() {
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Edit Item Modal */}
-      {showEditItem && editItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center overflow-y-auto pt-20" onClick={() => { setShowEditItem(false); setEditItem(null); }}>
+      {showEditItem && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/70" onClick={() => { setShowEditItem(false); setEditItem(null); }} />
           <div
-            className="bg-white rounded-2xl w-full max-w-md mx-4 mb-10 animate-in zoom-in-95 duration-300"
+            className="relative bg-white rounded-2xl w-full max-w-md animate-in zoom-in-95 duration-300 max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
               <div className="pt-5 px-5 pb-3">
@@ -724,11 +784,39 @@ export default function Catalogo() {
             </div>
 
             <div className="px-5 pb-6 space-y-5">
+              {/* Categoria */}
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => setEditItem({ ...editItem, category: "Plantas" })}
+                  className={cn(
+                    "p-3 rounded-xl border-2 transition-all text-center",
+                    editItem.category === "Plantas"
+                      ? "border-primary bg-primary/5"
+                      : "border-neutral-200 hover:border-neutral-300"
+                  )}
+                >
+                  <Sprout size={24} className={cn("mx-auto mb-1", editItem.category === "Plantas" ? "text-primary" : "text-neutral-400")} />
+                  <span className="font-medium text-sm">Planta</span>
+                </button>
+                <button
+                  onClick={() => setEditItem({ ...editItem, category: "Serviços" })}
+                  className={cn(
+                    "p-3 rounded-xl border-2 transition-all text-center",
+                    editItem.category === "Serviços"
+                      ? "border-emerald-500 bg-emerald-50"
+                      : "border-neutral-200 hover:border-neutral-300"
+                  )}
+                >
+                  <Wrench size={24} className={cn("mx-auto mb-1", editItem.category === "Serviços" ? "text-emerald-600" : "text-neutral-400")} />
+                  <span className="font-medium text-sm">Serviço ou Material</span>
+                </button>
+              </div>
+
               {/* Nome */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-neutral-700">Nome</label>
                 <Input
-                  placeholder="Nome do item..."
+                  placeholder={editItem.category === "Plantas" ? "Nome da planta..." : "Nome do serviço ou material..."}
                   value={editItem.name}
                   onChange={(e) => setEditItem({ ...editItem, name: e.target.value })}
                   className="h-12 rounded-xl text-base"
@@ -774,12 +862,15 @@ export default function Catalogo() {
                       />
                     </div>
                     <div className="w-28">
-                      <Input
-                        placeholder="un, kg, m..."
+                      <select
                         value={editItem.unit}
                         onChange={(e) => setEditItem({ ...editItem, unit: e.target.value })}
-                        className="h-12 rounded-xl text-base text-center"
-                      />
+                        className="w-full h-12 rounded-xl text-sm border border-neutral-200 bg-white px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      >
+                        {UNIT_OPTIONS.map(opt => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 )}
@@ -861,14 +952,16 @@ export default function Catalogo() {
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Delete Confirmation Modal */}
-      {deleteConfirm && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setDeleteConfirm(null)}>
+      {deleteConfirm && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/70" onClick={() => setDeleteConfirm(null)} />
           <div
-            className="bg-white rounded-2xl w-full max-w-sm animate-in zoom-in-95 duration-200"
+            className="relative bg-white rounded-2xl w-full max-w-sm animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6 text-center">
@@ -897,14 +990,16 @@ export default function Catalogo() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* View Item Details Modal */}
-      {viewItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center overflow-y-auto pt-20" onClick={() => setViewItem(null)}>
+      {viewItem && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/70" onClick={() => setViewItem(null)} />
           <div
-            className="bg-white rounded-2xl w-full max-w-md mx-4 mb-10 animate-in zoom-in-95 duration-300"
+            className="relative bg-white rounded-2xl w-full max-w-md animate-in zoom-in-95 duration-300 max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Galeria de Imagens */}
@@ -1013,7 +1108,8 @@ export default function Catalogo() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </DashboardLayout>

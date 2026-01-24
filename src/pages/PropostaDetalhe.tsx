@@ -290,10 +290,18 @@ export default function PropostaDetalhe() {
             <div className="lg:hidden space-y-3">
               {proposal.items.map((item, index) => (
                 <div key={item.id} className="bg-muted/30 rounded-xl p-3 transition-all touch-feedback" style={{ animationDelay: `${index * 50}ms` }}>
-                  <p className="font-medium text-sm mb-1">{item.name}</p>
-                  {item.description && (
-                    <p className="text-xs text-muted-foreground mb-2">{item.description}</p>
+                  <p className="font-medium text-sm">{item.name}</p>
+                  {item.nomeCientifico && (
+                    <p className="text-xs text-muted-foreground/70 italic">{item.nomeCientifico}</p>
                   )}
+                  <div className="flex flex-wrap gap-x-2 mt-0.5 mb-2">
+                    {item.unit && item.unit !== "un" && (
+                      <span className="text-xs text-primary font-medium">/{item.unit}</span>
+                    )}
+                    {item.description && (
+                      <span className="text-xs text-muted-foreground">{item.description}</span>
+                    )}
+                  </div>
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">{item.quantity}x {formatCurrency(item.unitPrice)}</span>
                     <span className="font-semibold">{formatCurrency(item.quantity * item.unitPrice)}</span>
@@ -330,9 +338,17 @@ export default function PropostaDetalhe() {
                     <tr key={item.id} className="border-b border-border last:border-0">
                       <td className="py-3">
                         <p className="font-medium text-sm">{item.name}</p>
-                        {item.description && (
-                          <p className="text-xs text-muted-foreground">{item.description}</p>
+                        {item.nomeCientifico && (
+                          <p className="text-xs text-muted-foreground/70 italic">{item.nomeCientifico}</p>
                         )}
+                        <div className="flex flex-wrap gap-x-2">
+                          {item.unit && item.unit !== "un" && (
+                            <span className="text-xs text-primary font-medium">/{item.unit}</span>
+                          )}
+                          {item.description && (
+                            <span className="text-xs text-muted-foreground">{item.description}</span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3 text-center text-sm">{item.quantity}</td>
                       <td className="py-3 text-right text-sm">{formatCurrency(item.unitPrice)}</td>
