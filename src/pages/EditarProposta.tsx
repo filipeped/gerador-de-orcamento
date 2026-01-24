@@ -37,7 +37,7 @@ export default function EditarProposta() {
 
   const [showCatalog, setShowCatalog] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState("");
-  const [catalogFilter, setCatalogFilter] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
+  const [catalogFilter, setCatalogFilter] = useState<"Plantas" | "Serviços">("Plantas");
 
   // Load existing proposal data
   useEffect(() => {
@@ -102,17 +102,11 @@ export default function EditarProposta() {
       const matchesSearch = item.name.toLowerCase().includes(catalogSearch.toLowerCase());
       const isService = item.category === "Serviços";
       const matchesCategory =
-        catalogFilter === "Todos" ||
         (catalogFilter === "Serviços" && isService) ||
         (catalogFilter === "Plantas" && !isService);
       return matchesSearch && matchesCategory;
     })
-    .sort((a, b) => {
-      const aIsService = a.category === "Serviços";
-      const bIsService = b.category === "Serviços";
-      if (aIsService !== bIsService) return aIsService ? 1 : -1;
-      return a.name.localeCompare(b.name, "pt-BR");
-    });
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
   const addItemFromCatalog = (catalogItem: CatalogItem) => {
     const existingIndex = proposal.items.findIndex(i => i.name === catalogItem.name);
@@ -129,6 +123,9 @@ export default function EditarProposta() {
         quantity: 1,
         unitPrice: getPrice(catalogItem.id),
         imageUrl: catalogItem.imageUrl,
+        photos: [],
+        unit: catalogItem.unit || "un",
+        nomeCientifico: catalogItem.nomeCientifico,
       };
       setProposal({ ...proposal, items: [...proposal.items, newItem] });
     }
@@ -390,11 +387,20 @@ export default function EditarProposta() {
       {showCatalog && (
         <div className="fixed inset-0 z-50 bg-black/70 sm:flex sm:items-center sm:justify-center sm:p-4" onClick={() => setShowCatalog(false)}>
           <div
-            className="fixed bottom-0 left-0 right-0 sm:relative sm:bottom-auto sm:left-auto sm:right-auto bg-background rounded-t-2xl sm:rounded-2xl max-h-[85vh] sm:max-h-[600px] sm:w-full sm:max-w-md flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            className="fixed top-12 bottom-0 left-0 right-0 sm:relative sm:top-auto sm:bottom-auto sm:left-auto sm:right-auto bg-background rounded-t-2xl sm:rounded-2xl sm:max-h-[600px] sm:w-full sm:max-w-md flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="p-3 sm:p-4 border-b border-border">
+            <div className="p-3 sm:p-4 border-b border-border flex-shrink-0">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-base">Adicionar do Catálogo</h3>
+                <button
+                  onClick={() => setShowCatalog(false)}
+                  className="p-1.5 hover:bg-muted rounded-lg transition-colors"
+                >
+                  <X size={20} className="text-muted-foreground" />
+                </button>
+              </div>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                 <Input
@@ -415,25 +421,28 @@ export default function EditarProposta() {
 
               {/* Filter Pills */}
               <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
-                {(["Todos", "Plantas", "Serviços"] as const).map((cat) => (
+                {([
+                  { value: "Plantas", label: "Plantas" },
+                  { value: "Serviços", label: "Serviços e Materiais" },
+                ] as const).map((cat) => (
                   <button
-                    key={cat}
-                    onClick={() => setCatalogFilter(cat)}
+                    key={cat.value}
+                    onClick={() => setCatalogFilter(cat.value)}
                     className={cn(
                       "px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap",
-                      catalogFilter === cat
+                      catalogFilter === cat.value
                         ? "bg-primary text-white shadow-md"
                         : "bg-muted text-muted-foreground hover:bg-muted/80"
                     )}
                   >
-                    {cat}
+                    {cat.label}
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Items List */}
-            <div className="flex-1 overflow-y-auto px-3 sm:px-4 pb-3 sm:pb-4">
+            <div className="flex-1 overflow-y-auto px-3 sm:px-4 pb-3 sm:pb-4 min-h-0">
               {filteredCatalogItems.length === 0 ? (
                 <div className="text-center py-8 sm:py-12">
                   <span className="text-3xl sm:text-4xl block mb-2 sm:mb-3">🔍</span>
@@ -489,7 +498,7 @@ export default function EditarProposta() {
             </div>
 
             {/* Footer */}
-            <div className="p-3 sm:p-4 border-t border-border safe-area-bottom">
+            <div className="p-3 sm:p-4 border-t border-border pb-6 sm:pb-4 flex-shrink-0">
               <Button
                 onClick={() => setShowCatalog(false)}
                 className="w-full h-10 sm:h-12"

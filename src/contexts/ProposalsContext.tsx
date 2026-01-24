@@ -304,7 +304,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           serviceType: p.service_type as ServiceType,
           title: p.title,
           description: p.description || "",
-          items: items.map((item: { id: string; name: string; description?: string; quantity: number; unit_price: number; image_url?: string; photos?: string[] }) => ({
+          items: items.map((item: { id: string; name: string; description?: string; quantity: number; unit_price: number; image_url?: string; photos?: string[]; unit?: string; nome_cientifico?: string }) => ({
             id: item.id,
             name: item.name,
             description: item.description || "",
@@ -312,6 +312,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             unitPrice: Number(item.unit_price),
             imageUrl: item.image_url,
             photos: item.photos || [],
+            unit: item.unit || "un",
+            nomeCientifico: item.nome_cientifico || undefined,
           })),
           notes: p.notes || "",
           validUntil: p.valid_until,
@@ -446,6 +448,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           unit_price: item.unitPrice,
           image_url: item.imageUrl,
           photos: item.photos || [],
+          unit: item.unit || "un",
+          nome_cientifico: item.nomeCientifico || null,
         }));
 
         const { error: itemsError } = await getSupabase()
@@ -530,6 +534,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             unit_price: item.unitPrice,
             image_url: item.imageUrl,
             photos: item.photos || [],
+            unit: item.unit || "un",
+            nome_cientifico: item.nomeCientifico || null,
           }));
 
           await getSupabase().from("proposal_items").insert(itemsToInsert);
@@ -610,6 +616,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           unitPrice: Number(item.unit_price),
           imageUrl: item.image_url,
           photos: item.photos || [],
+          unit: item.unit || "un",
+          nomeCientifico: item.nome_cientifico || undefined,
         })),
         notes: p.notes || "",
         validUntil: p.valid_until,
