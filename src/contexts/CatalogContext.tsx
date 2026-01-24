@@ -41,8 +41,8 @@ interface CatalogContextType {
   updateCartQuantity: (catalogId: number | string, quantity: number) => void;
   clearCart: () => void;
   getCartTotal: () => number;
-  addItem: (name: string, category: string, price: number, imageUrl?: string) => Promise<CatalogItem>;
-  updateItem: (id: number | string, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => Promise<void>;
+  addItem: (name: string, category: string, price: number, imageUrl?: string, unit?: string) => Promise<CatalogItem>;
+  updateItem: (id: number | string, data: { name?: string; category?: string; price?: number; imageUrl?: string; unit?: string; sizePrices?: { P: number; M: number; G: number } }) => Promise<void>;
   deleteItem: (id: number | string) => Promise<void>;
   duplicateItem: (id: number | string) => Promise<CatalogItem | null>;
   restoreDefaults: () => Promise<void>;
@@ -51,8 +51,13 @@ interface CatalogContextType {
 
 const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
 
-// Sem itens fixos - tudo vem do Supabase (tabela plantas)
-const defaultServices: CatalogItem[] = [];
+// Serviços básicos fixos
+const defaultServices: CatalogItem[] = [
+  { id: 100, name: "Mão de Obra", category: "Serviços", image: "👷", imageUrl: "https://globalserviceseg.com.br/wp-content/uploads/2021/11/jardinagem.png", defaultPrice: 250, unit: "diária" },
+  { id: 101, name: "Frete", category: "Serviços", image: "🚚", imageUrl: "https://comprovei.com/wp-content/uploads/2023/02/frete-valor.jpg", defaultPrice: 150 },
+  { id: 102, name: "Composto Orgânico", category: "Serviços", image: "🌿", imageUrl: "https://fertipell.com.br/assets/site/img/produtos/composto-organico.jpg", defaultPrice: 25, unit: "kg" },
+  { id: 103, name: "Divisor de Solo", category: "Serviços", image: "🧱", imageUrl: "https://http2.mlstatic.com/D_948662-MLB91915100453_092025-O.jpg", defaultPrice: 45, unit: "metro" },
+];
 
 // Interface para plantas do Supabase
 interface DbPlanta {
@@ -298,7 +303,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   };
 
   // Adicionar novo item (salva no Supabase)
-  const addItem = async (name: string, category: string, price: number, imageUrl?: string): Promise<CatalogItem> => {
+  const addItem = async (name: string, category: string, price: number, imageUrl?: string, unit?: string): Promise<CatalogItem> => {
     if (!user?.id) throw new Error("Usuário não autenticado");
 
     const newItemId = Date.now();
@@ -309,6 +314,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       image: category === "Serviços" ? "🔧" : "🌿",
       imageUrl,
       defaultPrice: price,
+      unit,
     };
 
     const { error } = await getSupabase()
@@ -321,6 +327,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         image: newItem.image,
         image_url: imageUrl || null,
         default_price: price,
+        unit: unit || null,
         is_custom: true,
         is_hidden: false,
       });
@@ -335,7 +342,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   };
 
   // Atualizar item (salva no Supabase)
-  const updateItem = async (id: number | string, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => {
+  const updateItem = async (id: number | string, data: { name?: string; category?: string; price?: number; imageUrl?: string; unit?: string; sizePrices?: { P: number; M: number; G: number } }) => {
     if (!user?.id) throw new Error("Usuário não autenticado");
 
     const isService = defaultServices.some(item => item.id === id);
@@ -352,6 +359,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
           image_url: data.imageUrl !== undefined ? data.imageUrl : existingDbItem.image_url,
           default_price: data.price ?? existingDbItem.default_price,
           size_prices: data.sizePrices ?? existingDbItem.size_prices,
+          unit: data.unit !== undefined ? data.unit : existingDbItem.unit,
           updated_at: new Date().toISOString(),
         })
         .eq("user_id", user.id)

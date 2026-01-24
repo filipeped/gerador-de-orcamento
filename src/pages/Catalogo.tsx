@@ -12,6 +12,7 @@ import {
   Upload,
   Loader2,
   Sprout,
+  Wrench,
   Leaf,
   ChevronLeft,
   ChevronRight,
@@ -44,7 +45,7 @@ export default function Catalogo() {
   const [editingPrice, setEditingPrice] = useState<number | string | null>(null);
   const [tempPrice, setTempPrice] = useState("");
   const [showAddItem, setShowAddItem] = useState(false);
-  const [newItem, setNewItem] = useState({ name: "", category: "Plantas", price: "", imageUrl: "" });
+  const [newItem, setNewItem] = useState({ name: "", category: "Plantas", price: "", imageUrl: "", unit: "" });
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const editFileInputRef = useRef<HTMLInputElement>(null);
@@ -57,6 +58,7 @@ export default function Catalogo() {
     category: string;
     price: string;
     imageUrl: string;
+    unit: string;
     hasSizes: boolean;
     priceP: string;
     priceM: string;
@@ -168,9 +170,9 @@ export default function Catalogo() {
       toast.error("Digite um preço válido");
       return;
     }
-    addItem(newItem.name.trim(), newItem.category, price, newItem.imageUrl.trim() || undefined);
+    addItem(newItem.name.trim(), newItem.category, price, newItem.imageUrl.trim() || undefined, newItem.unit.trim() || undefined);
     toast.success("Item adicionado!");
-    setNewItem({ name: "", category: "Plantas", price: "", imageUrl: "" });
+    setNewItem({ name: "", category: "Plantas", price: "", imageUrl: "", unit: "" });
     setShowAddItem(false);
   };
 
@@ -181,6 +183,7 @@ export default function Catalogo() {
       category: item.category,
       price: getPrice(item.id).toString(),
       imageUrl: item.imageUrl || "",
+      unit: item.unit || "",
       hasSizes: !!item.sizePrices,
       priceP: item.sizePrices?.P.toString() || "",
       priceM: item.sizePrices?.M.toString() || "",
@@ -208,6 +211,7 @@ export default function Catalogo() {
         name: editItem.name.trim(),
         category: editItem.category,
         imageUrl: editItem.imageUrl.trim() || undefined,
+        unit: editItem.unit.trim() || undefined,
         sizePrices: { P: priceP, M: priceM, G: priceG },
       });
     } else {
@@ -221,6 +225,7 @@ export default function Catalogo() {
         category: editItem.category,
         price,
         imageUrl: editItem.imageUrl.trim() || undefined,
+        unit: editItem.unit.trim() || undefined,
       });
     }
     toast.success("Item atualizado!");
@@ -322,7 +327,7 @@ export default function Catalogo() {
                           )}
                         >
                           <span className="font-medium text-sm">
-                            {cat === "Todas" ? "🌿 Todas as categorias" : cat}
+                            {cat === "Todas" ? "Todas as categorias" : cat}
                           </span>
                           {selectedPlantCategory === cat && <Check size={16} />}
                         </button>
@@ -616,16 +621,26 @@ export default function Catalogo() {
                 className="h-12 rounded-xl text-base"
               />
 
-              {/* Price */}
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-medium">R$</span>
-                <Input
-                  type="number"
-                  placeholder="0,00"
-                  value={newItem.price}
-                  onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
-                  className="h-12 pl-12 rounded-xl font-semibold text-base"
-                />
+              {/* Price and Unit */}
+              <div className="flex gap-3">
+                <div className="flex-1 relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-medium">R$</span>
+                  <Input
+                    type="number"
+                    placeholder="0,00"
+                    value={newItem.price}
+                    onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
+                    className="h-12 pl-12 rounded-xl font-semibold text-base"
+                  />
+                </div>
+                <div className="w-28">
+                  <Input
+                    placeholder="un, kg, m..."
+                    value={newItem.unit}
+                    onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
+                    className="h-12 rounded-xl text-base text-center"
+                  />
+                </div>
               </div>
 
               {/* Image Upload */}
@@ -722,7 +737,7 @@ export default function Catalogo() {
 
               <hr className="border-neutral-200" />
 
-              {/* Preço */}
+              {/* Preço e Unidade */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-neutral-700">Preço</label>
                 {editItem.hasSizes ? (
@@ -747,15 +762,25 @@ export default function Catalogo() {
                     </div>
                   </div>
                 ) : (
-                  <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-medium">R$</span>
-                    <Input
-                      type="number"
-                      placeholder="0,00"
-                      value={editItem.price}
-                      onChange={(e) => setEditItem({ ...editItem, price: e.target.value })}
-                      className="h-12 pl-12 rounded-xl font-semibold text-base"
-                    />
+                  <div className="flex gap-3">
+                    <div className="flex-1 relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-medium">R$</span>
+                      <Input
+                        type="number"
+                        placeholder="0,00"
+                        value={editItem.price}
+                        onChange={(e) => setEditItem({ ...editItem, price: e.target.value })}
+                        className="h-12 pl-12 rounded-xl font-semibold text-base"
+                      />
+                    </div>
+                    <div className="w-28">
+                      <Input
+                        placeholder="un, kg, m..."
+                        value={editItem.unit}
+                        onChange={(e) => setEditItem({ ...editItem, unit: e.target.value })}
+                        className="h-12 rounded-xl text-base text-center"
+                      />
+                    </div>
                   </div>
                 )}
               </div>
@@ -877,9 +902,9 @@ export default function Catalogo() {
 
       {/* View Item Details Modal */}
       {viewItem && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-start justify-center overflow-y-auto pt-10 pb-10" onClick={() => setViewItem(null)}>
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center overflow-y-auto pt-20" onClick={() => setViewItem(null)}>
           <div
-            className="bg-white rounded-2xl w-full max-w-lg mx-4 animate-in zoom-in-95 duration-300"
+            className="bg-white rounded-2xl w-full max-w-md mx-4 mb-10 animate-in zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Galeria de Imagens */}
