@@ -124,7 +124,7 @@ export default function PropostaPublica() {
           .from("profiles")
           .select("bio, instagram, cnpj, address, logo_url")
           .eq("user_id", proposalData.user_id)
-          .single()
+          .maybeSingle()
       ]);
 
       // Set style settings
