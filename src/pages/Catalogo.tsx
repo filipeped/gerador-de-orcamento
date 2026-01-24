@@ -12,10 +12,14 @@ import {
   Upload,
   Loader2,
   Sprout,
-  Wrench,
-  Package,
   Leaf,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Check,
 } from "lucide-react";
+
+const ITEMS_PER_PAGE = 20; // 4 colunas x 5 linhas
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -23,11 +27,12 @@ import { toast } from "sonner";
 import { uploadImage } from "@/lib/storage";
 
 export default function Catalogo() {
-  const { items, updatePrice, getPrice, addItem, updateItem, deleteItem, duplicateItem } = useCatalog();
+  const { items, isLoading, updatePrice, getPrice, addItem, updateItem, deleteItem, duplicateItem } = useCatalog();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<"Todos" | "Plantas" | "Serviços">("Todos");
+  const [selectedPlantCategory, setSelectedPlantCategory] = useState<string>("Todas");
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Debounce search input (300ms)
   useEffect(() => {
@@ -36,7 +41,7 @@ export default function Catalogo() {
     }, 300);
     return () => clearTimeout(timer);
   }, [searchTerm]);
-  const [editingPrice, setEditingPrice] = useState<number | null>(null);
+  const [editingPrice, setEditingPrice] = useState<number | string | null>(null);
   const [tempPrice, setTempPrice] = useState("");
   const [showAddItem, setShowAddItem] = useState(false);
   const [newItem, setNewItem] = useState({ name: "", category: "Plantas", price: "", imageUrl: "" });
@@ -47,7 +52,7 @@ export default function Catalogo() {
   // Edit item state
   const [showEditItem, setShowEditItem] = useState(false);
   const [editItem, setEditItem] = useState<{
-    id: number;
+    id: number | string;
     name: string;
     category: string;
     price: string;
@@ -59,22 +64,57 @@ export default function Catalogo() {
   } | null>(null);
 
   // Delete confirmation state
-  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number | string; name: string } | null>(null);
+
+  // View item details state
+  const [viewItem, setViewItem] = useState<typeof items[0] | null>(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [showCategoryMenu, setShowCategoryMenu] = useState(false);
+
+  // Extrair categorias únicas das plantas
+  const plantCategories = useMemo(() => {
+    const allCategories = new Set<string>();
+    items.forEach(item => {
+      if (item.categorias) {
+        item.categorias.split(',').forEach(cat => {
+          allCategories.add(cat.trim());
+        });
+      }
+    });
+    return ["Todas", ...Array.from(allCategories).sort()];
+  }, [items]);
 
   // Filter and sort items alphabetically (memoized with debounced search)
   const filteredItems = useMemo(() => {
     return items
       .filter((item) => {
-        const matchesSearch = item.name.toLowerCase().includes(debouncedSearch.toLowerCase());
-        const isService = item.category === "Serviços";
-        const matchesCategory =
-          selectedCategory === "Todos" ||
-          (selectedCategory === "Serviços" && isService) ||
-          (selectedCategory === "Plantas" && !isService);
-        return matchesSearch && matchesCategory;
+        // Busca por nome popular OU nome científico
+        const searchLower = debouncedSearch.toLowerCase();
+        const matchesSearch =
+          item.name.toLowerCase().includes(searchLower) ||
+          (item.nomeCientifico?.toLowerCase().includes(searchLower) ?? false);
+
+        // Filtro por categoria de planta
+        const matchesPlantCategory =
+          selectedPlantCategory === "Todas" ||
+          (item.categorias?.includes(selectedPlantCategory) ?? false);
+
+        return matchesSearch && matchesPlantCategory;
       })
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  }, [items, debouncedSearch, selectedCategory]);
+  }, [items, debouncedSearch, selectedPlantCategory]);
+
+  // Paginação
+  const totalPages = Math.ceil(filteredItems.length / ITEMS_PER_PAGE);
+  const paginatedItems = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredItems.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredItems, currentPage]);
+
+  // Reset página quando mudar filtro/busca
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, selectedPlantCategory]);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("pt-BR", {
@@ -202,13 +242,6 @@ export default function Catalogo() {
     }
   };
 
-  // Categories with counts (memoized)
-  const categories = useMemo(() => [
-    { id: "Todos", label: "Todos", icon: Package, count: items.length },
-    { id: "Plantas", label: "Plantas", icon: Sprout, count: items.filter(i => i.category !== "Serviços").length },
-    { id: "Serviços", label: "Serviços", icon: Wrench, count: items.filter(i => i.category === "Serviços").length },
-  ], [items]);
-
   return (
     <DashboardLayout>
       <div className="max-w-6xl mx-auto">
@@ -234,7 +267,7 @@ export default function Catalogo() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={16} />
             <Input
-              placeholder="Buscar..."
+              placeholder="Buscar por nome ou nome científico..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 pr-9 h-10 sm:h-11 rounded-lg sm:rounded-xl bg-white border-neutral-200 text-sm sm:text-base"
@@ -249,62 +282,136 @@ export default function Catalogo() {
             )}
           </div>
 
-          {/* Category Pills - Mais compacto */}
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1">
-            {categories.map((cat) => (
+          {/* Filtro por categoria de planta */}
+          {plantCategories.length > 1 && (
+            <div className="relative">
+              {/* Botão do dropdown */}
               <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id as typeof selectedCategory)}
+                onClick={() => setShowCategoryMenu(!showCategoryMenu)}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap touch-feedback btn-press",
-                  selectedCategory === cat.id
-                    ? "bg-primary text-white"
-                    : "bg-white text-neutral-600 border border-neutral-200"
+                  "w-full flex items-center justify-between gap-3 h-12 px-4 rounded-xl border-2 transition-all",
+                  selectedPlantCategory !== "Todas"
+                    ? "bg-primary text-white border-primary"
+                    : "bg-white text-neutral-700 border-neutral-200 hover:border-primary/50"
                 )}
               >
-                <cat.icon size={14} />
-                {cat.label}
-                <span className={cn(
-                  "text-[10px] sm:text-xs px-1 rounded-full min-w-[18px] text-center",
-                  selectedCategory === cat.id
-                    ? "bg-white/20"
-                    : "bg-neutral-100"
-                )}>
-                  {cat.count}
-                </span>
+                <div className="flex items-center gap-2">
+                  <Leaf size={18} />
+                  <span className="font-medium">
+                    {selectedPlantCategory === "Todas" ? "Filtrar por categoria" : selectedPlantCategory}
+                  </span>
+                </div>
+                <ChevronDown size={18} className={cn("transition-transform", showCategoryMenu && "rotate-180")} />
               </button>
-            ))}
-          </div>
+
+              {/* Menu dropdown */}
+              {showCategoryMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowCategoryMenu(false)} />
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl border border-neutral-200 shadow-xl z-50 max-h-80 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="p-2">
+                      {plantCategories.map((cat) => (
+                        <button
+                          key={cat}
+                          onClick={() => { setSelectedPlantCategory(cat); setShowCategoryMenu(false); }}
+                          className={cn(
+                            "w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-left transition-colors",
+                            selectedPlantCategory === cat
+                              ? "bg-primary text-white"
+                              : "hover:bg-neutral-100 text-neutral-700"
+                          )}
+                        >
+                          <span className="font-medium text-sm">
+                            {cat === "Todas" ? "🌿 Todas as categorias" : cat}
+                          </span>
+                          {selectedPlantCategory === cat && <Check size={16} />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Contador de resultados */}
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-sm text-neutral-500">
+            {isLoading ? (
+              <span className="inline-block w-32 h-4 bg-neutral-200 rounded animate-pulse" />
+            ) : (
+              <>
+                <span className="font-semibold text-neutral-800">{filteredItems.length}</span>
+                {filteredItems.length !== items.length && (
+                  <> de {items.length}</>
+                )} plantas
+                {selectedPlantCategory !== "Todas" && (
+                  <span className="text-primary"> em {selectedPlantCategory}</span>
+                )}
+              </>
+            )}
+          </p>
+          {totalPages > 1 && (
+            <p className="text-xs text-neutral-400">
+              Página {currentPage} de {totalPages}
+            </p>
+          )}
         </div>
 
         {/* Items Grid */}
-        <div className="pb-28 mt-1">
-          {filteredItems.length === 0 ? (
+        <div className="pb-28">
+          {isLoading ? (
+            // Skeleton loading
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-neutral-200/80 animate-pulse">
+                  <div className="aspect-square bg-neutral-200" />
+                  <div className="p-3 space-y-2">
+                    <div className="h-4 bg-neutral-200 rounded w-3/4" />
+                    <div className="h-5 bg-neutral-200 rounded w-1/2" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : paginatedItems.length === 0 ? (
             <div className="text-center py-12 bg-white rounded-xl border border-neutral-200/80">
               <div className="w-14 h-14 rounded-full bg-primary/5 flex items-center justify-center mx-auto mb-3">
                 <Leaf className="w-7 h-7 text-primary" />
               </div>
-              <p className="text-base font-semibold text-neutral-900 mb-1">Nenhum item</p>
-              <p className="text-sm text-neutral-500 mb-4">Adicione itens ao catálogo</p>
-              <Button
-                onClick={() => setShowAddItem(true)}
-                size="sm"
-                className=""
-              >
-                <Plus size={16} className="mr-1" />
-                Adicionar
-              </Button>
+              <p className="text-base font-semibold text-neutral-900 mb-1">Nenhum item encontrado</p>
+              <p className="text-sm text-neutral-500 mb-4">
+                {debouncedSearch || selectedPlantCategory !== "Todas"
+                  ? "Tente mudar os filtros"
+                  : "Adicione itens ao catálogo"}
+              </p>
+              {(debouncedSearch || selectedPlantCategory !== "Todas") ? (
+                <Button
+                  onClick={() => { setSearchTerm(""); setSelectedPlantCategory("Todas"); }}
+                  variant="outline"
+                  size="sm"
+                >
+                  <X size={16} className="mr-1" />
+                  Limpar filtros
+                </Button>
+              ) : (
+                <Button onClick={() => setShowAddItem(true)} size="sm">
+                  <Plus size={16} className="mr-1" />
+                  Adicionar
+                </Button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
-              {filteredItems.map((item, index) => {
+              {paginatedItems.map((item, index) => {
                 const price = getPrice(item.id);
 
                 return (
                   <div
                     key={item.id}
                     data-tour={index === 0 ? "primeiro-item" : undefined}
-                    className="group relative bg-white rounded-xl sm:rounded-2xl overflow-hidden transition-all border border-neutral-200/80 touch-feedback animate-card-in"
+                    onClick={() => { setViewItem(item); setSelectedImageIndex(0); }}
+                    className="group relative bg-white rounded-xl sm:rounded-2xl overflow-hidden transition-all border border-neutral-200/80 touch-feedback animate-card-in cursor-pointer"
                     style={{ animationDelay: `${Math.min(index * 0.03, 0.3)}s` }}
                   >
                     {/* Image */}
@@ -400,19 +507,66 @@ export default function Catalogo() {
               })}
             </div>
           )}
+
+          {/* Paginação */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-1 mt-6">
+              <button
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="w-9 h-9 rounded-lg flex items-center justify-center border border-neutral-200 bg-white hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft size={18} />
+              </button>
+
+              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                let pageNum;
+                if (totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (currentPage <= 3) {
+                  pageNum = i + 1;
+                } else if (currentPage >= totalPages - 2) {
+                  pageNum = totalPages - 4 + i;
+                } else {
+                  pageNum = currentPage - 2 + i;
+                }
+                return (
+                  <button
+                    key={pageNum}
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={cn(
+                      "w-9 h-9 rounded-lg flex items-center justify-center text-sm font-medium transition-colors",
+                      currentPage === pageNum
+                        ? "bg-primary text-white"
+                        : "border border-neutral-200 bg-white hover:bg-neutral-50"
+                    )}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              })}
+
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="w-9 h-9 rounded-lg flex items-center justify-center border border-neutral-200 bg-white hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
 
       {/* Add Item Modal */}
       {showAddItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={() => setShowAddItem(false)}>
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center overflow-y-auto pt-20" onClick={() => setShowAddItem(false)}>
           <div
-            className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md sm:mx-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-300"
+            className="bg-white rounded-2xl w-full max-w-md mx-4 mb-10 animate-in zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="pt-2 px-5 pb-3 sm:pt-5">
-              <div className="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
+            <div className="pt-5 px-5 pb-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-xl">Novo Item</h2>
                 <button
@@ -714,6 +868,122 @@ export default function Catalogo() {
                   onClick={handleConfirmDelete}
                 >
                   Excluir
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* View Item Details Modal */}
+      {viewItem && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-start justify-center overflow-y-auto pt-10 pb-10" onClick={() => setViewItem(null)}>
+          <div
+            className="bg-white rounded-2xl w-full max-w-lg mx-4 animate-in zoom-in-95 duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Galeria de Imagens */}
+            <div className="relative">
+              <div className="aspect-[4/3] bg-neutral-100 rounded-t-2xl overflow-hidden">
+                {(viewItem.todasImagens && viewItem.todasImagens.length > 0) ? (
+                  <img
+                    src={viewItem.todasImagens[selectedImageIndex]}
+                    alt={viewItem.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : viewItem.imageUrl ? (
+                  <img
+                    src={viewItem.imageUrl}
+                    alt={viewItem.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-6xl">
+                    {viewItem.image}
+                  </div>
+                )}
+              </div>
+
+              {/* Botão fechar */}
+              <button
+                onClick={() => setViewItem(null)}
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center transition-colors"
+              >
+                <X size={20} className="text-white" />
+              </button>
+
+              {/* Thumbnails */}
+              {viewItem.todasImagens && viewItem.todasImagens.length > 1 && (
+                <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 px-3">
+                  <div className="flex gap-1.5 bg-black/40 rounded-full p-1.5 overflow-x-auto max-w-full">
+                    {viewItem.todasImagens.slice(0, 8).map((img, idx) => (
+                      <button
+                        key={idx}
+                        onClick={(e) => { e.stopPropagation(); setSelectedImageIndex(idx); }}
+                        className={cn(
+                          "w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-all",
+                          selectedImageIndex === idx ? "border-white" : "border-transparent opacity-70 hover:opacity-100"
+                        )}
+                      >
+                        <img src={img} alt="" className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Conteúdo */}
+            <div className="p-5 space-y-4">
+              {/* Nome e preço */}
+              <div>
+                <h2 className="text-xl font-bold text-neutral-900">{viewItem.name}</h2>
+                {viewItem.nomeCientifico && (
+                  <p className="text-sm text-neutral-500 italic">{viewItem.nomeCientifico}</p>
+                )}
+                <p className="text-2xl font-bold text-primary mt-2">
+                  {formatCurrency(viewItem.defaultPrice)}
+                  {viewItem.unit && <span className="text-sm font-normal text-neutral-500">/{viewItem.unit}</span>}
+                </p>
+              </div>
+
+              {/* Categorias */}
+              {viewItem.categorias && (
+                <div className="flex flex-wrap gap-1.5">
+                  {viewItem.categorias.split(',').map((cat, idx) => (
+                    <span
+                      key={idx}
+                      className="px-2.5 py-1 bg-primary/10 text-primary text-xs font-medium rounded-full"
+                    >
+                      {cat.trim()}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Descrição */}
+              {viewItem.descricao && (
+                <div>
+                  <h3 className="text-sm font-semibold text-neutral-700 mb-1">Sobre</h3>
+                  <p className="text-sm text-neutral-600 leading-relaxed">{viewItem.descricao}</p>
+                </div>
+              )}
+
+              {/* Ações */}
+              <div className="flex gap-3 pt-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => { handleOpenEdit(viewItem); setViewItem(null); }}
+                >
+                  <Pencil size={16} className="mr-2" />
+                  Editar
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={() => setViewItem(null)}
+                >
+                  Fechar
                 </Button>
               </div>
             </div>

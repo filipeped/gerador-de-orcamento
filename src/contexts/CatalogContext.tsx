@@ -3,7 +3,7 @@ import { useAuth } from "./AuthContext";
 import { getSupabase } from "@/lib/supabase";
 
 export interface CatalogItem {
-  id: number;
+  id: number | string;
   name: string;
   category: string;
   image: string;
@@ -13,10 +13,14 @@ export interface CatalogItem {
   unit?: string;
   size?: "P" | "M" | "G";
   sizePrices?: { P: number; M: number; G: number };
+  nomeCientifico?: string;
+  descricao?: string;
+  todasImagens?: string[];
+  categorias?: string;
 }
 
 export interface CartItem {
-  catalogId: number;
+  catalogId: number | string;
   name: string;
   image: string;
   imageUrl?: string;
@@ -30,50 +34,44 @@ interface CatalogContextType {
   items: CatalogItem[];
   cart: CartItem[];
   isLoading: boolean;
-  updatePrice: (id: number, price: number) => void;
-  getPrice: (id: number) => number;
+  updatePrice: (id: number | string, price: number) => void;
+  getPrice: (id: number | string) => number;
   addToCart: (item: CatalogItem, quantity: number) => void;
-  removeFromCart: (catalogId: number) => void;
-  updateCartQuantity: (catalogId: number, quantity: number) => void;
+  removeFromCart: (catalogId: number | string) => void;
+  updateCartQuantity: (catalogId: number | string, quantity: number) => void;
   clearCart: () => void;
   getCartTotal: () => number;
   addItem: (name: string, category: string, price: number, imageUrl?: string) => Promise<CatalogItem>;
-  updateItem: (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => Promise<void>;
-  deleteItem: (id: number) => Promise<void>;
-  duplicateItem: (id: number) => Promise<CatalogItem | null>;
+  updateItem: (id: number | string, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => Promise<void>;
+  deleteItem: (id: number | string) => Promise<void>;
+  duplicateItem: (id: number | string) => Promise<CatalogItem | null>;
   restoreDefaults: () => Promise<void>;
   refreshCatalog: () => Promise<void>;
 }
 
 const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
 
-// Catálogo padrão de plantas e serviços
-const defaultItems: CatalogItem[] = [
-  // === PLANTAS ===
-  { id: 1, name: "Bromélia Imperial", category: "Plantas", image: "🌺", imageUrl: "https://www.sitiodamata.com.br/media/catalog/product/cache/80281f1a4d89199560fc0837e49d13da/b/r/bromelia-imperial-alcantarea-imperialis_2nd.webp", defaultPrice: 45, sizePrices: { P: 45, M: 70, G: 120 } },
-  { id: 2, name: "Palmeira Fênix", category: "Plantas", image: "🌴", imageUrl: "https://floriculturaterra.com.br/wp-content/uploads/2024/08/PALMEIRA-FENIX-DUPLA-110-L.webp", defaultPrice: 150, sizePrices: { P: 150, M: 230, G: 400 } },
-  { id: 3, name: "Palmeira Rabo de Raposa", category: "Plantas", image: "🌴", imageUrl: "https://mondiniplantas.cdn.magazord.com.br/img/2025/09/produto/7557/pe-de-palmeira-rabo-de-raposa.jpg?ims=800x800", defaultPrice: 350, sizePrices: { P: 350, M: 540, G: 950 } },
-  { id: 4, name: "Buxinho", category: "Plantas", image: "🌳", imageUrl: "https://images.tcdn.com.br/img/img_prod/1409483/buxinho_bola_buxus_sempervirens_1_20250712211512_1a53c696901a.jpeg", defaultPrice: 25, sizePrices: { P: 25, M: 40, G: 70 } },
-  { id: 5, name: "Maranta Charuto", category: "Plantas", image: "🌿", imageUrl: "https://cdn.awsli.com.br/800x800/2772/2772039/produto/371571440/maranta-charuto-q5zrvzrz7f.webp", defaultPrice: 70, sizePrices: { P: 70, M: 110, G: 190 } },
-  { id: 6, name: "Agapanto", category: "Plantas", image: "💜", imageUrl: "https://www.viveirozimmer.com.br/public/produtos/grande/1571427806126e8.jpg", defaultPrice: 15, sizePrices: { P: 15, M: 25, G: 40 } },
-  { id: 7, name: "Aspargo Pendente", category: "Plantas", image: "🌿", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCgFwKa3qsCl7Q6NSgtlpQ5-UheI4NISVb-A&s", defaultPrice: 25, sizePrices: { P: 25, M: 40, G: 70 } },
-  { id: 8, name: "Guaimbê", category: "Plantas", image: "🌿", imageUrl: "https://www.picturethisai.com/image-handle/website_cmsname/image/1080/153432187658567683.jpeg?x-oss-process=image/format,webp/resize,s_300&v=1.0", defaultPrice: 45, sizePrices: { P: 45, M: 70, G: 120 } },
-  { id: 9, name: "Filodendro Ondulado", category: "Plantas", image: "🌿", imageUrl: "https://www.cloi.com.br/cdn/shop/files/IMG-7853.jpg?v=1727722436", defaultPrice: 45, sizePrices: { P: 45, M: 70, G: 120 } },
-  { id: 10, name: "Xanadu", category: "Plantas", image: "🌿", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQM4ZPen_9Ic539LD0j2NAlhl8tjO9yP-6JXw&s", defaultPrice: 45, sizePrices: { P: 45, M: 70, G: 120 } },
+// Sem itens fixos - tudo vem do Supabase (tabela plantas)
+const defaultServices: CatalogItem[] = [];
 
-  // === SERVIÇOS ===
-  { id: 100, name: "Mão de Obra", category: "Serviços", image: "👷", imageUrl: "https://seguranca.grupohservice.com.br/seguranca/imagens/servico-de-paisagismo-jardim.jpg", defaultPrice: 800 },
-  { id: 101, name: "Frete", category: "Serviços", image: "🚚", imageUrl: "https://comprovei.com/wp-content/uploads/2023/02/frete-valor.jpg", defaultPrice: 250 },
-  { id: 102, name: "Divisor de Solo", category: "Serviços", image: "🧱", imageUrl: "https://floriculturafilippi.com.br/wp-content/uploads/2023/06/divisor-de-solo-jardinagem-filippi-joinville-sc-brasil-2-3.webp", defaultPrice: 50, unit: "m" },
-  { id: 103, name: "Composto Orgânico", category: "Serviços", image: "🌱", imageUrl: "https://www.jornaldocentro.pt/wp-content/uploads/2024/08/19112115185606f2c87ad7fe428bcb1a77c8d512b23027cd7abb.jpg", defaultPrice: 25, unit: "kg" },
-  { id: 104, name: "Pedrisco", category: "Serviços", image: "🪨", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF4-iAqSnK-KQn2FVX8kPDARt_ZHEZjW_T7w&s", defaultPrice: 25, unit: "20kg" },
-];
+// Interface para plantas do Supabase
+interface DbPlanta {
+  id: string;
+  nome_popular: string;
+  nome_cientifico: string | null;
+  descricao: string | null;
+  imagem_principal: string | null;
+  todas_imagens: string | null;
+  categorias: string | null;
+  preco: number | null;
+  unidade: string | null;
+}
 
 // Interface para dados do banco
 interface DbCatalogItem {
   id: string;
   user_id: string;
-  item_id: number;
+  item_id: number | string;
   name: string;
   category: string;
   image: string;
@@ -88,10 +86,58 @@ interface DbCatalogItem {
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [dbItems, setDbItems] = useState<DbCatalogItem[]>([]);
+  const [plantas, setPlantas] = useState<CatalogItem[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Carregar itens do Supabase
+  // Carregar plantas da tabela `plantas` do Supabase
+  const loadPlantasFromDb = useCallback(async () => {
+    try {
+      const { data, error } = await getSupabase()
+        .from("plantas")
+        .select("id, nome_popular, nome_cientifico, descricao, imagem_principal, todas_imagens, categorias, preco, unidade");
+
+      if (error) {
+        console.error("Erro ao carregar plantas:", error);
+        return;
+      }
+
+      // Mapear para CatalogItem
+      const plantasMapeadas: CatalogItem[] = (data || []).map((planta: DbPlanta) => {
+        // Parse todas_imagens (pode ser string JSON ou array)
+        let todasImagens: string[] = [];
+        if (planta.todas_imagens) {
+          try {
+            todasImagens = typeof planta.todas_imagens === 'string'
+              ? JSON.parse(planta.todas_imagens)
+              : planta.todas_imagens;
+          } catch {
+            todasImagens = [];
+          }
+        }
+
+        return {
+          id: planta.id,
+          name: planta.nome_popular,
+          category: "Plantas",
+          image: "🌿",
+          imageUrl: planta.imagem_principal || undefined,
+          defaultPrice: planta.preco || 0,
+          unit: planta.unidade || undefined,
+          nomeCientifico: planta.nome_cientifico || undefined,
+          descricao: planta.descricao || undefined,
+          todasImagens: todasImagens.length > 0 ? todasImagens : undefined,
+          categorias: planta.categorias || undefined,
+        };
+      });
+
+      setPlantas(plantasMapeadas);
+    } catch (error) {
+      console.error("Erro ao carregar plantas:", error);
+    }
+  }, []);
+
+  // Carregar itens customizados do usuário
   const loadCatalogFromDb = useCallback(async () => {
     if (!user?.id) {
       setDbItems([]);
@@ -118,26 +164,48 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id]);
 
-  // Carregar quando usuário mudar
+  // Carregar plantas (tabela global)
+  useEffect(() => {
+    loadPlantasFromDb();
+  }, [loadPlantasFromDb]);
+
+  // Carregar customizações do usuário
   useEffect(() => {
     setIsLoading(true);
     loadCatalogFromDb();
   }, [loadCatalogFromDb]);
 
-  // Montar lista de itens combinando padrão + banco (memoized)
+  // Montar lista de itens combinando: plantas (Supabase) + serviços (fixos) + customizações do usuário
   const items: CatalogItem[] = useMemo(() => {
     // Itens ocultos pelo usuário
     const hiddenIds = dbItems.filter(item => item.is_hidden).map(item => item.item_id);
 
-    // Itens customizados (modificações de itens padrão)
+    // Itens customizados (modificações de itens padrão/plantas)
     const customizations = dbItems.filter(item => !item.is_custom && !item.is_hidden);
 
-    // Itens criados pelo usuário
+    // Itens criados manualmente pelo usuário
     const userItems = dbItems.filter(item => item.is_custom && !item.is_hidden);
 
-    // Itens padrão (excluindo ocultos, aplicando customizações)
-    const defaultWithCustom = defaultItems
-      .filter(item => !hiddenIds.includes(item.id))
+    // Plantas do Supabase (aplicando customizações do usuário)
+    const plantasWithCustom = plantas
+      .filter(planta => !hiddenIds.includes(planta.id as number))
+      .map(planta => {
+        const custom = customizations.find(c => c.item_id === planta.id);
+        if (custom) {
+          return {
+            ...planta,
+            name: custom.name,
+            imageUrl: custom.image_url || planta.imageUrl,
+            defaultPrice: Number(custom.default_price),
+            customPrice: Number(custom.default_price),
+          };
+        }
+        return planta;
+      });
+
+    // Serviços fixos (aplicando customizações do usuário)
+    const servicesWithCustom = defaultServices
+      .filter(item => !hiddenIds.includes(item.id as number))
       .map(item => {
         const custom = customizations.find(c => c.item_id === item.id);
         if (custom) {
@@ -155,7 +223,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         return item;
       });
 
-    // Itens criados pelo usuário
+    // Itens criados manualmente pelo usuário
     const userCatalogItems: CatalogItem[] = userItems.map(item => ({
       id: item.item_id,
       name: item.name,
@@ -167,17 +235,17 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       unit: item.unit || undefined,
     }));
 
-    return [...defaultWithCustom, ...userCatalogItems].sort((a, b) => a.name.localeCompare(b.name));
-  }, [dbItems]);
+    return [...plantasWithCustom, ...servicesWithCustom, ...userCatalogItems].sort((a, b) => a.name.localeCompare(b.name));
+  }, [dbItems, plantas]);
 
-  const getPrice = (id: number): number => {
-    const item = items.find(i => i.id === id);
+  const getPrice = (id: number | string): number => {
+    const item = items.find(i => String(i.id) === String(id));
     return item?.customPrice ?? item?.defaultPrice ?? 0;
   };
 
-  const updatePrice = (id: number, price: number) => {
+  const updatePrice = (id: number | string, price: number) => {
     // Atualiza localmente para UI imediata
-    const item = items.find(i => i.id === id);
+    const item = items.find(i => String(i.id) === String(id));
     if (item) {
       item.customPrice = price;
     }
@@ -185,10 +253,10 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   const addToCart = (item: CatalogItem, quantity: number) => {
     setCart((prev) => {
-      const existing = prev.find((c) => c.catalogId === item.id);
+      const existing = prev.find((c) => String(c.catalogId) === String(item.id));
       if (existing) {
         return prev.map((c) =>
-          c.catalogId === item.id ? { ...c, quantity: c.quantity + quantity } : c
+          String(c.catalogId) === String(item.id) ? { ...c, quantity: c.quantity + quantity } : c
         );
       }
       return [
@@ -207,17 +275,17 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const removeFromCart = (catalogId: number) => {
-    setCart((prev) => prev.filter((c) => c.catalogId !== catalogId));
+  const removeFromCart = (catalogId: number | string) => {
+    setCart((prev) => prev.filter((c) => String(c.catalogId) !== String(catalogId)));
   };
 
-  const updateCartQuantity = (catalogId: number, quantity: number) => {
+  const updateCartQuantity = (catalogId: number | string, quantity: number) => {
     if (quantity <= 0) {
       removeFromCart(catalogId);
       return;
     }
     setCart((prev) =>
-      prev.map((c) => (c.catalogId === catalogId ? { ...c, quantity } : c))
+      prev.map((c) => (String(c.catalogId) === String(catalogId) ? { ...c, quantity } : c))
     );
   };
 
@@ -267,11 +335,12 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   };
 
   // Atualizar item (salva no Supabase)
-  const updateItem = async (id: number, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => {
+  const updateItem = async (id: number | string, data: { name?: string; category?: string; price?: number; imageUrl?: string; sizePrices?: { P: number; M: number; G: number } }) => {
     if (!user?.id) throw new Error("Usuário não autenticado");
 
-    const isDefaultItem = defaultItems.some(item => item.id === id);
-    const existingDbItem = dbItems.find(item => item.item_id === id);
+    const isService = defaultServices.some(item => item.id === id);
+    const isPlanta = plantas.some(planta => planta.id === id);
+    const existingDbItem = dbItems.find(item => String(item.item_id) === String(id));
 
     if (existingDbItem) {
       // Atualizar item existente no banco
@@ -286,28 +355,50 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
           updated_at: new Date().toISOString(),
         })
         .eq("user_id", user.id)
-        .eq("item_id", id);
+        .eq("item_id", String(id));
 
       if (error) {
         console.error("Erro ao atualizar item:", error);
         throw error;
       }
-    } else if (isDefaultItem) {
-      // Criar customização de item padrão
-      const defaultItem = defaultItems.find(item => item.id === id)!;
+    } else if (isService) {
+      // Criar customização de serviço
+      const service = defaultServices.find(item => item.id === id)!;
       const { error } = await getSupabase()
         .from("catalog_items")
         .insert({
           user_id: user.id,
           item_id: id,
-          name: data.name ?? defaultItem.name,
-          category: data.category ?? defaultItem.category,
-          image: defaultItem.image,
-          image_url: data.imageUrl ?? defaultItem.imageUrl ?? null,
-          default_price: data.price ?? defaultItem.defaultPrice,
-          size_prices: data.sizePrices ?? defaultItem.sizePrices ?? null,
-          unit: defaultItem.unit ?? null,
-          is_custom: false, // É customização de item padrão
+          name: data.name ?? service.name,
+          category: data.category ?? service.category,
+          image: service.image,
+          image_url: data.imageUrl ?? service.imageUrl ?? null,
+          default_price: data.price ?? service.defaultPrice,
+          size_prices: data.sizePrices ?? service.sizePrices ?? null,
+          unit: service.unit ?? null,
+          is_custom: false,
+          is_hidden: false,
+        });
+
+      if (error) {
+        console.error("Erro ao criar customização:", error);
+        throw error;
+      }
+    } else if (isPlanta) {
+      // Criar customização de planta
+      const planta = plantas.find(p => p.id === id)!;
+      const { error } = await getSupabase()
+        .from("catalog_items")
+        .insert({
+          user_id: user.id,
+          item_id: String(id),
+          name: data.name ?? planta.name,
+          category: "Plantas",
+          image: "🌿",
+          image_url: data.imageUrl ?? planta.imageUrl ?? null,
+          default_price: data.price ?? planta.defaultPrice,
+          size_prices: data.sizePrices ?? null,
+          is_custom: false,
           is_hidden: false,
         });
 
@@ -321,54 +412,58 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   };
 
   // Deletar item (salva no Supabase)
-  const deleteItem = async (id: number) => {
+  const deleteItem = async (id: number | string) => {
     if (!user?.id) throw new Error("Usuário não autenticado");
 
-    const isDefaultItem = defaultItems.some(item => item.id === id);
-    const existingDbItem = dbItems.find(item => item.item_id === id);
+    const isService = defaultServices.some(item => item.id === id);
+    const isPlanta = plantas.some(planta => planta.id === id);
+    const existingDbItem = dbItems.find(item => String(item.item_id) === String(id));
 
-    if (isDefaultItem) {
-      // Para itens padrão, marcar como oculto
+    if (isService || isPlanta) {
+      // Para serviços e plantas, marcar como oculto
       if (existingDbItem) {
         await getSupabase()
           .from("catalog_items")
           .update({ is_hidden: true, updated_at: new Date().toISOString() })
           .eq("user_id", user.id)
-          .eq("item_id", id);
+          .eq("item_id", String(id));
       } else {
         // Criar registro para marcar como oculto
-        const defaultItem = defaultItems.find(item => item.id === id)!;
+        const item = isService
+          ? defaultServices.find(s => s.id === id)!
+          : plantas.find(p => p.id === id)!;
+
         await getSupabase()
           .from("catalog_items")
           .insert({
             user_id: user.id,
-            item_id: id,
-            name: defaultItem.name,
-            category: defaultItem.category,
-            image: defaultItem.image,
-            image_url: defaultItem.imageUrl ?? null,
-            default_price: defaultItem.defaultPrice,
+            item_id: String(id),
+            name: item.name,
+            category: item.category,
+            image: item.image,
+            image_url: item.imageUrl ?? null,
+            default_price: item.defaultPrice,
             is_custom: false,
             is_hidden: true,
           });
       }
     } else {
-      // Para itens customizados, deletar do banco
+      // Para itens customizados pelo usuário, deletar do banco
       await getSupabase()
         .from("catalog_items")
         .delete()
         .eq("user_id", user.id)
-        .eq("item_id", id);
+        .eq("item_id", String(id));
     }
 
     // Remover do carrinho se presente
-    setCart((prev) => prev.filter((item) => item.catalogId !== id));
+    setCart((prev) => prev.filter((item) => String(item.catalogId) !== String(id)));
     await loadCatalogFromDb();
   };
 
   // Duplicar item
-  const duplicateItem = async (id: number): Promise<CatalogItem | null> => {
-    const item = items.find(i => i.id === id);
+  const duplicateItem = async (id: number | string): Promise<CatalogItem | null> => {
+    const item = items.find(i => String(i.id) === String(id));
     if (!item) return null;
 
     const price = getPrice(id);
