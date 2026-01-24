@@ -421,11 +421,6 @@ export default function PropostaPublica() {
             </div>
           </div>
 
-          {/* Título do Serviço */}
-          <div className="px-3 sm:px-6 py-3 sm:py-4 bg-stone-50 border-b border-stone-200">
-            <p className="text-xs text-stone-400 uppercase tracking-wider mb-1">Referente a</p>
-            <p className="font-semibold text-stone-900 text-xs sm:text-base">{proposal.title}</p>
-          </div>
 
           {/* Apresentação da Empresa (Bio) */}
           {style.showBio && profileData.bio && (
@@ -441,9 +436,9 @@ export default function PropostaPublica() {
               <thead>
                 <tr className="border-b-2 border-stone-300">
                   <th className="text-left py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium">Item</th>
-                  <th className="text-center py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-8 sm:w-20">Qtd</th>
-                  <th className="text-right py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-16 sm:w-28">Unit.</th>
-                  <th className="text-right py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-16 sm:w-28">Total</th>
+                  <th className="text-center py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-10 sm:w-16">Qtd</th>
+                  <th className="text-right py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-20 sm:w-32 pl-2">Unit.</th>
+                  <th className="text-right py-2 sm:py-3 text-xs text-stone-500 uppercase tracking-wider font-medium w-20 sm:w-32 pl-2">Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -479,8 +474,8 @@ export default function PropostaPublica() {
                       </div>
                     </td>
                     <td className="py-2 sm:py-4 text-center text-stone-700">{item.quantity}</td>
-                    <td className="py-2 sm:py-4 text-right text-stone-700">{formatCurrency(item.unitPrice)}</td>
-                    <td className="py-2 sm:py-4 text-right font-medium text-stone-900">
+                    <td className="py-2 sm:py-4 text-right text-stone-700 pl-2">{formatCurrency(item.unitPrice)}</td>
+                    <td className="py-2 sm:py-4 text-right font-medium text-stone-900 pl-2">
                       {formatCurrency(item.quantity * item.unitPrice)}
                     </td>
                   </tr>
@@ -491,10 +486,6 @@ export default function PropostaPublica() {
             {/* Total */}
             <div className="mt-4 sm:mt-6 flex justify-end">
               <div className="w-44 sm:w-64">
-                <div className="flex justify-between py-1 sm:py-2 border-b border-stone-200">
-                  <span className="text-stone-600 text-xs sm:text-base">Subtotal</span>
-                  <span className="text-stone-900 text-xs sm:text-base">{formatCurrency(proposal.total)}</span>
-                </div>
                 <div className="flex justify-between py-2 sm:py-3 border-b-2 border-stone-800">
                   <span className="font-bold text-stone-900 text-sm sm:text-lg">TOTAL</span>
                   <span className="font-bold text-stone-900 text-sm sm:text-lg">{formatCurrency(proposal.total)}</span>

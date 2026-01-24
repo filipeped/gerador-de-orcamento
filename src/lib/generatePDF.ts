@@ -106,8 +106,8 @@ function generateProposalHTML(proposal: Proposal): string {
           </div>
         </td>
         <td style="padding: 12px 0; text-align: center; color: #4b5563; font-size: 13px;">${item.quantity}</td>
-        <td style="padding: 12px 0; text-align: right; color: #4b5563; font-size: 13px;">${formatCurrency(item.unitPrice)}</td>
-        <td style="padding: 12px 0; text-align: right; font-weight: 500; color: #1f2937; font-size: 13px;">${formatCurrency(item.quantity * item.unitPrice)}</td>
+        <td style="padding: 12px 0 12px 16px; text-align: right; color: #4b5563; font-size: 13px;">${formatCurrency(item.unitPrice)}</td>
+        <td style="padding: 12px 0 12px 16px; text-align: right; font-weight: 500; color: #1f2937; font-size: 13px;">${formatCurrency(item.quantity * item.unitPrice)}</td>
       </tr>
     `;
   }).join('');
@@ -176,21 +176,15 @@ function generateProposalHTML(proposal: Proposal): string {
         </div>
       </div>
 
-      <!-- Título do Serviço -->
-      <div style="padding: 16px 24px; background: #fafafa; border-bottom: 1px solid #e5e7eb;">
-        <p style="font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px 0;">Referente a</p>
-        <p style="font-weight: 600; color: #1f2937; margin: 0; font-size: 14px;">${proposal.title}</p>
-      </div>
-
       <!-- Tabela de Itens -->
       <div style="padding: 24px;">
         <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
           <thead>
             <tr style="border-bottom: 2px solid #d1d5db;">
               <th style="text-align: left; padding: 12px 0; font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500;">Item</th>
-              <th style="text-align: center; padding: 12px 0; font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; width: 60px;">Qtd</th>
-              <th style="text-align: right; padding: 12px 0; font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; width: 100px;">Unit.</th>
-              <th style="text-align: right; padding: 12px 0; font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; width: 100px;">Total</th>
+              <th style="text-align: center; padding: 12px 0; font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; width: 50px;">Qtd</th>
+              <th style="text-align: right; padding: 12px 0 12px 16px; font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; width: 110px;">Unit.</th>
+              <th style="text-align: right; padding: 12px 0 12px 16px; font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; width: 110px;">Total</th>
             </tr>
           </thead>
           <tbody>
@@ -201,10 +195,6 @@ function generateProposalHTML(proposal: Proposal): string {
         <!-- Total -->
         <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
           <div style="width: 240px;">
-            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
-              <span style="color: #6b7280; font-size: 13px;">Subtotal</span>
-              <span style="color: #1f2937; font-size: 13px;">${formatCurrency(proposal.total)}</span>
-            </div>
             <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 2px solid #1f2937;">
               <span style="font-weight: bold; color: #1f2937; font-size: 16px;">TOTAL</span>
               <span style="font-weight: bold; color: #1f2937; font-size: 16px;">${formatCurrency(proposal.total)}</span>
