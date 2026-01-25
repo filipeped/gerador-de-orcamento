@@ -608,17 +608,8 @@ export default function Upgrade() {
           ))}
         </div>
 
-        {/* Guarantee */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center gap-3 mb-3">
-            <ShieldCheck className="text-emerald-500" size={24} />
-            <span className="text-lg font-semibold text-neutral-900">Garantia de 7 dias</span>
-          </div>
-          <p className="text-neutral-600 max-w-md mx-auto mb-4">
-            Teste sem risco. Se não sentir diferença nas suas propostas, devolvemos <strong className="text-neutral-900">100% do valor</strong>. Sem perguntas.
-          </p>
-
-          {/* Campo de cupom discreto */}
+        {/* Campo de cupom */}
+        <div className="text-center mb-6">
           {couponDiscount ? (
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-full text-sm font-medium">
               <Check size={16} />
@@ -642,6 +633,17 @@ export default function Upgrade() {
               </button>
             </div>
           )}
+        </div>
+
+        {/* Guarantee */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center gap-3 mb-3">
+            <ShieldCheck className="text-emerald-500" size={24} />
+            <span className="text-lg font-semibold text-neutral-900">Garantia de 7 dias</span>
+          </div>
+          <p className="text-neutral-600 max-w-md mx-auto">
+            Teste sem risco. Se não sentir diferença nas suas propostas, devolvemos <strong className="text-neutral-900">100% do valor</strong>. Sem perguntas.
+          </p>
         </div>
 
         {/* Help */}
