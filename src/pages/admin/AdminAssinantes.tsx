@@ -204,50 +204,18 @@ export default function AdminAssinantes() {
 
     setDeleteLoading(true);
     try {
-      // 1. Deletar propostas do usuário
-      const { error: proposalsError } = await getSupabase()
-        .from("proposals")
-        .delete()
-        .eq("user_id", selectedUser.user_id);
+      // Usar função RPC que bypassa RLS
+      const { error } = await getSupabase()
+        .rpc("admin_delete_user", { target_user_id: selectedUser.user_id });
 
-      if (proposalsError) {
-        console.error("Error deleting proposals:", proposalsError);
-      }
-
-      // 2. Deletar itens do catálogo personalizados
-      const { error: catalogError } = await getSupabase()
-        .from("catalog_items")
-        .delete()
-        .eq("user_id", selectedUser.user_id);
-
-      if (catalogError) {
-        console.error("Error deleting catalog items:", catalogError);
-      }
-
-      // 3. Deletar notificações
-      const { error: notifsError } = await getSupabase()
-        .from("notifications")
-        .delete()
-        .eq("user_id", selectedUser.user_id);
-
-      if (notifsError) {
-        console.error("Error deleting notifications:", notifsError);
-      }
-
-      // 4. Deletar o profile
-      const { error: profileError } = await getSupabase()
-        .from("profiles")
-        .delete()
-        .eq("user_id", selectedUser.user_id);
-
-      if (profileError) throw profileError;
+      if (error) throw error;
 
       toast.success("Usuário excluído com sucesso");
       setShowDeleteModal(false);
       loadUsers();
     } catch (error) {
       console.error("Error deleting user:", error);
-      toast.error("Erro ao excluir usuário");
+      toast.error("Erro ao excluir usuário. Execute o SQL da função admin_delete_user no Supabase.");
     } finally {
       setDeleteLoading(false);
     }
