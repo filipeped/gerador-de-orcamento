@@ -87,8 +87,8 @@ const PLAN_NAMES: Record<string, string> = {
 
 const PLAN_PRICES: Record<string, number> = {
   free: 0,
-  essential: 47,
-  pro: 97,
+  essential: 67,
+  pro: 87,
 };
 
 export default function AdminDashboard() {

@@ -27,7 +27,17 @@ dist-ssr
 .env
 .env.local
 .env.*.local
-
-.vercel
-.env*.local
+.env.backup
 .env.vercel
+
+# Vercel
+.vercel
+
+# Test results
+test-results/
+playwright-report/
+coverage/
+
+# Misc
+*.tsbuildinfo
+.claude/

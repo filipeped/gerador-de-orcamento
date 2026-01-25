@@ -78,7 +78,7 @@ describe("Button component", () => {
   it("should render ghost variant", () => {
     render(<Button variant="ghost">Ghost</Button>);
     const button = screen.getByRole("button");
-    expect(button).toHaveClass("hover:bg-accent");
+    expect(button).toHaveClass("hover:bg-primary/10");
   });
 
   it("should support type attribute", () => {
