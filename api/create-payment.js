@@ -72,14 +72,14 @@ export default async function handler(req, res) {
         .from('coupons')
         .select('*')
         .eq('code', couponCode.toUpperCase().trim())
-        .eq('is_active', true)
+        .eq('active', true)
         .single();
 
       if (!couponError && coupon) {
         // Verificar validade
         const isValid = !coupon.valid_until || new Date(coupon.valid_until) >= new Date();
         const hasUses = !coupon.max_uses || coupon.current_uses < coupon.max_uses;
-        const appliesToPlan = !coupon.applicable_plans || coupon.applicable_plans.includes(plan);
+        const appliesToPlan = !coupon.plans || coupon.plans.length === 0 || coupon.plans.includes(plan);
 
         if (isValid && hasUses && appliesToPlan) {
           validatedDiscount = coupon.discount_percent;

@@ -9,6 +9,7 @@ import { ProposalsProvider } from "@/contexts/ProposalsContext";
 import { CatalogProvider } from "@/contexts/CatalogContext";
 import { NotificationsProvider } from "@/contexts/NotificationsContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AdminRoute } from "@/components/AdminRoute";
 
 // Lazy load all pages for code splitting
 const LandingPage = lazy(() => import("./pages/LandingPage"));
@@ -33,6 +34,13 @@ const Termos = lazy(() => import("./pages/Termos"));
 const Privacidade = lazy(() => import("./pages/Privacidade"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+
+// Admin Pages
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminAssinantes = lazy(() => import("./pages/admin/AdminAssinantes"));
+const AdminCupons = lazy(() => import("./pages/admin/AdminCupons"));
+const AdminLogs = lazy(() => import("./pages/admin/AdminLogs"));
+const AdminRelatorios = lazy(() => import("./pages/admin/AdminRelatorios"));
 
 // React Query com cache otimizado
 const queryClient = new QueryClient({
@@ -131,6 +139,13 @@ const App = () => (
                       <Route path="/configuracoes" element={<ProtectedRoute><Configuracoes /></ProtectedRoute>} />
                       <Route path="/upgrade" element={<ProtectedRoute><Upgrade /></ProtectedRoute>} />
                       <Route path="/pagamento-sucesso" element={<ProtectedRoute><PagamentoSucesso /></ProtectedRoute>} />
+
+                      {/* Admin Routes */}
+                      <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+                      <Route path="/admin/assinantes" element={<AdminRoute><AdminAssinantes /></AdminRoute>} />
+                      <Route path="/admin/cupons" element={<AdminRoute><AdminCupons /></AdminRoute>} />
+                      <Route path="/admin/logs" element={<AdminRoute><AdminLogs /></AdminRoute>} />
+                      <Route path="/admin/relatorios" element={<AdminRoute><AdminRelatorios /></AdminRoute>} />
 
                       <Route path="*" element={<NotFound />} />
                     </Routes>

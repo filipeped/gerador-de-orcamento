@@ -17,6 +17,7 @@ import {
   AlertTriangle,
   CreditCard,
   Sparkles,
+  Shield,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -267,6 +268,22 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               </Link>
             );
           })}
+
+          {/* Admin Link - only for admins */}
+          {user?.isAdmin && (
+            <Link
+              to="/admin"
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all touch-feedback mt-4 border-t border-neutral-100 pt-4",
+                location.pathname.startsWith("/admin")
+                  ? "bg-neutral-900 text-white"
+                  : "text-neutral-600 hover:bg-neutral-100 active:bg-neutral-200"
+              )}
+            >
+              <Shield className={cn("w-5 h-5", location.pathname.startsWith("/admin") ? "text-white" : "text-neutral-400")} />
+              Admin
+            </Link>
+          )}
         </nav>
 
         {/* User Profile */}
@@ -356,6 +373,22 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             );
           })}
 
+          {/* Admin Link - only for admins (mobile) */}
+          {user?.isAdmin && (
+            <Link
+              to="/admin"
+              onClick={() => setIsSidebarOpen(false)}
+              className={cn(
+                "flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all touch-feedback btn-press mt-4 border-t border-neutral-100 pt-4",
+                location.pathname.startsWith("/admin")
+                  ? "bg-neutral-900 text-white"
+                  : "text-neutral-600 active:bg-neutral-100"
+              )}
+            >
+              <Shield className={cn("w-5 h-5", location.pathname.startsWith("/admin") ? "text-white" : "text-neutral-400")} />
+              Admin
+            </Link>
+          )}
         </nav>
 
         {/* User Section */}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Check, ArrowLeft, Zap, Crown, Rocket, ShieldCheck, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -99,6 +99,7 @@ async function trackInitiateCheckout(planData: { planId: string; planName: strin
 
 export default function Upgrade() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
   const [isAnnual, setIsAnnual] = useState(true);
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -110,6 +111,36 @@ export default function Upgrade() {
   const [couponDiscount, setCouponDiscount] = useState<number | null>(null);
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
   const [couponError, setCouponError] = useState("");
+
+  // Validar cupom da URL automaticamente
+  useEffect(() => {
+    const urlCoupon = searchParams.get("cupom") || searchParams.get("coupon");
+    if (urlCoupon && !couponDiscount) {
+      setCouponCode(urlCoupon.toUpperCase());
+      validateCouponFromUrl(urlCoupon);
+    }
+  }, [searchParams]);
+
+  const validateCouponFromUrl = async (code: string) => {
+    if (!code.trim()) return;
+    setIsValidatingCoupon(true);
+    try {
+      const response = await fetch("/api/validate-coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code.trim() }),
+      });
+      const data = await response.json();
+      if (data.valid) {
+        setCouponDiscount(data.discount_percent);
+        setCouponCode(code.toUpperCase());
+      }
+    } catch (error) {
+      console.error("Erro ao validar cupom:", error);
+    } finally {
+      setIsValidatingCoupon(false);
+    }
+  };
 
   useEffect(() => {
     if (!hasTracked.current) {
@@ -336,6 +367,8 @@ export default function Upgrade() {
           userId: user.id,
           customerEmail: user.email,
           customerName: user.name || user.email,
+          couponCode: couponDiscount ? couponCode : undefined,
+          discountPercent: couponDiscount || undefined,
         }),
       });
       const data = await response.json();
@@ -431,6 +464,33 @@ export default function Upgrade() {
               </span>
             </button>
           </div>
+
+          {/* Campo de cupom discreto */}
+          <div className="mt-6">
+            {couponDiscount ? (
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-full text-sm font-medium">
+                <Check size={16} />
+                Desconto de {couponDiscount}% aplicado
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2">
+                <input
+                  type="text"
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                  placeholder="Tem cupom?"
+                  className="w-32 px-3 py-2 text-sm text-center border border-neutral-200 rounded-full focus:outline-none focus:border-emerald-500 uppercase"
+                />
+                <button
+                  onClick={() => validateCouponFromUrl(couponCode)}
+                  disabled={!couponCode.trim() || isValidatingCoupon}
+                  className="px-4 py-2 text-sm font-medium text-emerald-600 hover:text-emerald-700 disabled:text-neutral-400"
+                >
+                  {isValidatingCoupon ? "..." : "Aplicar"}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
 
@@ -481,17 +541,37 @@ export default function Upgrade() {
 
               {/* Price */}
               <div className="text-center mb-6 pb-6 border-b border-neutral-100">
-                <div className="flex items-baseline justify-center gap-1">
-                  <span className="text-4xl font-semibold tracking-tight text-neutral-900">
-                    {plan.monthlyPrice === 0 ? "Grátis" : `R$ ${isAnnual ? plan.annualPrice : plan.monthlyPrice}`}
-                  </span>
-                  {plan.monthlyPrice > 0 && <span className="text-neutral-500">/mês</span>}
-                </div>
-                {isAnnual && plan.monthlyPrice > 0 && (
-                  <p className="text-xs text-neutral-400 mt-1">
-                    Cobrado R$ {plan.annualPrice * 12}/ano
-                  </p>
-                )}
+                {(() => {
+                  const basePrice = isAnnual ? plan.annualPrice : plan.monthlyPrice;
+                  const finalPrice = couponDiscount && plan.monthlyPrice > 0
+                    ? Math.round(basePrice * (1 - couponDiscount / 100))
+                    : basePrice;
+                  const hasDiscount = couponDiscount && plan.monthlyPrice > 0;
+
+                  return (
+                    <>
+                      <div className="flex items-baseline justify-center gap-1">
+                        {hasDiscount && (
+                          <span className="text-lg text-neutral-400 line-through mr-1">
+                            R$ {basePrice}
+                          </span>
+                        )}
+                        <span className={cn(
+                          "text-4xl font-semibold tracking-tight",
+                          hasDiscount ? "text-emerald-600" : "text-neutral-900"
+                        )}>
+                          {plan.monthlyPrice === 0 ? "Grátis" : `R$ ${finalPrice}`}
+                        </span>
+                        {plan.monthlyPrice > 0 && <span className="text-neutral-500">/mês</span>}
+                      </div>
+                      {isAnnual && plan.monthlyPrice > 0 && (
+                        <p className="text-xs text-neutral-400 mt-1">
+                          Cobrado R$ {finalPrice * 12}/ano
+                        </p>
+                      )}
+                    </>
+                  );
+                })()}
                 {plan.id === "essential" && (
                   <p className="text-xs text-emerald-600 mt-2 font-medium">
                     Menos que 1 hora de trabalho por mês

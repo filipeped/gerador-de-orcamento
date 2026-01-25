@@ -9,13 +9,14 @@ interface User {
   plan: string;
   planStatus: string;
   company: string;
+  isAdmin: boolean;
 }
 
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string; isAdmin?: boolean }>;
   logout: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
@@ -78,6 +79,7 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
     plan: planNames[profile?.plan || "free"] || "Basic",
     planStatus: profile?.plan_status || "active",
     company: profile?.company_name || "",
+    isAdmin: profile?.is_admin || false,
   };
 }
 
@@ -120,22 +122,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                           session.user.user_metadata?.name ||
                           session.user.email?.split("@")[0] || "Usuario";
 
-          // Upsert profile and get data in one query
-          const { data: profile, error: upsertError } = await getSupabase()
+          // Check if profile exists first
+          let { data: profile } = await getSupabase()
             .from("profiles")
-            .upsert({
-              user_id: session.user.id,
-              full_name: fullName,
-            }, {
-              onConflict: "user_id",
-              ignoreDuplicates: false
-            })
             .select("*")
+            .eq("user_id", session.user.id)
             .single();
 
-          if (upsertError) {
-            console.log("Profile upsert error:", upsertError.message);
+          // Only create if doesn't exist (preserves is_admin)
+          if (!profile) {
+            const { data: newProfile } = await getSupabase()
+              .from("profiles")
+              .insert({
+                user_id: session.user.id,
+                full_name: fullName,
+              })
+              .select("*")
+              .single();
+            profile = newProfile;
           }
+
 
           // Novos usuários: Plano Basic (5 propostas/mês) grátis pra sempre
           // Se quiser mais, paga Start ou ProMax
@@ -170,6 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             plan: planNames[profile?.plan || "free"] || "Basic",
             planStatus: profile?.plan_status || "active",
             company: profile?.company_name || "",
+            isAdmin: profile?.is_admin || false,
           });
           console.log("AuthContext: User loaded:", session.user.email);
         } catch (err) {
@@ -183,6 +190,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             plan: "Gratis",
             planStatus: "active",
             company: "",
+            isAdmin: false,
           });
         }
       } else {
@@ -195,7 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkSession();
   }, []);
 
-  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string; isAdmin?: boolean }> => {
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -236,23 +244,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         data.user.user_metadata?.name ||
                         data.user.email?.split("@")[0] || "Usuario";
 
-        const { data: profile } = await getSupabase()
+        // Check if profile exists first (preserves is_admin)
+        let { data: profile } = await getSupabase()
           .from("profiles")
-          .upsert({
-            user_id: data.user.id,
-            full_name: fullName,
-          }, {
-            onConflict: "user_id",
-            ignoreDuplicates: false
-          })
           .select("*")
+          .eq("user_id", data.user.id)
           .single();
+
+        // Only create if doesn't exist
+        if (!profile) {
+          const { data: newProfile } = await getSupabase()
+            .from("profiles")
+            .insert({
+              user_id: data.user.id,
+              full_name: fullName,
+            })
+            .select("*")
+            .single();
+          profile = newProfile;
+        }
 
         // Build user data from profile directly
         const name = profile?.full_name || fullName;
         const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
         const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax" };
 
+        const isAdmin = profile?.is_admin || false;
         setUser({
           id: data.user.id,
           name,
@@ -261,8 +278,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           plan: planNames[profile?.plan || "free"] || "Basic",
           planStatus: profile?.plan_status || "active",
           company: profile?.company_name || "",
+          isAdmin,
         });
-        return { success: true };
+        return { success: true, isAdmin };
       }
 
       return { success: false, error: "Erro ao fazer login" };

@@ -54,7 +54,7 @@ export default async function handler(req, res) {
       .from('coupons')
       .select('*')
       .eq('code', code.toUpperCase().trim())
-      .eq('is_active', true)
+      .eq('active', true)
       .single();
 
     if (error || !coupon) {
@@ -71,8 +71,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ valid: false, error: 'Cupom esgotado' });
     }
 
-    // Verificar se aplica ao plano
-    if (plan && coupon.applicable_plans && !coupon.applicable_plans.includes(plan)) {
+    // Verificar se aplica ao plano (coluna "plans" é um array)
+    if (plan && coupon.plans && coupon.plans.length > 0 && !coupon.plans.includes(plan)) {
       return res.status(200).json({ valid: false, error: 'Cupom não válido para este plano' });
     }
 

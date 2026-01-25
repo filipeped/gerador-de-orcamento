@@ -83,7 +83,12 @@ export default function Login() {
 
     if (result.success) {
       toast.success("Login realizado com sucesso!");
-      navigate(from, { replace: true });
+      // Admin vai direto pro painel admin
+      if (result.isAdmin) {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate(from, { replace: true });
+      }
     } else {
       toast.error(result.error || "Erro ao fazer login. Tente novamente.");
     }
