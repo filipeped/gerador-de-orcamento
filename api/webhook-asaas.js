@@ -215,6 +215,18 @@ export default async function handler(req, res) {
     if (event.event === 'PAYMENT_CONFIRMED' || event.event === 'PAYMENT_RECEIVED') {
       const payment = event.payment;
 
+      // Validar que payment existe
+      if (!payment) {
+        console.error('Webhook sem objeto payment:', event);
+        if (logId) {
+          await supabaseLog.from('webhook_logs').update({
+            status: 'error',
+            error_message: 'Webhook sem objeto payment',
+          }).eq('id', logId);
+        }
+        return res.status(200).json({ received: true, warning: 'missing payment object' });
+      }
+
       // Conectar ao Supabase com service role (bypass RLS)
       const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -398,6 +410,19 @@ Obrigado por confiar no JARDINEI! 💚
     // Pagamento atrasado ou cancelado
     if (event.event === 'PAYMENT_OVERDUE' || event.event === 'PAYMENT_DELETED' || event.event === 'PAYMENT_REFUNDED') {
       const payment = event.payment;
+
+      // Validar que payment existe
+      if (!payment) {
+        console.error('Webhook sem objeto payment:', event);
+        if (logId) {
+          await supabaseLog.from('webhook_logs').update({
+            status: 'error',
+            error_message: 'Webhook sem objeto payment',
+          }).eq('id', logId);
+        }
+        return res.status(200).json({ received: true, warning: 'missing payment object' });
+      }
+
       const userId = payment.externalReference;
 
       if (userId) {

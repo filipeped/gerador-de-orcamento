@@ -8,6 +8,7 @@ import {
   Calendar,
   Ban,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -42,6 +43,7 @@ interface UsersTableProps {
   onCancelSubscription: (user: UserProfile) => void;
   onExtendPlan: (user: UserProfile) => void;
   onViewPayments: (user: UserProfile) => void;
+  onDeleteUser: (user: UserProfile) => void;
 }
 
 export function UsersTable({
@@ -51,6 +53,7 @@ export function UsersTable({
   onCancelSubscription,
   onExtendPlan,
   onViewPayments,
+  onDeleteUser,
 }: UsersTableProps) {
   const getPlanBadge = (plan: string) => {
     const styles = {
@@ -186,6 +189,13 @@ export function UsersTable({
                       >
                         <Ban className="w-4 h-4 mr-2" />
                         Cancelar assinatura
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => onDeleteUser(user)}
+                        className="text-red-600"
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Excluir usuário
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

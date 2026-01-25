@@ -37,8 +37,10 @@ export default function AdminAssinantes() {
   const [showChangePlanModal, setShowChangePlanModal] = useState(false);
   const [showExtendModal, setShowExtendModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [newPlan, setNewPlan] = useState("free");
   const [extendDays, setExtendDays] = useState(30);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     loadUsers();
@@ -197,6 +199,60 @@ export default function AdminAssinantes() {
     }
   };
 
+  const handleDeleteUser = async () => {
+    if (!selectedUser) return;
+
+    setDeleteLoading(true);
+    try {
+      // 1. Deletar propostas do usuário
+      const { error: proposalsError } = await getSupabase()
+        .from("proposals")
+        .delete()
+        .eq("user_id", selectedUser.user_id);
+
+      if (proposalsError) {
+        console.error("Error deleting proposals:", proposalsError);
+      }
+
+      // 2. Deletar itens do catálogo personalizados
+      const { error: catalogError } = await getSupabase()
+        .from("catalog_items")
+        .delete()
+        .eq("user_id", selectedUser.user_id);
+
+      if (catalogError) {
+        console.error("Error deleting catalog items:", catalogError);
+      }
+
+      // 3. Deletar notificações
+      const { error: notifsError } = await getSupabase()
+        .from("notifications")
+        .delete()
+        .eq("user_id", selectedUser.user_id);
+
+      if (notifsError) {
+        console.error("Error deleting notifications:", notifsError);
+      }
+
+      // 4. Deletar o profile
+      const { error: profileError } = await getSupabase()
+        .from("profiles")
+        .delete()
+        .eq("user_id", selectedUser.user_id);
+
+      if (profileError) throw profileError;
+
+      toast.success("Usuário excluído com sucesso");
+      setShowDeleteModal(false);
+      loadUsers();
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      toast.error("Erro ao excluir usuário");
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
   const exportCSV = () => {
     const headers = ["Nome", "Email", "Plano", "Status", "Cadastro"];
     const rows = filteredUsers.map((u) => [
@@ -304,6 +360,10 @@ export default function AdminAssinantes() {
             setSelectedUser(user);
             setShowDetailsModal(true);
           }}
+          onDeleteUser={(user) => {
+            setSelectedUser(user);
+            setShowDeleteModal(true);
+          }}
         />
 
         {/* Details Modal */}
@@ -322,17 +382,20 @@ export default function AdminAssinantes() {
                 Alterar plano de {selectedUser?.full_name || "usuario"}
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4">
+            <div className="py-4 space-y-3">
               <Select value={newPlan} onValueChange={setNewPlan}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="free">Basic (Gratis)</SelectItem>
-                  <SelectItem value="essential">Start (R$47/mes)</SelectItem>
-                  <SelectItem value="pro">ProMax (R$97/mes)</SelectItem>
+                  <SelectItem value="free">Basic (Grátis)</SelectItem>
+                  <SelectItem value="essential">Start (R$67/mês)</SelectItem>
+                  <SelectItem value="pro">ProMax (R$87/mês)</SelectItem>
                 </SelectContent>
               </Select>
+              <p className="text-xs text-neutral-500">
+                * O plano será aplicado imediatamente. A cobrança segue o ciclo do Asaas.
+              </p>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowChangePlanModal(false)}>
@@ -352,19 +415,28 @@ export default function AdminAssinantes() {
                 Estender prazo do plano de {selectedUser?.full_name || "usuario"}
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4">
+            <div className="py-4 space-y-3">
               <Select value={extendDays.toString()} onValueChange={(v) => setExtendDays(Number(v))}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="7">7 dias</SelectItem>
-                  <SelectItem value="15">15 dias</SelectItem>
-                  <SelectItem value="30">30 dias</SelectItem>
-                  <SelectItem value="60">60 dias</SelectItem>
-                  <SelectItem value="90">90 dias</SelectItem>
+                  <SelectItem value="7">7 dias (1 semana)</SelectItem>
+                  <SelectItem value="15">15 dias (2 semanas)</SelectItem>
+                  <SelectItem value="30">30 dias (1 mês)</SelectItem>
+                  <SelectItem value="60">60 dias (2 meses)</SelectItem>
+                  <SelectItem value="90">90 dias (3 meses)</SelectItem>
+                  <SelectItem value="365">365 dias (1 ano)</SelectItem>
                 </SelectContent>
               </Select>
+              <p className="text-xs text-neutral-500">
+                * O prazo será adicionado à data de expiração atual.
+                {selectedUser?.plan_expires_at && (
+                  <span className="block mt-1">
+                    Expira em: {new Date(selectedUser.plan_expires_at).toLocaleDateString("pt-BR")}
+                  </span>
+                )}
+              </p>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowExtendModal(false)}>
@@ -391,6 +463,45 @@ export default function AdminAssinantes() {
               </Button>
               <Button variant="destructive" onClick={handleCancelSubscription}>
                 Cancelar Assinatura
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete User Modal */}
+        <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="text-red-600">Excluir Usuário</DialogTitle>
+              <DialogDescription className="space-y-2">
+                <p>
+                  Tem certeza que deseja excluir permanentemente o usuário{" "}
+                  <strong>{selectedUser?.full_name || "usuario"}</strong>?
+                </p>
+                <p className="text-red-500 font-medium">
+                  Esta ação irá deletar:
+                </p>
+                <ul className="list-disc list-inside text-sm text-red-500">
+                  <li>Todas as propostas</li>
+                  <li>Itens do catálogo</li>
+                  <li>Notificações</li>
+                  <li>Perfil e configurações</li>
+                </ul>
+                <p className="text-red-600 font-bold">
+                  Esta ação não pode ser desfeita!
+                </p>
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShowDeleteModal(false)}>
+                Cancelar
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={handleDeleteUser}
+                disabled={deleteLoading}
+              >
+                {deleteLoading ? "Excluindo..." : "Excluir Permanentemente"}
               </Button>
             </DialogFooter>
           </DialogContent>
