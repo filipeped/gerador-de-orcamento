@@ -137,6 +137,22 @@ export default function AdminLogs() {
     }
   };
 
+  const handleDeleteLog = async (id: string) => {
+    try {
+      const { error } = await getSupabase()
+        .from("webhook_logs")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      // Remove do state local
+      setLogs((prev) => prev.filter((log) => log.id !== id));
+    } catch (error) {
+      console.error("Error deleting log:", error);
+    }
+  };
+
   const toggleExpand = (id: string) => {
     setExpandedLogs((prev) => {
       const next = new Set(prev);
@@ -256,6 +272,41 @@ export default function AdminLogs() {
   };
 
   const uniqueEventTypes = [...new Set(logs.map((l) => l.event_type))];
+
+  // Traduzir erros técnicos para mensagens amigáveis
+  const formatErrorMessage = (error: string) => {
+    const errorMappings: Record<string, { title: string; description: string; solution: string }> = {
+      "Cannot read properties of undefined (reading 'externalReference')": {
+        title: "Webhook sem dados de pagamento",
+        description: "O Asaas enviou um evento sem as informações necessárias do pagamento.",
+        solution: "Isso geralmente acontece com eventos de teste ou quando há instabilidade no Asaas. Não afeta pagamentos reais."
+      },
+      "User ID não encontrado": {
+        title: "Usuário não identificado",
+        description: "Não foi possível identificar o usuário associado a este pagamento.",
+        solution: "Verifique se o externalReference está configurado corretamente no Asaas."
+      },
+      "Failed to update profile": {
+        title: "Falha ao atualizar perfil",
+        description: "Não foi possível atualizar o plano do usuário no banco de dados.",
+        solution: "Verifique as permissões do banco de dados e tente novamente."
+      },
+    };
+
+    // Procurar por correspondência parcial
+    for (const [key, value] of Object.entries(errorMappings)) {
+      if (error.includes(key)) {
+        return value;
+      }
+    }
+
+    // Erro genérico
+    return {
+      title: "Erro no processamento",
+      description: error,
+      solution: "Se o problema persistir, verifique os logs técnicos abaixo."
+    };
+  };
 
   if (loading && logs.length === 0) {
     return (
@@ -400,12 +451,39 @@ export default function AdminLogs() {
                     {expandedLogs.has(log.id) && (
                       <div className="px-6 pb-4 bg-neutral-50">
                         {/* Erro */}
-                        {log.error_message && (
-                          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-                            <p className="text-sm font-medium text-red-800">Erro no processamento:</p>
-                            <p className="text-sm text-red-600">{log.error_message}</p>
-                          </div>
-                        )}
+                        {log.error_message && (() => {
+                          const errorInfo = formatErrorMessage(log.error_message);
+                          return (
+                            <div className="mb-4 p-4 bg-neutral-100 border border-neutral-200 rounded-lg">
+                              <div className="flex items-start gap-3">
+                                <div className="p-1.5 bg-neutral-200 rounded-full">
+                                  <AlertCircle className="w-4 h-4 text-neutral-600" />
+                                </div>
+                                <div className="flex-1">
+                                  <p className="text-sm font-semibold text-neutral-800">
+                                    {errorInfo.title}
+                                  </p>
+                                  <p className="text-sm text-neutral-600 mt-1">
+                                    {errorInfo.description}
+                                  </p>
+                                  <p className="text-xs text-neutral-500 mt-2">
+                                    💡 {errorInfo.solution}
+                                  </p>
+                                </div>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteLog(log.id);
+                                  }}
+                                  className="p-1.5 hover:bg-neutral-200 rounded-md transition-colors"
+                                  title="Excluir log"
+                                >
+                                  <X className="w-4 h-4 text-neutral-400 hover:text-neutral-600" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })()}
 
                         {/* Informações do Pagamento */}
                         {paymentInfo && (

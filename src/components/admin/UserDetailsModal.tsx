@@ -134,24 +134,22 @@ export function UserDetailsModal({ user, open, onClose }: UserDetailsModalProps)
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-2">
-              <div className="flex items-center gap-2 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+              <div className="flex items-center gap-2 text-sm p-2 bg-white rounded-lg">
                 <Mail className="w-4 h-4 text-neutral-400" />
                 <span className="text-neutral-600">{user.email}</span>
               </div>
-              {user.phone && (
-                <div className="flex items-center gap-2 text-sm">
-                  <Phone className="w-4 h-4 text-neutral-400" />
-                  <span className="text-neutral-600">{user.phone}</span>
-                </div>
-              )}
+              <div className="flex items-center gap-2 text-sm p-2 bg-white rounded-lg">
+                <Phone className="w-4 h-4 text-neutral-400" />
+                <span className="text-neutral-600">{user.phone || "Não informado"}</span>
+              </div>
               {user.company_name && (
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex items-center gap-2 text-sm p-2 bg-white rounded-lg">
                   <Building className="w-4 h-4 text-neutral-400" />
                   <span className="text-neutral-600">{user.company_name}</span>
                 </div>
               )}
-              <div className="flex items-center gap-2 text-sm">
+              <div className="flex items-center gap-2 text-sm p-2 bg-white rounded-lg">
                 <Calendar className="w-4 h-4 text-neutral-400" />
                 <span className="text-neutral-600">
                   Cadastro: {formatDate(user.created_at)}

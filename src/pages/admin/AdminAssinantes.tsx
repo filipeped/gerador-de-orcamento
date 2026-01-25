@@ -217,18 +217,35 @@ export default function AdminAssinantes() {
 
     setDeleteLoading(true);
     try {
-      // Usar função RPC que bypassa RLS
-      const { error } = await getSupabase()
-        .rpc("admin_delete_user", { target_user_id: selectedUser.user_id });
+      // Pegar o ID do admin atual
+      const { data: { user: currentUser } } = await getSupabase().auth.getUser();
 
-      if (error) throw error;
+      if (!currentUser) {
+        throw new Error("Usuário não autenticado");
+      }
 
-      toast.success("Usuário excluído com sucesso");
+      // Chamar API que deleta completamente (incluindo auth.users)
+      const response = await fetch('/api/admin-delete-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: selectedUser.user_id,
+          adminId: currentUser.id
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Erro ao excluir usuário');
+      }
+
+      toast.success("Usuário excluído completamente");
       setShowDeleteModal(false);
       loadUsers();
     } catch (error) {
       console.error("Error deleting user:", error);
-      toast.error("Erro ao excluir usuário. Execute o SQL da função admin_delete_user no Supabase.");
+      toast.error(error instanceof Error ? error.message : "Erro ao excluir usuário");
     } finally {
       setDeleteLoading(false);
     }
@@ -356,106 +373,234 @@ export default function AdminAssinantes() {
 
         {/* Change Plan Modal */}
         <Dialog open={showChangePlanModal} onOpenChange={setShowChangePlanModal}>
-          <DialogContent>
+          <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Alterar Plano</DialogTitle>
               <DialogDescription>
-                Alterar plano de {selectedUser?.full_name || "usuario"}
+                {selectedUser?.full_name || "Usuário"}
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4 space-y-4">
-              {/* Período primeiro */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Período</label>
-                <Select value={newPeriod} onValueChange={setNewPeriod}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="monthly">Mensal</SelectItem>
-                    <SelectItem value="annual">Anual (15% desconto)</SelectItem>
-                  </SelectContent>
-                </Select>
+
+            <div className="py-2 space-y-6">
+              {/* Período */}
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-neutral-700">Período de cobrança</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setNewPeriod("monthly")}
+                    className={`p-4 rounded-xl border-2 text-center transition-all ${
+                      newPeriod === "monthly"
+                        ? "bg-emerald-50 border-emerald-500 shadow-sm"
+                        : "bg-white border-neutral-200 hover:border-neutral-300"
+                    }`}
+                  >
+                    <p className={`font-semibold ${newPeriod === "monthly" ? "text-emerald-700" : "text-neutral-800"}`}>
+                      Mensal
+                    </p>
+                    <p className="text-xs text-neutral-500 mt-1">Renovação a cada 30 dias</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewPeriod("annual")}
+                    className={`p-4 rounded-xl border-2 text-center transition-all relative ${
+                      newPeriod === "annual"
+                        ? "bg-emerald-50 border-emerald-500 shadow-sm"
+                        : "bg-white border-neutral-200 hover:border-neutral-300"
+                    }`}
+                  >
+                    <span className="absolute -top-2 -right-2 bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      -15%
+                    </span>
+                    <p className={`font-semibold ${newPeriod === "annual" ? "text-emerald-700" : "text-neutral-800"}`}>
+                      Anual
+                    </p>
+                    <p className="text-xs text-neutral-500 mt-1">Renovação a cada 365 dias</p>
+                  </button>
+                </div>
               </div>
 
-              {/* Plano com preço baseado no período */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Plano</label>
-                <Select value={newPlan} onValueChange={setNewPlan}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="free">Basic - Grátis</SelectItem>
-                    <SelectItem value="essential">
-                      Start - {newPeriod === "annual" ? "R$684/ano" : "R$67/mês"}
-                    </SelectItem>
-                    <SelectItem value="pro">
-                      ProMax - {newPeriod === "annual" ? "R$888/ano" : "R$87/mês"}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              {/* Plano */}
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-neutral-700">Escolha o plano</label>
+                <div className="space-y-2">
+                  {/* Basic */}
+                  <button
+                    type="button"
+                    onClick={() => setNewPlan("free")}
+                    className={`w-full p-4 rounded-xl border-2 flex items-center justify-between transition-all ${
+                      newPlan === "free"
+                        ? "bg-emerald-50 border-emerald-500 shadow-sm"
+                        : "bg-white border-neutral-200 hover:border-neutral-300"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                        newPlan === "free" ? "border-emerald-500 bg-emerald-500" : "border-neutral-300"
+                      }`}>
+                        {newPlan === "free" && <div className="w-1.5 h-1.5 bg-white rounded-full" />}
+                      </div>
+                      <span className={`font-medium ${newPlan === "free" ? "text-emerald-700" : "text-neutral-800"}`}>
+                        Basic
+                      </span>
+                    </div>
+                    <span className="text-neutral-500 font-medium">Grátis</span>
+                  </button>
 
-              {/* Resumo */}
-              <div className="bg-neutral-50 rounded-lg p-3 text-sm">
-                <p className="font-medium">Resumo:</p>
-                <p className="text-neutral-600">
-                  {newPlan === "free" ? "Basic (Grátis)" :
-                   newPlan === "essential" ? `Start ${newPeriod === "annual" ? "Anual - R$684" : "Mensal - R$67"}` :
-                   `ProMax ${newPeriod === "annual" ? "Anual - R$888" : "Mensal - R$87"}`}
-                </p>
-                <p className="text-neutral-500 text-xs mt-1">
-                  Válido por {newPlan === "free" ? "sempre" : newPeriod === "annual" ? "365 dias" : "30 dias"}
-                </p>
+                  {/* Start */}
+                  <button
+                    type="button"
+                    onClick={() => setNewPlan("essential")}
+                    className={`w-full p-4 rounded-xl border-2 flex items-center justify-between transition-all ${
+                      newPlan === "essential"
+                        ? "bg-emerald-50 border-emerald-500 shadow-sm"
+                        : "bg-white border-neutral-200 hover:border-neutral-300"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                        newPlan === "essential" ? "border-emerald-500 bg-emerald-500" : "border-neutral-300"
+                      }`}>
+                        {newPlan === "essential" && <div className="w-1.5 h-1.5 bg-white rounded-full" />}
+                      </div>
+                      <span className={`font-medium ${newPlan === "essential" ? "text-emerald-700" : "text-neutral-800"}`}>
+                        Start
+                      </span>
+                    </div>
+                    <span className="font-semibold text-neutral-800">
+                      {newPeriod === "annual" ? "R$ 684" : "R$ 67"}
+                      <span className="text-neutral-400 font-normal text-sm">
+                        /{newPeriod === "annual" ? "ano" : "mês"}
+                      </span>
+                    </span>
+                  </button>
+
+                  {/* ProMax */}
+                  <button
+                    type="button"
+                    onClick={() => setNewPlan("pro")}
+                    className={`w-full p-4 rounded-xl border-2 flex items-center justify-between transition-all ${
+                      newPlan === "pro"
+                        ? "bg-emerald-50 border-emerald-500 shadow-sm"
+                        : "bg-white border-neutral-200 hover:border-neutral-300"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                        newPlan === "pro" ? "border-emerald-500 bg-emerald-500" : "border-neutral-300"
+                      }`}>
+                        {newPlan === "pro" && <div className="w-1.5 h-1.5 bg-white rounded-full" />}
+                      </div>
+                      <span className={`font-medium ${newPlan === "pro" ? "text-emerald-700" : "text-neutral-800"}`}>
+                        ProMax
+                      </span>
+                    </div>
+                    <span className="font-semibold text-neutral-800">
+                      {newPeriod === "annual" ? "R$ 888" : "R$ 87"}
+                      <span className="text-neutral-400 font-normal text-sm">
+                        /{newPeriod === "annual" ? "ano" : "mês"}
+                      </span>
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
-            <DialogFooter>
+
+            <DialogFooter className="gap-2 sm:gap-0">
               <Button variant="outline" onClick={() => setShowChangePlanModal(false)}>
                 Cancelar
               </Button>
-              <Button onClick={handleChangePlan}>Confirmar</Button>
+              <Button onClick={handleChangePlan} className="bg-emerald-600 hover:bg-emerald-700">
+                Confirmar
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
 
         {/* Extend Plan Modal */}
         <Dialog open={showExtendModal} onOpenChange={setShowExtendModal}>
-          <DialogContent>
+          <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Estender Prazo</DialogTitle>
               <DialogDescription>
-                Estender prazo do plano de {selectedUser?.full_name || "usuario"}
+                {selectedUser?.full_name || "Usuário"}
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4 space-y-3">
-              <Select value={extendDays.toString()} onValueChange={(v) => setExtendDays(Number(v))}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="7">7 dias (1 semana)</SelectItem>
-                  <SelectItem value="15">15 dias (2 semanas)</SelectItem>
-                  <SelectItem value="30">30 dias (1 mês)</SelectItem>
-                  <SelectItem value="60">60 dias (2 meses)</SelectItem>
-                  <SelectItem value="90">90 dias (3 meses)</SelectItem>
-                  <SelectItem value="365">365 dias (1 ano)</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-neutral-500">
-                * O prazo será adicionado à data de expiração atual.
-                {selectedUser?.plan_expires_at && (
-                  <span className="block mt-1">
-                    Expira em: {new Date(selectedUser.plan_expires_at).toLocaleDateString("pt-BR")}
-                  </span>
-                )}
-              </p>
+
+            <div className="py-2 space-y-4">
+              {/* Info atual e nova data */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-neutral-50 rounded-xl p-3 text-sm">
+                  <p className="text-neutral-500">Expira atualmente em:</p>
+                  <p className="font-semibold text-neutral-800">
+                    {selectedUser?.plan_expires_at
+                      ? new Date(selectedUser.plan_expires_at).toLocaleDateString("pt-BR", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric"
+                        })
+                      : "Sem data"
+                    }
+                  </p>
+                </div>
+                <div className="bg-emerald-50 rounded-xl p-3 text-sm border border-emerald-200">
+                  <p className="text-emerald-600">Nova data:</p>
+                  <p className="font-semibold text-emerald-700">
+                    {(() => {
+                      const currentExpiry = selectedUser?.plan_expires_at
+                        ? new Date(selectedUser.plan_expires_at)
+                        : new Date();
+                      const newExpiry = new Date(currentExpiry);
+                      newExpiry.setDate(newExpiry.getDate() + extendDays);
+                      return newExpiry.toLocaleDateString("pt-BR", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric"
+                      });
+                    })()}
+                  </p>
+                </div>
+              </div>
+
+              {/* Opções de prazo */}
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-neutral-700">Adicionar tempo</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { days: 7, label: "+7 dias", desc: "1 semana" },
+                    { days: 15, label: "+15 dias", desc: "2 semanas" },
+                    { days: 30, label: "+30 dias", desc: "1 mês" },
+                    { days: 60, label: "+60 dias", desc: "2 meses" },
+                    { days: 90, label: "+90 dias", desc: "3 meses" },
+                    { days: 365, label: "+365 dias", desc: "1 ano" },
+                  ].map((option) => (
+                    <button
+                      key={option.days}
+                      type="button"
+                      onClick={() => setExtendDays(option.days)}
+                      className={`p-3 rounded-xl border-2 text-left transition-all ${
+                        extendDays === option.days
+                          ? "bg-emerald-50 border-emerald-500 shadow-sm"
+                          : "bg-white border-neutral-200 hover:border-neutral-300"
+                      }`}
+                    >
+                      <p className={`font-semibold ${extendDays === option.days ? "text-emerald-700" : "text-neutral-800"}`}>
+                        {option.label}
+                      </p>
+                      <p className="text-xs text-neutral-500">{option.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-            <DialogFooter>
+
+            <DialogFooter className="gap-2 sm:gap-0">
               <Button variant="outline" onClick={() => setShowExtendModal(false)}>
                 Cancelar
               </Button>
-              <Button onClick={handleExtendPlan}>Confirmar</Button>
+              <Button onClick={handleExtendPlan} className="bg-emerald-600 hover:bg-emerald-700">
+                Confirmar
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

@@ -1,25 +1,19 @@
-import { useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
-  MoreHorizontal,
   Eye,
-  CreditCard,
-  Calendar,
-  Ban,
   RefreshCw,
   Trash2,
+  Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export interface UserProfile {
   id: string;
@@ -50,9 +44,7 @@ export function UsersTable({
   users,
   onViewDetails,
   onChangePlan,
-  onCancelSubscription,
   onExtendPlan,
-  onViewPayments,
   onDeleteUser,
 }: UsersTableProps) {
   const getPlanBadge = (plan: string) => {
@@ -126,7 +118,7 @@ export function UsersTable({
                 Expira em
               </th>
               <th className="text-right text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
-                Acoes
+                Ações
               </th>
             </tr>
           </thead>
@@ -160,49 +152,64 @@ export function UsersTable({
                     {formatDate(user.plan_expires_at)}
                   </span>
                 </td>
-                <td className="px-6 py-4 text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Abrir menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
-                      <DropdownMenuItem onClick={() => onViewDetails(user)}>
-                        <Eye className="w-4 h-4 mr-2" />
-                        Ver detalhes
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => onViewPayments(user)}>
-                        <CreditCard className="w-4 h-4 mr-2" />
-                        Ver pagamentos
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => onChangePlan(user)}>
-                        <RefreshCw className="w-4 h-4 mr-2" />
-                        Mudar plano
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => onExtendPlan(user)}>
-                        <Calendar className="w-4 h-4 mr-2" />
-                        Estender prazo
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onClick={() => onCancelSubscription(user)}
-                        className="text-red-600"
-                      >
-                        <Ban className="w-4 h-4 mr-2" />
-                        Cancelar assinatura
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => onDeleteUser(user)}
-                        className="text-red-600"
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Excluir usuário
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                <td className="px-6 py-4">
+                  <div className="flex items-center justify-end gap-1">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => onViewDetails(user)}
+                        >
+                          <Eye className="h-4 w-4 text-neutral-500" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Ver detalhes</TooltipContent>
+                    </Tooltip>
+
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => onChangePlan(user)}
+                        >
+                          <RefreshCw className="h-4 w-4 text-neutral-500" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Mudar plano</TooltipContent>
+                    </Tooltip>
+
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => onExtendPlan(user)}
+                        >
+                          <Clock className="h-4 w-4 text-neutral-500" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Estender prazo</TooltipContent>
+                    </Tooltip>
+
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => onDeleteUser(user)}
+                        >
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Excluir</TooltipContent>
+                    </Tooltip>
+                  </div>
                 </td>
               </tr>
             ))}
