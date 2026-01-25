@@ -158,13 +158,13 @@ export function UsersTable({
                   </span>
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <DropdownMenu>
+                  <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                         <MoreHorizontal className="w-4 h-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuContent align="end" className="w-48 z-50" sideOffset={5}>
                       <DropdownMenuItem onClick={() => onViewDetails(user)}>
                         <Eye className="w-4 h-4 mr-2" />
                         Ver detalhes
