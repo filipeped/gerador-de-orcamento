@@ -465,32 +465,6 @@ export default function Upgrade() {
             </button>
           </div>
 
-          {/* Campo de cupom discreto */}
-          <div className="mt-6">
-            {couponDiscount ? (
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-full text-sm font-medium">
-                <Check size={16} />
-                Desconto de {couponDiscount}% aplicado
-              </div>
-            ) : (
-              <div className="inline-flex items-center gap-2">
-                <input
-                  type="text"
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                  placeholder="Tem cupom?"
-                  className="w-32 px-3 py-2 text-sm text-center border border-neutral-200 rounded-full focus:outline-none focus:border-emerald-500 uppercase"
-                />
-                <button
-                  onClick={() => validateCouponFromUrl(couponCode)}
-                  disabled={!couponCode.trim() || isValidatingCoupon}
-                  className="px-4 py-2 text-sm font-medium text-emerald-600 hover:text-emerald-700 disabled:text-neutral-400"
-                >
-                  {isValidatingCoupon ? "..." : "Aplicar"}
-                </button>
-              </div>
-            )}
-          </div>
         </div>
 
 
@@ -640,9 +614,34 @@ export default function Upgrade() {
             <ShieldCheck className="text-emerald-500" size={24} />
             <span className="text-lg font-semibold text-neutral-900">Garantia de 7 dias</span>
           </div>
-          <p className="text-neutral-600 max-w-md mx-auto">
+          <p className="text-neutral-600 max-w-md mx-auto mb-4">
             Teste sem risco. Se não sentir diferença nas suas propostas, devolvemos <strong className="text-neutral-900">100% do valor</strong>. Sem perguntas.
           </p>
+
+          {/* Campo de cupom discreto */}
+          {couponDiscount ? (
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-full text-sm font-medium">
+              <Check size={16} />
+              Desconto de {couponDiscount}% aplicado
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2">
+              <input
+                type="text"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                placeholder="Tem cupom?"
+                className="w-28 px-3 py-1.5 text-sm text-center border border-neutral-200 rounded-full focus:outline-none focus:border-emerald-400 uppercase bg-white"
+              />
+              <button
+                onClick={() => validateCouponFromUrl(couponCode)}
+                disabled={!couponCode.trim() || isValidatingCoupon}
+                className="px-3 py-1.5 text-sm font-medium text-neutral-500 hover:text-emerald-600 disabled:text-neutral-300"
+              >
+                {isValidatingCoupon ? "..." : "Aplicar"}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Help */}
