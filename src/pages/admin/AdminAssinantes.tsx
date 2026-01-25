@@ -39,6 +39,7 @@ export default function AdminAssinantes() {
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [newPlan, setNewPlan] = useState("free");
+  const [newPeriod, setNewPeriod] = useState("monthly");
   const [extendDays, setExtendDays] = useState(30);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
@@ -126,18 +127,30 @@ export default function AdminAssinantes() {
     if (!selectedUser) return;
 
     try {
+      // Calcular data de expiração baseado no período
+      const now = new Date();
+      const expiresAt = new Date(now);
+      if (newPeriod === "annual") {
+        expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+      } else {
+        expiresAt.setDate(expiresAt.getDate() + 30);
+      }
+
       const { error } = await getSupabase()
         .from("profiles")
         .update({
           plan: newPlan,
           plan_status: "active",
-          updated_at: new Date().toISOString(),
+          plan_period: newPeriod,
+          plan_started_at: now.toISOString(),
+          plan_expires_at: expiresAt.toISOString(),
+          updated_at: now.toISOString(),
         })
         .eq("user_id", selectedUser.user_id);
 
       if (error) throw error;
 
-      toast.success("Plano alterado com sucesso");
+      toast.success(`Plano alterado para ${newPlan === "pro" ? "ProMax" : newPlan === "essential" ? "Start" : "Basic"} (${newPeriod === "annual" ? "anual" : "mensal"})`);
       setShowChangePlanModal(false);
       loadUsers();
     } catch (error) {
@@ -350,19 +363,38 @@ export default function AdminAssinantes() {
                 Alterar plano de {selectedUser?.full_name || "usuario"}
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4 space-y-3">
-              <Select value={newPlan} onValueChange={setNewPlan}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="free">Basic (Grátis)</SelectItem>
-                  <SelectItem value="essential">Start (R$67/mês)</SelectItem>
-                  <SelectItem value="pro">ProMax (R$87/mês)</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="py-4 space-y-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Plano</label>
+                <Select value={newPlan} onValueChange={setNewPlan}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="free">Basic (Grátis)</SelectItem>
+                    <SelectItem value="essential">Start (R$67/mês ou R$684/ano)</SelectItem>
+                    <SelectItem value="pro">ProMax (R$87/mês ou R$888/ano)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {newPlan !== "free" && (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Período</label>
+                  <Select value={newPeriod} onValueChange={setNewPeriod}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="monthly">Mensal (30 dias)</SelectItem>
+                      <SelectItem value="annual">Anual (365 dias)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               <p className="text-xs text-neutral-500">
-                * O plano será aplicado imediatamente. A cobrança segue o ciclo do Asaas.
+                * O plano será ativado imediatamente com a data de expiração calculada.
               </p>
             </div>
             <DialogFooter>

@@ -139,6 +139,9 @@ export function UsersTable({
                       {user.full_name || "Sem nome"}
                     </p>
                     <p className="text-xs text-neutral-500">{user.email}</p>
+                    {user.phone && (
+                      <p className="text-xs text-neutral-400">{user.phone}</p>
+                    )}
                   </div>
                 </td>
                 <td className="px-6 py-4">
