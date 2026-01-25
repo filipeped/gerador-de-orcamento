@@ -269,6 +269,20 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             );
           })}
 
+          {/* Planos - Levemente destacado */}
+          <Link
+            to="/upgrade"
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all touch-feedback mt-2",
+              location.pathname === "/upgrade"
+                ? "bg-emerald-100 text-emerald-700"
+                : "bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100/80"
+            )}
+          >
+            <Sparkles className="w-5 h-5 text-emerald-500" />
+            Planos
+          </Link>
+
           {/* Admin Link - only for admins */}
           {user?.isAdmin && (
             <Link
@@ -372,6 +386,21 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               </Link>
             );
           })}
+
+          {/* Planos - Levemente destacado (mobile) */}
+          <Link
+            to="/upgrade"
+            onClick={() => setIsSidebarOpen(false)}
+            className={cn(
+              "flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all touch-feedback btn-press mt-2",
+              location.pathname === "/upgrade"
+                ? "bg-emerald-100 text-emerald-700"
+                : "bg-emerald-50/70 text-emerald-600 active:bg-emerald-100/80"
+            )}
+          >
+            <Sparkles className="w-5 h-5 text-emerald-500" />
+            Planos
+          </Link>
 
           {/* Admin Link - only for admins (mobile) */}
           {user?.isAdmin && (
