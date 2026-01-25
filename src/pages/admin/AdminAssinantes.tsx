@@ -364,6 +364,21 @@ export default function AdminAssinantes() {
               </DialogDescription>
             </DialogHeader>
             <div className="py-4 space-y-4">
+              {/* Período primeiro */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Período</label>
+                <Select value={newPeriod} onValueChange={setNewPeriod}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="monthly">Mensal</SelectItem>
+                    <SelectItem value="annual">Anual (15% desconto)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Plano com preço baseado no período */}
               <div className="space-y-2">
                 <label className="text-sm font-medium">Plano</label>
                 <Select value={newPlan} onValueChange={setNewPlan}>
@@ -371,31 +386,29 @@ export default function AdminAssinantes() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="free">Basic (Grátis)</SelectItem>
-                    <SelectItem value="essential">Start (R$67/mês ou R$684/ano)</SelectItem>
-                    <SelectItem value="pro">ProMax (R$87/mês ou R$888/ano)</SelectItem>
+                    <SelectItem value="free">Basic - Grátis</SelectItem>
+                    <SelectItem value="essential">
+                      Start - {newPeriod === "annual" ? "R$684/ano" : "R$67/mês"}
+                    </SelectItem>
+                    <SelectItem value="pro">
+                      ProMax - {newPeriod === "annual" ? "R$888/ano" : "R$87/mês"}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
-              {newPlan !== "free" && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Período</label>
-                  <Select value={newPeriod} onValueChange={setNewPeriod}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="monthly">Mensal (30 dias)</SelectItem>
-                      <SelectItem value="annual">Anual (365 dias)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              <p className="text-xs text-neutral-500">
-                * O plano será ativado imediatamente com a data de expiração calculada.
-              </p>
+              {/* Resumo */}
+              <div className="bg-neutral-50 rounded-lg p-3 text-sm">
+                <p className="font-medium">Resumo:</p>
+                <p className="text-neutral-600">
+                  {newPlan === "free" ? "Basic (Grátis)" :
+                   newPlan === "essential" ? `Start ${newPeriod === "annual" ? "Anual - R$684" : "Mensal - R$67"}` :
+                   `ProMax ${newPeriod === "annual" ? "Anual - R$888" : "Mensal - R$87"}`}
+                </p>
+                <p className="text-neutral-500 text-xs mt-1">
+                  Válido por {newPlan === "free" ? "sempre" : newPeriod === "annual" ? "365 dias" : "30 dias"}
+                </p>
+              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowChangePlanModal(false)}>
