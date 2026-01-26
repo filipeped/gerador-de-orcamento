@@ -191,10 +191,6 @@ export default function Catalogo() {
       return;
     }
     const price = parseFloat(newItem.price) || 0;
-    if (price <= 0) {
-      toast.error("Digite um preço válido");
-      return;
-    }
     addItem(newItem.name.trim(), newItem.category, price, newItem.imageUrl.trim() || undefined, newItem.unit.trim() || undefined);
     toast.success("Item adicionado!");
     setNewItem({ name: "", category: "Plantas", price: "", imageUrl: "", unit: "" });
@@ -228,10 +224,6 @@ export default function Catalogo() {
       const priceP = parseFloat(editItem.priceP) || 0;
       const priceM = parseFloat(editItem.priceM) || 0;
       const priceG = parseFloat(editItem.priceG) || 0;
-      if (priceP <= 0 || priceM <= 0 || priceG <= 0) {
-        toast.error("Digite preços válidos para P, M e G");
-        return;
-      }
       updateItem(editItem.id, {
         name: editItem.name.trim(),
         category: editItem.category,
@@ -241,10 +233,6 @@ export default function Catalogo() {
       });
     } else {
       const price = parseFloat(editItem.price) || 0;
-      if (price <= 0) {
-        toast.error("Digite um preço válido");
-        return;
-      }
       updateItem(editItem.id, {
         name: editItem.name.trim(),
         category: editItem.category,
