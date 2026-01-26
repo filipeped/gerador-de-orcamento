@@ -220,7 +220,7 @@ export default function AdminAssinantes() {
       }
 
       // Chamar API que deleta completamente (incluindo auth.users)
-      const response = await fetch('/api/admin-delete-user', {
+      const response = await fetch('/api/manage-asaas?action=delete-user', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
