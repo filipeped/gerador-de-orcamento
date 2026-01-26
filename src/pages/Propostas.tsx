@@ -22,6 +22,7 @@ import {
   Loader2,
   TrendingUp,
   User,
+  MessageCircle,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -341,6 +342,23 @@ export default function Propostas() {
     }
   }, [proposals]);
 
+  const handleSendWhatsApp = useCallback((id: string) => {
+    const proposal = proposals.find(p => p.id === id);
+    if (!proposal) return;
+
+    const clientPhone = proposal.client?.phone?.replace(/\D/g, '') || '';
+    if (!clientPhone) {
+      toast.error("Cliente sem telefone cadastrado");
+      return;
+    }
+
+    const link = `https://verproposta.online/p/${proposal.shortId || id}`;
+    const message = `Olá ${proposal.client?.name || ''}! Segue sua proposta:\n\n${link}`;
+    const whatsappUrl = `https://wa.me/55${clientPhone}?text=${encodeURIComponent(message)}`;
+
+    window.open(whatsappUrl, '_blank');
+  }, [proposals]);
+
   const formatCurrency = (value: number, short = false) => {
     if (short && value >= 1000) {
       return new Intl.NumberFormat("pt-BR", {
@@ -653,10 +671,16 @@ export default function Propostas() {
                             Enviar
                           </DropdownMenuItem>
                         ) : (
-                          <DropdownMenuItem onClick={() => handleCopyLink(proposal.id)} className="rounded-lg">
-                            <LinkIcon className="w-4 h-4 mr-2" />
-                            Copiar Link
-                          </DropdownMenuItem>
+                          <>
+                            <DropdownMenuItem onClick={() => handleCopyLink(proposal.id)} className="rounded-lg">
+                              <LinkIcon className="w-4 h-4 mr-2" />
+                              Copiar Link
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleSendWhatsApp(proposal.id)} className="rounded-lg text-emerald-600">
+                              <MessageCircle className="w-4 h-4 mr-2" />
+                              Enviar WhatsApp
+                            </DropdownMenuItem>
+                          </>
                         )}
                         <DropdownMenuItem onClick={() => handleDuplicate(proposal.id)} className="rounded-lg">
                           <Copy className="w-4 h-4 mr-2" />
