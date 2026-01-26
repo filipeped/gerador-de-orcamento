@@ -68,30 +68,30 @@ export function StatsCard({
   return (
     <div
       className={cn(
-        "p-6 rounded-xl border shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 group",
+        "p-4 lg:p-6 rounded-xl border shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 group",
         variantStyles[variant]
       )}
     >
       <div className="flex items-start justify-between">
-        <div className="space-y-1 flex-1">
-          <p className="text-sm font-medium text-neutral-500 group-hover:text-neutral-600 transition-colors">
+        <div className="space-y-0.5 lg:space-y-1 flex-1 min-w-0">
+          <p className="text-xs lg:text-sm font-medium text-neutral-500 group-hover:text-neutral-600 transition-colors truncate">
             {title}
           </p>
 
           {loading ? (
-            <div className="h-9 w-24 bg-neutral-200 rounded animate-pulse" />
+            <div className="h-7 lg:h-9 w-16 lg:w-24 bg-neutral-200 rounded animate-pulse" />
           ) : (
-            <p className="text-3xl font-bold text-neutral-900 tracking-tight">
+            <p className="text-xl lg:text-3xl font-bold text-neutral-900 tracking-tight truncate">
               {value}
             </p>
           )}
 
           {subtitle && (
-            <p className="text-xs text-neutral-400">{subtitle}</p>
+            <p className="text-[10px] lg:text-xs text-neutral-400 truncate hidden sm:block">{subtitle}</p>
           )}
 
           {trend && !loading && (
-            <div className="mt-2">
+            <div className="mt-1 lg:mt-2 hidden sm:block">
               {trend.previousValue ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -106,18 +106,18 @@ export function StatsCard({
               ) : (
                 trendContent
               )}
-              <span className="text-xs text-neutral-400 ml-2">vs mês anterior</span>
+              <span className="text-xs text-neutral-400 ml-2 hidden lg:inline">vs mês anterior</span>
             </div>
           )}
         </div>
 
         <div
           className={cn(
-            "p-3 rounded-xl transition-transform duration-300 group-hover:scale-110",
+            "p-2 lg:p-3 rounded-lg lg:rounded-xl transition-transform duration-300 group-hover:scale-110 flex-shrink-0",
             iconStyles[variant]
           )}
         >
-          <Icon className="w-6 h-6" />
+          <Icon className="w-4 h-4 lg:w-6 lg:h-6" />
         </div>
       </div>
     </div>

@@ -439,7 +439,7 @@ export default function AdminDashboard() {
         )}
 
         {/* KPIs Principais */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
           <StatsCard
             title="MRR"
             value={formatCurrency(stats?.mrr || 0)}
@@ -472,7 +472,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* KPIs Secundários */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
           <StatsCard
             title="Usuários Pagantes"
             value={stats?.paying_users || 0}

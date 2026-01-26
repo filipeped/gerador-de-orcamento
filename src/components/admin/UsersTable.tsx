@@ -99,61 +99,101 @@ export function UsersTable({
   };
 
   return (
-    <div className="bg-white rounded-xl border shadow-sm overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="bg-neutral-50 border-b">
-              <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
-                Usuario
-              </th>
-              <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
-                Plano
-              </th>
-              <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
-                Status
-              </th>
-              <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
-                Cadastro
-              </th>
-              <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
-                Expira em
-              </th>
-              <th className="text-right text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
-                Ações
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-neutral-100">
-            {users.map((user) => (
-              <tr key={user.id} className="hover:bg-neutral-50 transition-colors">
-                <td className="px-6 py-4">
-                  <div>
-                    <p className="text-sm font-medium text-neutral-900">
-                      {user.full_name || "Sem nome"}
-                    </p>
-                    <p className="text-xs text-neutral-500">{user.email}</p>
-                    {user.phone && (
-                      <p className="text-xs text-neutral-400">{user.phone}</p>
-                    )}
-                  </div>
-                </td>
-                <td className="px-6 py-4">
-                  {getPlanBadge(user.plan)}
-                </td>
-                <td className="px-6 py-4">
-                  {getStatusBadge(user.plan_status)}
-                </td>
-                <td className="px-6 py-4">
-                  <span className="text-sm text-neutral-600">
-                    {formatDate(user.created_at)}
-                  </span>
-                </td>
-                <td className="px-6 py-4">
-                  <span className="text-sm text-neutral-600">
-                    {formatDate(user.plan_expires_at)}
-                  </span>
-                </td>
+    <>
+      {/* Mobile: Cards */}
+      <div className="lg:hidden space-y-3">
+        {users.map((user) => (
+          <div key={user.id} className="bg-white rounded-xl border shadow-sm p-4">
+            <div className="flex items-start justify-between mb-3">
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-neutral-900 truncate">
+                  {user.full_name || "Sem nome"}
+                </p>
+                <p className="text-xs text-neutral-500 truncate">{user.email}</p>
+              </div>
+              <div className="flex gap-1 ml-2">
+                {getPlanBadge(user.plan)}
+                {getStatusBadge(user.plan_status)}
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-neutral-400">
+                Cadastro: {formatDate(user.created_at)}
+              </p>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onViewDetails(user)}>
+                  <Eye className="h-4 w-4 text-neutral-500" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onChangePlan(user)}>
+                  <RefreshCw className="h-4 w-4 text-neutral-500" />
+                </Button>
+                {user.user_id !== currentUserId && (
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onDeleteUser(user)}>
+                    <Trash2 className="h-4 w-4 text-red-500" />
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop: Table */}
+      <div className="hidden lg:block bg-white rounded-xl border shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-neutral-50 border-b">
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  Usuario
+                </th>
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  Plano
+                </th>
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  Status
+                </th>
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  Cadastro
+                </th>
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  Expira em
+                </th>
+                <th className="text-right text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  Ações
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-100">
+              {users.map((user) => (
+                <tr key={user.id} className="hover:bg-neutral-50 transition-colors">
+                  <td className="px-6 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-neutral-900">
+                        {user.full_name || "Sem nome"}
+                      </p>
+                      <p className="text-xs text-neutral-500">{user.email}</p>
+                      {user.phone && (
+                        <p className="text-xs text-neutral-400">{user.phone}</p>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    {getPlanBadge(user.plan)}
+                  </td>
+                  <td className="px-6 py-4">
+                    {getStatusBadge(user.plan_status)}
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className="text-sm text-neutral-600">
+                      {formatDate(user.created_at)}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className="text-sm text-neutral-600">
+                      {formatDate(user.plan_expires_at)}
+                    </span>
+                  </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center justify-end gap-1">
                     <Tooltip>
@@ -214,19 +254,20 @@ export function UsersTable({
                         <TooltipContent>Excluir</TooltipContent>
                       </Tooltip>
                     )}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {users.length === 0 && (
-        <div className="text-center py-12">
+        <div className="text-center py-12 bg-white rounded-xl border">
           <p className="text-neutral-500">Nenhum usuario encontrado</p>
         </div>
       )}
-    </div>
+    </>
   );
 }
