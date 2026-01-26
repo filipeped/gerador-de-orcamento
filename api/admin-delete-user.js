@@ -5,7 +5,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.VITE_SUPABASE_URL;
+const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 export default async function handler(req, res) {
@@ -30,8 +30,15 @@ export default async function handler(req, res) {
       .eq('user_id', adminId)
       .single();
 
-    if (adminError || !adminData?.is_admin) {
-      return res.status(403).json({ error: 'Acesso não autorizado' });
+    if (adminError) {
+      console.error('Erro ao verificar admin:', adminError);
+      return res.status(403).json({ error: 'Erro ao verificar permissões' });
+    }
+
+    if (!adminData?.is_admin) {
+      return res.status(403).json({
+        error: 'Acesso não autorizado. Configure is_admin = true no seu perfil.'
+      });
     }
 
     // 1. Deletar propostas
