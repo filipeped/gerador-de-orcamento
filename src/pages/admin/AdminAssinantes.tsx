@@ -1,18 +1,11 @@
 import { useEffect, useState } from "react";
-import { Search, Filter, Download } from "lucide-react";
+import { Search, Download } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { UsersTable, UserProfile } from "@/components/admin/UsersTable";
 import { UserDetailsModal } from "@/components/admin/UserDetailsModal";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -308,29 +301,27 @@ export default function AdminAssinantes() {
               className="pl-9"
             />
           </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full sm:w-40">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="active">Ativo</SelectItem>
-              <SelectItem value="cancelled">Cancelado</SelectItem>
-              <SelectItem value="expired">Expirado</SelectItem>
-              <SelectItem value="overdue">Inadimplente</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={planFilter} onValueChange={setPlanFilter}>
-            <SelectTrigger className="w-full sm:w-40">
-              <SelectValue placeholder="Plano" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="free">Basic</SelectItem>
-              <SelectItem value="essential">Start</SelectItem>
-              <SelectItem value="pro">ProMax</SelectItem>
-            </SelectContent>
-          </Select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-10 w-full sm:w-40 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          >
+            <option value="all">Todos</option>
+            <option value="active">Ativo</option>
+            <option value="cancelled">Cancelado</option>
+            <option value="expired">Expirado</option>
+            <option value="overdue">Inadimplente</option>
+          </select>
+          <select
+            value={planFilter}
+            onChange={(e) => setPlanFilter(e.target.value)}
+            className="h-10 w-full sm:w-40 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          >
+            <option value="all">Todos</option>
+            <option value="free">Basic</option>
+            <option value="essential">Start</option>
+            <option value="pro">ProMax</option>
+          </select>
         </div>
 
         {/* Table */}
