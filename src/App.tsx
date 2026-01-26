@@ -41,6 +41,7 @@ const AdminAssinantes = lazy(() => import("./pages/admin/AdminAssinantes"));
 const AdminCupons = lazy(() => import("./pages/admin/AdminCupons"));
 const AdminLogs = lazy(() => import("./pages/admin/AdminLogs"));
 const AdminRelatorios = lazy(() => import("./pages/admin/AdminRelatorios"));
+const AdminProjecao = lazy(() => import("./pages/admin/AdminProjecao"));
 
 // React Query com cache otimizado
 const queryClient = new QueryClient({
@@ -146,6 +147,7 @@ const App = () => (
                       <Route path="/admin/cupons" element={<AdminRoute><AdminCupons /></AdminRoute>} />
                       <Route path="/admin/logs" element={<AdminRoute><AdminLogs /></AdminRoute>} />
                       <Route path="/admin/relatorios" element={<AdminRoute><AdminRelatorios /></AdminRoute>} />
+                      <Route path="/admin/projecao" element={<AdminRoute><AdminProjecao /></AdminRoute>} />
 
                       <Route path="*" element={<NotFound />} />
                     </Routes>

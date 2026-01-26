@@ -10,6 +10,7 @@ import {
   X,
   BarChart3,
   AlertCircle,
+  TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -48,6 +49,7 @@ export function AdminSidebar() {
     { name: "Dashboard", icon: LayoutDashboard, href: "/admin" },
     { name: "Assinantes", icon: Users, href: "/admin/assinantes" },
     { name: "Relatórios", icon: BarChart3, href: "/admin/relatorios" },
+    { name: "Projeção", icon: TrendingUp, href: "/admin/projecao" },
     { name: "Cupons", icon: Tag, href: "/admin/cupons" },
     { name: "Histórico", icon: ScrollText, href: "/admin/logs", badge: pendingAlerts > 0 ? pendingAlerts : undefined },
   ];
