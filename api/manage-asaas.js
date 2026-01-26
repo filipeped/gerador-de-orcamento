@@ -281,7 +281,7 @@ async function handleListPayments(req, res) {
 }
 
 // ========== DELETE USER (ADMIN) ==========
-// Deleta usuário completamente do sistema
+// Deleta usuário completamente do sistema (todas as tabelas e storage)
 async function handleDeleteUser(req, res) {
   const { userId, adminId } = req.body;
 
@@ -309,30 +309,94 @@ async function handleDeleteUser(req, res) {
     });
   }
 
-  // 1. Deletar propostas
-  await supabase.from('proposals').delete().eq('user_id', userId);
+  try {
+    // Buscar IDs das propostas do usuario para deletar proposal_items
+    const { data: proposals } = await supabase
+      .from('proposals')
+      .select('id')
+      .eq('user_id', userId);
 
-  // 2. Deletar itens do catálogo
-  await supabase.from('catalog_items').delete().eq('user_id', userId);
+    const proposalIds = proposals?.map(p => p.id) || [];
 
-  // 3. Deletar notificações
-  await supabase.from('notifications').delete().eq('user_id', userId);
+    // ========== TABELAS ==========
 
-  // 4. Deletar histórico de pagamentos
-  await supabase.from('payment_history').delete().eq('user_id', userId);
+    // 1. Deletar itens das propostas (precisa dos IDs das propostas)
+    if (proposalIds.length > 0) {
+      await supabase.from('proposal_items').delete().in('proposal_id', proposalIds);
+    }
 
-  // 5. Deletar profile
-  await supabase.from('profiles').delete().eq('user_id', userId);
+    // 2. Deletar propostas
+    await supabase.from('proposals').delete().eq('user_id', userId);
 
-  // 6. Deletar do auth.users (precisa de service_role)
-  const { error: authError } = await supabase.auth.admin.deleteUser(userId);
+    // 3. Deletar clientes
+    await supabase.from('clients').delete().eq('user_id', userId);
 
-  if (authError) {
-    console.error('Erro ao deletar do auth:', authError);
-    return res.status(500).json({ error: 'Erro ao deletar usuário da autenticação' });
+    // 4. Deletar itens do catálogo
+    await supabase.from('catalog_items').delete().eq('user_id', userId);
+
+    // 5. Deletar notificações
+    await supabase.from('notifications').delete().eq('user_id', userId);
+
+    // 6. Deletar histórico de pagamentos
+    await supabase.from('payment_history').delete().eq('user_id', userId);
+
+    // 7. Deletar configurações de proposta
+    await supabase.from('proposal_settings').delete().eq('user_id', userId);
+
+    // 8. Deletar templates de proposta
+    await supabase.from('proposal_templates').delete().eq('user_id', userId);
+
+    // 9. Deletar contratos
+    await supabase.from('contracts').delete().eq('user_id', userId);
+
+    // ========== STORAGE ==========
+
+    // 10. Deletar logo
+    const { data: logoFiles } = await supabase.storage.from('logos').list(userId);
+    if (logoFiles?.length > 0) {
+      const logoPaths = logoFiles.map(f => `${userId}/${f.name}`);
+      await supabase.storage.from('logos').remove(logoPaths);
+    }
+
+    // 11. Deletar avatar
+    const { data: avatarFiles } = await supabase.storage.from('avatars').list(userId);
+    if (avatarFiles?.length > 0) {
+      const avatarPaths = avatarFiles.map(f => `${userId}/${f.name}`);
+      await supabase.storage.from('avatars').remove(avatarPaths);
+    }
+
+    // 12. Deletar imagens gerais
+    const { data: imageFiles } = await supabase.storage.from('images').list(userId);
+    if (imageFiles?.length > 0) {
+      const imagePaths = imageFiles.map(f => `${userId}/${f.name}`);
+      await supabase.storage.from('images').remove(imagePaths);
+    }
+
+    // 13. Deletar fotos de propostas
+    const { data: proposalPhotos } = await supabase.storage.from('proposal-photos').list(userId);
+    if (proposalPhotos?.length > 0) {
+      const photoPaths = proposalPhotos.map(f => `${userId}/${f.name}`);
+      await supabase.storage.from('proposal-photos').remove(photoPaths);
+    }
+
+    // ========== PROFILE E AUTH ==========
+
+    // 14. Deletar profile
+    await supabase.from('profiles').delete().eq('user_id', userId);
+
+    // 15. Deletar do auth.users (precisa de service_role)
+    const { error: authError } = await supabase.auth.admin.deleteUser(userId);
+
+    if (authError) {
+      console.error('Erro ao deletar do auth:', authError);
+      return res.status(500).json({ error: 'Erro ao deletar usuário da autenticação' });
+    }
+
+    console.log('Usuário deletado completamente (todas as tabelas e storage):', userId);
+
+    return res.status(200).json({ success: true, message: 'Usuário deletado completamente' });
+  } catch (error) {
+    console.error('Erro ao deletar usuário:', error);
+    return res.status(500).json({ error: 'Erro ao deletar usuário: ' + error.message });
   }
-
-  console.log('Usuário deletado completamente:', userId);
-
-  return res.status(200).json({ success: true, message: 'Usuário deletado completamente' });
 }
