@@ -225,8 +225,9 @@ export default function PropostaPublica() {
   const showApproved = accepted || isApproved;
 
   const whatsappNumber = proposal.company?.phone?.replace(/\D/g, '') || '';
+  const proposalUrl = window.location.href;
   const whatsappLink = whatsappNumber
-    ? `https://wa.me/55${whatsappNumber}?text=${encodeURIComponent(`Olá! Tenho interesse na proposta #${proposal.shortId?.split('/')[0] || proposal.id.slice(-6).toUpperCase()}`)}`
+    ? `https://wa.me/55${whatsappNumber}?text=${encodeURIComponent(`Olá! Tenho interesse na proposta #${proposal.shortId?.split('/')[0] || proposal.id.slice(-6).toUpperCase()}\n\n${proposalUrl}`)}`
     : '';
 
   const handleAccept = async () => {
