@@ -622,70 +622,51 @@ export default function AdminAssinantes() {
 
         {/* Delete User Modal */}
         <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-red-600">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100">
-                  <svg className="h-5 w-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                </span>
-                Excluir Usuário
-              </DialogTitle>
-            </DialogHeader>
-
-            <div className="py-4 space-y-4">
-              <p className="text-sm text-neutral-600">
-                Tem certeza que deseja excluir permanentemente{" "}
-                <span className="font-semibold text-neutral-900">{selectedUser?.full_name || "este usuário"}</span>?
-              </p>
-
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <p className="text-sm font-medium text-red-800 mb-2">
-                  Isso vai deletar permanentemente:
-                </p>
-                <ul className="text-sm text-red-700 space-y-1">
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-                    Todas as propostas criadas
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-                    Itens personalizados do catálogo
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-                    Notificações e histórico
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-                    Perfil e configurações
-                  </li>
-                </ul>
+          <DialogContent className="sm:max-w-sm">
+            <div className="text-center py-4">
+              {/* Ícone */}
+              <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                <svg className="w-6 h-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
               </div>
 
-              <p className="text-sm font-semibold text-red-600 text-center">
-                ⚠️ Esta ação não pode ser desfeita!
-              </p>
-            </div>
+              {/* Título */}
+              <h3 className="text-lg font-semibold text-neutral-900 mb-2">
+                Excluir usuário?
+              </h3>
 
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button
-                variant="outline"
-                onClick={() => setShowDeleteModal(false)}
-                className="flex-1 sm:flex-none"
-              >
-                Cancelar
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={handleDeleteUser}
-                disabled={deleteLoading}
-                className="flex-1 sm:flex-none"
-              >
-                {deleteLoading ? "Excluindo..." : "Sim, excluir"}
-              </Button>
-            </DialogFooter>
+              {/* Nome do usuário */}
+              <p className="text-neutral-600 mb-4">
+                <span className="font-medium text-neutral-900">{selectedUser?.full_name || "Usuário"}</span>
+                <br />
+                <span className="text-sm text-neutral-500">{selectedUser?.email}</span>
+              </p>
+
+              {/* Aviso */}
+              <p className="text-sm text-neutral-500 mb-6">
+                Todos os dados serão removidos permanentemente.
+              </p>
+
+              {/* Botões */}
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowDeleteModal(false)}
+                  className="flex-1"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={handleDeleteUser}
+                  disabled={deleteLoading}
+                  className="flex-1"
+                >
+                  {deleteLoading ? "Excluindo..." : "Excluir"}
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
