@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Search, Download } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/AuthContext";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { UsersTable, UserProfile } from "@/components/admin/UsersTable";
 import { UserDetailsModal } from "@/components/admin/UserDetailsModal";
@@ -17,6 +18,7 @@ import {
 import { toast } from "sonner";
 
 export default function AdminAssinantes() {
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -327,6 +329,7 @@ export default function AdminAssinantes() {
         {/* Table */}
         <UsersTable
           users={filteredUsers}
+          currentUserId={currentUser?.id}
           onViewDetails={(user) => {
             setSelectedUser(user);
             setShowDetailsModal(true);

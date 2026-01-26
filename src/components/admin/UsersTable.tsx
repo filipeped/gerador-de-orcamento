@@ -32,6 +32,7 @@ export interface UserProfile {
 
 interface UsersTableProps {
   users: UserProfile[];
+  currentUserId?: string;
   onViewDetails: (user: UserProfile) => void;
   onChangePlan: (user: UserProfile) => void;
   onCancelSubscription: (user: UserProfile) => void;
@@ -42,6 +43,7 @@ interface UsersTableProps {
 
 export function UsersTable({
   users,
+  currentUserId,
   onViewDetails,
   onChangePlan,
   onExtendPlan,
@@ -196,19 +198,22 @@ export function UsersTable({
                       <TooltipContent>Estender prazo</TooltipContent>
                     </Tooltip>
 
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => onDeleteUser(user)}
-                        >
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Excluir</TooltipContent>
-                    </Tooltip>
+                    {/* Não mostrar botão de excluir para o próprio usuário */}
+                    {user.user_id !== currentUserId && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => onDeleteUser(user)}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Excluir</TooltipContent>
+                      </Tooltip>
+                    )}
                   </div>
                 </td>
               </tr>
