@@ -11,13 +11,13 @@ export function HeroSection() {
           <div className="text-center lg:text-left">
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-neutral-900 leading-[1.1] mb-6">
-              Propostas de jardinagem{" "}
-              <span className="text-emerald-600">em 2 minutos</span>
+              Propostas que{" "}
+              <span className="text-emerald-600">fecham mais rápido</span>
             </h1>
 
             {/* Subheadline */}
             <p className="text-lg text-neutral-500 mb-8 max-w-xl mx-auto lg:mx-0">
-              Com fotos das plantas, sua marca e aprovacao digital. Organize tudo em um so lugar.
+              Crie propostas profissionais em menos de 1 minuto. Cliente recebe pelo WhatsApp e aprova pelo celular.
             </p>
 
             {/* CTAs */}
@@ -26,7 +26,7 @@ export function HeroSection() {
                 to="/cadastro"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors shadow-lg shadow-emerald-500/20"
               >
-                Comecar gratis
+                Criar Minha Primeira Proposta
                 <ArrowRight size={18} />
               </Link>
               <a
@@ -39,7 +39,7 @@ export function HeroSection() {
 
             {/* Trust */}
             <p className="text-xs text-neutral-400 mt-6">
-              Plano gratis disponivel • Sem cartao de credito
+              ✓ Grátis pra testar • ✓ Sem cartão • ✓ Cancela quando quiser
             </p>
           </div>
 

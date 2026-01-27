@@ -5,23 +5,23 @@ export const BenefitsSection = memo(function BenefitsSection() {
   const benefits = [
     {
       icon: Sprout,
-      title: "800+ plantas",
-      description: "Catalogo pronto com fotos",
+      title: "800+ plantas com foto",
+      description: "Não precisa mais procurar no Google",
     },
     {
       icon: Send,
-      title: "Envio WhatsApp",
-      description: "Link direto pro cliente",
+      title: "Envio por WhatsApp",
+      description: "Cliente abre na hora",
     },
     {
       icon: Bell,
-      title: "Notificacoes",
-      description: "Saiba quando abriram",
+      title: "Saiba quando abriu",
+      description: "Ligue na hora certa",
     },
     {
       icon: CheckCircle2,
-      title: "Aprovacao digital",
-      description: "Aceita pelo celular",
+      title: "Aprovação digital",
+      description: "Fecha sem você ir lá",
     },
   ];
 

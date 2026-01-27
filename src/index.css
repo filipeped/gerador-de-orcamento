@@ -336,12 +336,12 @@ html, body {
     transform: translateX(0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateX(-25%);
   }
 }
 
 .animate-marquee-infinite {
-  animation: marquee-infinite 6s linear infinite;
+  animation: marquee-infinite 8s linear infinite;
 }
 
 /* Float up animation - clean e elegante */

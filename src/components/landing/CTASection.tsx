@@ -15,11 +15,11 @@ export function CTASection() {
             {/* Content */}
             <div className="relative z-10">
               <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight mb-4">
-                Seu proximo orcamento pode ser diferente
+                Seu próximo cliente pode fechar hoje
               </h2>
 
               <p className="text-emerald-100 text-lg mb-8 max-w-2xl mx-auto">
-                Proposta profissional, com fotos das plantas, sua logo, e que o cliente aprova pelo celular.
+                Proposta profissional, com fotos das plantas, sua logo, e aprovação pelo celular.
                 <strong className="text-white"> Em menos de 1 minuto.</strong>
               </p>
 
