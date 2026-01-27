@@ -150,7 +150,7 @@ async function trackLeadWithUserData(userData: { name: string; email: string; ph
 }
 
 // Tracking CompleteRegistration - cadastro completo
-async function trackCompleteRegistration(userData: { email: string; name: string }) {
+async function trackCompleteRegistration(userData: { email: string; name: string; phone: string }) {
   try {
     console.log('✅ COMPLETE REGISTRATION: Iniciando tracking...');
 
@@ -162,7 +162,15 @@ async function trackCompleteRegistration(userData: { email: string; name: string
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
     const hashedEmail = await hashSHA256(userData.email);
+    const hashedPhone = await hashSHA256(userData.phone.replace(/\D/g, '')); // Só números
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+    // Extrair primeiro e último nome
+    const nameParts = userData.name.trim().split(' ');
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+    const hashedFirstName = await hashSHA256(firstName);
+    const hashedLastName = await hashSHA256(lastName);
 
     const capiUserData: Record<string, any> = {
       external_id: externalId,
@@ -171,6 +179,9 @@ async function trackCompleteRegistration(userData: { email: string; name: string
       ...(fbc && { fbc }),
       ...(formattedIP && { client_ip_address: formattedIP }),
       ...(hashedEmail && { em: hashedEmail }),
+      ...(hashedPhone && { ph: hashedPhone }),
+      ...(hashedFirstName && { fn: hashedFirstName }),
+      ...(hashedLastName && { ln: hashedLastName }),
       ...(geoData?.ct && { ct: geoData.ct }),
       ...(geoData?.st && { st: geoData.st }),
       ...(geoData?.zp && { zp: geoData.zp }),
@@ -299,7 +310,7 @@ export default function Cadastro() {
       });
 
       // 2. CompleteRegistration (cadastro completo)
-      trackCompleteRegistration({ email: formData.email, name: formData.name }).then((success) => {
+      trackCompleteRegistration({ email: formData.email, name: formData.name, phone: formData.phone }).then((success) => {
         console.log('✅ CompleteRegistration tracking:', success ? 'sucesso' : 'falhou');
       });
 
