@@ -33,17 +33,19 @@ export interface UserProfile {
 
 // Calcular dias de trial restantes
 const TRIAL_DAYS = 7;
-function getTrialInfo(planStartedAt: string | null, plan: string): { daysLeft: number; isInTrial: boolean; label: string } {
+function getTrialInfo(planStartedAt: string | null, createdAt: string, plan: string): { daysLeft: number; isInTrial: boolean; label: string } {
   // Só aplica trial para plano free (Basic)
   if (plan !== 'free') {
     return { daysLeft: 0, isInTrial: false, label: '-' };
   }
 
-  if (!planStartedAt) {
+  // Usar plan_started_at ou created_at como fallback
+  const startDateStr = planStartedAt || createdAt;
+  if (!startDateStr) {
     return { daysLeft: TRIAL_DAYS, isInTrial: true, label: `${TRIAL_DAYS}d` };
   }
 
-  const startDate = new Date(planStartedAt);
+  const startDate = new Date(startDateStr);
   const trialEndDate = new Date(startDate);
   trialEndDate.setDate(trialEndDate.getDate() + TRIAL_DAYS);
 
@@ -117,8 +119,8 @@ export function UsersTable({
     );
   };
 
-  const getTrialBadge = (planStartedAt: string | null, plan: string) => {
-    const trialInfo = getTrialInfo(planStartedAt, plan);
+  const getTrialBadge = (planStartedAt: string | null, createdAt: string, plan: string) => {
+    const trialInfo = getTrialInfo(planStartedAt, createdAt, plan);
 
     if (plan !== 'free') {
       return <span className="text-xs text-neutral-400">-</span>;
@@ -168,7 +170,7 @@ export function UsersTable({
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               {getPlanBadge(user.plan)}
               {getStatusBadge(user.plan_status)}
-              {getTrialBadge(user.plan_started_at, user.plan)}
+              {getTrialBadge(user.plan_started_at, user.created_at, user.plan)}
               <span className="text-xs text-neutral-400 ml-auto">
                 {formatDate(user.created_at)}
               </span>
@@ -247,7 +249,7 @@ export function UsersTable({
                     {getStatusBadge(user.plan_status)}
                   </td>
                   <td className="px-3 py-3">
-                    {getTrialBadge(user.plan_started_at, user.plan)}
+                    {getTrialBadge(user.plan_started_at, user.created_at, user.plan)}
                   </td>
                   <td className="px-3 py-3">
                     <span className="text-sm text-neutral-600 whitespace-nowrap">

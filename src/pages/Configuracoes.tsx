@@ -1622,40 +1622,33 @@ export default function Configuracoes() {
                 )}
               </div>
               <div className="space-y-4">
-                <h3 className="font-medium">Uso do plano</h3>
-                <div className="space-y-3">
-                  <div>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span>Propostas este mês</span>
-                      <div className="flex items-center gap-2">
-                        <span>{monthlyProposalsCount} / {monthlyLimit === Infinity ? "∞" : monthlyLimit}</span>
-                        {user?.isInTrial && userPlan === "free" && (
-                          <span className="text-xs text-amber-600">(2 após trial)</span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="h-2 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full transition-all"
-                        style={{ width: `${Math.min((monthlyProposalsCount / (monthlyLimit === Infinity ? 100 : monthlyLimit)) * 100, 100)}%` }}
-                      />
+                <h3 className="font-medium mb-3">Uso do plano</h3>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm py-2 border-b border-neutral-100">
+                    <span className="text-neutral-600">Propostas este mês</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{monthlyProposalsCount} / {monthlyLimit === Infinity ? "∞" : monthlyLimit}</span>
+                      {user?.isInTrial && userPlan === "free" && (
+                        <span className="text-xs text-amber-600">(2 após trial)</span>
+                      )}
                     </div>
                   </div>
-                  <div>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span>Clientes cadastrados</span>
-                      <div className="flex items-center gap-2">
-                        <span>{clientsCount} / {user?.isInTrial ? "∞" : userPlan === "free" ? 5 : "∞"}</span>
-                        {user?.isInTrial && userPlan === "free" && (
-                          <span className="text-xs text-amber-600">(5 após trial)</span>
-                        )}
-                      </div>
+                  <div className="flex justify-between text-sm py-2 border-b border-neutral-100">
+                    <span className="text-neutral-600">Clientes cadastrados</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{clientsCount} / {user?.isInTrial ? "∞" : userPlan === "free" ? 5 : "∞"}</span>
+                      {user?.isInTrial && userPlan === "free" && (
+                        <span className="text-xs text-amber-600">(5 após trial)</span>
+                      )}
                     </div>
-                    <div className="h-2 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full transition-all"
-                        style={{ width: `${Math.min((clientsCount / (user?.isInTrial || userPlan !== "free" ? 100 : 5)) * 100, 100)}%` }}
-                      />
+                  </div>
+                  <div className="flex justify-between text-sm py-2">
+                    <span className="text-neutral-600">Histórico</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{user?.isInTrial ? "∞" : userPlan === "free" ? "30 dias" : "∞"}</span>
+                      {user?.isInTrial && userPlan === "free" && (
+                        <span className="text-xs text-amber-600">(30 dias após trial)</span>
+                      )}
                     </div>
                   </div>
                 </div>
