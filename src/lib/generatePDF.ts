@@ -68,7 +68,20 @@ function formatDateLong(dateString: string): string {
 }
 
 // Gera o HTML do orçamento para PDF
-function generateProposalHTML(proposal: Proposal): string {
+function generateProposalHTML(proposal: Proposal, isFreePlan: boolean = false): string {
+  // Marca d'água para plano grátis
+  const watermarkHTML = isFreePlan ? `
+    <div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); z-index: 1000; pointer-events: none;">
+      <p style="font-size: 60px; color: rgba(16, 185, 129, 0.15); font-weight: bold; white-space: nowrap; margin: 0;">
+        Feito com JARDINEI
+      </p>
+    </div>
+    <div style="position: fixed; bottom: 20px; left: 0; right: 0; text-align: center; z-index: 1000;">
+      <p style="font-size: 10px; color: #10b981; margin: 0;">
+        ✨ Proposta criada com JARDINEI - jardinei.com
+      </p>
+    </div>
+  ` : '';
   const itemsHTML = proposal.items.map(item => {
     const imageHTML = item.imageUrl
       ? `<img src="${item.imageUrl}" alt="${item.name}" style="width: 40px; height: 40px; object-fit: cover; border: 1px solid #e5e5e5;" />`
@@ -122,7 +135,8 @@ function generateProposalHTML(proposal: Proposal): string {
     : '';
 
   return `
-    <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; background: white;">
+    <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; background: white; position: relative;">
+      ${watermarkHTML}
       <!-- Barra colorida -->
       <div style="height: 4px; background: #16a34a;"></div>
 
@@ -239,10 +253,11 @@ function generateProposalHTML(proposal: Proposal): string {
 }
 
 // Gera PDF a partir de uma proposta
-export async function generateProposalPDF(proposal: Proposal): Promise<void> {
+// isFreePlan: se true, adiciona marca d'água "Feito com JARDINEI"
+export async function generateProposalPDF(proposal: Proposal, isFreePlan: boolean = false): Promise<void> {
   // Criar elemento temporário com o HTML do orçamento
   const container = document.createElement('div');
-  container.innerHTML = generateProposalHTML(proposal);
+  container.innerHTML = generateProposalHTML(proposal, isFreePlan);
   container.style.position = 'absolute';
   container.style.left = '-9999px';
   container.style.top = '0';

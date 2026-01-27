@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Search,
   User,
@@ -12,10 +13,22 @@ import {
   CheckCircle,
   Clock,
   TrendingUp,
+  Lock,
+  Crown,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+// Limites de clientes salvos por plano
+// - free (Basic): 5 após trial
+// - essential (Start): Ilimitado
+// - pro (ProMax): Ilimitado
+const CLIENT_LIMITS = {
+  free: 5,
+  essential: Infinity,
+  pro: Infinity,
+};
 
 interface Client {
   id: string;
@@ -31,7 +44,19 @@ interface Client {
 export default function Clientes() {
   const navigate = useNavigate();
   const { proposals } = useProposals();
+  const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
+
+  // Determinar plano do usuário para limites
+  const userPlan = useMemo((): "free" | "essential" | "pro" => {
+    if (!user?.plan) return "free";
+    if (user.plan === "Start") return "essential";
+    if (user.plan === "ProMax") return "pro";
+    return "free";
+  }, [user?.plan]);
+
+  // Se está no trial, clientes ilimitados. Depois, aplica limite
+  const clientLimit = user?.isInTrial ? Infinity : CLIENT_LIMITS[userPlan];
 
   // Extrair clientes únicos das propostas
   const clients = useMemo(() => {
@@ -69,16 +94,28 @@ export default function Clientes() {
     );
   }, [proposals]);
 
-  // Filtrar clientes
+  // Total de clientes (antes do limite)
+  const totalClientsCount = clients.length;
+
+  // Aplicar limite de clientes visíveis baseado no plano
+  const limitedClients = useMemo(() => {
+    if (clientLimit === Infinity) return clients;
+    return clients.slice(0, clientLimit);
+  }, [clients, clientLimit]);
+
+  // Quantos clientes estão ocultos pelo limite
+  const hiddenClientsCount = Math.max(0, totalClientsCount - (clientLimit === Infinity ? totalClientsCount : clientLimit));
+
+  // Filtrar clientes (já limitados)
   const filteredClients = useMemo(() => {
-    if (!searchTerm) return clients;
+    if (!searchTerm) return limitedClients;
     const term = searchTerm.toLowerCase();
-    return clients.filter(
+    return limitedClients.filter(
       (client) =>
         client.name.toLowerCase().includes(term) ||
         client.phone.includes(term)
     );
-  }, [clients, searchTerm]);
+  }, [limitedClients, searchTerm]);
 
   // Estatísticas
   const stats = useMemo(() => {
@@ -168,6 +205,35 @@ export default function Clientes() {
             className="pl-9 sm:pl-10 h-10 sm:h-11 rounded-lg sm:rounded-xl bg-white border-neutral-200 text-sm sm:text-base"
           />
         </div>
+
+        {/* Banner de limite atingido */}
+        {hiddenClientsCount > 0 && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 animate-card-in">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                <Lock size={18} className="text-amber-600" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-amber-900 text-sm">
+                  +{hiddenClientsCount} cliente{hiddenClientsCount !== 1 ? 's' : ''} oculto{hiddenClientsCount !== 1 ? 's' : ''}
+                </p>
+                <p className="text-amber-700 text-xs mt-0.5">
+                  Plano Basic mostra apenas os 5 mais recentes
+                </p>
+              </div>
+              <Button
+                size="sm"
+                className="bg-amber-500 hover:bg-amber-600 text-white text-xs h-8"
+                asChild
+              >
+                <Link to="/upgrade">
+                  <Crown size={12} className="mr-1" />
+                  Upgrade
+                </Link>
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Clients List */}
         {filteredClients.length === 0 ? (

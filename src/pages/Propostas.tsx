@@ -23,6 +23,8 @@ import {
   TrendingUp,
   User,
   MessageCircle,
+  Lock,
+  Crown,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -57,7 +59,7 @@ const formatCurrencyShort = (value: number) => {
 export default function Propostas() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { proposals, markAsSent, markAsApproved, updateProposal, duplicateProposal, deleteProposal, isLoading } = useProposals();
+  const { proposals, visibleProposals: contextVisibleProposals, hiddenProposalsCount, historyDays, markAsSent, markAsApproved, updateProposal, duplicateProposal, deleteProposal, isLoading } = useProposals();
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -251,8 +253,9 @@ export default function Propostas() {
   };
 
   // Filtered proposals (memoized with debounced search)
+  // Usa contextVisibleProposals que já está filtrado por limite de histórico
   const filteredProposals = useMemo(() => {
-    return proposals.filter((proposal) => {
+    return contextVisibleProposals.filter((proposal) => {
       const matchesSearch =
         proposal.client.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
         proposal.title.toLowerCase().includes(debouncedSearch.toLowerCase());
@@ -267,7 +270,7 @@ export default function Propostas() {
 
       return matchesSearch && matchesFilter;
     });
-  }, [proposals, debouncedSearch, selectedFilter]);
+  }, [contextVisibleProposals, debouncedSearch, selectedFilter]);
 
   // Propostas visíveis (paginação)
   const visibleProposals = useMemo(() => {
@@ -555,7 +558,7 @@ export default function Propostas() {
         </div>
 
         {/* Filters */}
-        <div className="flex items-center gap-0.5 mb-6">
+        <div className="flex items-center gap-0.5 mb-4">
           {filters.map((filter) => (
             <button
               key={filter.value}
@@ -571,6 +574,32 @@ export default function Propostas() {
             </button>
           ))}
         </div>
+
+        {/* Banner de histórico limitado */}
+        {hiddenProposalsCount > 0 && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 sm:p-4 mb-4 animate-card-in">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                <Lock size={18} className="text-amber-600" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-amber-900 text-sm">
+                  +{hiddenProposalsCount} proposta{hiddenProposalsCount !== 1 ? 's' : ''} oculta{hiddenProposalsCount !== 1 ? 's' : ''}
+                </p>
+                <p className="text-amber-700 text-xs mt-0.5">
+                  Plano Basic mostra apenas os últimos {historyDays} dias
+                </p>
+              </div>
+              <Link
+                to="/upgrade"
+                className="flex items-center justify-center gap-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium h-8 px-3 rounded-full transition-colors"
+              >
+                <Crown size={12} />
+                Upgrade
+              </Link>
+            </div>
+          </div>
+        )}
           </>
         )}
 

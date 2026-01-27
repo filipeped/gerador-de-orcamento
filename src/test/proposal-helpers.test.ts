@@ -121,7 +121,7 @@ describe("calculateTotal", () => {
 
 describe("PLAN_LIMITS", () => {
   it("should have correct limits for free plan", () => {
-    expect(PLAN_LIMITS.free.proposalsPerMonth).toBe(5);
+    expect(PLAN_LIMITS.free.proposalsPerMonth).toBe(2);
   });
 
   it("should have correct limits for essential plan", () => {

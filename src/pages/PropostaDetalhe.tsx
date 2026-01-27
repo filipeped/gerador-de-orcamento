@@ -153,7 +153,10 @@ export default function PropostaDetalhe() {
   const handleDownloadPDF = async () => {
     setIsGeneratingPDF(true);
     try {
-      await generateProposalPDF(proposal);
+      // Marca d'água só aparece no plano Basic DEPOIS do trial (7 dias)
+      // Durante o trial, PDF é limpo como nos planos pagos
+      const showWatermark = user?.plan === "Basic" && !user?.isInTrial;
+      await generateProposalPDF(proposal, showWatermark);
       toast.success("PDF gerado com sucesso!");
     } catch (error) {
       console.error("Error generating PDF:", error);

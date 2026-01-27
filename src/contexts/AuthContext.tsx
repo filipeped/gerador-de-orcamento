@@ -10,6 +10,35 @@ interface User {
   planStatus: string;
   company: string;
   isAdmin: boolean;
+  isInTrial: boolean; // true se está nos primeiros 7 dias (trial ProMax)
+  trialEndsAt: string | null; // data que o trial acaba
+}
+
+// Duração do trial em dias
+const TRIAL_DAYS = 7;
+
+// Verifica se está no período de trial (7 dias após plan_started_at)
+function checkIsInTrial(planStartedAt: string | null, plan: string): { isInTrial: boolean; trialEndsAt: string | null } {
+  // Só aplica trial para plano free (Basic)
+  if (plan !== 'free') {
+    return { isInTrial: false, trialEndsAt: null };
+  }
+
+  if (!planStartedAt) {
+    return { isInTrial: true, trialEndsAt: null }; // Novo usuário, ainda em trial
+  }
+
+  const startDate = new Date(planStartedAt);
+  const trialEndDate = new Date(startDate);
+  trialEndDate.setDate(trialEndDate.getDate() + TRIAL_DAYS);
+
+  const now = new Date();
+  const isInTrial = now < trialEndDate;
+
+  return {
+    isInTrial,
+    trialEndsAt: trialEndDate.toISOString()
+  };
 }
 
 interface AuthContextType {
@@ -71,15 +100,20 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
     pro: "ProMax",
   };
 
+  const userPlan = profile?.plan || "free";
+  const trialStatus = checkIsInTrial(profile?.plan_started_at, userPlan);
+
   return {
     id: sessionUser.id,
     name,
     email: sessionUser.email || "",
     initials,
-    plan: planNames[profile?.plan || "free"] || "Basic",
+    plan: planNames[userPlan] || "Basic",
     planStatus: profile?.plan_status || "active",
     company: profile?.company_name || "",
     isAdmin: profile?.is_admin || false,
+    isInTrial: trialStatus.isInTrial,
+    trialEndsAt: trialStatus.trialEndsAt,
   };
 }
 
@@ -159,7 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
 
 
-          // Novos usuários: Plano Basic (5 propostas/mês) grátis pra sempre
+          // Novos usuários: 7 dias trial (tudo liberado), depois Basic (2 propostas/mês)
           // Se quiser mais, paga Start ou ProMax
           if (profile && profile.plan === 'free' && !profile.plan_started_at) {
             const { error: setupError } = await getSupabase()
@@ -183,30 +217,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const name = profile?.full_name || fullName;
           const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
           const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax" };
+          const userPlan = profile?.plan || "free";
+          const trialStatus = checkIsInTrial(profile?.plan_started_at, userPlan);
 
           setUser({
             id: session.user.id,
             name,
             email: session.user.email || "",
             initials,
-            plan: planNames[profile?.plan || "free"] || "Basic",
+            plan: planNames[userPlan] || "Basic",
             planStatus: profile?.plan_status || "active",
             company: profile?.company_name || "",
             isAdmin: profile?.is_admin || false,
+            isInTrial: trialStatus.isInTrial,
+            trialEndsAt: trialStatus.trialEndsAt,
           });
-          console.log("AuthContext: User loaded:", session.user.email);
+          console.log("AuthContext: User loaded:", session.user.email, "| Trial:", trialStatus.isInTrial);
         } catch (err) {
           console.error("AuthContext: getUserData error:", err);
-          // Still set basic user
+          // Still set basic user (assume in trial for new users)
           setUser({
             id: session.user.id,
             name: session.user.email?.split("@")[0] || "Usuario",
             email: session.user.email || "",
             initials: (session.user.email?.substring(0, 2) || "US").toUpperCase(),
-            plan: "Gratis",
+            plan: "Basic",
             planStatus: "active",
             company: "",
             isAdmin: false,
+            isInTrial: true,
+            trialEndsAt: null,
           });
         }
       } else {
@@ -300,6 +340,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const name = profile?.full_name || fullName;
         const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
         const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax" };
+        const userPlan = profile?.plan || "free";
+        const trialStatus = checkIsInTrial(profile?.plan_started_at, userPlan);
 
         const isAdmin = profile?.is_admin || false;
         setUser({
@@ -307,11 +349,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           name,
           email: data.user.email || "",
           initials,
-          plan: planNames[profile?.plan || "free"] || "Basic",
+          plan: planNames[userPlan] || "Basic",
           planStatus: profile?.plan_status || "active",
           company: profile?.company_name || "",
           isAdmin,
+          isInTrial: trialStatus.isInTrial,
+          trialEndsAt: trialStatus.trialEndsAt,
         });
+        console.log("📱 LOGIN - Trial status:", trialStatus.isInTrial);
         return { success: true, isAdmin };
       }
 

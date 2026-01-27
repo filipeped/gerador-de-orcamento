@@ -15,9 +15,9 @@ export const PricingSection = memo(function PricingSection() {
       cta: "Comecar Gratis",
       popular: false,
       features: [
-        "5 propostas por mes",
+        "7 dias com tudo liberado",
+        "Depois: 2 propostas/mes",
         "Catalogo com 800+ plantas",
-        "Envio direto por WhatsApp",
       ],
     },
     {
@@ -33,10 +33,10 @@ export const PricingSection = memo(function PricingSection() {
       badge: "Mais Escolhido",
       features: [
         "30 propostas por mes",
-        "Sua logo e marca nas propostas",
-        "Notificacao quando cliente abre",
-        "Cliente aprova pelo celular",
+        "Clientes e historico ilimitados",
         "Crie ate 20 itens proprios",
+        "Sua logo e marca nas propostas",
+        "Cliente aprova pelo celular",
       ],
     },
     {

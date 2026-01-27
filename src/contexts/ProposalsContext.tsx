@@ -24,17 +24,17 @@ const isUUID = (str: string): boolean => {
 };
 
 // Limites de propostas por plano
-// - free (Basic): 5 propostas/mês - GRÁTIS PRA SEMPRE
+// - free (Basic): 2 propostas/mês - GRÁTIS PRA SEMPRE (limitado pra forçar upgrade)
 // - essential (Start): 30 propostas/mês - R$ 57/mês
 // - pro (ProMax): Ilimitado - R$ 74/mês
 //
 // FLUXO:
-// 1. Novo usuário → Basic (5 propostas grátis pra sempre)
+// 1. Novo usuário → Basic (2 propostas grátis pra sempre)
 // 2. Se quiser mais → Paga Start ou ProMax
 export const PLAN_LIMITS = {
-  free: { proposalsPerMonth: 5 },
-  essential: { proposalsPerMonth: 30 },
-  pro: { proposalsPerMonth: Infinity },
+  free: { proposalsPerMonth: 2, historyDays: 30 },
+  essential: { proposalsPerMonth: 30, historyDays: Infinity },
+  pro: { proposalsPerMonth: Infinity, historyDays: Infinity },
 };
 
 export interface ProposalItem {
@@ -98,6 +98,8 @@ export interface Proposal {
 
 interface ProposalsContextType {
   proposals: Proposal[];
+  visibleProposals: Proposal[]; // Propostas visíveis (filtradas por histórico)
+  hiddenProposalsCount: number; // Quantas propostas estão ocultas pelo limite de histórico
   isLoading: boolean;
   createProposal: (data: Omit<Proposal, "id" | "createdAt" | "status" | "total">) => Promise<Proposal | null>;
   updateProposal: (id: string, data: Partial<Proposal>) => Promise<void>;
@@ -114,6 +116,8 @@ interface ProposalsContextType {
   monthlyLimit: number;
   canCreateProposal: boolean;
   userPlan: "free" | "essential" | "pro";
+  // Histórico
+  historyDays: number;
   // Bloqueio por inadimplência
   isBlocked: boolean;
   blockReason: string | null;
@@ -188,7 +192,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
                   user_id: user.id,
                   type: "plan_downgraded",
                   title: "Plano alterado para Basic",
-                  message: "Seu plano foi alterado para Basic (5 propostas/mes). Assine Start ou ProMax para mais.",
+                  message: "Seu plano foi alterado para Basic (2 propostas/mes). Assine Start ou ProMax para mais.",
                   read: false,
                 });
               }
@@ -247,7 +251,33 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     fetchUserPlan();
   }, [user?.id]);
 
-  const monthlyLimit = PLAN_LIMITS[userPlan].proposalsPerMonth;
+  // Se está no trial (7 dias), tem propostas ilimitadas
+  // Depois do trial, aplica o limite do plano
+  const monthlyLimit = user?.isInTrial ? Infinity : PLAN_LIMITS[userPlan].proposalsPerMonth;
+
+  // Limite de histórico (dias)
+  // Durante trial: ilimitado. Depois: conforme plano
+  const historyDays = user?.isInTrial ? Infinity : PLAN_LIMITS[userPlan].historyDays;
+
+  // Filtrar propostas por limite de histórico
+  const { visibleProposals, hiddenProposalsCount } = useMemo(() => {
+    if (historyDays === Infinity) {
+      return { visibleProposals: proposals, hiddenProposalsCount: 0 };
+    }
+
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - historyDays);
+
+    const visible = proposals.filter((p) => {
+      const createdAt = new Date(p.createdAt);
+      return createdAt >= cutoffDate;
+    });
+
+    return {
+      visibleProposals: visible,
+      hiddenProposalsCount: proposals.length - visible.length,
+    };
+  }, [proposals, historyDays]);
 
   // Contar propostas criadas no mês atual (memoized)
   const monthlyProposalsCount = useMemo(() => {
@@ -262,6 +292,11 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   // Pode criar proposta se: não está bloqueado E não atingiu o limite mensal
   const canCreateProposal = !isBlocked && monthlyProposalsCount < monthlyLimit;
+
+  // Log para debug
+  if (user?.plan === "Basic") {
+    console.log("📊 Limite propostas:", user?.isInTrial ? "∞ (trial)" : monthlyLimit, "| Usadas:", monthlyProposalsCount);
+  }
 
   // Fetch proposals from Supabase (optimized with JOIN)
   const fetchProposals = async () => {
@@ -733,6 +768,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     <ProposalsContext.Provider
       value={{
         proposals,
+        visibleProposals,
+        hiddenProposalsCount,
         isLoading,
         createProposal,
         updateProposal,
@@ -749,6 +786,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
         monthlyLimit,
         canCreateProposal,
         userPlan,
+        // Histórico
+        historyDays,
         // Bloqueio por inadimplência
         isBlocked,
         blockReason,

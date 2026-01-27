@@ -30,6 +30,16 @@ export interface CartItem {
   size?: "P" | "M" | "G";
 }
 
+// Limites de itens próprios por plano
+// - free (Basic): 0 após trial (forçar upgrade)
+// - essential (Start): 20 itens
+// - pro (ProMax): Ilimitado
+export const CATALOG_LIMITS = {
+  free: { customItemsLimit: 0 },
+  essential: { customItemsLimit: 20 },
+  pro: { customItemsLimit: Infinity },
+};
+
 interface CatalogContextType {
   items: CatalogItem[];
   cart: CartItem[];
@@ -47,6 +57,10 @@ interface CatalogContextType {
   duplicateItem: (id: number | string) => Promise<CatalogItem | null>;
   restoreDefaults: () => Promise<void>;
   refreshCatalog: () => Promise<void>;
+  // Limites de itens próprios
+  customItemsCount: number;
+  customItemsLimit: number;
+  canAddCustomItem: boolean;
 }
 
 const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
@@ -98,6 +112,24 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const [plantasLoaded, setPlantasLoaded] = useState(false);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const isLoading = !plantasLoaded || !catalogLoaded;
+
+  // Contar itens customizados (criados pelo usuário)
+  const customItemsCount = useMemo(() => {
+    return dbItems.filter(item => item.is_custom && !item.is_hidden).length;
+  }, [dbItems]);
+
+  // Determinar plano do usuário para limites
+  const userPlan = useMemo((): "free" | "essential" | "pro" => {
+    if (!user?.plan) return "free";
+    if (user.plan === "Start") return "essential";
+    if (user.plan === "ProMax") return "pro";
+    return "free";
+  }, [user?.plan]);
+
+  // Se está no trial (7 dias), tem itens ilimitados
+  // Depois do trial, aplica o limite do plano
+  const customItemsLimit = user?.isInTrial ? Infinity : CATALOG_LIMITS[userPlan].customItemsLimit;
+  const canAddCustomItem = customItemsCount < customItemsLimit;
 
   // Carregar plantas da tabela `plantas` do Supabase (com retry)
   const loadPlantasFromDb = useCallback(async (retryCount = 0) => {
@@ -341,6 +373,15 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const addItem = async (name: string, category: string, price: number, imageUrl?: string, unit?: string): Promise<CatalogItem> => {
     if (!user?.id) throw new Error("Usuário não autenticado");
 
+    // Verificar limite de itens próprios do plano
+    if (!canAddCustomItem) {
+      const planName = user?.plan || "Basic";
+      if (user?.isInTrial === false && userPlan === "free") {
+        throw new Error("Plano Basic não permite itens próprios. Faça upgrade para Start ou ProMax.");
+      }
+      throw new Error(`Limite de ${customItemsLimit} itens próprios atingido. Faça upgrade para criar mais.`);
+    }
+
     const newItemId = Date.now();
     const newItem: CatalogItem = {
       id: newItemId,
@@ -567,6 +608,10 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         duplicateItem,
         restoreDefaults,
         refreshCatalog,
+        // Limites de itens próprios
+        customItemsCount,
+        customItemsLimit,
+        canAddCustomItem,
       }}
     >
       {children}
