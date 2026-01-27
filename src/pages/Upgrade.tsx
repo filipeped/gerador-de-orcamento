@@ -303,14 +303,14 @@ export default function Upgrade() {
     {
       id: "free",
       name: "Gratis",
-      description: "Para testar",
+      description: "Teste sem compromisso",
       monthlyPrice: 0,
       annualPrice: 0,
       icon: Zap,
       features: [
-        "7 dias para testar",
-        "5 propostas no trial",
-        "Depois: 2 propostas/mes",
+        "7 dias com acesso completo",
+        "Crie ate 5 propostas",
+        "Sua logo nas propostas",
       ],
       highlighted: false,
       badge: null,
