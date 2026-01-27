@@ -1627,7 +1627,12 @@ export default function Configuracoes() {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Propostas este mês</span>
-                      <span>{monthlyProposalsCount} / {monthlyLimit === Infinity ? "∞" : monthlyLimit}</span>
+                      <div className="flex items-center gap-2">
+                        <span>{monthlyProposalsCount} / {monthlyLimit === Infinity ? "∞" : monthlyLimit}</span>
+                        {user?.isInTrial && userPlan === "free" && (
+                          <span className="text-xs text-amber-600">(2 após trial)</span>
+                        )}
+                      </div>
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
                       <div
@@ -1639,7 +1644,12 @@ export default function Configuracoes() {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Clientes cadastrados</span>
-                      <span>{clientsCount} / {user?.isInTrial ? "∞" : userPlan === "free" ? 5 : "∞"}</span>
+                      <div className="flex items-center gap-2">
+                        <span>{clientsCount} / {user?.isInTrial ? "∞" : userPlan === "free" ? 5 : "∞"}</span>
+                        {user?.isInTrial && userPlan === "free" && (
+                          <span className="text-xs text-amber-600">(5 após trial)</span>
+                        )}
+                      </div>
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
                       <div
@@ -1649,6 +1659,18 @@ export default function Configuracoes() {
                     </div>
                   </div>
                 </div>
+
+                {/* Alerta para upgrade durante trial */}
+                {user?.isInTrial && userPlan === "free" && (
+                  <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                    <p className="text-xs text-amber-800">
+                      <strong>⚡ Após o trial:</strong> limite de 2 propostas/mês, 5 clientes e 30 dias de histórico.
+                      <Link to="/upgrade" className="ml-1 text-amber-700 underline font-medium">
+                        Faça upgrade agora
+                      </Link>
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
