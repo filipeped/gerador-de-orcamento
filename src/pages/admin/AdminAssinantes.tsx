@@ -627,6 +627,9 @@ export default function AdminAssinantes() {
         {/* Delete User Modal */}
         <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
           <DialogContent className="sm:max-w-sm">
+            <DialogHeader className="sr-only">
+              <DialogTitle>Excluir usuário</DialogTitle>
+            </DialogHeader>
             <div className="text-center py-4">
               {/* Ícone */}
               <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
@@ -635,7 +638,7 @@ export default function AdminAssinantes() {
                 </svg>
               </div>
 
-              {/* Título */}
+              {/* Título visual */}
               <h3 className="text-lg font-semibold text-neutral-900 mb-2">
                 Excluir usuário?
               </h3>
