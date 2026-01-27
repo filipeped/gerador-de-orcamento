@@ -17,7 +17,7 @@ export const PricingSection = memo(function PricingSection() {
       features: [
         "7 dias com tudo liberado",
         "Depois: 2 propostas/mes",
-        "Catalogo com 800+ plantas",
+        "Ate 5 clientes salvos",
       ],
     },
     {
@@ -33,7 +33,7 @@ export const PricingSection = memo(function PricingSection() {
       badge: "Mais Escolhido",
       features: [
         "30 propostas por mes",
-        "Clientes e historico ilimitados",
+        "Clientes ilimitados",
         "Crie ate 20 itens proprios",
         "Sua logo e marca nas propostas",
         "Cliente aprova pelo celular",

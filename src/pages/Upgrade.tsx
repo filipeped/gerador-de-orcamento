@@ -310,8 +310,7 @@ export default function Upgrade() {
       features: [
         "7 dias com tudo liberado",
         "Depois: 2 propostas/mes",
-        "5 clientes salvos",
-        "Historico de 30 dias",
+        "Ate 5 clientes salvos",
       ],
       highlighted: false,
       badge: null,
@@ -326,7 +325,7 @@ export default function Upgrade() {
       icon: Crown,
       features: [
         "30 propostas por mes",
-        "Clientes e historico ilimitados",
+        "Clientes ilimitados",
         "Crie ate 20 itens proprios",
         "Sua logo e marca nas propostas",
         "Cliente aprova pelo celular",
