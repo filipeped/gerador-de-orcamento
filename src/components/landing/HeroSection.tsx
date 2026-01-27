@@ -17,7 +17,7 @@ export function HeroSection() {
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-neutral-900 leading-[1.1] mb-6">
               Propostas profissionais{" "}
-              <span className="text-emerald-600">para jardineiros</span>
+              <span className="text-emerald-600">para jardinagem e paisagismo</span>
             </h1>
 
             {/* Subheadline */}
