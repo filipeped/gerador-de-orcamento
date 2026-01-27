@@ -122,6 +122,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                           session.user.user_metadata?.name ||
                           session.user.email?.split("@")[0] || "Usuario";
 
+          // Pegar telefone do metadata (salvo durante o cadastro)
+          const phoneFromMetadata = session.user.user_metadata?.phone || null;
+          console.log("📱 CHECK SESSION - Phone do metadata:", phoneFromMetadata);
+
           // Check if profile exists first
           let { data: profile } = await getSupabase()
             .from("profiles")
@@ -131,15 +135,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           // Only create if doesn't exist (preserves is_admin)
           if (!profile) {
+            console.log("📱 CHECK SESSION - Perfil NÃO existe, criando com phone:", phoneFromMetadata);
             const { data: newProfile } = await getSupabase()
               .from("profiles")
               .insert({
                 user_id: session.user.id,
                 full_name: fullName,
+                phone: phoneFromMetadata,
               })
               .select("*")
               .single();
             profile = newProfile;
+          } else if (!profile.phone && phoneFromMetadata) {
+            // Se perfil existe mas não tem telefone, atualizar
+            console.log("📱 CHECK SESSION - Perfil existe SEM phone, atualizando com:", phoneFromMetadata);
+            await getSupabase()
+              .from("profiles")
+              .update({ phone: phoneFromMetadata })
+              .eq("user_id", session.user.id);
+            profile.phone = phoneFromMetadata;
+          } else {
+            console.log("📱 CHECK SESSION - Perfil já tem phone:", profile.phone);
           }
 
 
@@ -246,6 +262,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // Pegar telefone do metadata (salvo no cadastro)
         const phoneFromMetadata = data.user.user_metadata?.phone || null;
+        console.log("📱 LOGIN - Phone do metadata:", phoneFromMetadata, "| Metadata:", data.user.user_metadata);
 
         // Check if profile exists first (preserves is_admin)
         let { data: profile } = await getSupabase()
@@ -256,6 +273,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // Only create if doesn't exist
         if (!profile) {
+          console.log("📱 LOGIN - Perfil NÃO existe, criando com phone:", phoneFromMetadata);
           const { data: newProfile } = await getSupabase()
             .from("profiles")
             .insert({
@@ -268,11 +286,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           profile = newProfile;
         } else if (!profile.phone && phoneFromMetadata) {
           // Se perfil existe mas não tem telefone, atualizar
+          console.log("📱 LOGIN - Perfil existe SEM phone, atualizando com:", phoneFromMetadata);
           await getSupabase()
             .from("profiles")
             .update({ phone: phoneFromMetadata })
             .eq("user_id", data.user.id);
           profile.phone = phoneFromMetadata;
+        } else {
+          console.log("📱 LOGIN - Perfil já tem phone:", profile.phone);
         }
 
         // Build user data from profile directly
@@ -306,6 +327,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = async (name: string, email: string, password: string, phone?: string): Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }> => {
+    console.log("📱 CADASTRO - Phone recebido:", phone);
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -337,16 +359,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // User created but needs email confirmation
       if (data.user && !data.session) {
-        // Criar/atualizar perfil com telefone (usa supabase anon pois não há sessão)
-        // O trigger do Supabase pode criar o perfil, então fazemos update para garantir o phone
-        try {
-          await supabase
-            .from("profiles")
-            .update({ phone: phone || null, full_name: name })
-            .eq("user_id", data.user.id);
-        } catch (e) {
-          console.error("Erro ao salvar telefone no perfil:", e);
-        }
+        // Telefone já está salvo no user_metadata durante o signUp
+        // O RLS bloqueia update sem sessão, então vamos confiar no metadata
+        // No login, o telefone será recuperado do metadata e salvo no perfil
+        console.log("📱 CADASTRO - Confirmação necessária. Phone salvo no metadata:", phone);
+        console.log("📱 CADASTRO - User metadata:", data.user.user_metadata);
 
         return { success: true, needsConfirmation: true };
       }
