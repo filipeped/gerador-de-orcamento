@@ -1614,7 +1614,7 @@ export default function Configuracoes() {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm py-2 border-b border-neutral-100">
                     <span className="text-neutral-600">Propostas este mês</span>
-                    <span className="font-medium">{monthlyProposalsCount} / {monthlyLimit === Infinity ? "∞" : monthlyLimit}</span>
+                    <span className="font-medium">{monthlyProposalsCount} / {monthlyLimit}</span>
                   </div>
                   <div className="flex justify-between text-sm py-2 border-b border-neutral-100">
                     <span className="text-neutral-600">Clientes cadastrados</span>

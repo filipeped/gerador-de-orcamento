@@ -606,7 +606,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                   {user?.trialEndsAt ? (
                     `${Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} dias restantes`
                   ) : "7 dias"}
-                  <span className="hidden sm:inline text-emerald-600"> — Aproveite tudo liberado!</span>
+                  <span className="hidden sm:inline text-emerald-600"> — 5 propostas para testar</span>
                 </p>
               </div>
               <Link

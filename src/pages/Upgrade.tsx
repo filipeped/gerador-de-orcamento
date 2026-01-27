@@ -308,9 +308,9 @@ export default function Upgrade() {
       annualPrice: 0,
       icon: Zap,
       features: [
-        "7 dias com tudo liberado",
+        "7 dias para testar",
+        "5 propostas no trial",
         "Depois: 2 propostas/mes",
-        "Ate 5 clientes salvos",
       ],
       highlighted: false,
       badge: null,

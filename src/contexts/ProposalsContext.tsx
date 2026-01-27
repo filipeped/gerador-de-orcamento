@@ -251,9 +251,10 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     fetchUserPlan();
   }, [user?.id]);
 
-  // Se está no trial (7 dias), tem propostas ilimitadas
-  // Depois do trial, aplica o limite do plano
-  const monthlyLimit = user?.isInTrial ? Infinity : PLAN_LIMITS[userPlan].proposalsPerMonth;
+  // Se está no trial (7 dias), tem 5 propostas
+  // Depois do trial, aplica o limite do plano (2 para Basic)
+  const TRIAL_PROPOSALS_LIMIT = 5;
+  const monthlyLimit = user?.isInTrial ? TRIAL_PROPOSALS_LIMIT : PLAN_LIMITS[userPlan].proposalsPerMonth;
 
   // Limite de histórico (dias)
   // Durante trial: ilimitado. Depois: conforme plano
