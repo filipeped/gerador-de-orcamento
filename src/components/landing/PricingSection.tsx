@@ -8,16 +8,16 @@ export const PricingSection = memo(function PricingSection() {
   const plans = [
     {
       name: "Gratis",
-      description: "Para testar",
+      description: "Teste sem compromisso",
       priceMonthly: "R$ 0",
       priceAnnual: "R$ 0",
       period: "",
       cta: "Comecar Gratis",
       popular: false,
       features: [
-        "7 dias para testar",
-        "5 propostas no trial",
-        "Depois: 2 propostas/mes",
+        "7 dias com acesso completo",
+        "Crie ate 5 propostas",
+        "Sua logo nas propostas",
       ],
     },
     {
@@ -166,7 +166,7 @@ export const PricingSection = memo(function PricingSection() {
             <span className="text-sm text-neutral-700 font-medium">7 dias de garantia incondicional</span>
           </div>
           <p className="text-xs text-neutral-400 mt-2">
-            Cancele a qualquer momento, sem multa
+            Cancele a qualquer momento
           </p>
         </div>
       </div>
