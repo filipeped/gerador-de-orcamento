@@ -1,103 +1,53 @@
 import { memo } from "react";
-import { Star, Quote } from "lucide-react";
+import { Star } from "lucide-react";
 
 export const TestimonialsSection = memo(function TestimonialsSection() {
   const testimonials = [
     {
-      name: "Roberto Almeida",
-      role: "Paisagista ha 12 anos",
-      location: "Sao Paulo, SP",
+      name: "Roberto A.",
+      role: "Paisagista",
+      location: "Sao Paulo",
       initials: "RA",
-      rating: 5,
-      text: "Antes eu perdia muito orcamento mandando so o preco por WhatsApp. Cliente ficava perdido, nao entendia o servico. Agora o cliente ve a proposta bonita, com foto das plantas, e fecha na hora.",
-      highlight: "Fecha mais orcamentos",
+      text: "Cliente viu a proposta bonita com foto das plantas e fechou na hora. Antes mandava so preco no WhatsApp e perdia muito orcamento.",
     },
     {
-      name: "Ana Carolina Dias",
-      role: "Jardineira autonoma",
-      location: "Curitiba, PR",
+      name: "Ana C.",
+      role: "Jardineira",
+      location: "Curitiba",
       initials: "AC",
-      rating: 5,
-      text: "O catalogo de plantas e demais! Antes eu gastava tempo procurando foto na internet pra mostrar pro cliente. Agora e so clicar e adicionar. E o cliente adora ver as fotos antes de decidir.",
-      highlight: "Catalogo economiza tempo",
+      text: "O catalogo de plantas me economiza tempo. Antes ficava procurando foto na internet. Agora clico e ja adiciono.",
     },
     {
-      name: "Marcos Santos",
-      role: "Dono da Verde Jardins",
-      location: "Belo Horizonte, MG",
+      name: "Marcos S.",
+      role: "Verde Jardins",
+      location: "BH",
       initials: "MS",
-      rating: 5,
-      text: "A notificacao de visualizacao mudou meu jogo. Assim que vejo que o cliente abriu, ja mando um 'oi, viu a proposta?' no WhatsApp. O timing e perfeito pra fechar.",
-      highlight: "Notificacao ajuda no timing",
-    },
-    {
-      name: "Fernanda Lima",
-      role: "Paisagista e Designer",
-      location: "Rio de Janeiro, RJ",
-      initials: "FL",
-      rating: 5,
-      text: "Meus clientes comentam como as propostas sao profissionais. Uma cliente falou: 'nossa, parece coisa de empresa grande'. Me diferencia dos concorrentes que mandam so textao no WhatsApp.",
-      highlight: "Propostas profissionais",
-    },
-    {
-      name: "Jose Antonio",
-      role: "Jardineiro ha 8 anos",
-      location: "Campinas, SP",
-      initials: "JA",
-      rating: 5,
-      text: "Eu nem sabia mexer direito no computador, mas o JARDINEI e muito facil. Faco tudo pelo celular. A proposta fica pronta rapidinho. Profissionalizou meu trabalho demais.",
-      highlight: "Facil de usar no celular",
-    },
-    {
-      name: "Carla Mendonca",
-      role: "Microempreendedora",
-      location: "Porto Alegre, RS",
-      initials: "CM",
-      rating: 5,
-      text: "Assinatura digital foi o que mais me ajudou. Antes o cliente dizia 'vou pensar' e sumia. Agora ele aceita ali na hora, pelo celular mesmo. E fica tudo documentado.",
-      highlight: "Cliente aceita na hora",
+      text: "Quando vejo que o cliente abriu a proposta, ja mando mensagem. O timing certo pra fechar.",
     },
   ];
 
   return (
-    <section id="depoimentos" className="py-20 md:py-28 bg-white overflow-hidden">
+    <section id="depoimentos" className="py-12 md:py-16 bg-neutral-50">
       <div className="container mx-auto px-4">
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-3">
-            Depoimentos Reais
-          </p>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
-            Profissionais que{" "}
-            <span className="text-emerald-600">transformaram seus negocios</span>
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h2 className="text-2xl md:text-3xl font-semibold text-neutral-900">
+            Quem usa, <span className="text-emerald-600">recomenda</span>
           </h2>
-          <p className="text-neutral-500 text-lg">
-            Veja o que profissionais de todo o Brasil falam sobre o JARDINEI.
-          </p>
         </div>
 
-        {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
+        {/* Testimonials */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
           {testimonials.map((testimonial, index) => (
             <div
               key={index}
-              className="bg-neutral-50 rounded-2xl p-5 border border-neutral-200/80 hover:border-neutral-300 hover:shadow-lg transition-all duration-300"
+              className="bg-white rounded-2xl p-5 border border-neutral-200"
             >
-              {/* Quote Icon */}
-              <div className="mb-3">
-                <Quote className="text-neutral-200 w-6 h-6" />
-              </div>
-
-              {/* Rating */}
+              {/* Stars */}
               <div className="flex gap-0.5 mb-3">
-                {[...Array(testimonial.rating)].map((_, i) => (
-                  <Star key={i} className="text-amber-400 fill-amber-400 w-3.5 h-3.5" />
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="text-amber-400 fill-amber-400 w-4 h-4" />
                 ))}
-              </div>
-
-              {/* Highlight Badge */}
-              <div className="inline-block bg-emerald-50 text-emerald-600 text-[11px] font-medium px-2.5 py-1 rounded-full mb-3">
-                {testimonial.highlight}
               </div>
 
               {/* Text */}
@@ -106,13 +56,13 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
               </p>
 
               {/* Author */}
-              <div className="flex items-center gap-3 pt-4 border-t border-neutral-200">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white font-medium text-sm flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-white font-medium text-xs">
                   {testimonial.initials}
                 </div>
-                <div className="min-w-0">
-                  <p className="font-medium text-sm text-neutral-900 truncate">{testimonial.name}</p>
-                  <p className="text-xs text-neutral-500 truncate">
+                <div>
+                  <p className="font-medium text-sm text-neutral-900">{testimonial.name}</p>
+                  <p className="text-xs text-neutral-500">
                     {testimonial.role} • {testimonial.location}
                   </p>
                 </div>

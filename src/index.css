@@ -4,45 +4,15 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Prevent horizontal scroll - app-like behavior */
-html {
+/* Prevent horizontal scroll only */
+html, body {
   overflow-x: hidden;
-  overflow-y: auto;
-  min-height: 100%;
-  height: 100%;
-  background-color: hsl(210 20% 98%);
-  overscroll-behavior: none;
-}
-
-body {
-  overflow-x: hidden;
-  overflow-y: auto;
-  position: relative;
   width: 100%;
-  min-width: 100%;
-  max-width: 100%;
-  min-height: 100%;
-  height: 100%;
   background-color: hsl(210 20% 98%);
-  overscroll-behavior: none;
-  -webkit-overflow-scrolling: touch;
 }
 
 #root {
-  overflow-x: hidden;
   width: 100%;
-  min-width: 100%;
-  max-width: 100%;
-  min-height: 100%;
-  background-color: hsl(210 20% 98%);
-}
-
-* {
-  -webkit-overflow-scrolling: touch;
-}
-
-section, div, main, header, footer, aside, nav {
-  max-width: 100vw;
 }
 
 /* JARDINEI Design System - Brazilian Landscaper SaaS */
@@ -358,6 +328,59 @@ section, div, main, header, footer, aside, nav {
 
 .no-scrollbar::-webkit-scrollbar, .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* Marquee animation - loop infinito perfeito */
+@keyframes marquee-infinite {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-infinite {
+  animation: marquee-infinite 6s linear infinite;
+}
+
+/* Float up animation - clean e elegante */
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float-up {
+  animation: float-up 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Notification animation - aparece e some em loop */
+@keyframes notification {
+  0%, 100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  10%, 70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  85% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+.animate-notification {
+  opacity: 0;
+  animation: notification 4s ease-in-out infinite;
+  animation-delay: 1.5s;
+  animation-fill-mode: backwards;
 }
 
 /* ========================================

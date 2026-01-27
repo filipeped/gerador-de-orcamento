@@ -2,91 +2,52 @@ import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 
 export function Footer() {
-  const links = {
-    product: [
-      { label: "Funcionalidades", href: "#funcionalidades" },
-      { label: "Precos", href: "#precos" },
-      { label: "Depoimentos", href: "#depoimentos" },
-    ],
-    platform: [
-      { label: "Login", href: "/login" },
-      { label: "Criar Conta", href: "/cadastro" },
-      { label: "Propostas", href: "/propostas" },
-    ],
-    legal: [
-      { label: "Termos de Uso", href: "/termos" },
-      { label: "Privacidade", href: "/privacidade" },
-    ],
-  };
-
   return (
-    <footer className="bg-neutral-900 text-white overflow-hidden">
-      <div className="container mx-auto px-4 py-12 md:py-16">
-        {/* Top Section */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 pb-10 border-b border-neutral-800">
-          {/* Logo & Description */}
-          <div className="col-span-2 sm:col-span-4 md:col-span-1 mb-4 md:mb-0">
-            <Logo variant="white" size="md" className="mb-4" />
-            <p className="text-neutral-400 text-sm leading-relaxed max-w-xs">
+    <footer className="bg-neutral-900 text-white">
+      <div className="container mx-auto px-4 py-10 md:py-12">
+        {/* Top */}
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-8 mb-8">
+          {/* Brand */}
+          <div className="max-w-xs">
+            <Logo variant="white" size="md" className="mb-3" />
+            <p className="text-neutral-400 text-sm">
               Propostas profissionais para jardinagem e paisagismo.
             </p>
           </div>
 
-          {/* Product Links */}
-          <div>
-            <h4 className="font-medium mb-4 text-sm">Produto</h4>
-            <ul className="space-y-3">
-              {links.product.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="text-neutral-400 hover:text-white text-sm transition-colors"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Links Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
+            {/* Produto */}
+            <div>
+              <h4 className="font-semibold text-sm mb-3">Produto</h4>
+              <ul className="space-y-2">
+                <li><a href="#precos" className="text-neutral-400 hover:text-white text-sm transition-colors">Precos</a></li>
+                <li><a href="#depoimentos" className="text-neutral-400 hover:text-white text-sm transition-colors">Depoimentos</a></li>
+              </ul>
+            </div>
 
-          {/* Platform Links */}
-          <div>
-            <h4 className="font-medium mb-4 text-sm">Plataforma</h4>
-            <ul className="space-y-3">
-              {links.platform.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.href}
-                    className="text-neutral-400 hover:text-white text-sm transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+            {/* Conta */}
+            <div>
+              <h4 className="font-semibold text-sm mb-3">Conta</h4>
+              <ul className="space-y-2">
+                <li><Link to="/login" className="text-neutral-400 hover:text-white text-sm transition-colors">Entrar</Link></li>
+                <li><Link to="/cadastro" className="text-neutral-400 hover:text-white text-sm transition-colors">Criar conta</Link></li>
+              </ul>
+            </div>
 
-          {/* Legal Links */}
-          <div>
-            <h4 className="font-medium mb-4 text-sm">Legal</h4>
-            <ul className="space-y-3">
-              {links.legal.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.href}
-                    className="text-neutral-400 hover:text-white text-sm transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {/* Legal */}
+            <div>
+              <h4 className="font-semibold text-sm mb-3">Legal</h4>
+              <ul className="space-y-2">
+                <li><Link to="/termos" className="text-neutral-400 hover:text-white text-sm transition-colors">Termos</Link></li>
+                <li><Link to="/privacidade" className="text-neutral-400 hover:text-white text-sm transition-colors">Privacidade</Link></li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Section */}
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8">
-          {/* Copyright */}
+        {/* Bottom */}
+        <div className="pt-6 border-t border-neutral-800">
           <p className="text-neutral-500 text-sm">
             © {new Date().getFullYear()} JARDINEI. Todos os direitos reservados.
           </p>

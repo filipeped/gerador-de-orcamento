@@ -1,95 +1,110 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, X, Sparkles, Crown } from "lucide-react";
+import { Check, Crown, Zap, ShieldCheck } from "lucide-react";
 
 export const PricingSection = memo(function PricingSection() {
+  const [isAnnual, setIsAnnual] = useState(true);
+
   const plans = [
     {
-      name: "Basic",
-      description: "Para testar e conhecer",
-      price: "Grátis",
+      name: "Gratis",
+      description: "Para testar",
+      priceMonthly: "R$ 0",
+      priceAnnual: "R$ 0",
       period: "",
-      cta: "Começar Grátis",
+      cta: "Comecar Gratis",
       popular: false,
       features: [
-        { text: "5 propostas por mês", included: true },
-        { text: "Envio direto por WhatsApp", included: true },
-        { text: "Catálogo de plantas", included: true },
-        { text: "Veja quando o cliente abriu", included: false },
-        { text: "Sua marca nas propostas", included: false },
+        "5 propostas por mes",
+        "Catalogo com 800+ plantas",
+        "Envio direto por WhatsApp",
       ],
     },
     {
       name: "Start",
-      description: "Para fechar mais orçamentos",
-      price: "R$ 57",
-      originalPrice: "R$ 67",
-      period: "/mês",
-      cta: "Começar Agora",
+      description: "Para profissionalizar",
+      priceMonthly: "R$ 67",
+      priceAnnual: "R$ 57",
+      originalPriceMonthly: null,
+      originalPriceAnnual: "R$ 67",
+      period: "/mes",
+      cta: "Comecar Agora",
       popular: true,
       badge: "Mais Escolhido",
       features: [
-        { text: "30 propostas por mês", included: true },
-        { text: "Sua logo e marca nas propostas", included: true },
-        { text: "Envio direto por WhatsApp e E-mail", included: true },
-        { text: "Veja quando o cliente abriu", included: true },
-        { text: "Cliente aprova pelo celular", included: true },
-        { text: "Até 20 itens próprios no catálogo", included: true },
+        "30 propostas por mes",
+        "Sua logo e marca nas propostas",
+        "Notificacao quando cliente abre",
+        "Cliente aprova pelo celular",
+        "Crie ate 20 itens proprios",
       ],
     },
     {
       name: "ProMax",
-      description: "Sem limites para crescer",
-      price: "R$ 74",
-      originalPrice: "R$ 87",
-      period: "/mês",
-      cta: "Quero ser ProMax",
+      description: "Para escalar",
+      priceMonthly: "R$ 87",
+      priceAnnual: "R$ 74",
+      originalPriceMonthly: null,
+      originalPriceAnnual: "R$ 87",
+      period: "/mes",
+      cta: "Quero ProMax",
       popular: false,
+      highlight: true,
       features: [
-        { text: "Propostas ilimitadas", included: true },
-        { text: "Tudo do Start +", included: true },
-        { text: "Sem marca JARDINEI nas propostas", included: true },
-        { text: "Alerta no WhatsApp quando abrir/aprovar", included: true },
-        { text: "Itens próprios ilimitados no catálogo", included: true },
-        { text: "Suporte prioritário via WhatsApp", included: true },
+        "Tudo do Start +",
+        "Propostas ilimitadas",
+        "Itens proprios ilimitados",
+        "Alerta WhatsApp ao abrir/aprovar",
+        "Suporte prioritario via WhatsApp",
       ],
     },
   ];
 
   return (
-    <section id="precos" className="py-20 md:py-28 bg-neutral-50 overflow-hidden">
+    <section id="precos" className="py-16 md:py-20 bg-neutral-50">
       <div className="container mx-auto px-4">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-6">
-          <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-3">
-            Precos
-          </p>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
+        <div className="text-center max-w-2xl mx-auto mb-4">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight text-neutral-900 mb-3">
             1 orcamento aprovado{" "}
             <span className="text-emerald-600">paga o ano inteiro</span>
           </h2>
-          <p className="text-neutral-500 text-lg">
-            Menos que um almoco por mes pra parecer profissional.
+          <p className="text-neutral-500">
+            Menos de R$2 por dia pra parecer profissional
           </p>
         </div>
 
-        {/* Annual badge */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-full text-sm">
-            <Sparkles size={16} className="text-emerald-600" />
-            <span className="text-emerald-700 font-medium">Preços do plano anual (15% off)</span>
-          </div>
+        {/* Toggle Mensal/Anual */}
+        <div className="flex items-center justify-center gap-3 mb-8">
+          <span className={`text-sm font-medium transition-colors ${!isAnnual ? 'text-neutral-900' : 'text-neutral-400'}`}>
+            Mensal
+          </span>
+          <button
+            onClick={() => setIsAnnual(!isAnnual)}
+            className={`relative w-14 h-7 rounded-full transition-colors ${isAnnual ? 'bg-emerald-500' : 'bg-neutral-300'}`}
+          >
+            <div className={`absolute top-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${isAnnual ? 'translate-x-8' : 'translate-x-1'}`} />
+          </button>
+          <span className={`text-sm font-medium transition-colors ${isAnnual ? 'text-neutral-900' : 'text-neutral-400'}`}>
+            Anual
+          </span>
+          {isAnnual && (
+            <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-medium px-2 py-1 rounded-full">
+              <Zap size={12} />
+              15% OFF
+            </span>
+          )}
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto">
           {plans.map((plan, index) => (
             <div
               key={index}
-              className={`relative bg-white rounded-2xl p-6 md:p-8 transition-all duration-300 ${
+              className={`relative bg-white rounded-2xl p-5 md:p-6 transition-all duration-300 ${
                 plan.popular
                   ? "border-2 border-emerald-500 shadow-lg md:scale-[1.02]"
-                  : "border border-neutral-200/80 hover:border-neutral-300"
+                  : "border border-neutral-200"
               }`}
             >
               {/* Popular Badge */}
@@ -103,40 +118,28 @@ export const PricingSection = memo(function PricingSection() {
               )}
 
               {/* Plan Header */}
-              <div className="text-center mb-6">
+              <div className="text-center mb-5">
                 <h3 className="text-lg font-semibold text-neutral-900 mb-1">{plan.name}</h3>
-                <p className="text-sm text-neutral-500 mb-4">{plan.description}</p>
-                <div className="flex items-baseline justify-center gap-1">
-                  {plan.originalPrice && (
-                    <span className="text-base text-neutral-400 line-through mr-2">
-                      {plan.originalPrice}
-                    </span>
+                <p className="text-sm text-neutral-500 mb-3">{plan.description}</p>
+                <div className="flex items-baseline justify-center gap-2">
+                  {isAnnual && plan.originalPriceAnnual && (
+                    <span className="text-lg text-neutral-400 line-through">{plan.originalPriceAnnual}</span>
                   )}
-                  <span className="text-3xl md:text-4xl font-semibold tracking-tight text-neutral-900">{plan.price}</span>
+                  <span className="text-3xl font-bold text-neutral-900">
+                    {isAnnual ? plan.priceAnnual : plan.priceMonthly}
+                  </span>
                   <span className="text-sm text-neutral-500">{plan.period}</span>
                 </div>
               </div>
 
               {/* Features */}
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-2.5 mb-6">
                 {plan.features.map((feature, featureIndex) => (
-                  <li key={featureIndex} className="flex items-start gap-3">
-                    {feature.included ? (
-                      <div className="w-5 h-5 rounded-full bg-emerald-50 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <Check className="text-emerald-600 w-3 h-3" />
-                      </div>
-                    ) : (
-                      <div className="w-5 h-5 rounded-full bg-neutral-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <X className="text-neutral-400 w-3 h-3" />
-                      </div>
-                    )}
-                    <span
-                      className={`text-sm ${
-                        feature.included ? "text-neutral-700" : "text-neutral-400"
-                      }`}
-                    >
-                      {feature.text}
-                    </span>
+                  <li key={featureIndex} className="flex items-start gap-2">
+                    <div className="w-5 h-5 rounded-full bg-emerald-50 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Check className="text-emerald-600 w-3 h-3" />
+                    </div>
+                    <span className="text-sm text-neutral-700">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -144,7 +147,7 @@ export const PricingSection = memo(function PricingSection() {
               {/* CTA */}
               <Link
                 to="/cadastro"
-                className={`block w-full py-3 text-center rounded-full text-sm font-medium transition-colors ${
+                className={`block w-full py-2.5 text-center rounded-full text-sm font-medium transition-colors ${
                   plan.popular
                     ? "bg-emerald-500 hover:bg-emerald-600 text-white"
                     : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900"
@@ -156,13 +159,14 @@ export const PricingSection = memo(function PricingSection() {
           ))}
         </div>
 
-        {/* Money back guarantee */}
-        <div className="text-center mt-10 space-y-2">
-          <p className="text-sm text-neutral-500">
-            Garantia de 7 dias — nao gostou, devolvemos seu dinheiro
-          </p>
-          <p className="text-xs text-neutral-400">
-            Cancela quando quiser, sem burocracia
+        {/* Guarantee + ROI */}
+        <div className="text-center mt-8">
+          <div className="inline-flex items-center gap-2 bg-neutral-100 px-4 py-2 rounded-full">
+            <ShieldCheck size={18} className="text-emerald-600" />
+            <span className="text-sm text-neutral-700 font-medium">7 dias de garantia incondicional</span>
+          </div>
+          <p className="text-xs text-neutral-400 mt-2">
+            Cancele a qualquer momento, sem multa
           </p>
         </div>
       </div>

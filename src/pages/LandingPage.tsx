@@ -7,13 +7,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { trackPageView, trackViewContent } from "@/services/metaPixel";
 
 // Lazy load seções abaixo do fold para performance
-const BenefitsSection = lazy(() => import("@/components/landing/BenefitsSection").then(m => ({ default: m.BenefitsSection })));
 const HowItWorksSection = lazy(() => import("@/components/landing/HowItWorksSection").then(m => ({ default: m.HowItWorksSection })));
-const ComparisonSection = lazy(() => import("@/components/landing/ComparisonSection").then(m => ({ default: m.ComparisonSection })));
 const TestimonialsSection = lazy(() => import("@/components/landing/TestimonialsSection").then(m => ({ default: m.TestimonialsSection })));
 const PricingSection = lazy(() => import("@/components/landing/PricingSection").then(m => ({ default: m.PricingSection })));
 const FAQSection = lazy(() => import("@/components/landing/FAQSection").then(m => ({ default: m.FAQSection })));
-const CTASection = lazy(() => import("@/components/landing/CTASection").then(m => ({ default: m.CTASection })));
 const Footer = lazy(() => import("@/components/landing/Footer").then(m => ({ default: m.Footer })));
 
 export default function LandingPage() {
@@ -49,19 +46,16 @@ export default function LandingPage() {
   }, [isAuthenticated, isLoading, navigate]);
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden overflow-y-auto">
+    <div className="min-h-screen w-full overflow-x-hidden">
       <Header />
       <main>
         <HeroSection />
         <SocialProof />
         <Suspense fallback={<div className="h-96 bg-neutral-50" />}>
-          <BenefitsSection />
           <HowItWorksSection />
-          <ComparisonSection />
-          <TestimonialsSection />
           <PricingSection />
+          <TestimonialsSection />
           <FAQSection />
-          <CTASection />
         </Suspense>
       </main>
       <Suspense fallback={null}>

@@ -1,71 +1,48 @@
 import { memo } from "react";
-import { Sprout, Smartphone, Bell, FileCheck, Palette, BarChart } from "lucide-react";
+import { Sprout, Send, Bell, CheckCircle2 } from "lucide-react";
 
 export const BenefitsSection = memo(function BenefitsSection() {
   const benefits = [
     {
       icon: Sprout,
-      title: "Catalogo de plantas",
-      description: "800+ especies brasileiras com fotos. Adicione na proposta em um clique.",
+      title: "800+ plantas",
+      description: "Catalogo pronto com fotos",
     },
     {
-      icon: Smartphone,
-      title: "Envio por WhatsApp",
-      description: "Gere um link e envie direto. Abre no celular do cliente sem instalar nada.",
+      icon: Send,
+      title: "Envio WhatsApp",
+      description: "Link direto pro cliente",
     },
     {
       icon: Bell,
       title: "Notificacoes",
-      description: "Saiba quando o cliente abriu sua proposta. Acompanhe o status em tempo real.",
+      description: "Saiba quando abriram",
     },
     {
-      icon: FileCheck,
+      icon: CheckCircle2,
       title: "Aprovacao digital",
-      description: "Cliente aceita a proposta pelo celular. Documentado automaticamente.",
-    },
-    {
-      icon: Palette,
-      title: "Personalizacao",
-      description: "Adicione sua logo e informacoes de contato em todas as propostas.",
-    },
-    {
-      icon: BarChart,
-      title: "Relatorios",
-      description: "Acompanhe taxa de conversao, valor medio e desempenho das propostas.",
+      description: "Aceita pelo celular",
     },
   ];
 
   return (
-    <section id="funcionalidades" className="py-20 md:py-28 bg-neutral-50 overflow-hidden">
+    <section id="funcionalidades" className="py-10 md:py-14 bg-neutral-900">
       <div className="container mx-auto px-4">
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-3">
-            Funcionalidades
-          </p>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
-            Tudo que voce precisa{" "}
-            <span className="text-emerald-600">em um lugar</span>
-          </h2>
-          <p className="text-neutral-500 text-lg">
-            Ferramentas para criar, enviar e gerenciar propostas de jardinagem.
-          </p>
-        </div>
-
-        {/* Benefits Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
+        <div className="flex flex-wrap justify-center gap-6 md:gap-10 lg:gap-16">
           {benefits.map((benefit, index) => (
             <div
               key={index}
-              className="bg-white rounded-2xl p-6 border border-neutral-200/80 hover:border-neutral-300 hover:shadow-lg transition-all duration-300 group"
+              className="flex items-center gap-3"
             >
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                <benefit.icon className="text-emerald-600 w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center">
+                <benefit.icon className="text-white w-5 h-5" />
               </div>
-              <h3 className="text-lg font-semibold text-neutral-900 mb-2">{benefit.title}</h3>
-              <p className="text-sm text-neutral-500 leading-relaxed">
-                {benefit.description}
-              </p>
+              <div>
+                <h3 className="text-sm font-bold text-white">{benefit.title}</h3>
+                <p className="text-xs text-neutral-400">
+                  {benefit.description}
+                </p>
+              </div>
             </div>
           ))}
         </div>
