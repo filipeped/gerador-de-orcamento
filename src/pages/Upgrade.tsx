@@ -7,7 +7,7 @@ import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/lib/supabase";
+import { supabase, getSupabase } from "@/lib/supabase";
 import { trackPageView, trackViewContent } from "@/services/metaPixel";
 import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
 import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
@@ -31,7 +31,7 @@ async function hashSHA256(value: string): Promise<string> {
 }
 
 // Tracking InitiateCheckout - quando usuário clica em um plano
-async function trackInitiateCheckout(planData: { planId: string; planName: string; value: number; period: string; userEmail?: string }) {
+async function trackInitiateCheckout(planData: { planId: string; planName: string; value: number; period: string; userEmail?: string; userName?: string; userPhone?: string }) {
   try {
     console.log('🛒 INITIATE CHECKOUT: Iniciando tracking...');
 
@@ -42,8 +42,18 @@ async function trackInitiateCheckout(planData: { planId: string; planName: strin
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
-    // Hashear email se disponível
+    // Hashear dados do usuário
     const hashedEmail = planData.userEmail ? await hashSHA256(planData.userEmail) : '';
+    const hashedPhone = planData.userPhone ? await hashSHA256(planData.userPhone.replace(/\D/g, '')) : '';
+
+    // Extrair primeiro e último nome
+    let hashedFirstName = '';
+    let hashedLastName = '';
+    if (planData.userName) {
+      const nameParts = planData.userName.trim().split(' ');
+      hashedFirstName = await hashSHA256(nameParts[0] || '');
+      hashedLastName = await hashSHA256(nameParts.length > 1 ? nameParts[nameParts.length - 1] : '');
+    }
 
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
     const capiUserData: Record<string, any> = {
@@ -53,6 +63,9 @@ async function trackInitiateCheckout(planData: { planId: string; planName: strin
       ...(fbc && { fbc }),
       ...(formattedIP && { client_ip_address: formattedIP }),
       ...(hashedEmail && { em: hashedEmail }),
+      ...(hashedPhone && { ph: hashedPhone }),
+      ...(hashedFirstName && { fn: hashedFirstName }),
+      ...(hashedLastName && { ln: hashedLastName }),
       ...(geoData?.ct && { ct: geoData.ct }),
       ...(geoData?.st && { st: geoData.st }),
       ...(geoData?.zp && { zp: geoData.zp }),
@@ -111,6 +124,23 @@ export default function Upgrade() {
   const [couponDiscount, setCouponDiscount] = useState<number | null>(null);
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
   const [couponError, setCouponError] = useState("");
+  const [userPhone, setUserPhone] = useState<string | null>(null);
+
+  // Buscar telefone do perfil para tracking
+  useEffect(() => {
+    if (user?.id) {
+      getSupabase()
+        .from("profiles")
+        .select("phone")
+        .eq("user_id", user.id)
+        .single()
+        .then(({ data }) => {
+          if (data?.phone) {
+            setUserPhone(data.phone);
+          }
+        });
+    }
+  }, [user?.id]);
 
   // Validar cupom da URL automaticamente
   useEffect(() => {
@@ -351,6 +381,8 @@ export default function Upgrade() {
       value: planValue,
       period: isAnnual ? 'annual' : 'monthly',
       userEmail: user.email,
+      userName: user.name,
+      userPhone: userPhone || undefined,
     }).then(success => {
       console.log('🛒 InitiateCheckout tracked:', success);
     });

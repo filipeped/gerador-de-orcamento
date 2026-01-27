@@ -23,7 +23,7 @@ async function hashSHA256(value: string): Promise<string> {
 }
 
 // Tracking CompleteRegistration - cadastro completo
-async function trackCompleteRegistration(userData: { email: string; name?: string }) {
+async function trackCompleteRegistration(userData: { email: string; name?: string; phone?: string }) {
   try {
     console.log('✅ COMPLETE REGISTRATION: Iniciando tracking...');
 
@@ -35,7 +35,17 @@ async function trackCompleteRegistration(userData: { email: string; name?: strin
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
     const hashedEmail = await hashSHA256(userData.email);
+    const hashedPhone = userData.phone ? await hashSHA256(userData.phone.replace(/\D/g, '')) : '';
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+    // Extrair primeiro e último nome
+    let hashedFirstName = '';
+    let hashedLastName = '';
+    if (userData.name) {
+      const nameParts = userData.name.trim().split(' ');
+      hashedFirstName = await hashSHA256(nameParts[0] || '');
+      hashedLastName = await hashSHA256(nameParts.length > 1 ? nameParts[nameParts.length - 1] : '');
+    }
 
     const capiUserData: Record<string, any> = {
       external_id: externalId,
@@ -44,6 +54,9 @@ async function trackCompleteRegistration(userData: { email: string; name?: strin
       ...(fbc && { fbc }),
       ...(formattedIP && { client_ip_address: formattedIP }),
       ...(hashedEmail && { em: hashedEmail }),
+      ...(hashedPhone && { ph: hashedPhone }),
+      ...(hashedFirstName && { fn: hashedFirstName }),
+      ...(hashedLastName && { ln: hashedLastName }),
       ...(geoData?.ct && { ct: geoData.ct }),
       ...(geoData?.st && { st: geoData.st }),
       ...(geoData?.zp && { zp: geoData.zp }),
@@ -84,7 +97,7 @@ async function trackCompleteRegistration(userData: { email: string; name?: strin
 }
 
 // Tracking de Lead para cadastro via Google
-async function trackGoogleSignupLead(userData: { email: string; name?: string }) {
+async function trackGoogleSignupLead(userData: { email: string; name?: string; phone?: string }) {
   try {
     // Verificar se já disparou Lead nesta sessão (evitar duplicata)
     const leadTrackedKey = `lead_tracked_${userData.email}`;
@@ -105,6 +118,7 @@ async function trackGoogleSignupLead(userData: { email: string; name?: string })
 
     // Hashear dados
     const hashedEmail = await hashSHA256(userData.email);
+    const hashedPhone = userData.phone ? await hashSHA256(userData.phone.replace(/\D/g, '')) : '';
 
     // Extrair nome do Google (se disponível)
     let hashedFirstName = '';
@@ -117,6 +131,7 @@ async function trackGoogleSignupLead(userData: { email: string; name?: string })
 
     console.log('📊 Dados Google hasheados para CAPI:', {
       email: hashedEmail.substring(0, 16) + '...',
+      phone: hashedPhone ? hashedPhone.substring(0, 16) + '...' : 'N/A',
       firstName: hashedFirstName ? hashedFirstName.substring(0, 16) + '...' : 'N/A',
       lastName: hashedLastName ? hashedLastName.substring(0, 16) + '...' : 'N/A'
     });
@@ -129,6 +144,7 @@ async function trackGoogleSignupLead(userData: { email: string; name?: string })
       ...(fbc && { fbc }),
       ...(formattedIP && { client_ip_address: formattedIP }),
       ...(hashedEmail && { em: hashedEmail }),
+      ...(hashedPhone && { ph: hashedPhone }),
       ...(hashedFirstName && { fn: hashedFirstName }),
       ...(hashedLastName && { ln: hashedLastName }),
       ...(geoData?.ct && { ct: geoData.ct }),

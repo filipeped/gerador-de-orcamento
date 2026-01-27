@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle, Sparkles, ArrowRight } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/contexts/AuthContext";
+import { getSupabase } from "@/lib/supabase";
 import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
 import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
 import { RealCAPIProvider } from "@/tracking/providers/RealCAPIProvider";
@@ -32,6 +33,8 @@ async function trackPurchaseAndSubscribe(purchaseData: {
   planName: string;
   paymentId?: string;
   userEmail?: string;
+  userName?: string;
+  userPhone?: string;
 }) {
   try {
     // Verificar se já disparou nesta sessão (evitar duplicata local)
@@ -55,7 +58,17 @@ async function trackPurchaseAndSubscribe(purchaseData: {
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
     const hashedEmail = purchaseData.userEmail ? await hashSHA256(purchaseData.userEmail) : '';
+    const hashedPhone = purchaseData.userPhone ? await hashSHA256(purchaseData.userPhone.replace(/\D/g, '')) : '';
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+    // Extrair primeiro e último nome
+    let hashedFirstName = '';
+    let hashedLastName = '';
+    if (purchaseData.userName) {
+      const nameParts = purchaseData.userName.trim().split(' ');
+      hashedFirstName = await hashSHA256(nameParts[0] || '');
+      hashedLastName = await hashSHA256(nameParts.length > 1 ? nameParts[nameParts.length - 1] : '');
+    }
 
     const capiUserData: Record<string, any> = {
       external_id: externalId,
@@ -64,6 +77,9 @@ async function trackPurchaseAndSubscribe(purchaseData: {
       ...(fbc && { fbc }),
       ...(formattedIP && { client_ip_address: formattedIP }),
       ...(hashedEmail && { em: hashedEmail }),
+      ...(hashedPhone && { ph: hashedPhone }),
+      ...(hashedFirstName && { fn: hashedFirstName }),
+      ...(hashedLastName && { ln: hashedLastName }),
       ...(geoData?.ct && { ct: geoData.ct }),
       ...(geoData?.st && { st: geoData.st }),
       ...(geoData?.zp && { zp: geoData.zp }),
@@ -165,6 +181,7 @@ export default function PagamentoSucesso() {
   const [searchParams] = useSearchParams();
   const hasTracked = useRef(false);
   const [showConfetti, setShowConfetti] = useState(true);
+  const [userPhone, setUserPhone] = useState<string | null>(null);
 
   // Pegar dados do pagamento da URL
   const plan = searchParams.get('plan') || 'pro';
@@ -175,6 +192,22 @@ export default function PagamentoSucesso() {
     essential: 'JARDINEI Start',
     pro: 'JARDINEI ProMax',
   };
+
+  // Buscar telefone do perfil para tracking
+  useEffect(() => {
+    if (user?.id) {
+      getSupabase()
+        .from("profiles")
+        .select("phone")
+        .eq("user_id", user.id)
+        .single()
+        .then(({ data }) => {
+          if (data?.phone) {
+            setUserPhone(data.phone);
+          }
+        });
+    }
+  }, [user?.id]);
 
   useEffect(() => {
     if (!hasTracked.current && value > 0) {
@@ -187,6 +220,8 @@ export default function PagamentoSucesso() {
         planName: planNames[plan] || `JARDINEI ${plan}`,
         paymentId: paymentId,
         userEmail: user?.email,
+        userName: user?.name,
+        userPhone: userPhone || undefined,
       }).then((success) => {
         console.log('💰 Purchase + Subscribe tracking:', success ? 'sucesso' : 'falhou');
       });
@@ -195,7 +230,7 @@ export default function PagamentoSucesso() {
     // Esconder confetti após 3 segundos
     const timer = setTimeout(() => setShowConfetti(false), 3000);
     return () => clearTimeout(timer);
-  }, [value, plan, paymentId, user?.email]);
+  }, [value, plan, paymentId, user?.email, user?.name, userPhone]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white flex flex-col items-center justify-center p-4">
