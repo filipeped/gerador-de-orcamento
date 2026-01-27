@@ -161,8 +161,8 @@ export function UsersTable({
             {/* Badges + Info */}
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               {getPlanBadge(user.plan)}
-              {getStatusBadge(user.plan_status)}
               {getTrialBadge(user.plan_started_at, user.created_at, user.plan)}
+              {getStatusBadge(user.plan_status)}
               <span className="text-xs text-neutral-400 ml-auto">
                 {formatDate(user.created_at)}
               </span>
@@ -207,10 +207,10 @@ export function UsersTable({
                   Plano
                 </th>
                 <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
-                  Status
+                  Trial
                 </th>
                 <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
-                  Trial
+                  Status
                 </th>
                 <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
                   Cadastro
@@ -238,10 +238,10 @@ export function UsersTable({
                     {getPlanBadge(user.plan)}
                   </td>
                   <td className="px-3 py-3">
-                    {getStatusBadge(user.plan_status)}
+                    {getTrialBadge(user.plan_started_at, user.created_at, user.plan)}
                   </td>
                   <td className="px-3 py-3">
-                    {getTrialBadge(user.plan_started_at, user.created_at, user.plan)}
+                    {getStatusBadge(user.plan_status)}
                   </td>
                   <td className="px-3 py-3">
                     <span className="text-sm text-neutral-600 whitespace-nowrap">
