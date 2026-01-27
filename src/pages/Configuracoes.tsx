@@ -1561,7 +1561,9 @@ export default function Configuracoes() {
                       {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? (planPeriod === "annual" ? "R$ 57/mês (anual)" : "R$ 67/mês") : (planPeriod === "annual" ? "R$ 74/mês (anual)" : "R$ 87/mês")}
                     </p>
                   </div>
-                  <Button asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>
+                  {userPlan !== "pro" && (
+                    <Button asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>
+                  )}
                 </div>
 
                 {/* Info do trial para plano Basic */}
