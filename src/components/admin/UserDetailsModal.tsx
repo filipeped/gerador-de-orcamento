@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { X, Mail, Phone, Building, Calendar, CreditCard, FileText } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
+import { fixEncoding } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -124,11 +125,11 @@ export function UserDetailsModal({ user, open, onClose }: UserDetailsModalProps)
           <div className="bg-neutral-50 rounded-xl p-4 space-y-3">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-neutral-900 flex items-center justify-center text-white font-medium">
-                {user.full_name?.substring(0, 2).toUpperCase() || "US"}
+                {fixEncoding(user.full_name)?.substring(0, 2).toUpperCase() || "US"}
               </div>
               <div>
                 <h3 className="font-semibold text-neutral-900">
-                  {user.full_name || "Sem nome"}
+                  {fixEncoding(user.full_name) || "Sem nome"}
                 </h3>
                 <p className="text-sm text-neutral-500">{user.email}</p>
               </div>
@@ -146,7 +147,7 @@ export function UserDetailsModal({ user, open, onClose }: UserDetailsModalProps)
               {user.company_name && (
                 <div className="flex items-center gap-2 text-sm p-2 bg-white rounded-lg">
                   <Building className="w-4 h-4 text-neutral-400" />
-                  <span className="text-neutral-600">{user.company_name}</span>
+                  <span className="text-neutral-600">{fixEncoding(user.company_name)}</span>
                 </div>
               )}
               <div className="flex items-center gap-2 text-sm p-2 bg-white rounded-lg">

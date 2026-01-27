@@ -1548,7 +1548,7 @@ export default function Configuracoes() {
                       )}
                     </div>
                     <p className="text-sm text-neutral-500">
-                      {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? (planPeriod === "annual" ? "R$ 39/mês (anual)" : "R$ 49/mês") : (planPeriod === "annual" ? "R$ 79/mês (anual)" : "R$ 99/mês")}
+                      {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? (planPeriod === "annual" ? "R$ 57/mês (anual)" : "R$ 67/mês") : (planPeriod === "annual" ? "R$ 74/mês (anual)" : "R$ 87/mês")}
                     </p>
                   </div>
                   <Button asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>

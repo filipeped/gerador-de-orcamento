@@ -6,7 +6,7 @@ import {
   Trash2,
   Clock,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, fixEncoding } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -100,32 +100,43 @@ export function UsersTable({
 
   return (
     <>
-      {/* Mobile: Cards */}
-      <div className="lg:hidden space-y-3">
+      {/* Mobile/Tablet: Cards */}
+      <div className="xl:hidden space-y-3">
         {users.map((user) => (
-          <div key={user.id} className="bg-white rounded-xl border shadow-sm p-4">
-            <div className="flex items-start justify-between mb-3">
+          <div key={user.id} className="bg-white rounded-xl border shadow-sm p-3 sm:p-4">
+            {/* Header: Nome + Badges */}
+            <div className="flex items-start gap-2 mb-2">
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-neutral-900 truncate">
-                  {user.full_name || "Sem nome"}
+                <p className="font-medium text-neutral-900 truncate text-sm sm:text-base">
+                  {fixEncoding(user.full_name) || "Sem nome"}
                 </p>
                 <p className="text-xs text-neutral-500 truncate">{user.email}</p>
               </div>
-              <div className="flex gap-1 ml-2">
-                {getPlanBadge(user.plan)}
-                {getStatusBadge(user.plan_status)}
-              </div>
             </div>
-            <div className="flex items-center justify-between">
+
+            {/* Badges + Info */}
+            <div className="flex flex-wrap items-center gap-1.5 mb-3">
+              {getPlanBadge(user.plan)}
+              {getStatusBadge(user.plan_status)}
+              <span className="text-xs text-neutral-400 ml-auto">
+                {formatDate(user.created_at)}
+              </span>
+            </div>
+
+            {/* Ações */}
+            <div className="flex items-center justify-between pt-2 border-t border-neutral-100">
               <p className="text-xs text-neutral-400">
-                Cadastro: {formatDate(user.created_at)}
+                {user.plan_expires_at ? `Expira: ${formatDate(user.plan_expires_at)}` : "Sem expiração"}
               </p>
-              <div className="flex gap-1">
+              <div className="flex gap-0.5">
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onViewDetails(user)}>
                   <Eye className="h-4 w-4 text-neutral-500" />
                 </Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onChangePlan(user)}>
                   <RefreshCw className="h-4 w-4 text-neutral-500" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onExtendPlan(user)}>
+                  <Clock className="h-4 w-4 text-neutral-500" />
                 </Button>
                 {user.user_id !== currentUserId && (
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onDeleteUser(user)}>
@@ -138,28 +149,28 @@ export function UsersTable({
         ))}
       </div>
 
-      {/* Desktop: Table */}
-      <div className="hidden lg:block bg-white rounded-xl border shadow-sm overflow-hidden">
+      {/* Desktop: Table (apenas xl+) */}
+      <div className="hidden xl:block bg-white rounded-xl border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="bg-neutral-50 border-b">
-                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-4 py-3">
                   Usuario
                 </th>
-                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
                   Plano
                 </th>
-                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
                   Status
                 </th>
-                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
                   Cadastro
                 </th>
-                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
-                  Expira em
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
+                  Expira
                 </th>
-                <th className="text-right text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                <th className="text-right text-xs font-medium text-neutral-500 uppercase tracking-wider px-4 py-3">
                   Ações
                 </th>
               </tr>
@@ -167,35 +178,32 @@ export function UsersTable({
             <tbody className="divide-y divide-neutral-100">
               {users.map((user) => (
                 <tr key={user.id} className="hover:bg-neutral-50 transition-colors">
-                  <td className="px-6 py-4">
-                    <div>
-                      <p className="text-sm font-medium text-neutral-900">
-                        {user.full_name || "Sem nome"}
+                  <td className="px-4 py-3">
+                    <div className="max-w-[200px]">
+                      <p className="text-sm font-medium text-neutral-900 truncate">
+                        {fixEncoding(user.full_name) || "Sem nome"}
                       </p>
-                      <p className="text-xs text-neutral-500">{user.email}</p>
-                      {user.phone && (
-                        <p className="text-xs text-neutral-400">{user.phone}</p>
-                      )}
+                      <p className="text-xs text-neutral-500 truncate">{user.email}</p>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3">
                     {getPlanBadge(user.plan)}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3">
                     {getStatusBadge(user.plan_status)}
                   </td>
-                  <td className="px-6 py-4">
-                    <span className="text-sm text-neutral-600">
+                  <td className="px-3 py-3">
+                    <span className="text-sm text-neutral-600 whitespace-nowrap">
                       {formatDate(user.created_at)}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className="text-sm text-neutral-600">
+                  <td className="px-3 py-3">
+                    <span className="text-sm text-neutral-600 whitespace-nowrap">
                       {formatDate(user.plan_expires_at)}
                     </span>
                   </td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center justify-end gap-1">
+                <td className="px-4 py-4">
+                  <div className="flex items-center justify-end gap-0.5">
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
@@ -238,7 +246,6 @@ export function UsersTable({
                       <TooltipContent>Estender prazo</TooltipContent>
                     </Tooltip>
 
-                    {/* Não mostrar botão de excluir para o próprio usuário */}
                     {user.user_id !== currentUserId && (
                       <Tooltip>
                         <TooltipTrigger asChild>

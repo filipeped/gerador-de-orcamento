@@ -114,8 +114,11 @@ Crie orçamentos profissionais em segundos e envie direto pro WhatsApp do client
 👉 Crie sua primeira proposta agora:
 ${addUtm('jardinei.com/propostas/nova', 'whatsapp', 'welcome')}
 
-Quer propostas *ilimitadas*? A partir de R$ 67/mês:
-${addUtm('jardinei.com/upgrade', 'whatsapp', 'welcome')}
+Quer mais propostas? Conheça nossos planos:
+• *Start* R$ 57/mês: 30 propostas + sua marca
+• *ProMax* R$ 74/mês: propostas ilimitadas
+
+👉 ${addUtm('jardinei.com/upgrade', 'whatsapp', 'welcome')}
 
 Qualquer dúvida, responda aqui!
 
@@ -161,10 +164,15 @@ Você usou suas *5 propostas grátis* deste mês.
 
 Quer continuar fechando novos clientes?
 
-🚀 Assine o plano *Start* por apenas *R$ 67/mês* e tenha:
-• Propostas ilimitadas
+🚀 *Start* R$ 57/mês:
+• 30 propostas por mês
 • Sua marca nos orçamentos
 • Notificações em tempo real
+
+🔥 *ProMax* R$ 74/mês:
+• Propostas ilimitadas
+• Alertas no WhatsApp
+• Suporte prioritário
 
 👉 ${addUtm('jardinei.com/upgrade', 'whatsapp', 'limit_reached')}
 
