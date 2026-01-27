@@ -65,6 +65,7 @@ export default function AdminAssinantes() {
             plan,
             plan_status,
             created_at,
+            plan_started_at,
             plan_expires_at,
             asaas_customer_id,
             asaas_subscription_id,

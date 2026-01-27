@@ -23,11 +23,39 @@ export interface UserProfile {
   plan: string;
   plan_status: string;
   created_at: string;
+  plan_started_at: string | null;
   plan_expires_at: string | null;
   asaas_customer_id: string | null;
   asaas_subscription_id: string | null;
   company_name: string | null;
   phone: string | null;
+}
+
+// Calcular dias de trial restantes
+const TRIAL_DAYS = 7;
+function getTrialInfo(planStartedAt: string | null, plan: string): { daysLeft: number; isInTrial: boolean; label: string } {
+  // Só aplica trial para plano free (Basic)
+  if (plan !== 'free') {
+    return { daysLeft: 0, isInTrial: false, label: '-' };
+  }
+
+  if (!planStartedAt) {
+    return { daysLeft: TRIAL_DAYS, isInTrial: true, label: `${TRIAL_DAYS}d` };
+  }
+
+  const startDate = new Date(planStartedAt);
+  const trialEndDate = new Date(startDate);
+  trialEndDate.setDate(trialEndDate.getDate() + TRIAL_DAYS);
+
+  const now = new Date();
+  const diffMs = trialEndDate.getTime() - now.getTime();
+  const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+  if (daysLeft > 0) {
+    return { daysLeft, isInTrial: true, label: `${daysLeft}d` };
+  }
+
+  return { daysLeft: 0, isInTrial: false, label: 'Expirado' };
 }
 
 interface UsersTableProps {
@@ -89,6 +117,28 @@ export function UsersTable({
     );
   };
 
+  const getTrialBadge = (planStartedAt: string | null, plan: string) => {
+    const trialInfo = getTrialInfo(planStartedAt, plan);
+
+    if (plan !== 'free') {
+      return <span className="text-xs text-neutral-400">-</span>;
+    }
+
+    if (trialInfo.isInTrial) {
+      return (
+        <Badge className="bg-emerald-100 text-emerald-700 font-medium">
+          🟢 {trialInfo.label}
+        </Badge>
+      );
+    }
+
+    return (
+      <Badge className="bg-red-100 text-red-700 font-medium">
+        🔴 {trialInfo.label}
+      </Badge>
+    );
+  };
+
   const formatDate = (dateString: string | null) => {
     if (!dateString) return "-";
     try {
@@ -118,6 +168,7 @@ export function UsersTable({
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               {getPlanBadge(user.plan)}
               {getStatusBadge(user.plan_status)}
+              {getTrialBadge(user.plan_started_at, user.plan)}
               <span className="text-xs text-neutral-400 ml-auto">
                 {formatDate(user.created_at)}
               </span>
@@ -165,6 +216,9 @@ export function UsersTable({
                   Status
                 </th>
                 <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
+                  Trial
+                </th>
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
                   Cadastro
                 </th>
                 <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
@@ -191,6 +245,9 @@ export function UsersTable({
                   </td>
                   <td className="px-3 py-3">
                     {getStatusBadge(user.plan_status)}
+                  </td>
+                  <td className="px-3 py-3">
+                    {getTrialBadge(user.plan_started_at, user.plan)}
                   </td>
                   <td className="px-3 py-3">
                     <span className="text-sm text-neutral-600 whitespace-nowrap">

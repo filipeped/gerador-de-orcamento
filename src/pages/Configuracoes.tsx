@@ -1546,6 +1546,16 @@ export default function Configuracoes() {
                           Cancelado
                         </span>
                       )}
+                      {userPlan === "free" && user?.isInTrial && (
+                        <span className="px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-700 rounded-full">
+                          🟢 Trial Ativo
+                        </span>
+                      )}
+                      {userPlan === "free" && !user?.isInTrial && (
+                        <span className="px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-700 rounded-full">
+                          Trial Expirado
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm text-neutral-500">
                       {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? (planPeriod === "annual" ? "R$ 57/mês (anual)" : "R$ 67/mês") : (planPeriod === "annual" ? "R$ 74/mês (anual)" : "R$ 87/mês")}
@@ -1553,6 +1563,34 @@ export default function Configuracoes() {
                   </div>
                   <Button asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>
                 </div>
+
+                {/* Info do trial para plano Basic */}
+                {userPlan === "free" && (
+                  <div className="mt-4 pt-4 border-t border-verde-200">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-xs text-neutral-500">Período de trial</p>
+                        <p className={cn(
+                          "font-medium",
+                          user?.isInTrial ? "text-emerald-600" : "text-amber-600"
+                        )}>
+                          {user?.isInTrial ? (
+                            user?.trialEndsAt ? (
+                              <>
+                                {Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} dias restantes
+                              </>
+                            ) : "7 dias"
+                          ) : "Expirado"}
+                        </p>
+                      </div>
+                      {!user?.isInTrial && (
+                        <p className="text-xs text-amber-600 max-w-[200px] text-right">
+                          Faça upgrade para desbloquear recursos ilimitados
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Info adicional do plano pago */}
                 {userPlan !== "free" && daysRemaining !== null && (
@@ -1601,12 +1639,12 @@ export default function Configuracoes() {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Clientes cadastrados</span>
-                      <span>{clientsCount} / {userPlan === "pro" ? "∞" : userPlan === "essential" ? 100 : 10}</span>
+                      <span>{clientsCount} / {user?.isInTrial ? "∞" : userPlan === "free" ? 5 : "∞"}</span>
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
                       <div
                         className="h-full bg-primary rounded-full transition-all"
-                        style={{ width: `${Math.min((clientsCount / (userPlan === "pro" ? 100 : userPlan === "essential" ? 100 : 10)) * 100, 100)}%` }}
+                        style={{ width: `${Math.min((clientsCount / (user?.isInTrial || userPlan !== "free" ? 100 : 5)) * 100, 100)}%` }}
                       />
                     </div>
                   </div>
