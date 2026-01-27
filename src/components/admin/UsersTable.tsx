@@ -123,20 +123,12 @@ export function UsersTable({
     const trialInfo = getTrialInfo(planStartedAt, createdAt, plan);
 
     if (plan !== 'free') {
-      return <span className="text-xs text-neutral-400">-</span>;
-    }
-
-    if (trialInfo.isInTrial) {
-      return (
-        <span className="text-xs font-medium text-emerald-600">
-          {trialInfo.label} restantes
-        </span>
-      );
+      return <span className="text-sm text-neutral-400">-</span>;
     }
 
     return (
-      <span className="text-xs font-medium text-red-500">
-        Expirado
+      <span className={cn("text-sm", trialInfo.isInTrial ? "text-neutral-700" : "text-red-500")}>
+        {trialInfo.isInTrial ? `${trialInfo.daysLeft}d restantes` : "Expirado"}
       </span>
     );
   };
