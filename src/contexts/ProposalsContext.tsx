@@ -296,7 +296,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
 
   // Log para debug
   if (user?.plan === "Basic") {
-    console.log("📊 Limite propostas:", user?.isInTrial ? "∞ (trial)" : monthlyLimit, "| Usadas:", monthlyProposalsCount);
+    console.log("📊 Limite propostas:", monthlyLimit, user?.isInTrial ? "(trial)" : "(plano)", "| Usadas:", monthlyProposalsCount);
   }
 
   // Fetch proposals from Supabase (optimized with JOIN)
