@@ -18,6 +18,7 @@ import {
   CreditCard,
   Sparkles,
   Shield,
+  Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -587,6 +588,51 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               <Link
                 to="/upgrade"
                 className="flex-shrink-0 px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-full transition-colors"
+              >
+                Fazer Upgrade
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Banner Trial */}
+        {user?.isInTrial && user?.plan === "Basic" && (
+          <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2.5">
+            <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <Clock className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                <p className="text-sm text-emerald-800">
+                  <span className="font-medium">Trial:</span>{" "}
+                  {user?.trialEndsAt ? (
+                    `${Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} dias restantes`
+                  ) : "7 dias"}
+                  <span className="hidden sm:inline text-emerald-600"> — Aproveite tudo liberado!</span>
+                </p>
+              </div>
+              <Link
+                to="/upgrade"
+                className="flex-shrink-0 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-full transition-colors"
+              >
+                Ver Planos
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Banner Trial Expirado */}
+        {!user?.isInTrial && user?.plan === "Basic" && (
+          <div className="bg-neutral-100 border-b border-neutral-200 px-4 py-2.5">
+            <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-neutral-500 flex-shrink-0" />
+                <p className="text-sm text-neutral-700">
+                  <span className="font-medium">Trial expirado</span>
+                  <span className="hidden sm:inline"> — Limite de 2 propostas/mês</span>
+                </p>
+              </div>
+              <Link
+                to="/upgrade"
+                className="flex-shrink-0 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-full transition-colors"
               >
                 Fazer Upgrade
               </Link>
