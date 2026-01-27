@@ -244,6 +244,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         data.user.user_metadata?.name ||
                         data.user.email?.split("@")[0] || "Usuario";
 
+        // Pegar telefone do metadata (salvo no cadastro)
+        const phoneFromMetadata = data.user.user_metadata?.phone || null;
+
         // Check if profile exists first (preserves is_admin)
         let { data: profile } = await getSupabase()
           .from("profiles")
@@ -258,10 +261,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .insert({
               user_id: data.user.id,
               full_name: fullName,
+              phone: phoneFromMetadata,
             })
             .select("*")
             .single();
           profile = newProfile;
+        } else if (!profile.phone && phoneFromMetadata) {
+          // Se perfil existe mas não tem telefone, atualizar
+          await getSupabase()
+            .from("profiles")
+            .update({ phone: phoneFromMetadata })
+            .eq("user_id", data.user.id);
+          profile.phone = phoneFromMetadata;
         }
 
         // Build user data from profile directly
@@ -326,14 +337,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // User created but needs email confirmation
       if (data.user && !data.session) {
-        // Criar perfil mesmo sem sessão (usuário já existe no auth)
-        await getSupabase()
-          .from("profiles")
-          .upsert({
-            user_id: data.user.id,
-            full_name: name,
-            phone: phone || null
-          }, { onConflict: "user_id" });
+        // Criar/atualizar perfil com telefone (usa supabase anon pois não há sessão)
+        // O trigger do Supabase pode criar o perfil, então fazemos update para garantir o phone
+        try {
+          await supabase
+            .from("profiles")
+            .update({ phone: phone || null, full_name: name })
+            .eq("user_id", data.user.id);
+        } catch (e) {
+          console.error("Erro ao salvar telefone no perfil:", e);
+        }
 
         return { success: true, needsConfirmation: true };
       }
