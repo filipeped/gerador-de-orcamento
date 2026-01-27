@@ -1547,7 +1547,8 @@ export default function Configuracoes() {
                         </span>
                       )}
                       {userPlan === "free" && user?.isInTrial && (
-                        <span className="px-2 py-0.5 text-xs font-medium bg-neutral-100 text-neutral-600 rounded-full">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-neutral-100 text-neutral-600 rounded-full">
+                          <Clock size={12} />
                           Trial
                         </span>
                       )}
