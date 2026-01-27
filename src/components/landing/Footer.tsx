@@ -28,7 +28,7 @@ export function Footer() {
           <div className="col-span-2 sm:col-span-4 md:col-span-1 mb-4 md:mb-0">
             <Logo variant="white" size="md" className="mb-4" />
             <p className="text-neutral-400 text-sm leading-relaxed max-w-xs">
-              A forma mais facil de criar propostas profissionais e fechar mais orcamentos.
+              Propostas profissionais para jardinagem e paisagismo.
             </p>
           </div>
 

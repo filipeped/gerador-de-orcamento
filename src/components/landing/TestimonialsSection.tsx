@@ -9,8 +9,8 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
       location: "Sao Paulo, SP",
       initials: "RA",
       rating: 5,
-      text: "Antes eu perdia muito orcamento mandando so o preco por WhatsApp. Cliente ficava perdido, nao entendia o servico. Com o JARDINEI, minha taxa de fechamento subiu de 30% para 68%! O cliente ve a proposta bonita, com foto das plantas, e fecha na hora.",
-      highlight: "Taxa de fechamento: 30% -> 68%",
+      text: "Antes eu perdia muito orcamento mandando so o preco por WhatsApp. Cliente ficava perdido, nao entendia o servico. Agora o cliente ve a proposta bonita, com foto das plantas, e fecha na hora.",
+      highlight: "Fecha mais orcamentos",
     },
     {
       name: "Ana Carolina Dias",
@@ -18,8 +18,8 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
       location: "Curitiba, PR",
       initials: "AC",
       rating: 5,
-      text: "O catalogo de plantas e demais! Antes eu gastava horas procurando foto na internet pra mostrar pro cliente. Agora e so clicar e adicionar. Economizo pelo menos 2 horas por proposta. E o cliente adora ver as fotos antes de decidir.",
-      highlight: "Economiza 2h por proposta",
+      text: "O catalogo de plantas e demais! Antes eu gastava tempo procurando foto na internet pra mostrar pro cliente. Agora e so clicar e adicionar. E o cliente adora ver as fotos antes de decidir.",
+      highlight: "Catalogo economiza tempo",
     },
     {
       name: "Marcos Santos",
@@ -27,8 +27,8 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
       location: "Belo Horizonte, MG",
       initials: "MS",
       rating: 5,
-      text: "A notificacao de visualizacao mudou meu jogo. Assim que vejo que o cliente abriu, ja mando um 'oi, viu a proposta?' no WhatsApp. O timing e perfeito! Fechei 3 projetos grandes logo no primeiro mes usando essa estrategia.",
-      highlight: "3 projetos grandes no 1o mes",
+      text: "A notificacao de visualizacao mudou meu jogo. Assim que vejo que o cliente abriu, ja mando um 'oi, viu a proposta?' no WhatsApp. O timing e perfeito pra fechar.",
+      highlight: "Notificacao ajuda no timing",
     },
     {
       name: "Fernanda Lima",
@@ -36,8 +36,8 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
       location: "Rio de Janeiro, RJ",
       initials: "FL",
       rating: 5,
-      text: "Meus clientes comentam como as propostas sao profissionais. Uma cliente falou: 'nossa, parece coisa de empresa grande'. Isso transmite confianca e me diferencia dos concorrentes que mandam so textao no WhatsApp.",
-      highlight: "Clientes elogiam a apresentacao",
+      text: "Meus clientes comentam como as propostas sao profissionais. Uma cliente falou: 'nossa, parece coisa de empresa grande'. Me diferencia dos concorrentes que mandam so textao no WhatsApp.",
+      highlight: "Propostas profissionais",
     },
     {
       name: "Jose Antonio",
@@ -45,7 +45,7 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
       location: "Campinas, SP",
       initials: "JA",
       rating: 5,
-      text: "Eu nem sabia mexer direito no computador, mas o JARDINEI e muito facil. Faco tudo pelo celular. Em 5 minutos a proposta ta pronta. Meu filho que me mostrou e agora nao largo mais. Profissionalizou meu trabalho demais.",
+      text: "Eu nem sabia mexer direito no computador, mas o JARDINEI e muito facil. Faco tudo pelo celular. A proposta fica pronta rapidinho. Profissionalizou meu trabalho demais.",
       highlight: "Facil de usar no celular",
     },
     {
@@ -54,7 +54,7 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
       location: "Porto Alegre, RS",
       initials: "CM",
       rating: 5,
-      text: "Assinatura digital foi o que mais me ajudou. Antes o cliente dizia 'vou pensar' e sumia. Agora ele aceita ali na hora, pelo celular mesmo. E mais compromisso, entende? E fica tudo documentado se precisar depois.",
+      text: "Assinatura digital foi o que mais me ajudou. Antes o cliente dizia 'vou pensar' e sumia. Agora ele aceita ali na hora, pelo celular mesmo. E fica tudo documentado.",
       highlight: "Cliente aceita na hora",
     },
   ];

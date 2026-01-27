@@ -22,8 +22,8 @@ export function HeroSection() {
 
             {/* Subheadline */}
             <p className="text-lg text-neutral-500 mb-8 max-w-xl mx-auto lg:mx-0">
-              Crie, envie e acompanhe propostas de servico.
-              Catalogo com 800+ plantas brasileiras incluido.
+              Ferramenta online para criar orcamentos em minutos.
+              Cliente recebe pelo WhatsApp e aprova na hora.
             </p>
 
             {/* CTAs */}
