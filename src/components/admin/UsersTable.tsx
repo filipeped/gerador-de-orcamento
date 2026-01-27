@@ -127,9 +127,9 @@ export function UsersTable({
     }
 
     return (
-      <span className={cn("text-sm", trialInfo.isInTrial ? "text-neutral-700" : "text-red-500")}>
+      <Badge className={cn("font-medium", trialInfo.isInTrial ? "bg-neutral-100 text-neutral-600" : "bg-red-100 text-red-700")}>
         {trialInfo.isInTrial ? `${trialInfo.daysLeft}d restantes` : "Expirado"}
-      </span>
+      </Badge>
     );
   };
 
@@ -162,6 +162,7 @@ export function UsersTable({
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
               {getPlanBadge(user.plan)}
               {getTrialBadge(user.plan_started_at, user.created_at, user.plan)}
+              <span className="text-xs text-neutral-400">{formatDate(user.created_at)}</span>
               {getStatusBadge(user.plan_status)}
               <span className="text-xs text-neutral-400 ml-auto">
                 {formatDate(user.created_at)}
@@ -210,13 +211,13 @@ export function UsersTable({
                   Trial
                 </th>
                 <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
+                  Expira
+                </th>
+                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
                   Status
                 </th>
                 <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
                   Cadastro
-                </th>
-                <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-3 py-3">
-                  Expira
                 </th>
                 <th className="text-right text-xs font-medium text-neutral-500 uppercase tracking-wider px-4 py-3">
                   Ações
@@ -241,16 +242,16 @@ export function UsersTable({
                     {getTrialBadge(user.plan_started_at, user.created_at, user.plan)}
                   </td>
                   <td className="px-3 py-3">
+                    <span className="text-sm text-neutral-600 whitespace-nowrap">
+                      {formatDate(user.plan_expires_at)}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3">
                     {getStatusBadge(user.plan_status)}
                   </td>
                   <td className="px-3 py-3">
                     <span className="text-sm text-neutral-600 whitespace-nowrap">
                       {formatDate(user.created_at)}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3">
-                    <span className="text-sm text-neutral-600 whitespace-nowrap">
-                      {formatDate(user.plan_expires_at)}
                     </span>
                   </td>
                 <td className="px-4 py-4">
