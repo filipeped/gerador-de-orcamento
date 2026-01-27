@@ -62,14 +62,14 @@ export const PricingSection = memo(function PricingSection() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-6">
           <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-3">
-            Preços
+            Precos
           </p>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
-            1 orçamento aprovado{" "}
+            1 orcamento aprovado{" "}
             <span className="text-emerald-600">paga o ano inteiro</span>
           </h2>
           <p className="text-neutral-500 text-lg">
-            Propostas profissionais fecham mais rápido. Simples assim.
+            Menos que um almoco por mes pra parecer profissional.
           </p>
         </div>
 
@@ -158,11 +158,11 @@ export const PricingSection = memo(function PricingSection() {
 
         {/* Money back guarantee */}
         <div className="text-center mt-10 space-y-2">
-          <p className="text-xs text-amber-600 font-medium">
-            🚀 Preço de lançamento — aproveite antes que aumente
-          </p>
           <p className="text-sm text-neutral-500">
-            Garantia de 7 dias — não gostou, devolvemos seu dinheiro
+            Garantia de 7 dias — nao gostou, devolvemos seu dinheiro
+          </p>
+          <p className="text-xs text-neutral-400">
+            Cancela quando quiser, sem burocracia
           </p>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Clock, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Clock } from "lucide-react";
 
 export function CTASection() {
   return (
@@ -14,19 +14,13 @@ export function CTASection() {
 
             {/* Content */}
             <div className="relative z-10">
-              {/* Urgency badge */}
-              <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <Sparkles size={16} className="text-amber-300" />
-                <span>Oferta por tempo limitado: Primeiro mes gratis</span>
-              </div>
-
               <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight mb-4">
-                Pare de perder orcamentos
+                Seu proximo orcamento pode ser diferente
               </h2>
 
               <p className="text-emerald-100 text-lg mb-8 max-w-2xl mx-auto">
-                Jardineiros que usam o JARDINEI fecham <strong className="text-white">67% mais orcamentos</strong>.
-                Comece gratis e veja a diferenca.
+                Proposta profissional, com fotos das plantas, sua logo, e que o cliente aprova pelo celular.
+                <strong className="text-white"> Em menos de 1 minuto.</strong>
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
@@ -34,7 +28,7 @@ export function CTASection() {
                   to="/cadastro"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-emerald-600 font-medium rounded-full transition-colors hover:bg-emerald-50 shadow-lg"
                 >
-                  Criar Minha Conta Gratis
+                  Criar Minha Primeira Proposta
                   <ArrowRight size={18} />
                 </Link>
               </div>
@@ -43,7 +37,7 @@ export function CTASection() {
               <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-emerald-100">
                 <span className="flex items-center gap-2">
                   <Check size={16} className="text-amber-300" />
-                  Gratis para sempre
+                  Gratis pra testar
                 </span>
                 <span className="flex items-center gap-2">
                   <Check size={16} className="text-amber-300" />
@@ -51,7 +45,7 @@ export function CTASection() {
                 </span>
                 <span className="flex items-center gap-2">
                   <Clock size={16} className="text-amber-300" />
-                  2 min setup
+                  Cancela quando quiser
                 </span>
               </div>
             </div>

@@ -8,13 +8,13 @@ export const ComparisonSection = memo(function ComparisonSection() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
           <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-3">
-            Antes vs Depois
+            Comparativo
           </p>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
-            Qual proposta <span className="text-emerald-600">voce fecharia?</span>
+            Orcamento no WhatsApp <span className="text-emerald-600">vs JARDINEI</span>
           </h2>
           <p className="text-neutral-500">
-            Veja a diferenca entre enviar um orcamento generico e uma proposta profissional
+            Compare como seus clientes recebem sua proposta
           </p>
         </div>
 
@@ -190,12 +190,11 @@ export const ComparisonSection = memo(function ComparisonSection() {
 
         {/* Bottom Stats */}
         <div className="mt-16 text-center">
-          <p className="text-neutral-500 text-sm mb-4">Profissionais que usam JARDINEI relatam:</p>
           <div className="flex flex-wrap justify-center gap-10">
             {[
-              { value: "+40%", label: "Taxa de conversao" },
-              { value: "3x", label: "Mais respostas" },
-              { value: "-50%", label: "Tempo criando propostas" },
+              { value: "800+", label: "Plantas no catalogo" },
+              { value: "~1 min", label: "Para criar proposta" },
+              { value: "WhatsApp", label: "Envio direto" },
             ].map((stat, i) => (
               <div key={i}>
                 <p className="text-3xl font-semibold text-emerald-600">{stat.value}</p>

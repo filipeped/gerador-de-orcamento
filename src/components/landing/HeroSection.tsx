@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Play, Check, Leaf } from "lucide-react";
+import { ArrowRight, Check, Leaf } from "lucide-react";
 
 export function HeroSection() {
   return (
@@ -14,42 +14,17 @@ export function HeroSection() {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Text Content */}
           <div className="text-center lg:text-left order-2 lg:order-1">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 bg-white border border-neutral-200/80 px-4 py-2 rounded-full text-sm mb-8 shadow-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span className="text-neutral-600">+5.000 jardineiros ja usam</span>
-            </div>
-
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-neutral-900 leading-[1.1] mb-6">
-              Chega de perder orcamento por mandar preco{" "}
-              <span className="text-emerald-600">pelo WhatsApp</span>
+              Propostas profissionais{" "}
+              <span className="text-emerald-600">para jardineiros</span>
             </h1>
 
             {/* Subheadline */}
             <p className="text-lg text-neutral-500 mb-8 max-w-xl mx-auto lg:mx-0">
-              Crie propostas profissionais com fotos de plantas em menos de 5 minutos.
-              Envie pelo WhatsApp e saiba quando o cliente abriu.
+              Crie, envie e acompanhe propostas de servico.
+              Catalogo com 800+ plantas brasileiras incluido.
             </p>
-
-            {/* Benefits list */}
-            <ul className="flex flex-col gap-3 mb-8 max-w-md mx-auto lg:mx-0">
-              {[
-                "Catalogo com 800+ plantas brasileiras com fotos",
-                "Notificacao quando o cliente visualizar",
-                "Cliente aceita com assinatura digital"
-              ].map((benefit, i) => (
-                <li key={i} className="flex items-center gap-3 text-sm text-neutral-600">
-                  <div className="w-5 h-5 rounded-full bg-emerald-50 flex items-center justify-center flex-shrink-0">
-                    <Check size={12} className="text-emerald-600" />
-                  </div>
-                  {benefit}
-                </li>
-              ))}
-            </ul>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
@@ -57,21 +32,20 @@ export function HeroSection() {
                 to="/cadastro"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors shadow-lg shadow-emerald-500/20"
               >
-                Criar Conta Gratis
+                Comecar gratis
                 <ArrowRight size={18} />
               </Link>
               <a
                 href="#funcionalidades"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-neutral-200 hover:bg-neutral-100 text-neutral-700 font-medium rounded-full transition-colors"
               >
-                <Play size={16} />
-                Ver como funciona
+                Ver funcionalidades
               </a>
             </div>
 
             {/* Trust */}
             <p className="text-xs text-neutral-400 mt-6">
-              Gratis para sempre no plano basico • Sem cartao de credito
+              Plano gratis disponivel • Sem cartao de credito
             </p>
           </div>
 

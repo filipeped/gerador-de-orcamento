@@ -5,33 +5,33 @@ export const BenefitsSection = memo(function BenefitsSection() {
   const benefits = [
     {
       icon: Sprout,
-      title: "Catalogo com 800+ plantas",
-      description: "Fotos profissionais de plantas brasileiras. Adicione na proposta em 1 clique.",
+      title: "Catalogo de plantas",
+      description: "800+ especies brasileiras com fotos. Adicione na proposta em um clique.",
     },
     {
       icon: Smartphone,
-      title: "Envie por WhatsApp",
-      description: "Gere um link bonito e mande direto pro cliente. Abre no celular de forma profissional.",
+      title: "Envio por WhatsApp",
+      description: "Gere um link e envie direto. Abre no celular do cliente sem instalar nada.",
     },
     {
       icon: Bell,
-      title: "Notificacao de visualizacao",
-      description: "Saiba quando o cliente abriu sua proposta e faca follow-up no momento certo.",
+      title: "Notificacoes",
+      description: "Saiba quando o cliente abriu sua proposta. Acompanhe o status em tempo real.",
     },
     {
       icon: FileCheck,
-      title: "Assinatura digital",
-      description: "Cliente aceita a proposta pelo celular. Sem papel, tudo documentado.",
+      title: "Aprovacao digital",
+      description: "Cliente aceita a proposta pelo celular. Documentado automaticamente.",
     },
     {
       icon: Palette,
-      title: "Sua marca nas propostas",
-      description: "Adicione logo, cores e informacoes. Transmita mais profissionalismo.",
+      title: "Personalizacao",
+      description: "Adicione sua logo e informacoes de contato em todas as propostas.",
     },
     {
       icon: BarChart,
-      title: "Relatorios completos",
-      description: "Taxa de conversao, valor medio e desempenho. Decisoes baseadas em dados.",
+      title: "Relatorios",
+      description: "Acompanhe taxa de conversao, valor medio e desempenho das propostas.",
     },
   ];
 
@@ -44,11 +44,11 @@ export const BenefitsSection = memo(function BenefitsSection() {
             Funcionalidades
           </p>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
-            Tudo para{" "}
-            <span className="text-emerald-600">fechar mais orcamentos</span>
+            Tudo que voce precisa{" "}
+            <span className="text-emerald-600">em um lugar</span>
           </h2>
           <p className="text-neutral-500 text-lg">
-            Ferramentas criadas para jardineiros e paisagistas brasileiros.
+            Ferramentas para criar, enviar e gerenciar propostas de jardinagem.
           </p>
         </div>
 
