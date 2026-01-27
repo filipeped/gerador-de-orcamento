@@ -128,16 +128,16 @@ export function UsersTable({
 
     if (trialInfo.isInTrial) {
       return (
-        <Badge className="bg-emerald-100 text-emerald-700 font-medium">
-          🟢 {trialInfo.label}
-        </Badge>
+        <span className="text-xs font-medium text-emerald-600">
+          {trialInfo.label} restantes
+        </span>
       );
     }
 
     return (
-      <Badge className="bg-red-100 text-red-700 font-medium">
-        🔴 {trialInfo.label}
-      </Badge>
+      <span className="text-xs font-medium text-red-500">
+        Expirado
+      </span>
     );
   };
 
@@ -185,8 +185,8 @@ export function UsersTable({
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onViewDetails(user)}>
                   <Eye className="h-4 w-4 text-neutral-500" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onChangePlan(user)}>
-                  <RefreshCw className="h-4 w-4 text-neutral-500" />
+                <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => onChangePlan(user)}>
+                  Plano
                 </Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onExtendPlan(user)}>
                   <Clock className="h-4 w-4 text-neutral-500" />
