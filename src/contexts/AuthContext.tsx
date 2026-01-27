@@ -18,7 +18,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string; isAdmin?: boolean }>;
   logout: () => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }>;
+  register: (name: string, email: string, password: string, phone?: string) => Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
 }
 
@@ -294,7 +294,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  const register = async (name: string, email: string, password: string): Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }> => {
+  const register = async (name: string, email: string, password: string, phone?: string): Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }> => {
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -303,6 +303,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           data: {
             full_name: name,
             name,
+            phone: phone || "",
           },
         },
       });
@@ -325,6 +326,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // User created but needs email confirmation
       if (data.user && !data.session) {
+        // Criar perfil mesmo sem sessão (usuário já existe no auth)
+        await getSupabase()
+          .from("profiles")
+          .upsert({
+            user_id: data.user.id,
+            full_name: name,
+            phone: phone || null
+          }, { onConflict: "user_id" });
+
         return { success: true, needsConfirmation: true };
       }
 
@@ -340,12 +350,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
 
-        // Create or update profile with name
+        // Create or update profile with name and phone
         await getSupabase()
           .from("profiles")
           .upsert({
             user_id: data.user.id,
-            full_name: name
+            full_name: name,
+            phone: phone || null
           }, { onConflict: "user_id" });
 
         const userData = await getUserData(data.user);

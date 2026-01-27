@@ -285,7 +285,9 @@ export default function Cadastro() {
 
     setIsLoading(true);
 
-    const result = await register(formData.name, formData.email, formData.password);
+    // Passar telefone formatado (só números com DDD)
+    const phoneDigits = formData.phone.replace(/\D/g, "");
+    const result = await register(formData.name, formData.email, formData.password, phoneDigits);
 
     if (result.success) {
       // 🎯 TRACKING: Disparar eventos de conversão
