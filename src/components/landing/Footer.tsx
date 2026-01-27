@@ -16,7 +16,7 @@ export function Footer() {
           </div>
 
           {/* Links Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
             {/* Produto */}
             <div>
               <h4 className="font-semibold text-sm mb-3">Produto</h4>
@@ -41,6 +41,33 @@ export function Footer() {
               <ul className="space-y-2">
                 <li><Link to="/termos" className="text-neutral-400 hover:text-white text-sm transition-colors">Termos</Link></li>
                 <li><Link to="/privacidade" className="text-neutral-400 hover:text-white text-sm transition-colors">Privacidade</Link></li>
+              </ul>
+            </div>
+
+            {/* Contato */}
+            <div>
+              <h4 className="font-semibold text-sm mb-3">Contato</h4>
+              <ul className="space-y-2">
+                <li>
+                  <a
+                    href="https://www.instagram.com/jaardinei"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-neutral-400 hover:text-white text-sm transition-colors"
+                  >
+                    @jaardinei
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://wa.me/5551992185607"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-neutral-400 hover:text-white text-sm transition-colors"
+                  >
+                    WhatsApp
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
