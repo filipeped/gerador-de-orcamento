@@ -1547,12 +1547,12 @@ export default function Configuracoes() {
                         </span>
                       )}
                       {userPlan === "free" && user?.isInTrial && (
-                        <span className="px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-700 rounded-full">
-                          🟢 Trial Ativo
+                        <span className="px-2 py-0.5 text-xs font-medium bg-neutral-100 text-neutral-600 rounded-full">
+                          Trial
                         </span>
                       )}
                       {userPlan === "free" && !user?.isInTrial && (
-                        <span className="px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-700 rounded-full">
+                        <span className="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-600 rounded-full">
                           Trial Expirado
                         </span>
                       )}
@@ -1567,30 +1567,15 @@ export default function Configuracoes() {
                 </div>
 
                 {/* Info do trial para plano Basic */}
-                {userPlan === "free" && (
+                {userPlan === "free" && user?.isInTrial && (
                   <div className="mt-4 pt-4 border-t border-verde-200">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-xs text-neutral-500">Período de trial</p>
-                        <p className={cn(
-                          "font-medium",
-                          user?.isInTrial ? "text-emerald-600" : "text-amber-600"
-                        )}>
-                          {user?.isInTrial ? (
-                            user?.trialEndsAt ? (
-                              <>
-                                {Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} dias restantes
-                              </>
-                            ) : "7 dias"
-                          ) : "Expirado"}
-                        </p>
-                      </div>
-                      {!user?.isInTrial && (
-                        <p className="text-xs text-amber-600 max-w-[200px] text-right">
-                          Faça upgrade para desbloquear recursos ilimitados
-                        </p>
-                      )}
-                    </div>
+                    <p className="text-xs text-neutral-500">
+                      Trial: <span className="font-medium text-neutral-700">
+                        {user?.trialEndsAt ? (
+                          `${Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} dias restantes`
+                        ) : "7 dias"}
+                      </span>
+                    </p>
                   </div>
                 )}
 
@@ -1628,44 +1613,18 @@ export default function Configuracoes() {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm py-2 border-b border-neutral-100">
                     <span className="text-neutral-600">Propostas este mês</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium">{monthlyProposalsCount} / {monthlyLimit === Infinity ? "∞" : monthlyLimit}</span>
-                      {user?.isInTrial && userPlan === "free" && (
-                        <span className="text-xs text-amber-600">(2 após trial)</span>
-                      )}
-                    </div>
+                    <span className="font-medium">{monthlyProposalsCount} / {monthlyLimit === Infinity ? "∞" : monthlyLimit}</span>
                   </div>
                   <div className="flex justify-between text-sm py-2 border-b border-neutral-100">
                     <span className="text-neutral-600">Clientes cadastrados</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium">{clientsCount} / {user?.isInTrial ? "∞" : userPlan === "free" ? 5 : "∞"}</span>
-                      {user?.isInTrial && userPlan === "free" && (
-                        <span className="text-xs text-amber-600">(5 após trial)</span>
-                      )}
-                    </div>
+                    <span className="font-medium">{clientsCount} / {user?.isInTrial ? "∞" : userPlan === "free" ? 5 : "∞"}</span>
                   </div>
                   <div className="flex justify-between text-sm py-2">
-                    <span className="text-neutral-600">Histórico</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium">{user?.isInTrial ? "∞" : userPlan === "free" ? "30 dias" : "∞"}</span>
-                      {user?.isInTrial && userPlan === "free" && (
-                        <span className="text-xs text-amber-600">(30 dias após trial)</span>
-                      )}
-                    </div>
+                    <span className="text-neutral-600">Itens personalizados</span>
+                    <span className="font-medium">{user?.isInTrial ? "∞" : userPlan === "free" ? 0 : userPlan === "essential" ? 20 : "∞"}</span>
                   </div>
                 </div>
 
-                {/* Alerta para upgrade durante trial */}
-                {user?.isInTrial && userPlan === "free" && (
-                  <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                    <p className="text-xs text-amber-800">
-                      <strong>⚡ Após o trial:</strong> limite de 2 propostas/mês, 5 clientes e 30 dias de histórico.
-                      <Link to="/upgrade" className="ml-1 text-amber-700 underline font-medium">
-                        Faça upgrade agora
-                      </Link>
-                    </p>
-                  </div>
-                )}
               </div>
             </div>
 

@@ -17,18 +17,20 @@ interface User {
 // Duração do trial em dias
 const TRIAL_DAYS = 7;
 
-// Verifica se está no período de trial (7 dias após plan_started_at)
-function checkIsInTrial(planStartedAt: string | null, plan: string): { isInTrial: boolean; trialEndsAt: string | null } {
+// Verifica se está no período de trial (7 dias após plan_started_at ou created_at)
+function checkIsInTrial(planStartedAt: string | null, createdAt: string | null, plan: string): { isInTrial: boolean; trialEndsAt: string | null } {
   // Só aplica trial para plano free (Basic)
   if (plan !== 'free') {
     return { isInTrial: false, trialEndsAt: null };
   }
 
-  if (!planStartedAt) {
-    return { isInTrial: true, trialEndsAt: null }; // Novo usuário, ainda em trial
+  // Usar plan_started_at ou created_at como fallback
+  const startDateStr = planStartedAt || createdAt;
+  if (!startDateStr) {
+    return { isInTrial: true, trialEndsAt: null }; // Sem data, assume novo usuário
   }
 
-  const startDate = new Date(planStartedAt);
+  const startDate = new Date(startDateStr);
   const trialEndDate = new Date(startDate);
   trialEndDate.setDate(trialEndDate.getDate() + TRIAL_DAYS);
 
@@ -101,7 +103,7 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
   };
 
   const userPlan = profile?.plan || "free";
-  const trialStatus = checkIsInTrial(profile?.plan_started_at, userPlan);
+  const trialStatus = checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
   return {
     id: sessionUser.id,
@@ -218,7 +220,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
           const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax" };
           const userPlan = profile?.plan || "free";
-          const trialStatus = checkIsInTrial(profile?.plan_started_at, userPlan);
+          const trialStatus = checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
           setUser({
             id: session.user.id,
@@ -341,7 +343,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
         const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax" };
         const userPlan = profile?.plan || "free";
-        const trialStatus = checkIsInTrial(profile?.plan_started_at, userPlan);
+        const trialStatus = checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
         const isAdmin = profile?.is_admin || false;
         setUser({
