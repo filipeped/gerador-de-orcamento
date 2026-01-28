@@ -12,6 +12,7 @@ interface User {
   isAdmin: boolean;
   isInTrial: boolean; // true se está nos primeiros 7 dias (trial ProMax)
   trialEndsAt: string | null; // data que o trial acaba
+  phoneVerified: boolean;
 }
 
 // Duração do trial em dias
@@ -116,6 +117,7 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
     isAdmin: profile?.is_admin || false,
     isInTrial: trialStatus.isInTrial,
     trialEndsAt: trialStatus.trialEndsAt,
+    phoneVerified: profile?.phone_verified || false,
   };
 }
 
@@ -233,6 +235,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             isAdmin: profile?.is_admin || false,
             isInTrial: trialStatus.isInTrial,
             trialEndsAt: trialStatus.trialEndsAt,
+            phoneVerified: profile?.phone_verified || false,
           });
           console.log("AuthContext: User loaded:", session.user.email, "| Trial:", trialStatus.isInTrial);
         } catch (err) {
@@ -249,6 +252,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             isAdmin: false,
             isInTrial: true,
             trialEndsAt: null,
+            phoneVerified: false,
           });
         }
       } else {
@@ -357,6 +361,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           isAdmin,
           isInTrial: trialStatus.isInTrial,
           trialEndsAt: trialStatus.trialEndsAt,
+          phoneVerified: profile?.phone_verified || false,
         });
         console.log("📱 LOGIN - Trial status:", trialStatus.isInTrial);
         return { success: true, isAdmin };

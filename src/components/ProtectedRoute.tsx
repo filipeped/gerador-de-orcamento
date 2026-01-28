@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { OnboardingWizard } from "@/components/OnboardingWizard";
+import { PhoneVerification } from "@/components/PhoneVerification";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -13,6 +14,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const location = useLocation();
   const [waiting, setWaiting] = useState(true);
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null);
+  const [phoneVerified, setPhoneVerified] = useState<boolean | null>(null);
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
 
   // Check if URL has OAuth tokens/code that need processing
@@ -41,14 +43,16 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
       try {
         const { data } = await getSupabase()
           .from("profiles")
-          .select("onboarding_completed")
+          .select("onboarding_completed, phone_verified")
           .eq("user_id", user.id)
           .single();
 
         setOnboardingCompleted(data?.onboarding_completed || false);
+        setPhoneVerified(data?.phone_verified || false);
       } catch {
         // No profile yet = not completed
         setOnboardingCompleted(false);
+        setPhoneVerified(false);
       } finally {
         setCheckingOnboarding(false);
       }
@@ -76,6 +80,17 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   if (!isAuthenticated) {
     console.log("ProtectedRoute: Not authenticated, redirecting to login");
     return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  // Verificar WhatsApp antes de tudo
+  if (phoneVerified === false) {
+    return (
+      <PhoneVerification
+        userId={user!.id}
+        userName={user?.name}
+        onComplete={() => setPhoneVerified(true)}
+      />
+    );
   }
 
   // Show onboarding wizard if not completed
