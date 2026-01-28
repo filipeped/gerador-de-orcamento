@@ -82,8 +82,9 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Verificar WhatsApp antes de tudo
-  if (phoneVerified === false) {
+  // Verificar WhatsApp - só para quem entrou pelo Google (email NÃO é @jardinei.app)
+  const isGoogleUser = user?.email && !user.email.endsWith("@jardinei.app");
+  if (phoneVerified === false && isGoogleUser) {
     return (
       <PhoneVerification
         userId={user!.id}
