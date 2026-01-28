@@ -162,7 +162,7 @@ export default async function handler(req, res) {
         });
       }
 
-      // Verificar rate limit (max 3 códigos por hora por telefone)
+      // Verificar rate limit (max 8 códigos por hora por telefone)
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
       const { data: recentCodes, error: countError } = await supabase
         .from('verification_codes')
@@ -170,7 +170,7 @@ export default async function handler(req, res) {
         .eq('phone', formattedPhone)
         .gte('created_at', oneHourAgo);
 
-      if (recentCodes && recentCodes.length >= 3) {
+      if (recentCodes && recentCodes.length >= 8) {
         return res.status(429).json({
           error: 'Muitas tentativas. Aguarde 1 hora.'
         });
@@ -254,7 +254,7 @@ export default async function handler(req, res) {
             .update({ attempts: latestCode.attempts + 1 })
             .eq('id', latestCode.id);
 
-          if (latestCode.attempts >= 2) {
+          if (latestCode.attempts >= 7) {
             return res.status(400).json({
               error: 'Código incorreto. Solicite um novo código.',
               maxAttempts: true
