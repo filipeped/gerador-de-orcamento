@@ -239,10 +239,11 @@
             if (Date.now() - timestamp < CACHE_TTL) {
               console.log('🌍 GEO: Dados obtidos do cache IPGeolocation.io para Advanced Matching');
               return {
-              ct: data.city ? await hashSHA256(data.city) : null,
-              st: data.state_code ? await hashSHA256(data.state_code) : (data.state_prov ? await hashSHA256(data.state_prov) : null),
-              zp: data.zipcode ? await hashSHA256(data.zipcode) : null
-            };
+                ct: data.city ? await hashSHA256(data.city) : null,
+                st: data.state_prov ? await hashSHA256(data.state_prov) : null,
+                zp: data.zipcode ? await hashSHA256(data.zipcode) : null,
+                country: data.country_code2 ? await hashSHA256(data.country_code2) : null
+              };
             }
           }
 
@@ -278,9 +279,10 @@
             });
 
             // ✅ Aplicar hash SHA256 nos dados geográficos antes de enviar para Meta
+            // ✅ CORREÇÃO: Usar state_prov para consistência com GeoEnrichment.ts
             return {
               ct: data.city ? await hashSHA256(data.city) : null,
-              st: data.state_code ? await hashSHA256(data.state_code) : (data.state_prov ? await hashSHA256(data.state_prov) : null),
+              st: data.state_prov ? await hashSHA256(data.state_prov) : null,
               zp: data.zipcode ? await hashSHA256(data.zipcode) : null,
               country: data.country_code2 ? await hashSHA256(data.country_code2) : null
             };
@@ -361,20 +363,35 @@
       (async () => {
         const externalId = await generateExternalId();
 
-        // Inicializar com external_id primeiro
-        fbq('init', '888149620416465', {
-          external_id: externalId
-        });
-
-        console.log('✅ Meta Pixel inicializado com external_id como advanced matching parameter');
-
-        // ✅ Adicionar dados de geolocalização ao Advanced Matching
+        // ✅ Buscar dados de geolocalização ANTES de inicializar o Pixel
         const geoData = await getGeoDataForAdvancedMatching();
 
+        // ✅ CORREÇÃO ADVANCED MATCHING: Incluir ct, st, zp, country no fbq('init')
+        const advancedMatchingData = {
+          external_id: externalId
+        };
+
+        // Adicionar dados geográficos se disponíveis
+        if (geoData) {
+          if (geoData.ct) advancedMatchingData.ct = geoData.ct;
+          if (geoData.st) advancedMatchingData.st = geoData.st;
+          if (geoData.zp) advancedMatchingData.zp = geoData.zp;
+          if (geoData.country) advancedMatchingData.country = geoData.country;
+        }
+
+        // Inicializar com todos os dados de Advanced Matching
+        fbq('init', '888149620416465', advancedMatchingData);
+
+        console.log('✅ Meta Pixel inicializado com Advanced Matching completo:', {
+          external_id: externalId.substring(0, 20) + '...',
+          hasGeoData: !!(geoData && (geoData.ct || geoData.st || geoData.zp)),
+          fields: Object.keys(advancedMatchingData)
+        });
+
         if (geoData && (geoData.ct || geoData.st || geoData.zp)) {
-          console.log('🌍 Geolocalização disponível para Advanced Matching');
+          console.log('🌍 Geolocalização incluída no Advanced Matching');
         } else {
-          console.log('🌍 Geolocalização não disponível, mantendo apenas external_id');
+          console.log('🌍 Geolocalização não disponível, usando apenas external_id');
         }
 
         // ✅ CORREÇÃO COBERTURA CAPI: Disparar PageView automático com CAPI
