@@ -101,8 +101,8 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
 
   const handleVerifyCode = async (codeOverride?: string) => {
     const codeToVerify = codeOverride || code;
-    if (!codeToVerify || codeToVerify.length !== 6) {
-      setError("Digite o codigo de 6 digitos");
+    if (!codeToVerify || codeToVerify.length !== 4) {
+      setError("Digite o codigo de 4 digitos");
       return;
     }
 
@@ -232,21 +232,21 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
               <div className="space-y-3">
                 <div>
                   <Label htmlFor="code" className="text-sm font-medium text-neutral-700">
-                    Codigo de 6 digitos
+                    Codigo de 4 digitos
                   </Label>
                   <Input
                     ref={codeInputRef}
                     id="code"
                     type="text"
                     inputMode="numeric"
-                    maxLength={6}
-                    placeholder="000000"
+                    maxLength={4}
+                    placeholder="0000"
                     value={code}
                     onChange={(e) => {
-                      const val = e.target.value.replace(/\D/g, "").slice(0, 6);
+                      const val = e.target.value.replace(/\D/g, "").slice(0, 4);
                       setCode(val);
                       setError("");
-                      if (val.length === 6) {
+                      if (val.length === 4) {
                         setTimeout(() => handleVerifyCode(val), 100);
                       }
                     }}
@@ -257,7 +257,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
 
                 <Button
                   onClick={handleVerifyCode}
-                  disabled={isLoading || code.length !== 6}
+                  disabled={isLoading || code.length !== 4}
                   className="w-full bg-emerald-500 hover:bg-emerald-600 text-white rounded-full"
                 >
                   {isLoading ? (
