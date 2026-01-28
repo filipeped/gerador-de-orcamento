@@ -302,15 +302,15 @@ export default function Upgrade() {
   const plans = [
     {
       id: "free",
-      name: "Gratis",
-      description: "Teste sem compromisso",
+      name: "Teste Gratis",
+      description: "Veja se funciona pra voce",
       monthlyPrice: 0,
       annualPrice: 0,
       icon: Zap,
       features: [
-        "7 dias com acesso completo",
-        "Crie ate 5 propostas",
-        "Sua logo nas propostas",
+        "Envie ate 5 propostas",
+        "Cliente aprova pelo celular",
+        "Sem cartao, sem compromisso",
       ],
       highlighted: false,
       badge: null,
@@ -319,16 +319,16 @@ export default function Upgrade() {
     {
       id: "essential",
       name: "Start",
-      description: "Para profissionalizar",
+      description: "Pra fechar mais servicos",
       monthlyPrice: 67,
       annualPrice: 57,
       icon: Crown,
       features: [
         "30 propostas por mes",
-        "Clientes ilimitados",
-        "Crie ate 20 itens proprios",
-        "Sua logo e marca nas propostas",
-        "Cliente aprova pelo celular",
+        "Sua marca em todo orcamento",
+        "Cliente aprova em 1 clique",
+        "Historico completo de clientes",
+        "Parece uma empresa grande",
       ],
       highlighted: currentPlanId === "free",
       badge: "Mais escolhido",
@@ -337,16 +337,16 @@ export default function Upgrade() {
     {
       id: "pro",
       name: "ProMax",
-      description: "Para escalar",
+      description: "Pra quem nao para de crescer",
       monthlyPrice: 87,
       annualPrice: 74,
       icon: Rocket,
       features: [
         "Tudo do Start +",
         "Propostas ilimitadas",
-        "Itens proprios ilimitados",
-        "Alerta WhatsApp ao abrir/aprovar",
-        "Suporte prioritario via WhatsApp",
+        "Alerta WhatsApp quando aprovam",
+        "Suporte direto no WhatsApp",
+        "Relatorios de fechamento",
       ],
       highlighted: currentPlanId === "free" || currentPlanId === "essential",
       badge: "Mais completo",
@@ -457,10 +457,10 @@ export default function Upgrade() {
 
           <p className="text-lg text-neutral-500 mb-6 max-w-2xl mx-auto">
             {currentPlanId === "free"
-              ? "Clientes confiam mais em quem se apresenta bem. Propostas bonitas fecham mais rápido."
+              ? "Cliente confia mais em quem se apresenta bem. Proposta bonita fecha mais rapido."
               : currentPlanId === "pro"
-              ? "Você tem acesso ilimitado a tudo. Aproveite!"
-              : `Você está no ${user?.plan}. Veja o que está perdendo.`}
+              ? "Voce tem acesso ilimitado a tudo. Aproveite!"
+              : `Voce esta no ${user?.plan}. Veja o que esta perdendo.`}
           </p>
 
           {/* Billing Toggle */}

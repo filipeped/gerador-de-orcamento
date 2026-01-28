@@ -106,4 +106,29 @@ VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
 ASAAS_API_KEY=           # Server-side only
 SUPABASE_SERVICE_ROLE_KEY= # Server-side only
+DATABASE_URL=            # Para migrations (em .env.local)
+```
+
+### Supabase Migrations
+
+Para criar/alterar tabelas no Supabase via terminal:
+
+1. **Criar arquivo SQL** em `supabase/migrations/[TIMESTAMP]_nome.sql`
+
+2. **Executar migration:**
+```bash
+npx dotenv -e .env.local -- node scripts/run-migration.cjs supabase/migrations/ARQUIVO.sql
+```
+
+3. **Credenciais:** Salvas em `.env.local` (ignorado pelo git)
+```
+DATABASE_URL=postgresql://postgres:SENHA@db.nnqctrjvtacswjvdgred.supabase.co:5432/postgres
+```
+
+**Script:** `scripts/run-migration.cjs` - Conecta ao Supabase e executa SQL
+
+**Exemplo:**
+```bash
+# Executar migration específica
+npx dotenv -e .env.local -- node scripts/run-migration.cjs supabase/migrations/20260128_verification_codes.sql
 ```

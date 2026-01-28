@@ -24,18 +24,26 @@ const isUUID = (str: string): boolean => {
 };
 
 // Limites de propostas por plano
-// - free (Basic): 2 propostas/mês - GRÁTIS PRA SEMPRE (limitado pra forçar upgrade)
+// - free (Basic): 0 propostas/mês após trial - FORÇA UPGRADE
 // - essential (Start): 30 propostas/mês - R$ 57/mês
 // - pro (ProMax): Ilimitado - R$ 74/mês
 //
+// TRIAL (7 dias):
+// - 5 propostas ENVIADAS (não criadas)
+// - Se cliente aprovar: +48h e encerra trial
+//
 // FLUXO:
-// 1. Novo usuário → Basic (2 propostas grátis pra sempre)
-// 2. Se quiser mais → Paga Start ou ProMax
+// 1. Novo usuário → Trial 7 dias (5 propostas enviadas)
+// 2. Trial acaba → Basic (0 propostas, só visualiza histórico)
+// 3. Quer criar mais → Paga Start ou ProMax
 export const PLAN_LIMITS = {
-  free: { proposalsPerMonth: 2, historyDays: 30 },
+  free: { proposalsPerMonth: 0, historyDays: 30 },
   essential: { proposalsPerMonth: 30, historyDays: Infinity },
   pro: { proposalsPerMonth: Infinity, historyDays: Infinity },
 };
+
+// Limite de propostas ENVIADAS durante o trial
+export const TRIAL_SENT_LIMIT = 5;
 
 export interface ProposalItem {
   id: string;
@@ -251,10 +259,9 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     fetchUserPlan();
   }, [user?.id]);
 
-  // Se está no trial (7 dias), tem 5 propostas
-  // Depois do trial, aplica o limite do plano (2 para Basic)
-  const TRIAL_PROPOSALS_LIMIT = 5;
-  const monthlyLimit = user?.isInTrial ? TRIAL_PROPOSALS_LIMIT : PLAN_LIMITS[userPlan].proposalsPerMonth;
+  // TRIAL: 7 dias com limite de 5 propostas ENVIADAS
+  // Após trial: aplica limite do plano (0 para Basic)
+  const monthlyLimit = user?.isInTrial ? TRIAL_SENT_LIMIT : PLAN_LIMITS[userPlan].proposalsPerMonth;
 
   // Limite de histórico (dias)
   // Durante trial: ilimitado. Depois: conforme plano
@@ -280,23 +287,30 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     };
   }, [proposals, historyDays]);
 
-  // Contar propostas criadas no mês atual (memoized)
+  // Contar propostas ENVIADAS no mês atual (não rascunhos)
+  // Durante o trial, conta todas as enviadas (não apenas do mês)
   const monthlyProposalsCount = useMemo(() => {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
+    // Durante o trial: conta TODAS as propostas enviadas (desde o início)
+    if (user?.isInTrial) {
+      return proposals.filter((p) => p.status !== 'draft').length;
+    }
+
+    // Após o trial: conta propostas enviadas no mês atual
     return proposals.filter((p) => {
       const createdAt = new Date(p.createdAt);
-      return createdAt >= startOfMonth;
+      return createdAt >= startOfMonth && p.status !== 'draft';
     }).length;
-  }, [proposals]);
+  }, [proposals, user?.isInTrial]);
 
   // Pode criar proposta se: não está bloqueado E não atingiu o limite mensal
   const canCreateProposal = !isBlocked && monthlyProposalsCount < monthlyLimit;
 
   // Log para debug
   if (user?.plan === "Basic") {
-    console.log("📊 Limite propostas:", monthlyLimit, user?.isInTrial ? "(trial)" : "(plano)", "| Usadas:", monthlyProposalsCount);
+    console.log("📊 Limite propostas ENVIADAS:", monthlyLimit, user?.isInTrial ? "(trial)" : "(plano)", "| Enviadas:", monthlyProposalsCount);
   }
 
   // Fetch proposals from Supabase (optimized with JOIN)
@@ -420,7 +434,12 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
           }).catch(() => {}); // Silently fail
         }
       }
-      throw new Error(`Limite de ${monthlyLimit} propostas/mês atingido. Faça upgrade para criar mais propostas.`);
+      const errorMsg = user?.isInTrial
+        ? `Limite de ${monthlyLimit} propostas enviadas no trial. Faça upgrade para continuar.`
+        : monthlyLimit === 0
+        ? `Seu trial acabou. Faça upgrade para criar propostas.`
+        : `Limite de ${monthlyLimit} propostas/mês atingido. Faça upgrade para criar mais.`;
+      throw new Error(errorMsg);
     }
 
     try {

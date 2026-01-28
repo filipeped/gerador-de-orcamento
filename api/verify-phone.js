@@ -1,0 +1,297 @@
+/**
+ * API de verificação de telefone via WhatsApp
+ * POST /api/verify-phone
+ *
+ * Actions:
+ * - send: Envia código de verificação via WhatsApp
+ * - verify: Verifica se o código está correto
+ * - check: Verifica se telefone já está cadastrado
+ */
+
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+// Evolution API (WhatsApp)
+const EVOLUTION_URL = process.env.EVOLUTION_URL || 'https://digitalpaisagismo-evolution.cloudfy.live';
+const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
+const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
+
+// CORS
+const ALLOWED_ORIGINS = [
+  'https://www.jardinei.com',
+  'https://jardinei.com',
+  'https://jardinei-com.vercel.app',
+  'http://localhost:8080',
+  'http://localhost:3000',
+];
+
+// Gerar código de 6 dígitos
+function generateCode() {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+// Formatar telefone para padrão internacional
+function formatPhone(phone) {
+  let cleaned = phone.replace(/\D/g, '');
+  if (cleaned.length === 11 || cleaned.length === 10) {
+    cleaned = '55' + cleaned;
+  }
+  return cleaned;
+}
+
+// Enviar código via WhatsApp
+async function sendWhatsAppCode(phone, code) {
+  if (!EVOLUTION_API_KEY) {
+    console.error('❌ EVOLUTION_API_KEY não configurada');
+    return false;
+  }
+
+  const phoneNumber = formatPhone(phone);
+  const message = `🌱 *JARDINEI*
+
+Seu código de verificação: *${code}*
+
+Válido por 5 minutos.
+
+Se você não solicitou este código, ignore esta mensagem.`;
+
+  try {
+    const response = await fetch(`${EVOLUTION_URL}/message/sendText/${EVOLUTION_INSTANCE}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': EVOLUTION_API_KEY,
+      },
+      body: JSON.stringify({ number: phoneNumber, text: message }),
+    });
+
+    const result = await response.json();
+    console.log('📱 Código enviado para:', phoneNumber, '| Status:', response.ok);
+    return response.ok;
+  } catch (error) {
+    console.error('❌ Erro ao enviar WhatsApp:', error);
+    return false;
+  }
+}
+
+export default async function handler(req, res) {
+  // CORS
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const { action, phone, code } = req.body;
+
+  if (!phone) {
+    return res.status(400).json({ error: 'Telefone é obrigatório' });
+  }
+
+  const formattedPhone = formatPhone(phone);
+  const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+  // ============================================
+  // ACTION: CHECK - Verifica se telefone já existe
+  // ============================================
+  if (action === 'check') {
+    try {
+      const { data: existingProfile, error } = await supabase
+        .from('profiles')
+        .select('user_id, full_name')
+        .eq('phone', formattedPhone)
+        .single();
+
+      if (existingProfile) {
+        return res.status(200).json({
+          exists: true,
+          message: 'Este WhatsApp já está cadastrado. Faça login ou recupere sua senha.'
+        });
+      }
+
+      // Verificar também sem o 55
+      const phoneWithout55 = formattedPhone.startsWith('55') ? formattedPhone.slice(2) : formattedPhone;
+      const { data: existingProfile2 } = await supabase
+        .from('profiles')
+        .select('user_id')
+        .eq('phone', phoneWithout55)
+        .single();
+
+      if (existingProfile2) {
+        return res.status(200).json({
+          exists: true,
+          message: 'Este WhatsApp já está cadastrado. Faça login ou recupere sua senha.'
+        });
+      }
+
+      return res.status(200).json({ exists: false });
+    } catch (error) {
+      console.error('Erro ao verificar telefone:', error);
+      return res.status(500).json({ error: 'Erro ao verificar telefone' });
+    }
+  }
+
+  // ============================================
+  // ACTION: SEND - Envia código de verificação
+  // ============================================
+  if (action === 'send') {
+    try {
+      // Verificar se telefone já existe
+      const { data: existingProfile } = await supabase
+        .from('profiles')
+        .select('user_id')
+        .or(`phone.eq.${formattedPhone},phone.eq.${formattedPhone.slice(2)}`)
+        .single();
+
+      if (existingProfile) {
+        return res.status(400).json({
+          error: 'Este WhatsApp já está cadastrado',
+          exists: true
+        });
+      }
+
+      // Verificar rate limit (max 3 códigos por hora por telefone)
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const { data: recentCodes, error: countError } = await supabase
+        .from('verification_codes')
+        .select('id')
+        .eq('phone', formattedPhone)
+        .gte('created_at', oneHourAgo);
+
+      if (recentCodes && recentCodes.length >= 3) {
+        return res.status(429).json({
+          error: 'Muitas tentativas. Aguarde 1 hora.'
+        });
+      }
+
+      // Gerar código
+      const verificationCode = generateCode();
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString(); // 5 minutos
+
+      // Salvar código no banco
+      const { error: insertError } = await supabase
+        .from('verification_codes')
+        .insert({
+          phone: formattedPhone,
+          code: verificationCode,
+          expires_at: expiresAt,
+          attempts: 0,
+        });
+
+      if (insertError) {
+        console.error('Erro ao salvar código:', insertError);
+        return res.status(500).json({ error: 'Erro ao gerar código' });
+      }
+
+      // Enviar via WhatsApp
+      const sent = await sendWhatsAppCode(formattedPhone, verificationCode);
+
+      if (!sent) {
+        return res.status(500).json({
+          error: 'Não foi possível enviar o código. Verifique se o número tem WhatsApp.'
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: 'Código enviado via WhatsApp',
+        expiresIn: 300 // 5 minutos em segundos
+      });
+
+    } catch (error) {
+      console.error('Erro ao enviar código:', error);
+      return res.status(500).json({ error: 'Erro ao enviar código' });
+    }
+  }
+
+  // ============================================
+  // ACTION: VERIFY - Verifica código
+  // ============================================
+  if (action === 'verify') {
+    if (!code) {
+      return res.status(400).json({ error: 'Código é obrigatório' });
+    }
+
+    try {
+      // Buscar código válido mais recente
+      const { data: verificationData, error: fetchError } = await supabase
+        .from('verification_codes')
+        .select('*')
+        .eq('phone', formattedPhone)
+        .eq('code', code)
+        .eq('used', false)
+        .gte('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+
+      if (fetchError || !verificationData) {
+        // Incrementar tentativas do código mais recente
+        const { data: latestCode } = await supabase
+          .from('verification_codes')
+          .select('id, attempts')
+          .eq('phone', formattedPhone)
+          .eq('used', false)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .single();
+
+        if (latestCode) {
+          await supabase
+            .from('verification_codes')
+            .update({ attempts: latestCode.attempts + 1 })
+            .eq('id', latestCode.id);
+
+          if (latestCode.attempts >= 2) {
+            return res.status(400).json({
+              error: 'Código incorreto. Solicite um novo código.',
+              maxAttempts: true
+            });
+          }
+        }
+
+        return res.status(400).json({ error: 'Código inválido ou expirado' });
+      }
+
+      // Marcar código como usado
+      await supabase
+        .from('verification_codes')
+        .update({ used: true })
+        .eq('id', verificationData.id);
+
+      // Gerar token de verificação (válido por 10 minutos para completar cadastro)
+      const verificationToken = `vt_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
+
+      // Salvar token
+      await supabase
+        .from('verification_codes')
+        .update({ verification_token: verificationToken })
+        .eq('id', verificationData.id);
+
+      return res.status(200).json({
+        success: true,
+        verified: true,
+        verificationToken,
+        phone: formattedPhone
+      });
+
+    } catch (error) {
+      console.error('Erro ao verificar código:', error);
+      return res.status(500).json({ error: 'Erro ao verificar código' });
+    }
+  }
+
+  return res.status(400).json({ error: 'Action inválida. Use: check, send ou verify' });
+}

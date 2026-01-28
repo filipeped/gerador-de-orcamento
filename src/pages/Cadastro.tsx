@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Mail, Lock, User, Phone, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Lock, User, Phone, Loader2, ArrowLeft, CheckCircle2, MessageCircle } from "lucide-react";
 import { trackPageView } from "@/services/metaPixel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
 interface FormErrors {
   name?: string;
   phone?: string;
-  email?: string;
+  code?: string;
   password?: string;
   confirmPassword?: string;
   acceptTerms?: string;
@@ -41,24 +41,20 @@ async function hashSHA256(value: string): Promise<string> {
 }
 
 // Função para tracking de Lead com dados do usuário
-async function trackLeadWithUserData(userData: { name: string; email: string; phone: string }) {
+async function trackLeadWithUserData(userData: { name: string; phone: string; email?: string }) {
   try {
     console.log('🎯 LEAD CADASTRO: Iniciando tracking com dados do usuário...');
 
-    // Gerar IDs únicos
     const eventId = await DeduplicationEngine.generateEventId('lead');
     const externalId = await DeduplicationEngine.getValidExternalId();
-
-    // Obter cookies e dados
     const fbp = await CookieManager.getFbpWithPixelWait();
     const fbc = CookieManager.getFbcWithFallback();
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
     // Hashear dados do usuário (Meta exige SHA256)
-    const hashedEmail = await hashSHA256(userData.email);
-    const hashedPhone = await hashSHA256(userData.phone.replace(/\D/g, '')); // Só números
-    const hashedName = await hashSHA256(userData.name);
+    const hashedPhone = await hashSHA256(userData.phone.replace(/\D/g, ''));
+    const hashedEmail = userData.email ? await hashSHA256(userData.email) : '';
 
     // Extrair primeiro e último nome
     const nameParts = userData.name.trim().split(' ');
@@ -68,13 +64,11 @@ async function trackLeadWithUserData(userData: { name: string; email: string; ph
     const hashedLastName = await hashSHA256(lastName);
 
     console.log('📊 Dados hasheados para CAPI:', {
-      email: hashedEmail.substring(0, 16) + '...',
       phone: hashedPhone.substring(0, 16) + '...',
       firstName: hashedFirstName.substring(0, 16) + '...',
       lastName: hashedLastName.substring(0, 16) + '...'
     });
 
-    // Preparar user_data com dados do usuário
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
     const capiUserData: Record<string, any> = {
       external_id: externalId,
@@ -82,19 +76,16 @@ async function trackLeadWithUserData(userData: { name: string; email: string; ph
       ...(fbp && { fbp }),
       ...(fbc && { fbc }),
       ...(formattedIP && { client_ip_address: formattedIP }),
-      // Dados do usuário hasheados
-      ...(hashedEmail && { em: hashedEmail }),
       ...(hashedPhone && { ph: hashedPhone }),
+      ...(hashedEmail && { em: hashedEmail }),
       ...(hashedFirstName && { fn: hashedFirstName }),
       ...(hashedLastName && { ln: hashedLastName }),
-      // Geo-enrichment
       ...(geoData?.ct && { ct: geoData.ct }),
       ...(geoData?.st && { st: geoData.st }),
       ...(geoData?.zp && { zp: geoData.zp }),
       ...(geoData?.country && { country: geoData.country }),
     };
 
-    // Custom data
     const customData = {
       content_name: 'cadastro_jardinei',
       content_category: 'signup',
@@ -102,42 +93,23 @@ async function trackLeadWithUserData(userData: { name: string; email: string; ph
       currency: 'BRL'
     };
 
-    // 1. Disparar via Pixel (browser) COM RETRY
+    // Disparar via Pixel
     let pixelSuccess = false;
-    const maxAttempts = 3;
-    let pixelAttempts = 0;
-
-    while (!pixelSuccess && pixelAttempts < maxAttempts) {
-      try {
-        pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
-        if (!pixelSuccess) throw new Error('Pixel não retornou sucesso');
-        console.log('✅ Lead Pixel:', pixelSuccess);
-      } catch (err) {
-        pixelAttempts++;
-        console.error(`❌ Erro Pixel Lead (tentativa ${pixelAttempts}/${maxAttempts}):`, err);
-        if (pixelAttempts < maxAttempts) {
-          await new Promise(resolve => setTimeout(resolve, 300 * pixelAttempts)); // Backoff exponencial
-        }
-      }
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
+      console.log('✅ Lead Pixel:', pixelSuccess);
+    } catch (err) {
+      console.error('❌ Erro Pixel Lead:', err);
     }
 
-    // 2. Disparar via CAPI (servidor) COM RETRY
+    // Disparar via CAPI
     let capiSuccess = false;
-    let capiAttempts = 0;
-
-    while (!capiSuccess && capiAttempts < maxAttempts) {
-      try {
-        const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
-        capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
-        if (!capiSuccess) throw new Error('CAPI não retornou sucesso');
-        console.log('✅ Lead CAPI:', capiSuccess);
-      } catch (err) {
-        capiAttempts++;
-        console.error(`❌ Erro CAPI Lead (tentativa ${capiAttempts}/${maxAttempts}):`, err);
-        if (capiAttempts < maxAttempts) {
-          await new Promise(resolve => setTimeout(resolve, 300 * capiAttempts)); // Backoff exponencial
-        }
-      }
+    try {
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+      console.log('✅ Lead CAPI:', capiSuccess);
+    } catch (err) {
+      console.error('❌ Erro CAPI Lead:', err);
     }
 
     console.log('🎯 LEAD CADASTRO: Resultado final:', { pixelSuccess, capiSuccess });
@@ -149,8 +121,8 @@ async function trackLeadWithUserData(userData: { name: string; email: string; ph
   }
 }
 
-// Tracking CompleteRegistration - cadastro completo
-async function trackCompleteRegistration(userData: { email: string; name: string; phone: string }) {
+// Tracking CompleteRegistration
+async function trackCompleteRegistration(userData: { name: string; phone: string; email?: string }) {
   try {
     console.log('✅ COMPLETE REGISTRATION: Iniciando tracking...');
 
@@ -161,11 +133,10 @@ async function trackCompleteRegistration(userData: { email: string; name: string
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
-    const hashedEmail = await hashSHA256(userData.email);
-    const hashedPhone = await hashSHA256(userData.phone.replace(/\D/g, '')); // Só números
+    const hashedPhone = await hashSHA256(userData.phone.replace(/\D/g, ''));
+    const hashedEmail = userData.email ? await hashSHA256(userData.email) : '';
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
 
-    // Extrair primeiro e último nome
     const nameParts = userData.name.trim().split(' ');
     const firstName = nameParts[0] || '';
     const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
@@ -178,8 +149,8 @@ async function trackCompleteRegistration(userData: { email: string; name: string
       ...(fbp && { fbp }),
       ...(fbc && { fbc }),
       ...(formattedIP && { client_ip_address: formattedIP }),
-      ...(hashedEmail && { em: hashedEmail }),
       ...(hashedPhone && { ph: hashedPhone }),
+      ...(hashedEmail && { em: hashedEmail }),
       ...(hashedFirstName && { fn: hashedFirstName }),
       ...(hashedLastName && { ln: hashedLastName }),
       ...(geoData?.ct && { ct: geoData.ct }),
@@ -195,7 +166,6 @@ async function trackCompleteRegistration(userData: { email: string; name: string
       currency: 'BRL'
     };
 
-    // Disparar Pixel
     let pixelSuccess = false;
     try {
       pixelSuccess = BrowserPixelProvider.trackEvent('CompleteRegistration', customData, { eventID: eventId });
@@ -203,7 +173,6 @@ async function trackCompleteRegistration(userData: { email: string; name: string
       console.error('❌ Erro Pixel CompleteRegistration:', err);
     }
 
-    // Disparar CAPI
     let capiSuccess = false;
     try {
       const capiPayload = RealCAPIProvider.prepareCAPIPayload('CompleteRegistration', eventId, capiUserData, customData);
@@ -220,53 +189,191 @@ async function trackCompleteRegistration(userData: { email: string; name: string
   }
 }
 
+type Step = 'phone' | 'code' | 'details';
+
 export default function Cadastro() {
   const navigate = useNavigate();
   const { register } = useAuth();
+  const [step, setStep] = useState<Step>('phone');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [showEmailModal, setShowEmailModal] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [countdown, setCountdown] = useState(0);
+  const [verificationToken, setVerificationToken] = useState('');
+
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
-    email: "",
+    code: "",
     password: "",
     confirmPassword: "",
     acceptTerms: false,
   });
-  const hasTracked = useRef(false);
 
-  // 🎯 Tracking: PageView
+  const hasTracked = useRef(false);
+  const codeInputRef = useRef<HTMLInputElement>(null);
+
+  // Tracking: PageView
   useEffect(() => {
     if (!hasTracked.current) {
       hasTracked.current = true;
-      trackPageView().then((success) => {
-        console.log('📄 Cadastro: PageView tracked:', success);
-      });
+      trackPageView();
     }
   }, []);
 
-  const validateForm = (): boolean => {
+  // Countdown para reenviar código
+  useEffect(() => {
+    if (countdown > 0) {
+      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [countdown]);
+
+  // Focus no input de código quando mudar para step code
+  useEffect(() => {
+    if (step === 'code' && codeInputRef.current) {
+      codeInputRef.current.focus();
+    }
+  }, [step]);
+
+  const formatPhone = (value: string) => {
+    const numbers = value.replace(/\D/g, "");
+    if (numbers.length <= 11) {
+      return numbers
+        .replace(/^(\d{2})(\d)/g, "($1) $2")
+        .replace(/(\d)(\d{4})$/, "$1-$2");
+    }
+    return value;
+  };
+
+  const updateField = (field: keyof typeof formData, value: string | boolean) => {
+    setFormData({ ...formData, [field]: value });
+    if (errors[field as keyof FormErrors]) {
+      setErrors({ ...errors, [field]: undefined });
+    }
+  };
+
+  // ============================================
+  // STEP 1: Enviar código para WhatsApp
+  // ============================================
+  const handleSendCode = async () => {
+    const phoneDigits = formData.phone.replace(/\D/g, "");
+
+    if (!phoneDigits) {
+      setErrors({ phone: "WhatsApp é obrigatório" });
+      return;
+    }
+    if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+      setErrors({ phone: "WhatsApp inválido" });
+      return;
+    }
+
+    setIsLoading(true);
+    setErrors({});
+
+    try {
+      // Verificar se telefone já existe
+      const checkResponse = await fetch('/api/verify-phone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'check', phone: phoneDigits }),
+      });
+      const checkData = await checkResponse.json();
+
+      if (checkData.exists) {
+        setErrors({ phone: checkData.message || "Este WhatsApp já está cadastrado" });
+        setIsLoading(false);
+        return;
+      }
+
+      // Enviar código
+      const sendResponse = await fetch('/api/verify-phone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'send', phone: phoneDigits }),
+      });
+      const sendData = await sendResponse.json();
+
+      if (!sendResponse.ok || !sendData.success) {
+        if (sendResponse.status === 429) {
+          toast.error("Muitas tentativas. Aguarde 1 hora.");
+        } else {
+          toast.error(sendData.error || "Erro ao enviar código");
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      toast.success("Código enviado para seu WhatsApp!");
+      setStep('code');
+      setCountdown(60); // 60 segundos para reenviar
+    } catch (error) {
+      console.error('Erro ao enviar código:', error);
+      toast.error("Erro de conexão. Tente novamente.");
+    }
+
+    setIsLoading(false);
+  };
+
+  // ============================================
+  // STEP 2: Verificar código
+  // ============================================
+  const handleVerifyCode = async () => {
+    if (!formData.code || formData.code.length !== 6) {
+      setErrors({ code: "Digite o código de 6 dígitos" });
+      return;
+    }
+
+    setIsLoading(true);
+    setErrors({});
+
+    try {
+      const phoneDigits = formData.phone.replace(/\D/g, "");
+      const response = await fetch('/api/verify-phone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'verify',
+          phone: phoneDigits,
+          code: formData.code,
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.verified) {
+        if (data.maxAttempts) {
+          toast.error("Muitas tentativas erradas. Solicite um novo código.");
+          setStep('phone');
+        } else {
+          setErrors({ code: data.error || "Código inválido" });
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      setVerificationToken(data.verificationToken);
+      toast.success("WhatsApp verificado!");
+      setStep('details');
+    } catch (error) {
+      console.error('Erro ao verificar código:', error);
+      toast.error("Erro de conexão. Tente novamente.");
+    }
+
+    setIsLoading(false);
+  };
+
+  // ============================================
+  // STEP 3: Criar conta
+  // ============================================
+  const handleCreateAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+
     const newErrors: FormErrors = {};
 
     if (!formData.name.trim()) {
       newErrors.name = "Nome é obrigatório";
     } else if (formData.name.trim().length < 3) {
       newErrors.name = "Nome deve ter pelo menos 3 caracteres";
-    }
-
-    const phoneDigits = formData.phone.replace(/\D/g, "");
-    if (!phoneDigits) {
-      newErrors.phone = "WhatsApp é obrigatório";
-    } else if (phoneDigits.length < 10 || phoneDigits.length > 11) {
-      newErrors.phone = "WhatsApp inválido";
-    }
-
-    if (!formData.email) {
-      newErrors.email = "E-mail é obrigatório";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "E-mail inválido";
     }
 
     if (!formData.password) {
@@ -285,41 +392,27 @@ export default function Cadastro() {
       newErrors.acceptTerms = "Você deve aceitar os termos";
     }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validateForm()) return;
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
 
     setIsLoading(true);
 
-    // Passar telefone formatado (só números com DDD)
+    // Gerar email baseado no telefone (temporário, pode ser atualizado depois)
     const phoneDigits = formData.phone.replace(/\D/g, "");
-    const result = await register(formData.name, formData.email, formData.password, phoneDigits);
+    const tempEmail = `${phoneDigits}@jardinei.app`;
+
+    const result = await register(formData.name, tempEmail, formData.password, phoneDigits);
 
     if (result.success) {
-      // 🎯 TRACKING: Disparar eventos de conversão
-      const trackingData = { name: formData.name, email: formData.email, phone: formData.phone };
+      // Tracking
+      const trackingData = { name: formData.name, phone: formData.phone };
+      trackLeadWithUserData(trackingData);
+      trackCompleteRegistration(trackingData);
 
-      // 1. Lead (interesse)
-      trackLeadWithUserData(trackingData).then((success) => {
-        console.log('🎯 Lead tracking no cadastro:', success ? 'sucesso' : 'falhou');
-      });
-
-      // 2. CompleteRegistration (cadastro completo)
-      trackCompleteRegistration({ email: formData.email, name: formData.name, phone: formData.phone }).then((success) => {
-        console.log('✅ CompleteRegistration tracking:', success ? 'sucesso' : 'falhou');
-      });
-
-      if (result.needsConfirmation) {
-        setShowEmailModal(true);
-      } else {
-        toast.success("Conta criada com sucesso! Bem-vindo!");
-        navigate("/propostas");
-      }
+      toast.success("Conta criada com sucesso! Bem-vindo!");
+      navigate("/propostas");
     } else {
       toast.error(result.error || "Erro ao criar conta. Tente novamente.");
     }
@@ -327,35 +420,20 @@ export default function Cadastro() {
     setIsLoading(false);
   };
 
-  const updateField = (field: keyof typeof formData, value: string | boolean) => {
-    setFormData({ ...formData, [field]: value });
-    if (errors[field as keyof FormErrors]) {
-      setErrors({ ...errors, [field]: undefined });
-    }
+  // Reenviar código
+  const handleResendCode = async () => {
+    if (countdown > 0) return;
+    setFormData({ ...formData, code: '' });
+    await handleSendCode();
   };
 
-  const formatPhone = (value: string) => {
-    const numbers = value.replace(/\D/g, "");
-    if (numbers.length <= 11) {
-      return numbers
-        .replace(/^(\d{2})(\d)/g, "($1) $2")
-        .replace(/(\d)(\d{4})$/, "$1-$2");
-    }
-    return value;
-  };
-
-  const handleGoogleSignup = async () => {
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
-      });
-      if (error) throw error;
-    } catch (error) {
-      console.error("Google signup error:", error);
-      toast.error("Erro ao cadastrar com Google. Tente novamente.");
+  // Voltar para step anterior
+  const handleBack = () => {
+    if (step === 'code') {
+      setStep('phone');
+      setFormData({ ...formData, code: '' });
+    } else if (step === 'details') {
+      setStep('code');
     }
   };
 
@@ -377,203 +455,301 @@ export default function Cadastro() {
 
         {/* Card */}
         <div className="bg-card rounded-2xl shadow-xl border border-border p-8 animate-card-in">
-          <h2 className="text-2xl font-display font-bold text-center mb-2">
-            Crie sua conta grátis
-          </h2>
-          <p className="text-center text-muted-foreground mb-8">
-            Comece a criar propostas profissionais hoje
-          </p>
 
-          {/* Google Signup */}
-          <button
-            onClick={handleGoogleSignup}
-            className="w-full py-3 border border-neutral-200 hover:bg-neutral-50 active:bg-neutral-100 active:scale-[0.98] rounded-full text-sm font-medium transition-all flex items-center justify-center gap-2 mb-6 touch-feedback"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
-              <path
-                fill="#4285F4"
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-              />
-            </svg>
-            Continuar com Google
-          </button>
-
-          {/* Divider */}
-          <div className="relative mb-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-card text-muted-foreground">ou cadastre com e-mail</span>
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Name */}
-            <div className="space-y-2">
-              <Label htmlFor="name">Nome completo</Label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  id="name"
-                  type="text"
-                  placeholder="João Silva"
-                  value={formData.name}
-                  onChange={(e) => updateField("name", e.target.value)}
-                  className={`pl-10 ${errors.name ? "border-destructive" : ""}`}
-                  disabled={isLoading}
-                />
+          {/* ============================================ */}
+          {/* STEP 1: TELEFONE */}
+          {/* ============================================ */}
+          {step === 'phone' && (
+            <>
+              <div className="text-center mb-8">
+                <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <MessageCircle className="w-8 h-8 text-green-600" />
+                </div>
+                <h2 className="text-2xl font-display font-bold mb-2">
+                  Crie sua conta grátis
+                </h2>
+                <p className="text-muted-foreground">
+                  Digite seu WhatsApp para começar
+                </p>
               </div>
-              {errors.name && (
-                <p className="text-sm text-destructive">{errors.name}</p>
-              )}
-            </div>
 
-            {/* Phone */}
-            <div className="space-y-2">
-              <Label htmlFor="phone">WhatsApp</Label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="(11) 99999-9999"
-                  value={formData.phone}
-                  onChange={(e) => {
-                    const formatted = formatPhone(e.target.value);
-                    updateField("phone", formatted);
-                  }}
-                  className={`pl-10 ${errors.phone ? "border-destructive" : ""}`}
-                  disabled={isLoading}
-                />
-              </div>
-              {errors.phone && (
-                <p className="text-sm text-destructive">{errors.phone}</p>
-              )}
-            </div>
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <Label htmlFor="phone">WhatsApp</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <Input
+                      id="phone"
+                      type="tel"
+                      placeholder="(11) 99999-9999"
+                      value={formData.phone}
+                      onChange={(e) => updateField("phone", formatPhone(e.target.value))}
+                      className={`pl-10 h-12 text-lg ${errors.phone ? "border-destructive" : ""}`}
+                      disabled={isLoading}
+                      autoFocus
+                    />
+                  </div>
+                  {errors.phone && (
+                    <p className="text-sm text-destructive">{errors.phone}</p>
+                  )}
+                </div>
 
-            {/* Email */}
-            <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="seu@email.com"
-                  value={formData.email}
-                  onChange={(e) => updateField("email", e.target.value)}
-                  className={`pl-10 ${errors.email ? "border-destructive" : ""}`}
-                  disabled={isLoading}
-                />
-              </div>
-              {errors.email && (
-                <p className="text-sm text-destructive">{errors.email}</p>
-              )}
-            </div>
-
-            {/* Password */}
-            <div className="space-y-2">
-              <Label htmlFor="password">Senha</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Mínimo 8 caracteres"
-                  value={formData.password}
-                  onChange={(e) => updateField("password", e.target.value)}
-                  className={`pl-10 pr-10 ${errors.password ? "border-destructive" : ""}`}
-                  disabled={isLoading}
-                />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  onClick={handleSendCode}
+                  disabled={isLoading}
+                  className="w-full py-3 bg-green-600 hover:bg-green-700 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Verificando...
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle className="mr-2 h-4 w-4" />
+                      Enviar código via WhatsApp
+                    </>
+                  )}
                 </button>
-              </div>
-              {errors.password && (
-                <p className="text-sm text-destructive">{errors.password}</p>
-              )}
-            </div>
 
-            {/* Confirm Password */}
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirmar senha</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  id="confirmPassword"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Repita a senha"
-                  value={formData.confirmPassword}
-                  onChange={(e) => updateField("confirmPassword", e.target.value)}
-                  className={`pl-10 pr-10 ${errors.confirmPassword ? "border-destructive" : ""}`}
+                <p className="text-xs text-center text-muted-foreground">
+                  Vamos enviar um código de 6 dígitos para seu WhatsApp
+                </p>
+              </div>
+            </>
+          )}
+
+          {/* ============================================ */}
+          {/* STEP 2: CÓDIGO */}
+          {/* ============================================ */}
+          {step === 'code' && (
+            <>
+              <button
+                onClick={handleBack}
+                className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
+              >
+                <ArrowLeft size={16} className="mr-1" />
+                Voltar
+              </button>
+
+              <div className="text-center mb-8">
+                <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle2 className="w-8 h-8 text-green-600" />
+                </div>
+                <h2 className="text-2xl font-display font-bold mb-2">
+                  Digite o código
+                </h2>
+                <p className="text-muted-foreground">
+                  Enviamos para <strong>{formData.phone}</strong>
+                </p>
+              </div>
+
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <Label htmlFor="code">Código de verificação</Label>
+                  <Input
+                    ref={codeInputRef}
+                    id="code"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="000000"
+                    value={formData.code}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '');
+                      updateField("code", value);
+                      // Auto-verificar quando digitar 6 dígitos
+                      if (value.length === 6) {
+                        setTimeout(() => handleVerifyCode(), 100);
+                      }
+                    }}
+                    className={`text-center text-2xl tracking-[0.5em] h-14 font-mono ${errors.code ? "border-destructive" : ""}`}
+                    disabled={isLoading}
+                  />
+                  {errors.code && (
+                    <p className="text-sm text-destructive text-center">{errors.code}</p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleVerifyCode}
+                  disabled={isLoading || formData.code.length !== 6}
+                  className="w-full py-3 bg-green-600 hover:bg-green-700 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Verificando...
+                    </>
+                  ) : (
+                    "Verificar código"
+                  )}
+                </button>
+
+                <div className="text-center">
+                  {countdown > 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      Reenviar código em {countdown}s
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleResendCode}
+                      className="text-sm text-green-600 hover:underline"
+                    >
+                      Reenviar código
+                    </button>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ============================================ */}
+          {/* STEP 3: DETALHES DA CONTA */}
+          {/* ============================================ */}
+          {step === 'details' && (
+            <>
+              <button
+                onClick={handleBack}
+                className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
+              >
+                <ArrowLeft size={16} className="mr-1" />
+                Voltar
+              </button>
+
+              <div className="text-center mb-6">
+                <h2 className="text-2xl font-display font-bold mb-2">
+                  Quase lá!
+                </h2>
+                <p className="text-muted-foreground">
+                  Complete seus dados para criar a conta
+                </p>
+              </div>
+
+              <form onSubmit={handleCreateAccount} className="space-y-5">
+                {/* WhatsApp verificado */}
+                <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg">
+                  <CheckCircle2 className="text-green-600" size={20} />
+                  <span className="text-sm text-green-700">
+                    WhatsApp verificado: <strong>{formData.phone}</strong>
+                  </span>
+                </div>
+
+                {/* Name */}
+                <div className="space-y-2">
+                  <Label htmlFor="name">Seu nome</Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <Input
+                      id="name"
+                      type="text"
+                      placeholder="João Silva"
+                      value={formData.name}
+                      onChange={(e) => updateField("name", e.target.value)}
+                      className={`pl-10 ${errors.name ? "border-destructive" : ""}`}
+                      disabled={isLoading}
+                      autoFocus
+                    />
+                  </div>
+                  {errors.name && (
+                    <p className="text-sm text-destructive">{errors.name}</p>
+                  )}
+                </div>
+
+                {/* Password */}
+                <div className="space-y-2">
+                  <Label htmlFor="password">Crie uma senha</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Mínimo 8 caracteres"
+                      value={formData.password}
+                      onChange={(e) => updateField("password", e.target.value)}
+                      className={`pl-10 pr-10 ${errors.password ? "border-destructive" : ""}`}
+                      disabled={isLoading}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p className="text-sm text-destructive">{errors.password}</p>
+                  )}
+                </div>
+
+                {/* Confirm Password */}
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirmar senha</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <Input
+                      id="confirmPassword"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Repita a senha"
+                      value={formData.confirmPassword}
+                      onChange={(e) => updateField("confirmPassword", e.target.value)}
+                      className={`pl-10 ${errors.confirmPassword ? "border-destructive" : ""}`}
+                      disabled={isLoading}
+                    />
+                  </div>
+                  {errors.confirmPassword && (
+                    <p className="text-sm text-destructive">{errors.confirmPassword}</p>
+                  )}
+                </div>
+
+                {/* Terms */}
+                <div className="space-y-2">
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      id="terms"
+                      checked={formData.acceptTerms}
+                      onCheckedChange={(checked) => updateField("acceptTerms", checked as boolean)}
+                      className={`mt-0.5 ${errors.acceptTerms ? "border-destructive" : ""}`}
+                      disabled={isLoading}
+                    />
+                    <label htmlFor="terms" className="text-sm text-muted-foreground">
+                      Li e aceito os{" "}
+                      <Link to="/termos" className="text-primary hover:underline">
+                        Termos de Uso
+                      </Link>{" "}
+                      e{" "}
+                      <Link to="/privacidade" className="text-primary hover:underline">
+                        Política de Privacidade
+                      </Link>
+                    </label>
+                  </div>
+                  {errors.acceptTerms && (
+                    <p className="text-sm text-destructive">{errors.acceptTerms}</p>
+                  )}
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
                   disabled={isLoading}
-                />
-              </div>
-              {errors.confirmPassword && (
-                <p className="text-sm text-destructive">{errors.confirmPassword}</p>
-              )}
-            </div>
-
-            {/* Terms */}
-            <div className="space-y-2">
-              <div className="flex items-start gap-3">
-                <Checkbox
-                  id="terms"
-                  checked={formData.acceptTerms}
-                  onCheckedChange={(checked) => updateField("acceptTerms", checked as boolean)}
-                  className={`mt-0.5 ${errors.acceptTerms ? "border-destructive" : ""}`}
-                  disabled={isLoading}
-                />
-                <label htmlFor="terms" className="text-sm text-muted-foreground">
-                  Li e aceito os{" "}
-                  <Link to="/termos" className="text-primary hover:underline">
-                    Termos de Uso
-                  </Link>{" "}
-                  e{" "}
-                  <Link to="/privacidade" className="text-primary hover:underline">
-                    Política de Privacidade
-                  </Link>
-                </label>
-              </div>
-              {errors.acceptTerms && (
-                <p className="text-sm text-destructive">{errors.acceptTerms}</p>
-              )}
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Criando conta...
-                </>
-              ) : (
-                "Criar minha conta"
-              )}
-            </button>
-          </form>
+                  className="w-full py-3 bg-green-600 hover:bg-green-700 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Criando conta...
+                    </>
+                  ) : (
+                    "Criar minha conta"
+                  )}
+                </button>
+              </form>
+            </>
+          )}
 
           {/* Login link */}
           <p className="text-center text-sm text-muted-foreground mt-6">
@@ -584,41 +760,6 @@ export default function Cadastro() {
           </p>
         </div>
       </div>
-
-      {/* Email Confirmation Modal */}
-      {showEmailModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xs w-full p-6 text-center animate-in zoom-in-95 fade-in duration-300 shadow-xl">
-            {/* Icon */}
-            <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
-              <Mail className="w-6 h-6 text-primary" />
-            </div>
-
-            {/* Title */}
-            <h2 className="text-lg font-semibold text-neutral-900 mb-1">
-              Verifique seu email
-            </h2>
-
-            {/* Email */}
-            <p className="text-sm text-muted-foreground mb-4">
-              Enviamos um link para <strong className="text-foreground">{formData.email}</strong>
-            </p>
-
-            {/* Spam hint */}
-            <p className="text-xs text-muted-foreground mb-5">
-              Não encontrou? Olhe no spam
-            </p>
-
-            {/* Button */}
-            <Button
-              onClick={() => navigate("/login")}
-              className="w-full"
-            >
-              Ir para login
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

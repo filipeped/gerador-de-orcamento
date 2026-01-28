@@ -7,22 +7,22 @@ export const PricingSection = memo(function PricingSection() {
 
   const plans = [
     {
-      name: "Gratis",
-      description: "Teste sem compromisso",
+      name: "Teste Gratis",
+      description: "Veja se funciona pra voce",
       priceMonthly: "R$ 0",
       priceAnnual: "R$ 0",
       period: "",
       cta: "Comecar Gratis",
       popular: false,
       features: [
-        "7 dias com acesso completo",
-        "Crie ate 5 propostas",
-        "Sua logo nas propostas",
+        "Envie ate 5 propostas",
+        "Cliente aprova pelo celular",
+        "Sem cartao, sem compromisso",
       ],
     },
     {
       name: "Start",
-      description: "Para profissionalizar",
+      description: "Pra fechar mais servicos",
       priceMonthly: "R$ 67",
       priceAnnual: "R$ 57",
       originalPriceMonthly: null,
@@ -33,15 +33,15 @@ export const PricingSection = memo(function PricingSection() {
       badge: "Mais Escolhido",
       features: [
         "30 propostas por mes",
-        "Clientes ilimitados",
-        "Crie ate 20 itens proprios",
-        "Sua logo e marca nas propostas",
-        "Cliente aprova pelo celular",
+        "Sua marca em todo orcamento",
+        "Cliente aprova em 1 clique",
+        "Historico completo de clientes",
+        "Parece uma empresa grande",
       ],
     },
     {
       name: "ProMax",
-      description: "Para escalar",
+      description: "Pra quem nao para de crescer",
       priceMonthly: "R$ 87",
       priceAnnual: "R$ 74",
       originalPriceMonthly: null,
@@ -53,9 +53,9 @@ export const PricingSection = memo(function PricingSection() {
       features: [
         "Tudo do Start +",
         "Propostas ilimitadas",
-        "Itens proprios ilimitados",
-        "Alerta WhatsApp ao abrir/aprovar",
-        "Suporte prioritario via WhatsApp",
+        "Alerta WhatsApp quando aprovam",
+        "Suporte direto no WhatsApp",
+        "Relatorios de fechamento",
       ],
     },
   ];
@@ -70,7 +70,7 @@ export const PricingSection = memo(function PricingSection() {
             <span className="text-emerald-600">paga o ano inteiro</span>
           </h2>
           <p className="text-neutral-500">
-            Menos de R$2 por dia pra parecer profissional
+            Cliente confia mais em quem se apresenta bem
           </p>
         </div>
 
