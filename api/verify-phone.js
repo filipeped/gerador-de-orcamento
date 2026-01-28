@@ -293,5 +293,55 @@ export default async function handler(req, res) {
     }
   }
 
-  return res.status(400).json({ error: 'Action inválida. Use: check, send ou verify' });
+  // ============================================
+  // ACTION: CONFIRM-USER - Auto-confirma email do usuario
+  // (usado quando o telefone já foi verificado via WhatsApp)
+  // ============================================
+  if (action === 'confirm-user') {
+    const { email } = req.body;
+
+    if (!email || !email.endsWith('@jardinei.app')) {
+      return res.status(400).json({ error: 'Email inválido' });
+    }
+
+    try {
+      // Buscar usuario pelo email
+      const { data: { users }, error: listError } = await supabase.auth.admin.listUsers();
+
+      if (listError) {
+        console.error('Erro ao listar usuarios:', listError);
+        return res.status(500).json({ error: 'Erro interno' });
+      }
+
+      const user = users.find(u => u.email === email);
+
+      if (!user) {
+        return res.status(404).json({ error: 'Usuário não encontrado' });
+      }
+
+      // Auto-confirmar email
+      const { error: updateError } = await supabase.auth.admin.updateUserById(user.id, {
+        email_confirm: true,
+      });
+
+      if (updateError) {
+        console.error('Erro ao confirmar usuario:', updateError);
+        return res.status(500).json({ error: 'Erro ao confirmar' });
+      }
+
+      // Marcar telefone como verificado no perfil
+      await supabase
+        .from('profiles')
+        .update({ phone_verified: true, phone: formattedPhone })
+        .eq('user_id', user.id);
+
+      console.log('✅ Email auto-confirmado para:', email, '| Phone:', formattedPhone);
+      return res.status(200).json({ success: true, userId: user.id });
+    } catch (error) {
+      console.error('Erro ao confirmar usuario:', error);
+      return res.status(500).json({ error: 'Erro ao confirmar' });
+    }
+  }
+
+  return res.status(400).json({ error: 'Action inválida. Use: check, send, verify ou confirm-user' });
 }

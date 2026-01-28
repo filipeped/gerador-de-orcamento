@@ -193,7 +193,7 @@ type Step = 'phone' | 'code' | 'details';
 
 export default function Cadastro() {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, login } = useAuth();
   const [step, setStep] = useState<Step>('phone');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -406,13 +406,45 @@ export default function Cadastro() {
     const result = await register(formData.name, tempEmail, formData.password, phoneDigits);
 
     if (result.success) {
-      // Tracking
-      const trackingData = { name: formData.name, phone: formData.phone };
-      trackLeadWithUserData(trackingData);
-      trackCompleteRegistration(trackingData);
+      // Se precisa confirmação de email, auto-confirmar via API (já verificou WhatsApp)
+      if (result.needsConfirmation) {
+        try {
+          const confirmRes = await fetch('/api/verify-phone', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'confirm-user', email: tempEmail, phone: phoneDigits }),
+          });
+          const confirmData = await confirmRes.json();
 
-      toast.success("Conta criada com sucesso! Bem-vindo!");
-      navigate("/propostas");
+          if (confirmData.success) {
+            // Login automático após confirmação
+            const loginResult = await login(tempEmail, formData.password);
+            if (loginResult.success) {
+              const trackingData = { name: formData.name, phone: formData.phone };
+              trackLeadWithUserData(trackingData);
+              trackCompleteRegistration(trackingData);
+              toast.success("Conta criada com sucesso! Bem-vindo!");
+              navigate("/propostas");
+              setIsLoading(false);
+              return;
+            }
+          }
+          // Se falhou a confirmação, avisa o usuário
+          toast.error("Erro ao confirmar conta. Tente fazer login.");
+          navigate("/login");
+        } catch {
+          toast.error("Erro de conexão. Tente fazer login.");
+          navigate("/login");
+        }
+      } else {
+        // Tracking
+        const trackingData = { name: formData.name, phone: formData.phone };
+        trackLeadWithUserData(trackingData);
+        trackCompleteRegistration(trackingData);
+
+        toast.success("Conta criada com sucesso! Bem-vindo!");
+        navigate("/propostas");
+      }
     } else {
       toast.error(result.error || "Erro ao criar conta. Tente novamente.");
     }
