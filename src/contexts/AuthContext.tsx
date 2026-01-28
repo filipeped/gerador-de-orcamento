@@ -438,7 +438,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .upsert({
             user_id: data.user.id,
             full_name: name,
-            phone: phone || null
+            phone: phone || null,
+            phone_verified: !!phone,
           }, { onConflict: "user_id" });
 
         const userData = await getUserData(data.user);
