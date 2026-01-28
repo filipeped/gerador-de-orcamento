@@ -298,12 +298,6 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
           )}
         </div>
 
-        {/* Back to home */}
-        <p className="text-center text-xs text-neutral-400 mt-6">
-          <a href="/" className="hover:text-neutral-600">
-            Voltar para o site
-          </a>
-        </p>
       </div>
     </div>
   );
