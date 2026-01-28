@@ -237,7 +237,12 @@ export default function Cadastro() {
   }, [step]);
 
   const formatPhone = (value: string) => {
-    const numbers = value.replace(/\D/g, "");
+    let numbers = value.replace(/\D/g, "");
+    // Remover prefixo 55 se colou com +55
+    if (numbers.length > 11 && numbers.startsWith("55")) {
+      numbers = numbers.slice(2);
+    }
+    numbers = numbers.slice(0, 11);
     if (numbers.length <= 11) {
       return numbers
         .replace(/^(\d{2})(\d)/g, "($1) $2")
