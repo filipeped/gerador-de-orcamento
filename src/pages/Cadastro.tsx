@@ -318,8 +318,9 @@ export default function Cadastro() {
   // ============================================
   // STEP 2: Verificar código
   // ============================================
-  const handleVerifyCode = async () => {
-    if (!formData.code || formData.code.length !== 6) {
+  const handleVerifyCode = async (codeOverride?: string) => {
+    const codeToVerify = codeOverride || formData.code;
+    if (!codeToVerify || codeToVerify.length !== 6) {
       setErrors({ code: "Digite o código de 6 dígitos" });
       return;
     }
@@ -335,7 +336,7 @@ export default function Cadastro() {
         body: JSON.stringify({
           action: 'verify',
           phone: phoneDigits,
-          code: formData.code,
+          code: codeToVerify,
         }),
       });
       const data = await response.json();
@@ -589,11 +590,11 @@ export default function Cadastro() {
                     placeholder="000000"
                     value={formData.code}
                     onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '');
+                      const value = e.target.value.replace(/\D/g, '').slice(0, 6);
                       updateField("code", value);
                       // Auto-verificar quando digitar 6 dígitos
                       if (value.length === 6) {
-                        setTimeout(() => handleVerifyCode(), 100);
+                        setTimeout(() => handleVerifyCode(value), 100);
                       }
                     }}
                     className={`text-center text-2xl tracking-[0.5em] h-14 font-mono ${errors.code ? "border-destructive" : ""}`}

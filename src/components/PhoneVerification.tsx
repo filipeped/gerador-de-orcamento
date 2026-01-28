@@ -99,8 +99,9 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
     setIsLoading(false);
   };
 
-  const handleVerifyCode = async () => {
-    if (!code || code.length !== 6) {
+  const handleVerifyCode = async (codeOverride?: string) => {
+    const codeToVerify = codeOverride || code;
+    if (!codeToVerify || codeToVerify.length !== 6) {
       setError("Digite o codigo de 6 digitos");
       return;
     }
@@ -113,7 +114,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
       const response = await fetch("/api/verify-phone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "verify", phone: phoneDigits, code }),
+        body: JSON.stringify({ action: "verify", phone: phoneDigits, code: codeToVerify }),
       });
       const data = await response.json();
 
@@ -246,7 +247,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
                       setCode(val);
                       setError("");
                       if (val.length === 6) {
-                        setTimeout(() => handleVerifyCode(), 100);
+                        setTimeout(() => handleVerifyCode(val), 100);
                       }
                     }}
                     className="text-center text-2xl tracking-[0.5em] font-mono"

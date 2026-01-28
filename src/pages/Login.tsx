@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff, Mail, Lock, Loader2, Leaf } from "lucide-react";
+import { Eye, EyeOff, Phone, Lock, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
@@ -53,13 +53,30 @@ export default function Login() {
     }
   };
 
+  // Detectar se input é telefone (só dígitos, parênteses, espaços, hífens)
+  const isPhoneInput = (value: string) => {
+    const digits = value.replace(/\D/g, '');
+    return digits.length >= 10 && digits.length <= 13 && /^[\d\s()+-]+$/.test(value.trim());
+  };
+
+  // Converter telefone para email interno
+  const getLoginEmail = (input: string) => {
+    if (isPhoneInput(input)) {
+      const digits = input.replace(/\D/g, '');
+      // Remover 55 se começar com 55
+      const phone = digits.startsWith('55') && digits.length > 11 ? digits.slice(2) : digits;
+      return `${phone}@jardinei.app`;
+    }
+    return input;
+  };
+
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
 
     if (!email) {
-      newErrors.email = "E-mail e obrigatorio";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = "E-mail invalido";
+      newErrors.email = "WhatsApp ou e-mail e obrigatorio";
+    } else if (!isPhoneInput(email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      newErrors.email = "WhatsApp ou e-mail invalido";
     }
 
     if (!password) {
@@ -79,7 +96,8 @@ export default function Login() {
 
     setIsLoading(true);
 
-    const result = await login(email, password);
+    const loginEmail = getLoginEmail(email);
+    const result = await login(loginEmail, password);
 
     if (result.success) {
       toast.success("Login realizado com sucesso!");
@@ -113,15 +131,15 @@ export default function Login() {
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email */}
+            {/* WhatsApp ou Email */}
             <div className="space-y-1.5">
-              <label htmlFor="email" className="text-xs font-medium text-neutral-500">E-mail</label>
+              <label htmlFor="email" className="text-xs font-medium text-neutral-500">WhatsApp ou E-mail</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                 <Input
                   id="email"
-                  type="email"
-                  placeholder="seu@email.com"
+                  type="text"
+                  placeholder="(11) 99999-9999"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
