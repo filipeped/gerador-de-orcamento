@@ -1,8 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { trackPageView } from "@/services/metaPixel";
 import {
   Search,
   User,
@@ -46,6 +47,11 @@ export default function Clientes() {
   const { proposals } = useProposals();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
+
+  // Tracking: PageView
+  useEffect(() => {
+    trackPageView();
+  }, []);
 
   // Determinar plano do usuário para limites
   const userPlan = useMemo((): "free" | "essential" | "pro" => {

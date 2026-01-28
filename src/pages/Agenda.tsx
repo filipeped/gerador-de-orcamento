@@ -1,7 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
+import { trackPageView } from "@/services/metaPixel";
 import {
   ChevronLeft,
   ChevronRight,
@@ -18,6 +19,11 @@ export default function Agenda() {
   const { proposals } = useProposals();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+
+  // Tracking: PageView
+  useEffect(() => {
+    trackPageView();
+  }, []);
 
   // Navegação do calendário
   const goToPreviousMonth = () => {

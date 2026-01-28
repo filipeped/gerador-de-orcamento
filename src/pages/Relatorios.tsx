@@ -3,6 +3,7 @@ import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { getSupabase } from "@/lib/supabase";
+import { trackPageView } from "@/services/metaPixel";
 import {
   Download,
   FileText,
@@ -31,6 +32,11 @@ export default function Relatorios() {
     phone: string;
     address: string;
   }>({ name: "", logo: null, phone: "", address: "" });
+
+  // Tracking: PageView
+  useEffect(() => {
+    trackPageView();
+  }, []);
 
   // Buscar dados da empresa
   useEffect(() => {

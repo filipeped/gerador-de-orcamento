@@ -4,6 +4,7 @@ import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { getSupabase } from "@/lib/supabase";
+import { trackPageView } from "@/services/metaPixel";
 import { PrimeirosPassos } from "@/components/PrimeirosPassos";
 import {
   FileText,
@@ -63,6 +64,11 @@ export default function Propostas() {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("all");
+
+  // Tracking: PageView
+  useEffect(() => {
+    trackPageView();
+  }, []);
 
   // Debounce search input (300ms)
   useEffect(() => {

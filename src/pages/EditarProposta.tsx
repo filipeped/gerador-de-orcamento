@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useProposals, ProposalItem } from "@/contexts/ProposalsContext";
 import { useCatalog, CatalogItem } from "@/contexts/CatalogContext";
+import { trackPageView } from "@/services/metaPixel";
 import {
   ArrowLeft,
   Plus,
@@ -30,6 +31,11 @@ export default function EditarProposta() {
   const { items: catalogItems, getPrice, updateItem: updateCatalogItem } = useCatalog();
 
   const existingProposal = getProposal(id || "");
+
+  // Tracking: PageView
+  useEffect(() => {
+    trackPageView();
+  }, []);
 
   const [proposal, setProposal] = useState({
     clientName: "",

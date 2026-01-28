@@ -6,6 +6,7 @@ import { DashboardLayout } from "@/components/DashboardLayout";
 import { getSupabase, supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProposals } from "@/contexts/ProposalsContext";
+import { trackPageView } from "@/services/metaPixel";
 import {
   CreditCard,
   Settings,
@@ -121,6 +122,11 @@ export default function Configuracoes() {
   const [isReactivating, setIsReactivating] = useState(false);
   const [isSavingStyle, setIsSavingStyle] = useState(false);
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+
+  // Tracking: PageView
+  useEffect(() => {
+    trackPageView();
+  }, []);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
