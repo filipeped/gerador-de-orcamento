@@ -372,11 +372,68 @@
         const geoData = await getGeoDataForAdvancedMatching();
 
         if (geoData && (geoData.ct || geoData.st || geoData.zp)) {
-          // userData de geolocalização removido - não é mais necessário para o Meta Helper
-
-          console.log('🌍 Geolocalização - userData removido do Meta Helper');
+          console.log('🌍 Geolocalização disponível para Advanced Matching');
         } else {
           console.log('🌍 Geolocalização não disponível, mantendo apenas external_id');
+        }
+
+        // ✅ CORREÇÃO COBERTURA CAPI: Disparar PageView automático com CAPI
+        // Gera event_id único para deduplicação Pixel/CAPI
+        const pageviewEventId = `pv_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`;
+
+        // ✅ Marcar que PageView inicial já foi disparado (evita duplicação no React)
+        window.__initialPageViewFired = true;
+        window.__initialPageViewEventId = pageviewEventId;
+
+        // Disparar PageView no Pixel com eventID
+        fbq('track', 'PageView', {
+          content_name: 'pagina_jardinei',
+          content_category: 'jardinei_app'
+        }, {
+          eventID: pageviewEventId
+        });
+        console.log('📄 PageView disparado via Pixel (eventID:', pageviewEventId + ')');
+
+        // ✅ Enviar PageView via CAPI em paralelo
+        try {
+          const capiPayload = {
+            data: [{
+              event_name: 'PageView',
+              event_id: pageviewEventId,
+              event_time: Math.floor(Date.now() / 1000),
+              event_source_url: window.location.href,
+              action_source: 'website',
+              user_data: {
+                external_id: externalId,
+                client_user_agent: navigator.userAgent,
+                ...(geoData?.ct && { ct: geoData.ct }),
+                ...(geoData?.st && { st: geoData.st }),
+                ...(geoData?.zp && { zp: geoData.zp }),
+                ...(geoData?.country && { country: geoData.country })
+              },
+              custom_data: {
+                content_name: 'pagina_jardinei',
+                content_category: 'jardinei_app'
+              }
+            }]
+          };
+
+          fetch('https://cap.jardinei.com/api/events', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(capiPayload),
+            keepalive: true
+          }).then(res => {
+            if (res.ok) {
+              console.log('✅ PageView enviado via CAPI');
+            } else {
+              console.warn('⚠️ CAPI PageView falhou:', res.status);
+            }
+          }).catch(err => {
+            console.warn('⚠️ Erro CAPI PageView:', err);
+          });
+        } catch (capiError) {
+          console.warn('⚠️ Erro ao preparar CAPI PageView:', capiError);
         }
       })();
 

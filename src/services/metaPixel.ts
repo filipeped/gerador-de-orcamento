@@ -123,6 +123,19 @@ export const trackPageView = async () => {
   console.log('📄 PageView disparado');
 
   try {
+    // ✅ CORREÇÃO COBERTURA: Verificar se PageView inicial já foi disparado pelo HTML
+    // Evita duplicação quando a página React carrega logo após o HTML
+    const initialFired = (window as any).__initialPageViewFired;
+    const initialEventId = (window as any).__initialPageViewEventId;
+    const timeSinceLoad = performance.now();
+
+    if (initialFired && timeSinceLoad < 3000) {
+      // Se PageView foi disparado há menos de 3 segundos, reutilizar o eventId
+      console.log('📄 PageView: Reutilizando eventId do HTML (evita duplicação)');
+      (window as any).__initialPageViewFired = false; // Resetar para permitir próximos PageViews
+      return true; // Já foi enviado pelo HTML
+    }
+
     // ✅ PRIORIDADE 1: Aguardar FBP (timing otimizado)
     const fbp = await CookieManager.getFbpWithPixelWait(); // 5s timeout
 

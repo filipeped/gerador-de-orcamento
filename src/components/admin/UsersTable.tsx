@@ -45,13 +45,18 @@ function getTrialInfo(planStartedAt: string | null, createdAt: string, plan: str
     return { daysLeft: TRIAL_DAYS, isInTrial: true, label: `${TRIAL_DAYS}d` };
   }
 
+  // Normalizar datas para meia-noite (ignora hora do cadastro)
   const startDate = new Date(startDateStr);
+  startDate.setHours(0, 0, 0, 0);
+
   const trialEndDate = new Date(startDate);
   trialEndDate.setDate(trialEndDate.getDate() + TRIAL_DAYS);
 
   const now = new Date();
+  now.setHours(0, 0, 0, 0);
+
   const diffMs = trialEndDate.getTime() - now.getTime();
-  const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  const daysLeft = Math.round(diffMs / (1000 * 60 * 60 * 24));
 
   if (daysLeft > 0) {
     return { daysLeft, isInTrial: true, label: `${daysLeft}d` };
