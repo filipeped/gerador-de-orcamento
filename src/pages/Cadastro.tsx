@@ -320,8 +320,8 @@ export default function Cadastro() {
   // ============================================
   const handleVerifyCode = async (codeOverride?: string) => {
     const codeToVerify = codeOverride || formData.code;
-    if (!codeToVerify || codeToVerify.length !== 6) {
-      setErrors({ code: "Digite o código de 6 dígitos" });
+    if (!codeToVerify || codeToVerify.length !== 4) {
+      setErrors({ code: "Digite o codigo de 4 digitos" });
       return;
     }
 
@@ -547,7 +547,7 @@ export default function Cadastro() {
                 </button>
 
                 <p className="text-xs text-center text-muted-foreground">
-                  Vamos enviar um código de 6 dígitos para seu WhatsApp
+                  Vamos enviar um codigo de 4 digitos para seu WhatsApp
                 </p>
               </div>
             </>
@@ -586,14 +586,14 @@ export default function Cadastro() {
                     id="code"
                     type="text"
                     inputMode="numeric"
-                    maxLength={6}
-                    placeholder="000000"
+                    maxLength={4}
+                    placeholder="0000"
                     value={formData.code}
                     onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      const value = e.target.value.replace(/\D/g, '').slice(0, 4);
                       updateField("code", value);
-                      // Auto-verificar quando digitar 6 dígitos
-                      if (value.length === 6) {
+                      // Auto-verificar quando digitar 4 dígitos
+                      if (value.length === 4) {
                         setTimeout(() => handleVerifyCode(value), 100);
                       }
                     }}
@@ -608,7 +608,7 @@ export default function Cadastro() {
                 <button
                   type="button"
                   onClick={handleVerifyCode}
-                  disabled={isLoading || formData.code.length !== 6}
+                  disabled={isLoading || formData.code.length !== 4}
                   className="w-full py-3 bg-green-600 hover:bg-green-700 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center"
                 >
                   {isLoading ? (

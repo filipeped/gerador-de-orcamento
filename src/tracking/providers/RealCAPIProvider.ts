@@ -1,7 +1,7 @@
 // RealCAPIProvider - Gerenciamento do envio de eventos via CAPI
 export class RealCAPIProvider {
   private static readonly CAPI_URL = "https://cap.jardinei.com/api/events";
-  private static readonly ACCESS_TOKEN = "EAAQfmxkTTZCcBQtOrgALugR9F8Ju1Qaz5aS67CFYaG05fY0wkSxuYk6jZCTNZBSyPvdR0QZAn3cA6gNi7FIdCkokmbTRPZAPtA94ZAHPyj4udXBVD75QAVz3XPZBvbzfPx5mh6zY3mZC8ReIOnXhKpwVY3wkJEfyrgNititqfBrbaQTDJRnhsoA2fhV1QsjAjQZDZD";
+  // ✅ SEGURANÇA: Token removido - o CAPI proxy já tem o token configurado via env vars
 
   // Configuração de retry
   private static readonly MAX_RETRIES = 3;

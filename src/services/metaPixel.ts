@@ -13,10 +13,20 @@ import { GeoEnrichment } from '../tracking/utils/GeoEnrichment';
 // ✅ 2. CONFIGURAÇÃO DO PIXEL
 const PIXEL_CONFIG = {
   PIXEL_ID: "888149620416465",
-  ACCESS_TOKEN: "EAAQfmxkTTZCcBQtOrgALugR9F8Ju1Qaz5aS67CFYaG05fY0wkSxuYk6jZCTNZBSyPvdR0QZAn3cA6gNi7FIdCkokmbTRPZAPtA94ZAHPyj4udXBVD75QAVz3XPZBvbzfPx5mh6zY3mZC8ReIOnXhKpwVY3wkJEfyrgNititqfBrbaQTDJRnhsoA2fhV1QsjAjQZDZD",
+  // ✅ SEGURANÇA: Token removido - o CAPI proxy já tem o token configurado via env vars
   EVENT_SOURCE_URL: "https://www.jardinei.com",
   PROXY_URL: "https://cap.jardinei.com/api/events"
 };
+
+// ✅ VALOR DETERMINÍSTICO: Garante consistência Pixel/CAPI
+function generateDeterministicValue(eventId: string, minValue: number = 10, maxValue: number = 100): number {
+  if (!eventId || eventId.length < 8) return minValue;
+  // Usa os primeiros 8 caracteres hexadecimais do eventId
+  const hexPart = eventId.replace(/[^a-fA-F0-9]/g, '').substring(0, 8);
+  const numericValue = parseInt(hexPart, 16);
+  const range = maxValue - minValue + 1;
+  return (numericValue % range) + minValue;
+}
 
 // ✅ 3. FUNÇÃO PRINCIPAL DE TRACKING
 async function trackLeadEvent() {
@@ -62,8 +72,8 @@ async function trackLeadEvent() {
     }
 
     // ✅ 3.2 PREPARAR CUSTOM_DATA
-    // Gerar valor dinâmico simbólico entre 6 e 10
-    const dynamicLeadValue = Math.floor(Math.random() * 5) + 6; // Valor entre 6 e 10
+    // ✅ VALOR DETERMINÍSTICO: Garante consistência Pixel/CAPI (range 10-100)
+    const dynamicLeadValue = generateDeterministicValue(eventId, 10, 100);
 
     const customData = {
       content_name: "lead_jardinei",
@@ -324,9 +334,9 @@ export const trackViewContent = async () => {
     const hasValidIP = !!(clientIP && IPDetector.isValidIP(clientIP));
     const hasGeoData = !!(geoData && (geoData.ct || geoData.st || geoData.zp || geoData.country)); // ✅ CORREÇÃO: Incluir country
 
-    // ✅ PREPARAR CUSTOM_DATA PARA VIEWCONTENT COM PARÂMETROS DINÂMICOS
-    // Gerar valores dinâmicos simbólicos entre 1 e 2
-    const dynamicValue = Math.floor(Math.random() * 2) + 1; // Valor entre 1 e 2
+    // ✅ PREPARAR CUSTOM_DATA PARA VIEWCONTENT COM PARÂMETROS DETERMINÍSTICOS
+    // ✅ VALOR DETERMINÍSTICO: Garante consistência Pixel/CAPI (range 1-10)
+    const dynamicValue = generateDeterministicValue(eventId, 1, 10);
 
     // Definir moeda com validação ISO 4217
     const validCurrency = 'BRL'; // Código de 3 letras válido

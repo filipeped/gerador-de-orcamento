@@ -27,9 +27,9 @@ const ALLOWED_ORIGINS = [
   'http://localhost:3000',
 ];
 
-// Gerar código de 6 dígitos
+// Gerar código de 4 dígitos
 function generateCode() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return Math.floor(1000 + Math.random() * 9000).toString();
 }
 
 // Formatar telefone para padrão internacional
