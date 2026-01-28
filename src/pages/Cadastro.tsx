@@ -773,9 +773,9 @@ export default function Cadastro() {
 
         {/* Back to home */}
         <p className="text-center text-xs text-neutral-400 mt-6">
-          <Link to="/" className="hover:text-neutral-600">
+          <a href="/" className="hover:text-neutral-600">
             Voltar para o site
-          </Link>
+          </a>
         </p>
       </div>
     </div>

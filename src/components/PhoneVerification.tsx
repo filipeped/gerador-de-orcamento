@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
 import { getSupabase } from "@/lib/supabase";
-import { Link } from "react-router-dom";
 
 interface PhoneVerificationProps {
   userId: string;
@@ -158,9 +157,9 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         {/* Logo */}
         <div className="flex justify-center mb-8">
-          <Link to="/">
+          <a href="/">
             <Logo size="lg" />
-          </Link>
+          </a>
         </div>
 
         {/* Card */}
@@ -296,9 +295,9 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
 
         {/* Back to home */}
         <p className="text-center text-xs text-neutral-400 mt-6">
-          <Link to="/" className="hover:text-neutral-600">
+          <a href="/" className="hover:text-neutral-600">
             Voltar para o site
-          </Link>
+          </a>
         </p>
       </div>
     </div>
