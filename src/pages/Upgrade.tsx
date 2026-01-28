@@ -155,7 +155,7 @@ export default function Upgrade() {
     if (!code.trim()) return;
     setIsValidatingCoupon(true);
     try {
-      const response = await fetch("/api/validate-coupon", {
+      const response = await fetch("/api/manage-asaas?action=validate-coupon", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: code.trim() }),
@@ -228,7 +228,7 @@ export default function Upgrade() {
     setCouponDiscount(null);
 
     try {
-      const response = await fetch("/api/validate-coupon", {
+      const response = await fetch("/api/manage-asaas?action=validate-coupon", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

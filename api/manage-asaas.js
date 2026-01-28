@@ -1,6 +1,6 @@
 /**
  * API de gerenciamento de links e dados do Asaas + Admin
- * POST /api/manage-asaas?action=get-payment-link|get-subscription|list-payments|delete-user
+ * POST /api/manage-asaas?action=get-payment-link|get-subscription|list-payments|delete-user|validate-coupon
  */
 
 import { createClient } from '@supabase/supabase-js';
@@ -49,8 +49,10 @@ export default async function handler(req, res) {
         return await handleListPayments(req, res);
       case 'delete-user':
         return await handleDeleteUser(req, res);
+      case 'validate-coupon':
+        return await handleValidateCoupon(req, res);
       default:
-        return res.status(400).json({ error: 'Action inválida. Use: get-payment-link, get-subscription, list-payments, delete-user' });
+        return res.status(400).json({ error: 'Action inválida. Use: get-payment-link, get-subscription, list-payments, delete-user, validate-coupon' });
     }
   } catch (error) {
     console.error('Erro na API manage-asaas:', error);
@@ -399,4 +401,49 @@ async function handleDeleteUser(req, res) {
     console.error('Erro ao deletar usuário:', error);
     return res.status(500).json({ error: 'Erro ao deletar usuário: ' + error.message });
   }
+}
+
+// ========== VALIDATE COUPON ==========
+// Valida cupom de desconto
+async function handleValidateCoupon(req, res) {
+  const { code, plan } = req.body;
+
+  if (!code) {
+    return res.status(400).json({ valid: false, error: 'Código do cupom é obrigatório' });
+  }
+
+  const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+  // Buscar cupom
+  const { data: coupon, error } = await supabase
+    .from('coupons')
+    .select('*')
+    .eq('code', code.toUpperCase().trim())
+    .eq('active', true)
+    .single();
+
+  if (error || !coupon) {
+    return res.status(200).json({ valid: false, error: 'Cupom inválido ou expirado' });
+  }
+
+  // Verificar validade
+  if (coupon.valid_until && new Date(coupon.valid_until) < new Date()) {
+    return res.status(200).json({ valid: false, error: 'Cupom expirado' });
+  }
+
+  // Verificar limite de usos
+  if (coupon.max_uses && coupon.current_uses >= coupon.max_uses) {
+    return res.status(200).json({ valid: false, error: 'Cupom esgotado' });
+  }
+
+  // Verificar se aplica ao plano (coluna "plans" é um array)
+  if (plan && coupon.plans && coupon.plans.length > 0 && !coupon.plans.includes(plan)) {
+    return res.status(200).json({ valid: false, error: 'Cupom não válido para este plano' });
+  }
+
+  return res.status(200).json({
+    valid: true,
+    discount_percent: coupon.discount_percent,
+    code: coupon.code,
+  });
 }
