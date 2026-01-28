@@ -471,13 +471,7 @@ export default function Cadastro() {
   };
 
   return (
-    <div className="min-h-screen bg-muted flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      {/* Background decoration */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-verde-100 rounded-full blur-3xl opacity-50" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-verde-200 rounded-full blur-3xl opacity-30" />
-      </div>
-
+    <div className="min-h-screen bg-neutral-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         {/* Logo */}
         <div className="flex justify-center mb-8">
@@ -487,43 +481,38 @@ export default function Cadastro() {
         </div>
 
         {/* Card */}
-        <div className="bg-card rounded-2xl shadow-xl border border-border p-8 animate-card-in">
+        <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-8 animate-card-in">
 
           {/* ============================================ */}
           {/* STEP 1: TELEFONE */}
           {/* ============================================ */}
           {step === 'phone' && (
             <>
-              <div className="text-center mb-8">
-                <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <MessageCircle className="w-8 h-8 text-green-600" />
-                </div>
-                <h2 className="text-2xl font-display font-bold mb-2">
-                  Crie sua conta grátis
-                </h2>
-                <p className="text-muted-foreground">
-                  Digite seu WhatsApp para começar
-                </p>
-              </div>
+              <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
+                Crie sua conta gratis
+              </h2>
+              <p className="text-sm text-neutral-500 text-center mb-8">
+                Digite seu WhatsApp para comecar
+              </p>
 
               <div className="space-y-5">
-                <div className="space-y-2">
-                  <Label htmlFor="phone">WhatsApp</Label>
+                <div className="space-y-1.5">
+                  <label htmlFor="phone" className="text-xs font-medium text-neutral-500">WhatsApp</label>
                   <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <Input
                       id="phone"
                       type="tel"
                       placeholder="(11) 99999-9999"
                       value={formData.phone}
                       onChange={(e) => updateField("phone", formatPhone(e.target.value))}
-                      className={`pl-10 h-12 text-lg ${errors.phone ? "border-destructive" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.phone ? "border-red-500" : ""}`}
                       disabled={isLoading}
                       autoFocus
                     />
                   </div>
                   {errors.phone && (
-                    <p className="text-sm text-destructive">{errors.phone}</p>
+                    <p className="text-xs text-red-500">{errors.phone}</p>
                   )}
                 </div>
 
@@ -531,7 +520,7 @@ export default function Cadastro() {
                   type="button"
                   onClick={handleSendCode}
                   disabled={isLoading}
-                  className="w-full py-3 bg-green-600 hover:bg-green-700 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center"
+                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
                 >
                   {isLoading ? (
                     <>
@@ -539,14 +528,11 @@ export default function Cadastro() {
                       Verificando...
                     </>
                   ) : (
-                    <>
-                      <MessageCircle className="mr-2 h-4 w-4" />
-                      Enviar código via WhatsApp
-                    </>
+                    "Enviar codigo via WhatsApp"
                   )}
                 </button>
 
-                <p className="text-xs text-center text-muted-foreground">
+                <p className="text-xs text-center text-neutral-400">
                   Vamos enviar um codigo de 4 digitos para seu WhatsApp
                 </p>
               </div>
@@ -560,27 +546,22 @@ export default function Cadastro() {
             <>
               <button
                 onClick={handleBack}
-                className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
+                className="flex items-center text-xs text-neutral-400 hover:text-neutral-600 mb-6"
               >
-                <ArrowLeft size={16} className="mr-1" />
-                Voltar
+                <ArrowLeft size={14} className="mr-1" />
+                Trocar numero
               </button>
 
-              <div className="text-center mb-8">
-                <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle2 className="w-8 h-8 text-green-600" />
-                </div>
-                <h2 className="text-2xl font-display font-bold mb-2">
-                  Digite o código
-                </h2>
-                <p className="text-muted-foreground">
-                  Enviamos para <strong>{formData.phone}</strong>
-                </p>
-              </div>
+              <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
+                Digite o codigo
+              </h2>
+              <p className="text-sm text-neutral-500 text-center mb-8">
+                Enviamos para <strong>{formData.phone}</strong>
+              </p>
 
               <div className="space-y-5">
-                <div className="space-y-2">
-                  <Label htmlFor="code">Código de verificação</Label>
+                <div className="space-y-1.5">
+                  <label htmlFor="code" className="text-xs font-medium text-neutral-500">Codigo de verificacao</label>
                   <Input
                     ref={codeInputRef}
                     id="code"
@@ -592,24 +573,23 @@ export default function Cadastro() {
                     onChange={(e) => {
                       const value = e.target.value.replace(/\D/g, '').slice(0, 4);
                       updateField("code", value);
-                      // Auto-verificar quando digitar 4 dígitos
                       if (value.length === 4) {
                         setTimeout(() => handleVerifyCode(value), 100);
                       }
                     }}
-                    className={`text-center text-2xl tracking-[0.5em] h-14 font-mono ${errors.code ? "border-destructive" : ""}`}
+                    className={`text-center text-2xl tracking-[0.5em] h-14 font-mono rounded-xl border-neutral-200 ${errors.code ? "border-red-500" : ""}`}
                     disabled={isLoading}
                   />
                   {errors.code && (
-                    <p className="text-sm text-destructive text-center">{errors.code}</p>
+                    <p className="text-xs text-red-500 text-center">{errors.code}</p>
                   )}
                 </div>
 
                 <button
                   type="button"
-                  onClick={handleVerifyCode}
+                  onClick={() => handleVerifyCode()}
                   disabled={isLoading || formData.code.length !== 4}
-                  className="w-full py-3 bg-green-600 hover:bg-green-700 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center"
+                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
                 >
                   {isLoading ? (
                     <>
@@ -617,22 +597,22 @@ export default function Cadastro() {
                       Verificando...
                     </>
                   ) : (
-                    "Verificar código"
+                    "Verificar codigo"
                   )}
                 </button>
 
                 <div className="text-center">
                   {countdown > 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                      Reenviar código em {countdown}s
+                    <p className="text-xs text-neutral-400">
+                      Reenviar codigo em {countdown}s
                     </p>
                   ) : (
                     <button
                       type="button"
                       onClick={handleResendCode}
-                      className="text-sm text-green-600 hover:underline"
+                      className="text-xs text-primary font-medium hover:text-primary/80"
                     >
-                      Reenviar código
+                      Reenviar codigo
                     </button>
                   )}
                 </div>
@@ -647,121 +627,119 @@ export default function Cadastro() {
             <>
               <button
                 onClick={handleBack}
-                className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
+                className="flex items-center text-xs text-neutral-400 hover:text-neutral-600 mb-6"
               >
-                <ArrowLeft size={16} className="mr-1" />
+                <ArrowLeft size={14} className="mr-1" />
                 Voltar
               </button>
 
-              <div className="text-center mb-6">
-                <h2 className="text-2xl font-display font-bold mb-2">
-                  Quase lá!
-                </h2>
-                <p className="text-muted-foreground">
-                  Complete seus dados para criar a conta
-                </p>
-              </div>
+              <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
+                Quase la!
+              </h2>
+              <p className="text-sm text-neutral-500 text-center mb-8">
+                Complete seus dados para criar a conta
+              </p>
 
               <form onSubmit={handleCreateAccount} className="space-y-5">
                 {/* WhatsApp verificado */}
-                <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg">
-                  <CheckCircle2 className="text-green-600" size={20} />
-                  <span className="text-sm text-green-700">
+                <div className="flex items-center gap-2 p-3 bg-emerald-50 rounded-xl">
+                  <CheckCircle2 className="text-emerald-600 w-4 h-4" />
+                  <span className="text-xs text-emerald-700">
                     WhatsApp verificado: <strong>{formData.phone}</strong>
                   </span>
                 </div>
 
                 {/* Name */}
-                <div className="space-y-2">
-                  <Label htmlFor="name">Seu nome</Label>
+                <div className="space-y-1.5">
+                  <label htmlFor="name" className="text-xs font-medium text-neutral-500">Seu nome</label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <Input
                       id="name"
                       type="text"
-                      placeholder="João Silva"
+                      placeholder="Joao Silva"
                       value={formData.name}
                       onChange={(e) => updateField("name", e.target.value)}
-                      className={`pl-10 ${errors.name ? "border-destructive" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.name ? "border-red-500" : ""}`}
                       disabled={isLoading}
                       autoFocus
                     />
                   </div>
                   {errors.name && (
-                    <p className="text-sm text-destructive">{errors.name}</p>
+                    <p className="text-xs text-red-500">{errors.name}</p>
                   )}
                 </div>
 
                 {/* Password */}
-                <div className="space-y-2">
-                  <Label htmlFor="password">Crie uma senha</Label>
+                <div className="space-y-1.5">
+                  <label htmlFor="password" className="text-xs font-medium text-neutral-500">Crie uma senha</label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="Mínimo 8 caracteres"
+                      placeholder="Minimo 8 caracteres"
                       value={formData.password}
                       onChange={(e) => updateField("password", e.target.value)}
-                      className={`pl-10 pr-10 ${errors.password ? "border-destructive" : ""}`}
+                      className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-base ${errors.password ? "border-red-500" : ""}`}
                       disabled={isLoading}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
                     >
-                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="text-sm text-destructive">{errors.password}</p>
+                    <p className="text-xs text-red-500">{errors.password}</p>
                   )}
                 </div>
 
                 {/* Confirm Password */}
-                <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">Confirmar senha</Label>
+                <div className="space-y-1.5">
+                  <label htmlFor="confirmPassword" className="text-xs font-medium text-neutral-500">Confirmar senha</label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <Input
                       id="confirmPassword"
                       type={showPassword ? "text" : "password"}
                       placeholder="Repita a senha"
                       value={formData.confirmPassword}
                       onChange={(e) => updateField("confirmPassword", e.target.value)}
-                      className={`pl-10 ${errors.confirmPassword ? "border-destructive" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.confirmPassword ? "border-red-500" : ""}`}
                       disabled={isLoading}
                     />
                   </div>
                   {errors.confirmPassword && (
-                    <p className="text-sm text-destructive">{errors.confirmPassword}</p>
+                    <p className="text-xs text-red-500">{errors.confirmPassword}</p>
                   )}
                 </div>
 
                 {/* Terms */}
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <div className="flex items-start gap-3">
                     <Checkbox
                       id="terms"
                       checked={formData.acceptTerms}
                       onCheckedChange={(checked) => updateField("acceptTerms", checked as boolean)}
-                      className={`mt-0.5 ${errors.acceptTerms ? "border-destructive" : ""}`}
+                      className={`mt-0.5 ${errors.acceptTerms ? "border-red-500" : ""}`}
                       disabled={isLoading}
                     />
-                    <label htmlFor="terms" className="text-sm text-muted-foreground">
+                    <label htmlFor="terms" className="text-xs text-neutral-500">
                       Li e aceito os{" "}
-                      <Link to="/termos" className="text-primary hover:underline">
+                      <Link to="/termos" className="text-primary hover:text-primary/80">
                         Termos de Uso
                       </Link>{" "}
                       e{" "}
-                      <Link to="/privacidade" className="text-primary hover:underline">
-                        Política de Privacidade
+                      <Link to="/privacidade" className="text-primary hover:text-primary/80">
+                        Politica de Privacidade
                       </Link>
                     </label>
                   </div>
                   {errors.acceptTerms && (
-                    <p className="text-sm text-destructive">{errors.acceptTerms}</p>
+                    <p className="text-xs text-red-500">{errors.acceptTerms}</p>
                   )}
                 </div>
 
@@ -769,7 +747,7 @@ export default function Cadastro() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 bg-green-600 hover:bg-green-700 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center"
+                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
                 >
                   {isLoading ? (
                     <>
@@ -785,13 +763,20 @@ export default function Cadastro() {
           )}
 
           {/* Login link */}
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            Já tem conta?{" "}
-            <Link to="/login" className="text-primary font-medium hover:underline">
+          <p className="text-center text-xs text-neutral-500 mt-6">
+            Ja tem conta?{" "}
+            <Link to="/login" className="text-primary font-medium hover:text-primary/80">
               Entrar
             </Link>
           </p>
         </div>
+
+        {/* Back to home */}
+        <p className="text-center text-xs text-neutral-400 mt-6">
+          <Link to="/" className="hover:text-neutral-600">
+            Voltar para o site
+          </Link>
+        </p>
       </div>
     </div>
   );

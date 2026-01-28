@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { Phone, Loader2, ArrowLeft, MessageCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Phone, Loader2, ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
 import { getSupabase } from "@/lib/supabase";
+import { Link } from "react-router-dom";
 
 interface PhoneVerificationProps {
   userId: string;
@@ -155,33 +154,32 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-neutral-50 p-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <Logo className="h-8 mx-auto mb-4" />
-          <h1 className="text-xl font-semibold text-neutral-900">
-            {userName ? `Ola, ${userName.split(" ")[0]}!` : "Quase la!"}
-          </h1>
-          <p className="text-sm text-neutral-500 mt-1">
-            Confirme seu WhatsApp para continuar
-          </p>
+    <div className="min-h-screen bg-neutral-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+        {/* Logo */}
+        <div className="flex justify-center mb-8">
+          <Link to="/">
+            <Logo size="lg" />
+          </Link>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-neutral-200">
+        {/* Card */}
+        <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-8 animate-card-in">
+
           {step === "phone" && (
             <>
-              <div className="flex items-center gap-2 mb-4 text-sm text-emerald-700 bg-emerald-50 p-3 rounded-lg">
-                <MessageCircle size={16} />
-                <span>Vamos enviar um codigo por WhatsApp</span>
-              </div>
+              <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
+                {userName ? `Ola, ${userName.split(" ")[0]}!` : "Quase la!"}
+              </h2>
+              <p className="text-sm text-neutral-500 text-center mb-8">
+                Confirme seu WhatsApp para continuar
+              </p>
 
-              <div className="space-y-3">
-                <div>
-                  <Label htmlFor="phone" className="text-sm font-medium text-neutral-700">
-                    Seu WhatsApp
-                  </Label>
-                  <div className="relative mt-1">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={16} />
+              <div className="space-y-5">
+                <div className="space-y-1.5">
+                  <label htmlFor="phone" className="text-xs font-medium text-neutral-500">Seu WhatsApp</label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <Input
                       id="phone"
                       type="tel"
@@ -192,25 +190,31 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
                         setError("");
                       }}
                       onKeyDown={(e) => e.key === "Enter" && handleSendCode()}
-                      className="pl-9"
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${error ? "border-red-500" : ""}`}
                       autoFocus
                     />
                   </div>
-                  {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+                  {error && <p className="text-xs text-red-500">{error}</p>}
                 </div>
 
-                <Button
+                <button
                   onClick={handleSendCode}
                   disabled={isLoading}
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white rounded-full"
+                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
                 >
                   {isLoading ? (
-                    <Loader2 className="animate-spin mr-2" size={16} />
+                    <>
+                      <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                      Enviando...
+                    </>
                   ) : (
-                    <MessageCircle className="mr-2" size={16} />
+                    "Enviar codigo via WhatsApp"
                   )}
-                  Enviar codigo
-                </Button>
+                </button>
+
+                <p className="text-xs text-center text-neutral-400">
+                  Vamos enviar um codigo de 4 digitos para seu WhatsApp
+                </p>
               </div>
             </>
           )}
@@ -219,21 +223,22 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
             <>
               <button
                 onClick={() => { setStep("phone"); setCode(""); setError(""); }}
-                className="flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-700 mb-4"
+                className="flex items-center text-xs text-neutral-400 hover:text-neutral-600 mb-6"
               >
-                <ArrowLeft size={14} />
+                <ArrowLeft size={14} className="mr-1" />
                 Trocar numero
               </button>
 
-              <p className="text-sm text-neutral-600 mb-4">
-                Codigo enviado para <strong>{phone}</strong>
+              <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
+                Digite o codigo
+              </h2>
+              <p className="text-sm text-neutral-500 text-center mb-8">
+                Enviamos para <strong>{phone}</strong>
               </p>
 
-              <div className="space-y-3">
-                <div>
-                  <Label htmlFor="code" className="text-sm font-medium text-neutral-700">
-                    Codigo de 4 digitos
-                  </Label>
+              <div className="space-y-5">
+                <div className="space-y-1.5">
+                  <label htmlFor="code" className="text-xs font-medium text-neutral-500">Codigo de verificacao</label>
                   <Input
                     ref={codeInputRef}
                     id="code"
@@ -250,38 +255,51 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
                         setTimeout(() => handleVerifyCode(val), 100);
                       }
                     }}
-                    className="text-center text-2xl tracking-[0.5em] font-mono"
+                    className={`text-center text-2xl tracking-[0.5em] h-14 font-mono rounded-xl border-neutral-200 ${error ? "border-red-500" : ""}`}
                   />
-                  {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+                  {error && <p className="text-xs text-red-500 text-center">{error}</p>}
                 </div>
 
-                <Button
-                  onClick={handleVerifyCode}
+                <button
+                  onClick={() => handleVerifyCode()}
                   disabled={isLoading || code.length !== 4}
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white rounded-full"
+                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
                 >
                   {isLoading ? (
-                    <Loader2 className="animate-spin mr-2" size={16} />
-                  ) : null}
-                  Verificar
-                </Button>
+                    <>
+                      <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                      Verificando...
+                    </>
+                  ) : (
+                    "Verificar"
+                  )}
+                </button>
 
-                <p className="text-center text-xs text-neutral-400">
+                <div className="text-center">
                   {countdown > 0 ? (
-                    `Reenviar em ${countdown}s`
+                    <p className="text-xs text-neutral-400">
+                      Reenviar em {countdown}s
+                    </p>
                   ) : (
                     <button
                       onClick={handleResendCode}
-                      className="text-emerald-600 hover:underline"
+                      className="text-xs text-primary font-medium hover:text-primary/80"
                     >
                       Reenviar codigo
                     </button>
                   )}
-                </p>
+                </div>
               </div>
             </>
           )}
         </div>
+
+        {/* Back to home */}
+        <p className="text-center text-xs text-neutral-400 mt-6">
+          <Link to="/" className="hover:text-neutral-600">
+            Voltar para o site
+          </Link>
+        </p>
       </div>
     </div>
   );
