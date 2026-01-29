@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Lock, User, Phone, Loader2, ArrowLeft, CheckCircle2, MessageCircle } from "lucide-react";
+import { Eye, EyeOff, Lock, User, Phone, Loader2, ArrowLeft, CheckCircle2, MessageCircle, Mail } from "lucide-react";
 import { trackPageView } from "@/services/metaPixel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
 
 interface FormErrors {
   name?: string;
+  email?: string;
   phone?: string;
   code?: string;
   password?: string;
@@ -93,11 +94,18 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
       currency: 'BRL'
     };
 
-    // Disparar via Pixel
+    // Preparar dados do usuário para Advanced Matching no Pixel
+    const pixelUserData: Record<string, string> = {};
+    if (hashedPhone) pixelUserData.ph = hashedPhone;
+    if (hashedEmail) pixelUserData.em = hashedEmail;
+    if (hashedFirstName) pixelUserData.fn = hashedFirstName;
+    if (hashedLastName) pixelUserData.ln = hashedLastName;
+
+    // Disparar via Pixel com Advanced Matching
     let pixelSuccess = false;
     try {
-      pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
-      console.log('✅ Lead Pixel:', pixelSuccess);
+      pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId }, pixelUserData);
+      console.log('✅ Lead Pixel com Advanced Matching:', pixelSuccess, Object.keys(pixelUserData));
     } catch (err) {
       console.error('❌ Erro Pixel Lead:', err);
     }
@@ -166,9 +174,16 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
       currency: 'BRL'
     };
 
+    // Preparar dados do usuário para Advanced Matching no Pixel
+    const pixelUserData: Record<string, string> = {};
+    if (hashedPhone) pixelUserData.ph = hashedPhone;
+    if (hashedEmail) pixelUserData.em = hashedEmail;
+    if (hashedFirstName) pixelUserData.fn = hashedFirstName;
+    if (hashedLastName) pixelUserData.ln = hashedLastName;
+
     let pixelSuccess = false;
     try {
-      pixelSuccess = BrowserPixelProvider.trackEvent('CompleteRegistration', customData, { eventID: eventId });
+      pixelSuccess = BrowserPixelProvider.trackEvent('CompleteRegistration', customData, { eventID: eventId }, pixelUserData);
     } catch (err) {
       console.error('❌ Erro Pixel CompleteRegistration:', err);
     }
@@ -203,6 +218,7 @@ export default function Cadastro() {
 
   const [formData, setFormData] = useState({
     name: "",
+    email: "",
     phone: "",
     code: "",
     password: "",
@@ -405,11 +421,11 @@ export default function Cadastro() {
 
     setIsLoading(true);
 
-    // Gerar email baseado no telefone (temporário, pode ser atualizado depois)
+    // Usar email fornecido ou gerar email baseado no telefone
     const phoneDigits = formData.phone.replace(/\D/g, "");
-    const tempEmail = `${phoneDigits}@jardinei.app`;
+    const userEmail = formData.email.trim() || `${phoneDigits}@jardinei.app`;
 
-    const result = await register(formData.name, tempEmail, formData.password, phoneDigits);
+    const result = await register(formData.name, userEmail, formData.password, phoneDigits);
 
     if (result.success) {
       // Se precisa confirmação de email, auto-confirmar via API (já verificou WhatsApp)
@@ -418,15 +434,15 @@ export default function Cadastro() {
           const confirmRes = await fetch('/api/verify-phone', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'confirm-user', email: tempEmail, phone: phoneDigits }),
+            body: JSON.stringify({ action: 'confirm-user', email: userEmail, phone: phoneDigits }),
           });
           const confirmData = await confirmRes.json();
 
           if (confirmData.success) {
             // Login automático após confirmação
-            const loginResult = await login(tempEmail, formData.password);
+            const loginResult = await login(userEmail, formData.password);
             if (loginResult.success) {
-              const trackingData = { name: formData.name, phone: formData.phone };
+              const trackingData = { name: formData.name, phone: formData.phone, email: formData.email.trim() || undefined };
               trackLeadWithUserData(trackingData);
               trackCompleteRegistration(trackingData);
               toast.success("Conta criada com sucesso! Bem-vindo!");
@@ -443,8 +459,8 @@ export default function Cadastro() {
           navigate("/login");
         }
       } else {
-        // Tracking
-        const trackingData = { name: formData.name, phone: formData.phone };
+        // Tracking com email para Meta
+        const trackingData = { name: formData.name, phone: formData.phone, email: formData.email.trim() || undefined };
         trackLeadWithUserData(trackingData);
         trackCompleteRegistration(trackingData);
 
@@ -672,6 +688,28 @@ export default function Cadastro() {
                   </div>
                   {errors.name && (
                     <p className="text-xs text-red-500">{errors.name}</p>
+                  )}
+                </div>
+
+                {/* Email (opcional) */}
+                <div className="space-y-1.5">
+                  <label htmlFor="email" className="text-xs font-medium text-neutral-500">
+                    Email <span className="text-neutral-400">(opcional)</span>
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="seu@email.com"
+                      value={formData.email}
+                      onChange={(e) => updateField("email", e.target.value)}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.email ? "border-red-500" : ""}`}
+                      disabled={isLoading}
+                    />
+                  </div>
+                  {errors.email && (
+                    <p className="text-xs text-red-500">{errors.email}</p>
                   )}
                 </div>
 

@@ -41,7 +41,8 @@ export class BrowserPixelProvider {
   }
 
   // Disparar evento via pixel
-  static trackEvent(eventName: string, customData: any, options?: any): boolean {
+  // userData: dados hasheados do usuário para Advanced Matching (fn, ln, em, ph, etc.)
+  static trackEvent(eventName: string, customData: any, options?: any, userData?: Record<string, string>): boolean {
     if (!this.isPixelLoaded()) {
       console.warn('⚠️ Pixel do Facebook não carregado');
       return false;
@@ -58,13 +59,23 @@ export class BrowserPixelProvider {
       console.log(`🔍 Disparando evento via Pixel: ${eventName}`, {
         customData,
         options,
+        hasUserData: !!userData,
+        userDataFields: userData ? Object.keys(userData) : [],
         pixelStatus: 'loaded',
         timestamp: new Date().toISOString()
       });
 
-      // Disparar o evento
-      window.fbq('track', eventName, customData, options);
-      console.log('✅ Evento disparado via Pixel:', eventName);
+      // Disparar o evento com ou sem Advanced Matching
+      if (userData && Object.keys(userData).length > 0) {
+        // Usar fbq com Advanced Matching - passar userData separadamente
+        // O Meta Pixel aceita userData no 4º parâmetro junto com options
+        const trackOptions = { ...options, ...userData };
+        window.fbq('track', eventName, customData, trackOptions);
+        console.log('✅ Evento disparado via Pixel com Advanced Matching:', eventName, Object.keys(userData));
+      } else {
+        window.fbq('track', eventName, customData, options);
+        console.log('✅ Evento disparado via Pixel:', eventName);
+      }
       return true;
     } catch (error) {
       console.error('❌ Erro ao disparar evento via Pixel:', error);

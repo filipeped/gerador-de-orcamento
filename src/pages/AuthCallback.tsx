@@ -70,11 +70,18 @@ async function trackCompleteRegistration(userData: { email: string; name?: strin
       currency: 'BRL'
     };
 
-    // Disparar Pixel
+    // Preparar dados do usuário para Advanced Matching no Pixel
+    const pixelUserData: Record<string, string> = {};
+    if (hashedEmail) pixelUserData.em = hashedEmail;
+    if (hashedPhone) pixelUserData.ph = hashedPhone;
+    if (hashedFirstName) pixelUserData.fn = hashedFirstName;
+    if (hashedLastName) pixelUserData.ln = hashedLastName;
+
+    // Disparar Pixel com Advanced Matching
     let pixelSuccess = false;
     try {
-      pixelSuccess = BrowserPixelProvider.trackEvent('CompleteRegistration', customData, { eventID: eventId });
-      console.log('✅ CompleteRegistration Pixel:', pixelSuccess);
+      pixelSuccess = BrowserPixelProvider.trackEvent('CompleteRegistration', customData, { eventID: eventId }, pixelUserData);
+      console.log('✅ CompleteRegistration Pixel com Advanced Matching:', pixelSuccess, Object.keys(pixelUserData));
     } catch (err) {
       console.error('❌ Erro Pixel CompleteRegistration:', err);
     }
@@ -160,16 +167,23 @@ async function trackGoogleSignupLead(userData: { email: string; name?: string; p
       currency: 'BRL'
     };
 
-    // Disparar Pixel COM RETRY
+    // Preparar dados do usuário para Advanced Matching no Pixel
+    const pixelUserData: Record<string, string> = {};
+    if (hashedEmail) pixelUserData.em = hashedEmail;
+    if (hashedPhone) pixelUserData.ph = hashedPhone;
+    if (hashedFirstName) pixelUserData.fn = hashedFirstName;
+    if (hashedLastName) pixelUserData.ln = hashedLastName;
+
+    // Disparar Pixel COM RETRY e Advanced Matching
     let pixelSuccess = false;
     const maxAttempts = 3;
     let pixelAttempts = 0;
 
     while (!pixelSuccess && pixelAttempts < maxAttempts) {
       try {
-        pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId });
+        pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId }, pixelUserData);
         if (!pixelSuccess) throw new Error('Pixel não retornou sucesso');
-        console.log('✅ Lead Google Pixel:', pixelSuccess);
+        console.log('✅ Lead Google Pixel com Advanced Matching:', pixelSuccess, Object.keys(pixelUserData));
       } catch (err) {
         pixelAttempts++;
         console.error(`❌ Erro Pixel Lead Google (tentativa ${pixelAttempts}/${maxAttempts}):`, err);
