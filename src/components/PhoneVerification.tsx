@@ -117,7 +117,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
       const response = await fetch("/api/verify-phone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "verify", phone: phoneDigits, code: codeToVerify }),
+        body: JSON.stringify({ action: "verify", phone: phoneDigits, code: codeToVerify, name: userName || '' }),
       });
       const data = await response.json();
 
@@ -141,13 +141,6 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
           phone_verified: true,
         })
         .eq("user_id", userId);
-
-      // Enviar mensagem de boas-vindas via WhatsApp
-      fetch('/api/verify-phone', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'send-welcome', phone: phoneDigits, name: userName || '' }),
-      }).catch(() => {}); // Não bloqueia se falhar
 
       toast.success("WhatsApp verificado!");
       onComplete();

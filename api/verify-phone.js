@@ -324,6 +324,10 @@ export default async function handler(req, res) {
         .update({ verification_token: verificationToken })
         .eq('id', verificationData.id);
 
+      // Enviar mensagem de boas-vindas via WhatsApp (não bloqueia)
+      const { name } = req.body;
+      sendWelcomeMessage(formattedPhone, name || '');
+
       return res.status(200).json({
         success: true,
         verified: true,
