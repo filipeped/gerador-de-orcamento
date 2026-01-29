@@ -7,14 +7,14 @@ export const ComparisonSection = memo(function ComparisonSection() {
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-3">
-            Comparativo
+          <p className="text-xs font-medium text-red-500 uppercase tracking-wider mb-3">
+            O problema
           </p>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
-            Orcamento no WhatsApp <span className="text-emerald-600">vs JARDINEI</span>
+            Por que voce <span className="text-red-500">perde cliente</span>
           </h2>
           <p className="text-neutral-500">
-            Compare como seus clientes recebem sua proposta
+            Olha a diferenca entre o que voce manda e o que o cliente espera
           </p>
         </div>
 
@@ -45,15 +45,18 @@ export const ComparisonSection = memo(function ComparisonSection() {
                 {/* WhatsApp Chat */}
                 <div className="bg-[#ECE5DD] p-3 rounded-b-xl">
                   <div className="bg-white rounded-lg p-3 shadow-sm max-w-[90%] ml-auto">
-                    <p className="text-sm text-gray-800">Oi Carlos, tudo bem?</p>
-                    <p className="text-sm text-gray-800 mt-2">Segue orcamento:</p>
-                    <div className="text-sm text-gray-800 mt-1 font-mono text-xs bg-gray-50 p-2 rounded">
-                      Plantas: R$ 800<br />
-                      Mao de obra: R$ 1.200<br />
-                      Terra/Adubo: R$ 450<br />
-                      <strong>Total: R$ 2.450</strong>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-2">Me avisa se fechou!</p>
+                    <p className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
+                      oi td bem? ent fica assim oh{"\n"}
+                      {"\n"}
+                      - grama 50m = 750{"\n"}
+                      - mao de obra = 400{"\n"}
+                      - plantas = umas 6 muda de palmeira 180 cada{"\n"}
+                      - terra e adubo = 200{"\n"}
+                      {"\n"}
+                      total uns 2400 + ou -{"\n"}
+                      {"\n"}
+                      me avisa se fecha 👍
+                    </p>
                     <p className="text-[10px] text-gray-400 text-right mt-1">14:32</p>
                   </div>
                 </div>

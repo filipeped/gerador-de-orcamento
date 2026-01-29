@@ -1,9 +1,29 @@
 import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
+import { ArrowRight } from "lucide-react";
 
 export function Footer() {
   return (
     <footer className="bg-neutral-900 text-white">
+      {/* Final CTA */}
+      <div className="bg-emerald-600 py-8">
+        <div className="container mx-auto px-4 text-center">
+          <p className="text-lg md:text-xl font-semibold text-white mb-2">
+            Ainda mandando orcamento por texto no WhatsApp?
+          </p>
+          <p className="text-emerald-100 text-sm mb-4">
+            Teste gratis e veja a diferenca
+          </p>
+          <Link
+            to="/cadastro"
+            className="inline-flex items-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-full hover:bg-emerald-50 transition-colors"
+          >
+            Criar Proposta Gratis
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+      </div>
+
       <div className="container mx-auto px-4 py-10 md:py-12">
         {/* Top */}
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-8 mb-8">

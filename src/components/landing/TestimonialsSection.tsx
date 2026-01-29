@@ -8,6 +8,7 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
       role: "Paisagista",
       location: "Sao Paulo",
       initials: "RA",
+      instagram: "@roberto.paisagismo",
       text: "Cliente viu a proposta bonita com foto das plantas e fechou na hora. Antes mandava so preco no WhatsApp e perdia muito orcamento.",
     },
     {
@@ -15,6 +16,7 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
       role: "Jardineira",
       location: "Curitiba",
       initials: "AC",
+      instagram: "@ana.jardineira",
       text: "O catalogo de plantas me economiza tempo. Antes ficava procurando foto na internet. Agora clico e ja adiciono.",
     },
     {
@@ -22,6 +24,7 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
       role: "Verde Jardins",
       location: "BH",
       initials: "MS",
+      instagram: "@verdejardins.bh",
       text: "Quando vejo que o cliente abriu a proposta, ja mando mensagem. O timing certo pra fechar.",
     },
   ];
@@ -65,6 +68,7 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
                   <p className="text-xs text-neutral-500">
                     {testimonial.role} • {testimonial.location}
                   </p>
+                  <p className="text-xs text-emerald-600">{testimonial.instagram}</p>
                 </div>
               </div>
             </div>

@@ -29,8 +29,10 @@ export function Header() {
   }, [isMenuOpen]);
 
   const navItems = [
-    { label: "Precos", href: "#precos" },
+    { label: "Como funciona", href: "#como-funciona" },
+    { label: "Preços", href: "#precos" },
     { label: "Depoimentos", href: "#depoimentos" },
+    { label: "Dúvidas", href: "#duvidas" },
   ];
 
   return (
@@ -71,7 +73,7 @@ export function Header() {
             </Link>
             <Link
               to="/cadastro"
-              className="text-sm font-medium text-white bg-neutral-900 hover:bg-neutral-800 px-4 py-2 rounded-full transition-colors"
+              className="text-sm font-medium text-white bg-emerald-500 hover:bg-emerald-600 px-4 py-2 rounded-full transition-colors shadow-lg shadow-emerald-500/30 animate-pulse hover:animate-none"
             >
               Comecar Gratis
             </Link>
@@ -79,7 +81,12 @@ export function Header() {
 
           {/* Mobile Menu Button */}
           <button
-            className="lg:hidden p-2.5 -mr-2 text-neutral-900 hover:bg-neutral-100 rounded-xl border border-neutral-200 transition-colors"
+            className={cn(
+              "lg:hidden p-2.5 -mr-2 rounded-xl border transition-all duration-200",
+              isMenuOpen 
+                ? "bg-neutral-900 text-white border-neutral-900" 
+                : "text-neutral-900 hover:bg-neutral-100 border-neutral-200"
+            )}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
           >
@@ -91,20 +98,20 @@ export function Header() {
       {/* Mobile Menu - Dropdown style */}
       <div
         className={cn(
-          "lg:hidden absolute top-full left-0 right-0 transition-all duration-200 ease-out",
+          "lg:hidden absolute top-full left-0 right-0 transition-all duration-300 ease-out",
           isMenuOpen
-            ? "opacity-100 visible translate-y-0"
-            : "opacity-0 invisible -translate-y-2 pointer-events-none"
+            ? "opacity-100 visible translate-y-0 scale-100"
+            : "opacity-0 invisible -translate-y-4 scale-95 pointer-events-none"
         )}
       >
-        <div className="bg-white shadow-xl mx-4 rounded-2xl mt-2 overflow-hidden border border-neutral-200">
-          <nav className="px-4 py-4">
-            <div className="space-y-1 mb-4">
+        <div className="bg-white shadow-2xl mx-4 rounded-2xl mt-2 overflow-hidden border border-neutral-200">
+          <nav className="p-2">
+            <div className="space-y-1">
               {navItems.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
-                  className="block py-3 px-3 text-base font-medium text-neutral-700 hover:bg-neutral-100 active:bg-neutral-200 rounded-xl transition-colors"
+                  className="block py-3 px-4 text-base font-medium text-neutral-700 hover:bg-neutral-100 active:bg-neutral-200 rounded-xl transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {item.label}
@@ -112,20 +119,20 @@ export function Header() {
               ))}
             </div>
 
-            <div className="pt-4 border-t border-neutral-200 space-y-2">
+            <div className="mt-3 pt-3 border-t border-neutral-100 space-y-2 px-2 pb-2">
               <Link
                 to="/login"
-                className="block w-full text-center py-2.5 text-neutral-700 font-medium bg-neutral-100 rounded-full hover:bg-neutral-200 transition-colors"
+                className="block w-full text-center py-3 text-neutral-700 font-medium bg-neutral-100 hover:bg-neutral-200 rounded-full transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Entrar
               </Link>
               <Link
                 to="/cadastro"
-                className="block w-full text-center py-2.5 text-white font-medium bg-emerald-500 hover:bg-emerald-600 rounded-full transition-colors"
+                className="block w-full text-center py-3 text-white font-medium bg-emerald-500 hover:bg-emerald-600 rounded-full transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Comecar Gratis
+                Começar Grátis
               </Link>
             </div>
           </nav>

@@ -72,6 +72,9 @@ export const PricingSection = memo(function PricingSection() {
           <p className="text-neutral-500">
             Cliente confia mais em quem se apresenta bem
           </p>
+          <p className="text-xs text-neutral-400 mt-2 bg-emerald-50 inline-block px-3 py-1.5 rounded-full">
+            💡 Servico medio de R$1.500 = paga <strong className="text-emerald-600">26 meses</strong> do plano Start
+          </p>
         </div>
 
         {/* Toggle Mensal/Anual */}
@@ -89,7 +92,7 @@ export const PricingSection = memo(function PricingSection() {
             Anual
           </span>
           {isAnnual && (
-            <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-medium px-2 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-700 text-xs font-medium px-2 py-1 rounded-full">
               <Zap size={12} />
               15% OFF
             </span>
@@ -168,6 +171,27 @@ export const PricingSection = memo(function PricingSection() {
           <p className="text-xs text-neutral-400 mt-2">
             Cancele a qualquer momento
           </p>
+          {/* Payment Methods */}
+          <div className="flex items-center justify-center gap-4 mt-4">
+            <div className="flex items-center gap-1.5 text-neutral-400">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.5 2.2c-5.5 0-10 4.5-10 10s4.5 10 10 10 10-4.5 10-10-4.5-10-10-10zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+              </svg>
+              <span className="text-xs">Pix</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-neutral-400">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM4 8h16v2H4z"/>
+              </svg>
+              <span className="text-xs">Cartao</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-neutral-400">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+              </svg>
+              <span className="text-xs">Seguro</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

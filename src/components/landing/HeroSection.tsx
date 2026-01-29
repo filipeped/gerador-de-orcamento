@@ -11,13 +11,13 @@ export function HeroSection() {
           <div className="text-center lg:text-left">
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-neutral-900 leading-[1.1] mb-6">
-              Propostas que{" "}
-              <span className="text-emerald-600">fecham mais rápido</span>
+              Chega de perder cliente por{" "}
+              <span className="text-emerald-600">orçamento feio</span>
             </h1>
 
             {/* Subheadline */}
             <p className="text-lg text-neutral-500 mb-8 max-w-xl mx-auto lg:mx-0">
-              Crie propostas profissionais em menos de 1 minuto. Cliente recebe pelo WhatsApp e aprova pelo celular.
+              Enquanto você manda textão no WhatsApp, seu concorrente manda proposta bonita e leva o serviço. Mude isso em 1 minuto.
             </p>
 
             {/* CTAs */}
@@ -26,7 +26,7 @@ export function HeroSection() {
                 to="/cadastro"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors shadow-lg shadow-emerald-500/20"
               >
-                Criar Minha Primeira Proposta
+                Testar Grátis Agora
                 <ArrowRight size={18} />
               </Link>
               <a
@@ -41,10 +41,25 @@ export function HeroSection() {
             <p className="text-xs text-neutral-400 mt-6">
               ✓ Grátis pra testar • ✓ Sem cartão • ✓ Cancela quando quiser
             </p>
+
+            {/* Social Proof */}
+            <div className="mt-8 flex items-center justify-center lg:justify-start gap-6">
+              <div className="flex items-center gap-2">
+                <div className="flex -space-x-2">
+                  <div className="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold">R</div>
+                  <div className="w-8 h-8 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center text-white text-xs font-bold">M</div>
+                  <div className="w-8 h-8 rounded-full bg-emerald-700 border-2 border-white flex items-center justify-center text-white text-xs font-bold">A</div>
+                </div>
+                <div className="text-left">
+                  <p className="text-sm font-semibold text-neutral-900">500+ jardineiros</p>
+                  <p className="text-xs text-neutral-500">já usam o Jardinei</p>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Visual - iPhone Mockup */}
-          <div className="relative animate-float-up">
+          <div className="relative animate-float-up scale-[0.85] sm:scale-100 origin-top">
             <div className="relative mx-auto w-[280px] sm:w-[300px] lg:w-[340px]">
 
 

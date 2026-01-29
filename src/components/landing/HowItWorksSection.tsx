@@ -27,13 +27,16 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
   }, [isVisible]);
 
   return (
-    <section ref={sectionRef} className="py-12 md:py-16 bg-white overflow-hidden">
+    <section id="como-funciona" ref={sectionRef} className="py-12 md:py-16 bg-white overflow-hidden">
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">
+          <p className="text-xs font-medium text-red-500 uppercase tracking-wider mb-2">
+            O problema
+          </p>
           <h2 className="text-2xl md:text-3xl font-semibold text-neutral-900">
-            De <span className="text-neutral-400">isso</span> para{" "}
-            <span className="text-emerald-600">isso</span>
+            De <span className="text-red-400">amador</span> para{" "}
+            <span className="text-emerald-600">profissional</span>
           </h2>
         </div>
 

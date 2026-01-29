@@ -13,6 +13,10 @@ export const FAQSection = memo(function FAQSection() {
       answer: "Nao! Voce tem 7 dias com tudo liberado. Depois, o plano gratis permite 2 propostas por mes.",
     },
     {
+      question: "Vale a pena pra quem ta comecando?",
+      answer: "Com certeza! Na verdade, e quando mais faz diferenca. Cliente ainda nao te conhece, entao a primeira impressao conta muito. Uma proposta bonita passa mais confianca que textao no WhatsApp.",
+    },
+    {
       question: "Como envio a proposta pro cliente?",
       answer: "Voce gera um link e manda por WhatsApp. O cliente abre no celular sem instalar nada.",
     },
@@ -31,7 +35,7 @@ export const FAQSection = memo(function FAQSection() {
   ];
 
   return (
-    <section className="py-12 md:py-16 bg-white">
+    <section id="duvidas" className="py-12 md:py-16 bg-white">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center mb-8">
