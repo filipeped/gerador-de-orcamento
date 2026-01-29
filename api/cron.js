@@ -145,9 +145,11 @@ Seu plano foi alterado para *Basic* pois o pagamento não foi identificado.
 
 Você agora tem 5 propostas grátis por mês.
 
-🎁 *Oferta de retorno:* Use o cupom *VOLTA15* e ganhe *15% OFF* para voltar!
+🎁 *Oferta de retorno:* Clique no link abaixo e ganhe *15% OFF* para voltar!
 
-👉 jardinei.com/upgrade
+👉 jardinei.com/upgrade?cupom=VOLTA15
+
+O desconto já está aplicado, é só escolher o plano!
 
 — JARDINEI`;
       await sendWhatsApp(user.phone, msg);
@@ -216,7 +218,7 @@ Renove agora para continuar com:
       read: false,
     });
 
-    // 📱 Enviar WhatsApp com cupom
+    // 📱 Enviar WhatsApp com cupom (link já com cupom aplicado!)
     if (user.phone) {
       const nome = user.full_name?.split(' ')[0] || 'Cliente';
       const planoNome = user.plan === 'pro' ? 'ProMax' : 'Start';
@@ -228,11 +230,11 @@ Seu plano *JARDINEI ${planoNome}* expira *AMANHÃ*!
 
 Como você é um cliente especial, preparamos um cupom exclusivo:
 
-🏷️ *FICA10* = 10% de desconto
+🏷️ *10% de desconto* já aplicado no link abaixo!
 
-Use agora e continue criando propostas profissionais!
+👉 jardinei.com/upgrade?cupom=FICA10
 
-👉 jardinei.com/upgrade
+É só clicar e renovar com desconto!
 
 — JARDINEI`;
       await sendWhatsApp(user.phone, msg);
