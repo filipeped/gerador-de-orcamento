@@ -253,18 +253,28 @@ export default function Cadastro() {
   }, [step]);
 
   const formatPhone = (value: string) => {
+    // Extrair apenas números
     let numbers = value.replace(/\D/g, "");
+
+    // Se vazio, retorna vazio
+    if (!numbers) return "";
+
     // Remover prefixo 55 se colou com +55
     if (numbers.length > 11 && numbers.startsWith("55")) {
       numbers = numbers.slice(2);
     }
+
+    // Limitar a 11 dígitos
     numbers = numbers.slice(0, 11);
-    if (numbers.length <= 11) {
-      return numbers
-        .replace(/^(\d{2})(\d)/g, "($1) $2")
-        .replace(/(\d)(\d{4})$/, "$1-$2");
+
+    // Aplicar máscara progressivamente
+    if (numbers.length <= 2) {
+      return `(${numbers}`;
+    } else if (numbers.length <= 7) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    } else {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
     }
-    return value;
   };
 
   const updateField = (field: keyof typeof formData, value: string | boolean) => {
