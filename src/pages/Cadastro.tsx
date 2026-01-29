@@ -550,7 +550,25 @@ export default function Cadastro() {
                     />
                   </div>
                   {errors.phone && (
-                    <p className="text-xs text-red-500">{errors.phone}</p>
+                    <div className="space-y-2">
+                      <p className="text-xs text-red-500">{errors.phone}</p>
+                      {errors.phone.includes("já está cadastrado") && (
+                        <div className="flex gap-2">
+                          <Link
+                            to="/login"
+                            className="flex-1 py-2 px-3 bg-primary text-white text-xs font-medium rounded-lg text-center hover:bg-primary/90 transition-colors"
+                          >
+                            Fazer Login
+                          </Link>
+                          <Link
+                            to="/esqueci-senha"
+                            className="flex-1 py-2 px-3 bg-neutral-100 text-neutral-700 text-xs font-medium rounded-lg text-center hover:bg-neutral-200 transition-colors"
+                          >
+                            Recuperar Senha
+                          </Link>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
 
