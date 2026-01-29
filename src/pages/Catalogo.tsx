@@ -467,6 +467,7 @@ export default function Catalogo() {
                           alt={item.name}
                           loading="lazy"
                           decoding="async"
+                          referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -712,6 +713,7 @@ export default function Catalogo() {
                     <img
                       src={newItem.imageUrl}
                       alt="Preview"
+                      referrerPolicy="no-referrer"
                       className="w-20 h-20 rounded-lg object-cover"
                     />
                     <div className="flex-1">
@@ -890,6 +892,7 @@ export default function Catalogo() {
                     <img
                       src={editItem.imageUrl}
                       alt="Preview"
+                      referrerPolicy="no-referrer"
                       className="w-20 h-20 rounded-lg object-cover"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = "none";
@@ -1003,12 +1006,14 @@ export default function Catalogo() {
                   <img
                     src={viewItem.todasImagens[selectedImageIndex]}
                     alt={viewItem.name}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                 ) : viewItem.imageUrl ? (
                   <img
                     src={viewItem.imageUrl}
                     alt={viewItem.name}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -1039,7 +1044,7 @@ export default function Catalogo() {
                           selectedImageIndex === idx ? "border-white" : "border-transparent opacity-70 hover:opacity-100"
                         )}
                       >
-                        <img src={img} alt="" className="w-full h-full object-cover" />
+                        <img src={img} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                       </button>
                     ))}
                   </div>

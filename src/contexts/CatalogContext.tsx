@@ -2,20 +2,6 @@ import { createContext, useContext, useState, useEffect, ReactNode, useCallback,
 import { useAuth } from "./AuthContext";
 import { getSupabase } from "@/lib/supabase";
 
-// Proxy de imagens para contornar bloqueio de hotlinking em produção
-// jardineiro.net bloqueia requests com Referer de jardinei.com
-const getProxiedImageUrl = (url: string | null | undefined): string | undefined => {
-  if (!url) return undefined;
-
-  // Em produção, usar proxy wsrv.nl para contornar hotlinking
-  // O proxy remove o Referer e permite carregar a imagem
-  if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost')) {
-    return `https://wsrv.nl/?url=${encodeURIComponent(url)}&default=1`;
-  }
-
-  return url;
-};
-
 export interface CatalogItem {
   id: number | string;
   name: string;
@@ -193,12 +179,12 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
           name: planta.nome_popular,
           category: "Plantas",
           image: "🌿",
-          imageUrl: getProxiedImageUrl(planta.imagem_principal),
+          imageUrl: planta.imagem_principal || undefined,
           defaultPrice: planta.preco || 0,
           unit: planta.unidade || undefined,
           nomeCientifico: planta.nome_cientifico || undefined,
           descricao: planta.descricao || undefined,
-          todasImagens: todasImagens.length > 0 ? todasImagens.map(img => getProxiedImageUrl(img)).filter(Boolean) as string[] : undefined,
+          todasImagens: todasImagens.length > 0 ? todasImagens : undefined,
           categorias: planta.categorias || undefined,
         };
       });
