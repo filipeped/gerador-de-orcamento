@@ -114,8 +114,9 @@ export function HeroSection() {
                           <div className="bg-emerald-500 px-3 sm:px-5 py-3 sm:py-4 text-white">
                             <div className="flex items-center gap-3">
                               <img
-                                src="https://www.encontraresende.com.br/wp-content/uploads/2016/10/Logo%20-%20Whatsapp%20e%20facebook-1476053595.png"
+                                src="https://wsrv.nl/?url=https://www.encontraresende.com.br/wp-content/uploads/2016/10/Logo%20-%20Whatsapp%20e%20facebook-1476053595.png&w=88&h=88&fit=cover&output=webp"
                                 alt="Jardino"
+                                loading="lazy"
                                 className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-cover bg-white"
                               />
                               <div>
@@ -139,8 +140,9 @@ export function HeroSection() {
                             <div className="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-3 border border-neutral-200">
                               <div className="flex items-center gap-2 sm:gap-3">
                                 <img
-                                  src="https://mendespromotora.com.br/img/img-010.jpg"
+                                  src="https://wsrv.nl/?url=https://mendespromotora.com.br/img/img-010.jpg&w=80&h=80&fit=cover&output=webp"
                                   alt="Rafaela Santos"
+                                  loading="lazy"
                                   className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover"
                                 />
                                 <div className="flex-1 min-w-0">
@@ -162,12 +164,12 @@ export function HeroSection() {
                               </div>
                               <div className="space-y-1.5 sm:space-y-2">
                                 {[
-                                  { name: "Implantacao de Jardim", price: "R$ 1.800", img: "https://cdn.guiase.net/wp-content/uploads/sites/1210/2019/02/Turf-Page-Section-shutterstock_585101671-1080x675.jpg" },
-                                  { name: "Grama Esmeralda (50m)", price: "R$ 750", img: "https://static.wixstatic.com/media/1f6151_2a339dcfb14e413b983309b935357b8c~mv2.png/v1/fill/w_740,h_535,al_c,q_90,usm_0.66_1.00_0.01,enc_avif,quality_auto/1f6151_2a339dcfb14e413b983309b935357b8c~mv2.png" },
-                                  { name: "Guaimbe (4 un)", price: "R$ 320", img: "https://cdn.awsli.com.br/2772/2772039/produto/380902041/philodendron-shangrilla-2-tenj37xp5u.webp" },
+                                  { name: "Implantacao de Jardim", price: "R$ 1.800", img: "https://wsrv.nl/?url=https://cdn.guiase.net/wp-content/uploads/sites/1210/2019/02/Turf-Page-Section-shutterstock_585101671-1080x675.jpg&w=64&h=64&fit=cover&output=webp" },
+                                  { name: "Grama Esmeralda (50m)", price: "R$ 750", img: "https://wsrv.nl/?url=https://static.wixstatic.com/media/1f6151_2a339dcfb14e413b983309b935357b8c~mv2.png&w=64&h=64&fit=cover&output=webp" },
+                                  { name: "Guaimbe (4 un)", price: "R$ 320", img: "https://wsrv.nl/?url=https://cdn.awsli.com.br/2772/2772039/produto/380902041/philodendron-shangrilla-2-tenj37xp5u.webp&w=64&h=64&fit=cover&output=webp" },
                                 ].map((item, i) => (
                                   <div key={i} className="flex items-center gap-2 py-1 border-b border-neutral-100 last:border-0 last:pb-0">
-                                    <img src={item.img} alt={item.name} className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover" />
+                                    <img src={item.img} alt={item.name} loading="lazy" className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover" />
                                     <span className="flex-1 text-[9px] sm:text-[10px] text-neutral-800 font-medium truncate">{item.name}</span>
                                     <span className="text-[9px] sm:text-[10px] font-bold text-neutral-900">{item.price}</span>
                                   </div>
