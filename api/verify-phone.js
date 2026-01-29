@@ -300,7 +300,7 @@ export default async function handler(req, res) {
   if (action === 'confirm-user') {
     const { email } = req.body;
 
-    if (!email || !email.endsWith('@jardinei.app')) {
+    if (!email || !email.includes('@')) {
       return res.status(400).json({ error: 'Email inválido' });
     }
 
