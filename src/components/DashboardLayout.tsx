@@ -603,16 +603,16 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           const showCoupon = trialDaysLeft <= 1;
 
           return (
-            <div className={showCoupon ? "bg-amber-50 border-b border-amber-300 px-4 py-2.5" : "bg-emerald-50 border-b border-emerald-200 px-4 py-2.5"}>
+            <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2.5">
               <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">
                   {showCoupon ? (
                     <>
                       <span className="text-lg">🎁</span>
-                      <p className="text-sm text-amber-900">
+                      <p className="text-sm text-emerald-800">
                         <span className="font-bold">Último dia!</span>{" "}
-                        <span className="hidden sm:inline">Use <span className="font-bold text-amber-700">FICA10</span> e ganhe 10% OFF</span>
-                        <span className="sm:hidden font-bold text-amber-700">FICA10 = 10% OFF</span>
+                        <span className="hidden sm:inline">Use <span className="font-bold text-emerald-700">FICA10</span> e ganhe 10% OFF</span>
+                        <span className="sm:hidden font-bold text-emerald-700">FICA10 = 10% OFF</span>
                       </p>
                     </>
                   ) : (
@@ -628,10 +628,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 </div>
                 <Link
                   to={showCoupon ? "/upgrade?cupom=FICA10" : "/upgrade"}
-                  className={showCoupon
-                    ? "flex-shrink-0 px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium rounded-full transition-colors animate-pulse"
-                    : "flex-shrink-0 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-full transition-colors"
-                  }
+                  className="flex-shrink-0 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-full transition-colors"
                 >
                   {showCoupon ? "Usar Cupom" : "Ver Planos"}
                 </Link>
@@ -642,14 +639,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
         {/* Banner Trial Expirado com Cupom */}
         {!user?.isInTrial && user?.plan === "Basic" && (
-          <div className="bg-amber-50 border-b border-amber-300 px-4 py-2.5">
+          <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2.5">
             <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-lg">🎁</span>
-                <p className="text-sm text-amber-900">
+                <p className="text-sm text-emerald-800">
                   <span className="font-medium">Trial expirado</span>
-                  <span className="hidden sm:inline"> — Use <span className="font-bold text-amber-700">VOLTA15</span> e ganhe 15% OFF!</span>
-                  <span className="sm:hidden font-bold text-amber-700"> VOLTA15 = 15% OFF</span>
+                  <span className="hidden sm:inline"> — Use <span className="font-bold text-emerald-700">VOLTA15</span> e ganhe 15% OFF!</span>
+                  <span className="sm:hidden font-bold text-emerald-700"> VOLTA15 = 15% OFF</span>
                 </p>
               </div>
               <Link
