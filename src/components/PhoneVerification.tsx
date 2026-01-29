@@ -142,6 +142,13 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
         })
         .eq("user_id", userId);
 
+      // Enviar mensagem de boas-vindas via WhatsApp
+      fetch('/api/verify-phone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'send-welcome', phone: phoneDigits, name: userName || '' }),
+      }).catch(() => {}); // Não bloqueia se falhar
+
       toast.success("WhatsApp verificado!");
       onComplete();
     } catch {
