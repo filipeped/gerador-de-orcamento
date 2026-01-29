@@ -145,7 +145,7 @@ Seu plano foi alterado para *Basic* pois o pagamento não foi identificado.
 
 Você agora tem 5 propostas grátis por mês.
 
-Quer voltar a ter propostas ilimitadas?
+🎁 *Oferta de retorno:* Use o cupom *VOLTA15* e ganhe *15% OFF* para voltar!
 
 👉 jardinei.com/upgrade
 
@@ -195,6 +195,49 @@ Renove agora para continuar com:
       await sendWhatsApp(user.phone, msg);
     }
     results.reminders++;
+  }
+
+  // 🎁 CUPOM DE RETENÇÃO (1 dia antes de expirar) - oferta especial
+  const oneDay = new Date(now);
+  oneDay.setDate(oneDay.getDate() + 1);
+  const { data: expiringTomorrow } = await supabase
+    .from('profiles')
+    .select('user_id, full_name, phone, plan')
+    .eq('plan_status', 'active')
+    .in('plan', ['essential', 'pro'])
+    .gte('plan_expires_at', new Date(new Date(oneDay).setHours(0,0,0,0)).toISOString())
+    .lte('plan_expires_at', new Date(new Date(oneDay).setHours(23,59,59,999)).toISOString());
+
+  for (const user of expiringTomorrow || []) {
+    await supabase.from('notifications').insert({
+      user_id: user.user_id, type: 'plan_expiring_coupon',
+      title: '🎁 Cupom especial: FICA10',
+      message: 'Seu plano expira amanhã! Use FICA10 e ganhe 10% OFF na renovação.',
+      read: false,
+    });
+
+    // 📱 Enviar WhatsApp com cupom
+    if (user.phone) {
+      const nome = user.full_name?.split(' ')[0] || 'Cliente';
+      const planoNome = user.plan === 'pro' ? 'ProMax' : 'Start';
+      const msg = `🎁 *Oferta especial pra você!*
+
+Olá ${nome}!
+
+Seu plano *JARDINEI ${planoNome}* expira *AMANHÃ*!
+
+Como você é um cliente especial, preparamos um cupom exclusivo:
+
+🏷️ *FICA10* = 10% de desconto
+
+Use agora e continue criando propostas profissionais!
+
+👉 jardinei.com/upgrade
+
+— JARDINEI`;
+      await sendWhatsApp(user.phone, msg);
+    }
+    results.coupons = (results.coupons || 0) + 1;
   }
 
   return res.status(200).json({ success: true, job: 'check-plans', results });
