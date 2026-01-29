@@ -160,28 +160,15 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Função para aplicar proxy nas imagens (evita bloqueio de hotlinking)
-      const proxyImageUrl = (url: string | null): string | undefined => {
-        if (!url) return undefined;
-        // Se já é uma URL do wsrv.nl ou do Supabase, não precisa proxy
-        if (url.includes('wsrv.nl') || url.includes('supabase.co')) {
-          return url;
-        }
-        // Aplicar proxy wsrv.nl para evitar bloqueio de hotlinking
-        return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=400&output=webp`;
-      };
-
       // Mapear para CatalogItem
       const plantasMapeadas: CatalogItem[] = (data || []).map((planta: DbPlanta) => {
         // Parse todas_imagens (pode ser string JSON ou array)
         let todasImagens: string[] = [];
         if (planta.todas_imagens) {
           try {
-            const parsed = typeof planta.todas_imagens === 'string'
+            todasImagens = typeof planta.todas_imagens === 'string'
               ? JSON.parse(planta.todas_imagens)
               : planta.todas_imagens;
-            // Aplicar proxy em todas as imagens
-            todasImagens = parsed.map((img: string) => proxyImageUrl(img) || img);
           } catch {
             todasImagens = [];
           }
@@ -192,7 +179,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
           name: planta.nome_popular,
           category: "Plantas",
           image: "🌿",
-          imageUrl: proxyImageUrl(planta.imagem_principal),
+          imageUrl: planta.imagem_principal || undefined,
           defaultPrice: planta.preco || 0,
           unit: planta.unidade || undefined,
           nomeCientifico: planta.nome_cientifico || undefined,
