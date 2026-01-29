@@ -329,11 +329,14 @@ export default async function handler(req, res) {
         return res.status(500).json({ error: 'Erro ao confirmar' });
       }
 
-      // Marcar telefone como verificado no perfil
+      // Marcar telefone como verificado no perfil (upsert para garantir que funciona mesmo se perfil não existe)
       await supabase
         .from('profiles')
-        .update({ phone_verified: true, phone: formattedPhone })
-        .eq('user_id', user.id);
+        .upsert({
+          user_id: user.id,
+          phone_verified: true,
+          phone: formattedPhone
+        }, { onConflict: 'user_id' });
 
       console.log('✅ Email auto-confirmado para:', email, '| Phone:', formattedPhone);
       return res.status(200).json({ success: true, userId: user.id });
