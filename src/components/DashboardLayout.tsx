@@ -596,45 +596,67 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         )}
 
         {/* Banner Trial */}
-        {user?.isInTrial && user?.plan === "Basic" && (
-          <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2.5">
-            <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                <Clock className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <p className="text-sm text-emerald-800">
-                  <span className="font-medium">Trial:</span>{" "}
-                  {user?.trialEndsAt ? (
-                    `${Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} dias restantes`
-                  ) : "7 dias"}
-                  <span className="hidden sm:inline text-emerald-600"> — 5 propostas para testar</span>
-                </p>
-              </div>
-              <Link
-                to="/upgrade"
-                className="flex-shrink-0 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-full transition-colors"
-              >
-                Ver Planos
-              </Link>
-            </div>
-          </div>
-        )}
+        {user?.isInTrial && user?.plan === "Basic" && (() => {
+          const trialDaysLeft = user?.trialEndsAt
+            ? Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))
+            : 7;
+          const showCoupon = trialDaysLeft <= 1;
 
-        {/* Banner Trial Expirado */}
+          return (
+            <div className={showCoupon ? "bg-amber-50 border-b border-amber-300 px-4 py-2.5" : "bg-emerald-50 border-b border-emerald-200 px-4 py-2.5"}>
+              <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  {showCoupon ? (
+                    <>
+                      <span className="text-lg">🎁</span>
+                      <p className="text-sm text-amber-900">
+                        <span className="font-bold">Último dia!</span>{" "}
+                        <span className="hidden sm:inline">Use <span className="font-bold text-amber-700">FICA10</span> e ganhe 10% OFF</span>
+                        <span className="sm:hidden font-bold text-amber-700">FICA10 = 10% OFF</span>
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <Clock className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                      <p className="text-sm text-emerald-800">
+                        <span className="font-medium">Trial:</span>{" "}
+                        {trialDaysLeft} {trialDaysLeft === 1 ? 'dia restante' : 'dias restantes'}
+                        <span className="hidden sm:inline text-emerald-600"> — 5 propostas para testar</span>
+                      </p>
+                    </>
+                  )}
+                </div>
+                <Link
+                  to={showCoupon ? "/upgrade?cupom=FICA10" : "/upgrade"}
+                  className={showCoupon
+                    ? "flex-shrink-0 px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium rounded-full transition-colors animate-pulse"
+                    : "flex-shrink-0 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-full transition-colors"
+                  }
+                >
+                  {showCoupon ? "Usar Cupom" : "Ver Planos"}
+                </Link>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Banner Trial Expirado com Cupom */}
         {!user?.isInTrial && user?.plan === "Basic" && (
-          <div className="bg-neutral-100 border-b border-neutral-200 px-4 py-2.5">
+          <div className="bg-amber-50 border-b border-amber-300 px-4 py-2.5">
             <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
-                <AlertTriangle className="w-4 h-4 text-neutral-500 flex-shrink-0" />
-                <p className="text-sm text-neutral-700">
+                <span className="text-lg">🎁</span>
+                <p className="text-sm text-amber-900">
                   <span className="font-medium">Trial expirado</span>
-                  <span className="hidden sm:inline"> — Limite de 2 propostas/mês</span>
+                  <span className="hidden sm:inline"> — Use <span className="font-bold text-amber-700">VOLTA15</span> e ganhe 15% OFF!</span>
+                  <span className="sm:hidden font-bold text-amber-700"> VOLTA15 = 15% OFF</span>
                 </p>
               </div>
               <Link
-                to="/upgrade"
-                className="flex-shrink-0 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-full transition-colors"
+                to="/upgrade?cupom=VOLTA15"
+                className="flex-shrink-0 px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium rounded-full transition-colors"
               >
-                Fazer Upgrade
+                Usar Cupom
               </Link>
             </div>
           </div>
