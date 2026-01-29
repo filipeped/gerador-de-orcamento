@@ -394,5 +394,20 @@ export default async function handler(req, res) {
     }
   }
 
-  return res.status(400).json({ error: 'Action inválida. Use: check, send, verify ou confirm-user' });
+  // ============================================
+  // ACTION: SEND-WELCOME - Envia mensagem de boas-vindas
+  // ============================================
+  if (action === 'send-welcome') {
+    const { name } = req.body;
+
+    try {
+      await sendWelcomeMessage(formattedPhone, name || '');
+      return res.status(200).json({ success: true });
+    } catch (error) {
+      console.error('Erro ao enviar boas-vindas:', error);
+      return res.status(500).json({ error: 'Erro ao enviar mensagem' });
+    }
+  }
+
+  return res.status(400).json({ error: 'Action inválida. Use: check, send, verify, confirm-user ou send-welcome' });
 }

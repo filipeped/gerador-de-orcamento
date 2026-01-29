@@ -464,6 +464,13 @@ export default function Cadastro() {
         trackLeadWithUserData(trackingData);
         trackCompleteRegistration(trackingData);
 
+        // Enviar mensagem de boas-vindas via WhatsApp
+        fetch('/api/verify-phone', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'send-welcome', phone: phoneDigits, name: formData.name }),
+        }).catch(() => {}); // Não bloqueia se falhar
+
         toast.success("Conta criada com sucesso! Bem-vindo!");
         navigate("/propostas");
       }
