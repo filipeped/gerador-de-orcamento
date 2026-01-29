@@ -451,11 +451,11 @@ export default function PropostaPublica() {
                           <img
                             src={item.imageUrl}
                             alt={item.name}
-                            className="w-8 h-8 sm:w-12 sm:h-12 object-cover border border-stone-200"
+                            className="w-12 h-12 sm:w-16 sm:h-16 object-cover rounded-lg border border-stone-200"
                           />
                         ) : (
-                          <div className="w-8 h-8 sm:w-12 sm:h-12 bg-emerald-50 border border-emerald-100 flex items-center justify-center">
-                            <Leaf className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
+                          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-emerald-50 rounded-lg border border-emerald-100 flex items-center justify-center">
+                            <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400" />
                           </div>
                         )}
                         <div>
