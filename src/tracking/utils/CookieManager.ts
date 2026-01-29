@@ -202,8 +202,8 @@ export class CookieManager {
       fbclid = fbclid.trim();
     }
 
-    // ✅ CORREÇÃO NOTIFICAÇÃO META: Calcular subdomain index corretamente
-    // Conforme documentação: 'com' = 0, 'example.com' = 1, 'www.example.com' = 2
+    // ✅ CORREÇÃO NOTIFICAÇÃO META: Calcular subdomain index = número de pontos no hostname
+    // Conforme Meta Pixel SDK: 'example.com' = 1, 'www.example.com' = 2
     const subdomainIndex = this.calculateSubdomainIndex();
 
     // ✅ CORREÇÃO: Usar milissegundos consistentemente (não segundos)
@@ -224,7 +224,7 @@ export class CookieManager {
         return 1; // Usar 1 para desenvolvimento local
       }
 
-      // Contar subdomínios: 'com' = 0, 'example.com' = 1, 'www.example.com' = 2
+      // Contar pontos: 'example.com' = 1 ponto = index 1, 'www.example.com' = 2 pontos = index 2
       const parts = hostname.split('.');
 
       // Se for apenas um TLD (ex: 'com'), retorna 0
@@ -232,11 +232,11 @@ export class CookieManager {
         return 0;
       }
 
-      // Calcular índice baseado no número de partes do domínio
-      // 'example.com' = 2 partes = índice 1
-      // 'www.example.com' = 3 partes = índice 2
-      // 'sub.www.example.com' = 4 partes = índice 3
-      const subdomainIndex = Math.max(0, parts.length - 2);
+      // Calcular índice = número de pontos no hostname (conforme Meta Pixel SDK)
+      // 'example.com' = 1 ponto = índice 1
+      // 'www.example.com' = 2 pontos = índice 2
+      // 'sub.www.example.com' = 3 pontos = índice 3
+      const subdomainIndex = Math.max(0, parts.length - 1);
 
       console.log('🌐 Subdomain index calculado:', {
         hostname,

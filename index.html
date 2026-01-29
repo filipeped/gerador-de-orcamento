@@ -70,8 +70,8 @@
               }
             }
 
-            // ✅ CORREÇÃO NOTIFICAÇÃO META: Calcular subdomain index corretamente
-            // Conforme documentação: 'com' = 0, 'example.com' = 1, 'www.example.com' = 2
+            // ✅ CORREÇÃO NOTIFICAÇÃO META: Calcular subdomain index = número de pontos no hostname
+            // Conforme Meta Pixel SDK: 'example.com' = 1, 'www.example.com' = 2
             function calculateSubdomainIndex() {
               try {
                 const hostname = window.location.hostname;
@@ -81,7 +81,7 @@
                   return 1; // Usar 1 para desenvolvimento local
                 }
 
-                // Contar subdomínios: 'com' = 0, 'example.com' = 1, 'www.example.com' = 2
+                // Contar pontos: 'example.com' = 1 ponto = index 1, 'www.example.com' = 2 pontos = index 2
                 const parts = hostname.split('.');
 
                 // Se for apenas um TLD (ex: 'com'), retorna 0
@@ -89,8 +89,8 @@
                   return 0;
                 }
 
-                // Calcular índice baseado no número de partes do domínio
-                const subdomainIndex = Math.max(0, parts.length - 2);
+                // Calcular índice = número de pontos no hostname (conforme Meta Pixel SDK)
+                const subdomainIndex = Math.max(0, parts.length - 1);
 
                 console.log('🌐 Subdomain index calculado:', {
                   hostname,
@@ -139,63 +139,64 @@
             console.log('🆔 External ID obtido do DeduplicationEngine:', externalId.substring(0, 20) + '...');
             return externalId;
           } else {
-            // Fallback temporário enquanto o React não carregou
-            console.warn('⚠️ DeduplicationEngine não disponível, usando fallback temporário');
-            let tempId = sessionStorage.getItem('external_id');
-            if (!tempId) {
-              tempId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 12)}`;
-              sessionStorage.setItem('external_id', tempId);
-              console.log('🆔 External ID temporário gerado:', tempId.substring(0, 20) + '...');
+            // Fallback: gerar SHA256 hash para consistência com Pixel e CAPI
+            console.warn('⚠️ DeduplicationEngine não disponível, gerando SHA256 fallback');
+            let existingId = sessionStorage.getItem('external_id');
+            // Se já existe um ID SHA256 válido (64 hex chars), reutilizar
+            if (existingId && existingId.length === 64 && /^[a-f0-9]{64}$/.test(existingId)) {
+              return existingId;
             }
-            return tempId;
+            // Gerar novo SHA256 external_id
+            const baseId = `${Date.now()}_${Math.random().toString(36).substr(2, 12)}`;
+            const hashedId = await hashSHA256(baseId);
+            if (hashedId && hashedId.length === 64) {
+              sessionStorage.setItem('external_id', hashedId);
+              sessionStorage.setItem('external_id_created', Date.now().toString());
+              console.log('🆔 External ID SHA256 gerado:', hashedId.substring(0, 20) + '...');
+              return hashedId;
+            }
+            // Último recurso se crypto.subtle falhar (HTTP/dev)
+            const fallbackId = baseId.split('').reduce((hash, char) => {
+              return ((hash << 5) - hash + char.charCodeAt(0)) & 0x7fffffff;
+            }, 0).toString(16).padStart(16, '0').repeat(4);
+            sessionStorage.setItem('external_id', fallbackId);
+            sessionStorage.setItem('external_id_created', Date.now().toString());
+            return fallbackId;
           }
         } catch (error) {
           console.error('❌ Erro ao gerar External ID:', error);
-          // Fallback de emergência
-          const emergencyId = `emergency_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`;
-          sessionStorage.setItem('external_id', emergencyId);
-          return emergencyId;
+          const baseId = `${Date.now()}_${Math.random().toString(36).substr(2, 12)}`;
+          const fallbackId = baseId.split('').reduce((hash, char) => {
+            return ((hash << 5) - hash + char.charCodeAt(0)) & 0x7fffffff;
+          }, 0).toString(16).padStart(16, '0').repeat(4);
+          sessionStorage.setItem('external_id', fallbackId);
+          sessionStorage.setItem('external_id_created', Date.now().toString());
+          return fallbackId;
         }
       }
 
-      // ✅ 2.2. SINCRONIZAÇÃO AUTOMÁTICA DE IDS TEMPORÁRIOS
+      // ✅ 2.2. SINCRONIZAÇÃO COM DEDUPLICATIONENGINE
       function setupAutoSync() {
-        // Verificar periodicamente se o DeduplicationEngine está disponível
         const syncInterval = setInterval(async () => {
           try {
             if (typeof window.DeduplicationEngine !== 'undefined') {
+              // Garantir que DeduplicationEngine use o mesmo ID já gerado
               const currentId = sessionStorage.getItem('external_id');
-
-              // Se temos um ID temporário ou de emergência, substituir pelo definitivo
-              if (currentId && (currentId.startsWith('temp_') || currentId.startsWith('emergency_'))) {
-                console.log('🔄 Sincronizando ID temporário com DeduplicationEngine...');
+              if (currentId && currentId.length === 64 && /^[a-f0-9]{64}$/.test(currentId)) {
+                console.log('✅ External ID SHA256 já consistente, sincronização OK');
+              } else if (currentId) {
+                // ID antigo em formato não-SHA256, atualizar
                 const definitiveId = await window.DeduplicationEngine.getValidExternalId();
-
-                if (definitiveId !== currentId) {
-                  console.log('✅ ID sincronizado:', {
-                    anterior: currentId.substring(0, 20) + '...',
-                    novo: definitiveId.substring(0, 20) + '...'
-                  });
-                }
+                console.log('🔄 External ID atualizado para SHA256:', definitiveId.substring(0, 20) + '...');
               }
-
-              // Parar o intervalo após sincronização bem-sucedida
               clearInterval(syncInterval);
-              console.log('🎯 Sincronização automática concluída');
             }
           } catch (error) {
-            console.warn('⚠️ Erro na sincronização automática:', error);
+            console.warn('⚠️ Erro na sincronização:', error);
           }
-        }, 1000); // Verificar a cada 1 segundo
-
-        // Timeout de segurança para evitar loop infinito
-        setTimeout(() => {
-          clearInterval(syncInterval);
-          console.log('⏰ Timeout da sincronização automática');
-        }, 10000); // Parar após 10 segundos
+        }, 1000);
+        setTimeout(() => clearInterval(syncInterval), 10000);
       }
-
-      // Iniciar sincronização automática
       setupAutoSync();
 
       // ✅ Função para hash SHA256 (consistência com Meta CAPI)
@@ -214,7 +215,7 @@
         try {
           // Usar Web Crypto API (disponível em navegadores modernos)
           const encoder = new TextEncoder();
-          const data = encoder.encode(value.trim());
+          const data = encoder.encode(value.trim().toLowerCase());
           const hashBuffer = await crypto.subtle.digest('SHA-256', data);
           const hashArray = Array.from(new Uint8Array(hashBuffer));
           const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
@@ -413,6 +414,16 @@
 
         // ✅ Enviar PageView via CAPI em paralelo
         try {
+          // ✅ CORREÇÃO: Incluir fbc/fbp no PageView CAPI para atribuição correta
+          var fbcCookie = (function() {
+            var match = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
+            return match ? match[1] : null;
+          })();
+          var fbpCookie = (function() {
+            var match = document.cookie.match(/(?:^|;\s*)_fbp=([^;]*)/);
+            return match ? match[1] : null;
+          })();
+
           const capiPayload = {
             data: [{
               event_name: 'PageView',
@@ -423,6 +434,8 @@
               user_data: {
                 external_id: externalId,
                 client_user_agent: navigator.userAgent,
+                ...(fbcCookie && { fbc: fbcCookie }),
+                ...(fbpCookie && { fbp: fbpCookie }),
                 ...(geoData?.ct && { ct: geoData.ct }),
                 ...(geoData?.st && { st: geoData.st }),
                 ...(geoData?.zp && { zp: geoData.zp }),
