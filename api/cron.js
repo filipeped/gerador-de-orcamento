@@ -199,47 +199,111 @@ Renove agora para continuar com:
     results.reminders++;
   }
 
-  // 🎁 CUPOM DE RETENÇÃO (1 dia antes de expirar) - oferta especial
-  const oneDay = new Date(now);
-  oneDay.setDate(oneDay.getDate() + 1);
-  const { data: expiringTomorrow } = await supabase
-    .from('profiles')
-    .select('user_id, full_name, phone, plan')
-    .eq('plan_status', 'active')
-    .in('plan', ['essential', 'pro'])
-    .gte('plan_expires_at', new Date(new Date(oneDay).setHours(0,0,0,0)).toISOString())
-    .lte('plan_expires_at', new Date(new Date(oneDay).setHours(23,59,59,999)).toISOString());
+  // 🎁 CUPOM DE CONVERSÃO - Trial no 6º dia (faltando 1 dia para acabar os 7 dias)
+  // Objetivo: Converter usuários FREE em clientes pagantes
+  const sixDaysAgo = new Date(now);
+  sixDaysAgo.setDate(sixDaysAgo.getDate() - 6);
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-  for (const user of expiringTomorrow || []) {
+  const { data: trialEnding } = await supabase
+    .from('profiles')
+    .select('user_id, full_name, phone, created_at')
+    .eq('plan', 'free')
+    .gte('created_at', new Date(sevenDaysAgo.setHours(0,0,0,0)).toISOString())
+    .lte('created_at', new Date(sixDaysAgo.setHours(23,59,59,999)).toISOString());
+
+  for (const user of trialEnding || []) {
+    // Verificar se já enviou cupom para este usuário
+    const { data: existingNotif } = await supabase
+      .from('notifications')
+      .select('id')
+      .eq('user_id', user.user_id)
+      .eq('type', 'trial_ending_coupon')
+      .single();
+
+    if (existingNotif) continue; // Já enviou
+
     await supabase.from('notifications').insert({
-      user_id: user.user_id, type: 'plan_expiring_coupon',
-      title: '🎁 Cupom especial: FICA10',
-      message: 'Seu plano expira amanhã! Use FICA10 e ganhe 10% OFF na renovação.',
+      user_id: user.user_id, type: 'trial_ending_coupon',
+      title: '🎁 Seu teste grátis está acabando!',
+      message: 'Falta 1 dia! Use FICA10 e ganhe 10% OFF para continuar.',
       read: false,
     });
 
-    // 📱 Enviar WhatsApp com cupom (link já com cupom aplicado!)
+    // 📱 Enviar WhatsApp com cupom
     if (user.phone) {
       const nome = user.full_name?.split(' ')[0] || 'Cliente';
-      const planoNome = user.plan === 'pro' ? 'ProMax' : 'Start';
       const msg = `🎁 *Oferta especial pra você!*
 
 Olá ${nome}!
 
-Seu plano *JARDINEI ${planoNome}* expira *AMANHÃ*!
+Seu *teste grátis* do JARDINEI acaba *AMANHÃ*!
 
-Como você é um cliente especial, preparamos um cupom exclusivo:
+Você já criou propostas profissionais e viu como funciona. Agora é hora de dar o próximo passo!
 
-🏷️ *10% de desconto* já aplicado no link abaixo!
+🏷️ *10% de desconto* já aplicado no link:
 
 👉 jardinei.com/upgrade?cupom=FICA10
 
-É só clicar e renovar com desconto!
+Assine agora e continue fechando mais orçamentos!
 
 — JARDINEI`;
       await sendWhatsApp(user.phone, msg);
     }
-    results.coupons = (results.coupons || 0) + 1;
+    results.trialCoupons = (results.trialCoupons || 0) + 1;
+  }
+
+  // 🎁 CUPOM VOLTA15 - Trial acabou há 1 dia (8º dia desde cadastro)
+  // Para quem não converteu no FICA10
+  const eightDaysAgo = new Date(now);
+  eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
+  const nineDaysAgo = new Date(now);
+  nineDaysAgo.setDate(nineDaysAgo.getDate() - 9);
+
+  const { data: trialExpired } = await supabase
+    .from('profiles')
+    .select('user_id, full_name, phone, created_at')
+    .eq('plan', 'free')
+    .gte('created_at', new Date(nineDaysAgo.setHours(0,0,0,0)).toISOString())
+    .lte('created_at', new Date(eightDaysAgo.setHours(23,59,59,999)).toISOString());
+
+  for (const user of trialExpired || []) {
+    // Verificar se já enviou este cupom
+    const { data: existingNotif } = await supabase
+      .from('notifications')
+      .select('id')
+      .eq('user_id', user.user_id)
+      .eq('type', 'trial_expired_coupon')
+      .single();
+
+    if (existingNotif) continue;
+
+    await supabase.from('notifications').insert({
+      user_id: user.user_id, type: 'trial_expired_coupon',
+      title: '🎁 Última chance: 15% OFF!',
+      message: 'Seu teste acabou, mas temos uma oferta especial pra você!',
+      read: false,
+    });
+
+    if (user.phone) {
+      const nome = user.full_name?.split(' ')[0] || 'Cliente';
+      const msg = `🎁 *Última chance!*
+
+Olá ${nome}!
+
+Seu teste grátis acabou, mas preparamos algo especial:
+
+🏷️ *15% de desconto* para você começar!
+
+👉 jardinei.com/upgrade?cupom=VOLTA15
+
+Não perca essa oportunidade de criar propostas profissionais!
+
+— JARDINEI`;
+      await sendWhatsApp(user.phone, msg);
+    }
+    results.trialExpiredCoupons = (results.trialExpiredCoupons || 0) + 1;
   }
 
   return res.status(200).json({ success: true, job: 'check-plans', results });
