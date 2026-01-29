@@ -436,10 +436,21 @@ export default function Cadastro() {
     const userEmail = formData.email.trim() || `${phoneDigits}@jardinei.app`;
 
     const result = await register(formData.name, userEmail, formData.password, phoneDigits);
+    console.log('📱 CADASTRO resultado:', result);
 
     if (result.success) {
       // Se precisa confirmação de email, auto-confirmar via API (já verificou WhatsApp)
+      console.log('📱 CADASTRO needsConfirmation:', result.needsConfirmation);
+      // Enviar mensagem de boas-vindas em BACKGROUND (não bloqueia o cadastro)
+      console.log('📱 CADASTRO: Enviando boas-vindas para:', phoneDigits, formData.name);
+      fetch('/api/verify-phone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'send-welcome', phone: phoneDigits, name: formData.name }),
+      }).catch(() => {}); // Ignora erros - não bloqueia
+
       if (result.needsConfirmation) {
+        console.log('📱 CADASTRO: Caminho COM confirmação - chamando confirm-user');
         try {
           const confirmRes = await fetch('/api/verify-phone', {
             method: 'POST',
@@ -447,14 +458,18 @@ export default function Cadastro() {
             body: JSON.stringify({ action: 'confirm-user', email: userEmail, phone: phoneDigits }),
           });
           const confirmData = await confirmRes.json();
+          console.log('📱 CADASTRO: Resultado confirm-user:', confirmData);
 
           if (confirmData.success) {
             // Login automático após confirmação
             const loginResult = await login(userEmail, formData.password);
             if (loginResult.success) {
+              // Tracking em background (não bloqueia)
               const trackingData = { name: formData.name, phone: formData.phone, email: formData.email.trim() || undefined };
-              trackLeadWithUserData(trackingData);
-              trackCompleteRegistration(trackingData);
+              Promise.resolve().then(() => {
+                trackLeadWithUserData(trackingData).catch(() => {});
+                trackCompleteRegistration(trackingData).catch(() => {});
+              });
               toast.success("Conta criada com sucesso! Bem-vindo!");
               navigate("/propostas");
               setIsLoading(false);
@@ -469,17 +484,12 @@ export default function Cadastro() {
           navigate("/login");
         }
       } else {
-        // Tracking com email para Meta
+        // Tracking em background (não bloqueia)
         const trackingData = { name: formData.name, phone: formData.phone, email: formData.email.trim() || undefined };
-        trackLeadWithUserData(trackingData);
-        trackCompleteRegistration(trackingData);
-
-        // Enviar mensagem de boas-vindas via WhatsApp
-        fetch('/api/verify-phone', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'send-welcome', phone: phoneDigits, name: formData.name }),
-        }).catch(() => {}); // Não bloqueia se falhar
+        Promise.resolve().then(() => {
+          trackLeadWithUserData(trackingData).catch(() => {});
+          trackCompleteRegistration(trackingData).catch(() => {});
+        });
 
         toast.success("Conta criada com sucesso! Bem-vindo!");
         navigate("/propostas");

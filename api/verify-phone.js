@@ -324,9 +324,8 @@ export default async function handler(req, res) {
         .update({ verification_token: verificationToken })
         .eq('id', verificationData.id);
 
-      // Enviar mensagem de boas-vindas via WhatsApp (não bloqueia)
-      const { name } = req.body;
-      sendWelcomeMessage(formattedPhone, name || '');
+      // NÃO envia boas-vindas aqui - o usuário ainda não completou o cadastro
+      // A mensagem será enviada após o cadastro completo (action: confirm-user ou send-welcome)
 
       return res.status(200).json({
         success: true,
@@ -378,16 +377,17 @@ export default async function handler(req, res) {
       }
 
       // Marcar telefone como verificado no perfil (upsert para garantir que funciona mesmo se perfil não existe)
+      const userName = user.user_metadata?.full_name || user.user_metadata?.name || '';
       await supabase
         .from('profiles')
         .upsert({
           user_id: user.id,
+          full_name: userName,
           phone_verified: true,
           phone: formattedPhone
         }, { onConflict: 'user_id' });
 
       // Enviar mensagem de boas-vindas via WhatsApp
-      const userName = user.user_metadata?.full_name || user.user_metadata?.name || '';
       sendWelcomeMessage(formattedPhone, userName); // Não aguarda para não atrasar o cadastro
 
       console.log('✅ Email auto-confirmado para:', email, '| Phone:', formattedPhone);
