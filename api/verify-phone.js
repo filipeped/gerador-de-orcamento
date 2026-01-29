@@ -76,6 +76,50 @@ Se você não solicitou este código, ignore esta mensagem.`;
   }
 }
 
+// Enviar mensagem de boas-vindas após cadastro
+async function sendWelcomeMessage(phone, userName) {
+  if (!EVOLUTION_API_KEY) {
+    console.error('❌ EVOLUTION_API_KEY não configurada');
+    return false;
+  }
+
+  const phoneNumber = formatPhone(phone);
+  const firstName = userName ? userName.split(' ')[0] : 'Jardineiro';
+
+  const message = `🌿 *Bem-vindo ao JARDINEI, ${firstName}!* 🎉
+
+Sua conta foi criada com sucesso!
+
+Com o Jardinei você pode:
+✅ Criar propostas profissionais em minutos
+✅ Gerenciar seus clientes
+✅ Acessar catálogo com +800 plantas
+✅ Acompanhar seus orçamentos
+
+🚀 *Comece agora:* https://www.jardinei.com/propostas
+
+Precisa de ajuda? Responda esta mensagem que nosso suporte vai te atender!
+
+_Equipe Jardinei_ 🌱`;
+
+  try {
+    const response = await fetch(`${EVOLUTION_URL}/message/sendText/${EVOLUTION_INSTANCE}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': EVOLUTION_API_KEY,
+      },
+      body: JSON.stringify({ number: phoneNumber, text: message }),
+    });
+
+    console.log('🎉 Mensagem de boas-vindas enviada para:', phoneNumber, '| Status:', response.ok);
+    return response.ok;
+  } catch (error) {
+    console.error('❌ Erro ao enviar boas-vindas:', error);
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   // CORS
   const origin = req.headers.origin;
@@ -337,6 +381,10 @@ export default async function handler(req, res) {
           phone_verified: true,
           phone: formattedPhone
         }, { onConflict: 'user_id' });
+
+      // Enviar mensagem de boas-vindas via WhatsApp
+      const userName = user.user_metadata?.full_name || user.user_metadata?.name || '';
+      sendWelcomeMessage(formattedPhone, userName); // Não aguarda para não atrasar o cadastro
 
       console.log('✅ Email auto-confirmado para:', email, '| Phone:', formattedPhone);
       return res.status(200).json({ success: true, userId: user.id });
