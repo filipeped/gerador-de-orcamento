@@ -1,5 +1,5 @@
 // Service Worker para JARDINEI PWA
-const CACHE_NAME = 'jardinei-v1';
+const CACHE_NAME = 'jardinei-v2';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -35,6 +35,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
+
+  // Skip external requests - let browser handle them directly
+  const url = new URL(event.request.url);
+  if (!url.hostname.includes('jardinei.com') && url.hostname !== 'localhost') return;
 
   // Skip API requests (always go to network)
   if (event.request.url.includes('/api/')) return;
