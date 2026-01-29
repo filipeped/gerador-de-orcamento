@@ -1,14 +1,14 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
 User-agent: *
 Allow: /
+
+Sitemap: https://jardinei.com/sitemap.xml
+
+# Bloquear áreas privadas
+Disallow: /dashboard
+Disallow: /propostas
+Disallow: /clientes
+Disallow: /catalogo
+Disallow: /agenda
+Disallow: /configuracoes
+Disallow: /upgrade
+Disallow: /api/

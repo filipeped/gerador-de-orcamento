@@ -11,6 +11,7 @@ import { CatalogProvider } from "@/contexts/CatalogContext";
 import { NotificationsProvider } from "@/contexts/NotificationsContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AdminRoute } from "@/components/AdminRoute";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 // Lazy load all pages for code splitting
 const LandingPage = lazy(() => import("./pages/LandingPage"));
@@ -105,11 +106,12 @@ function OAuthRedirector({ children }: { children: React.ReactNode }) {
 const App = () => (
   <OAuthRedirector>
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AuthProvider>
+      <ErrorBoundary>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AuthProvider>
             <NotificationsProvider>
               <ProposalsProvider>
                 <CatalogProvider>
@@ -156,10 +158,11 @@ const App = () => (
                 </CatalogProvider>
               </ProposalsProvider>
             </NotificationsProvider>
-          </AuthProvider>
-        </BrowserRouter>
-        <SpeedInsights />
-      </TooltipProvider>
+            </AuthProvider>
+          </BrowserRouter>
+          <SpeedInsights />
+        </TooltipProvider>
+      </ErrorBoundary>
     </QueryClientProvider>
   </OAuthRedirector>
 );
