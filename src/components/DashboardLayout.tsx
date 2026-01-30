@@ -453,7 +453,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 lg:pl-60">
+      <div className="flex-1 lg:pl-60 overflow-x-hidden">
         {/* Top Bar */}
         <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-lg border-b border-neutral-200/80 h-14 flex items-center justify-between px-4 lg:px-6">
           {/* Mobile Menu Button */}
@@ -660,7 +660,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         )}
 
         {/* Page Content */}
-        <main className="p-4 lg:p-6 animate-page-in">
+        <main className="p-4 lg:p-6 animate-page-in overflow-x-hidden">
           {children}
         </main>
       </div>
