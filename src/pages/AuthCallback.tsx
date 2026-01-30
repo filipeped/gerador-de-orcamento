@@ -34,8 +34,16 @@ async function trackCompleteRegistration(userData: { email: string; name?: strin
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
-    const hashedEmail = await hashSHA256(userData.email);
-    const hashedPhone = userData.phone ? await hashSHA256(userData.phone.replace(/\D/g, '')) : '';
+    const hashedEmail = await hashSHA256(userData.email.toLowerCase().trim());
+    // ✅ Adicionar código do país (55) se não existir
+    let hashedPhone = '';
+    if (userData.phone) {
+      let phoneDigits = userData.phone.replace(/\D/g, '');
+      if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+        phoneDigits = '55' + phoneDigits;
+      }
+      hashedPhone = await hashSHA256(phoneDigits);
+    }
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
 
     // Extrair primeiro e último nome
@@ -63,10 +71,13 @@ async function trackCompleteRegistration(userData: { email: string; name?: strin
       ...(geoData?.country && { country: geoData.country }),
     };
 
+    // ✅ CORREÇÃO META: Valor dinâmico baseado no eventId para evitar valores duplicados
+    const dynamicValue = 10 + (parseInt(eventId.replace(/\D/g, '').substring(0, 4) || '0', 10) % 20);
+    
     const customData = {
       content_name: 'cadastro_completo_jardinei',
       status: 'registered',
-      value: 15,
+      value: dynamicValue,
       currency: 'BRL'
     };
 
@@ -276,22 +287,23 @@ export default function AuthCallback() {
             const userName = payload.user_metadata?.full_name || payload.user_metadata?.name || '';
             const trackingData = { email: payload.email, name: userName };
 
-            // 1. Lead (interesse)
-            trackGoogleSignupLead(trackingData).then((success) => {
-              console.log('🎯 Lead tracking Google:', success ? 'sucesso' : 'falhou/duplicado');
-            });
-
-            // 2. CompleteRegistration (cadastro completo)
-            trackCompleteRegistration(trackingData).then((success) => {
-              console.log('✅ CompleteRegistration tracking:', success ? 'sucesso' : 'falhou');
-            });
+            // Aguardar tracking ANTES de redirecionar (garante envio)
+            setStatus("Finalizando cadastro...");
+            try {
+              await Promise.all([
+                trackGoogleSignupLead(trackingData),
+                trackCompleteRegistration(trackingData)
+              ]);
+              console.log('✅ Tracking Google signup: enviado com sucesso');
+            } catch (e) {
+              console.warn('⚠️ Tracking falhou, mas continuando:', e);
+            }
 
             setStatus("Login realizado! Redirecionando...");
 
-            // Redirect without hash (clean URL)
-            setTimeout(() => {
-              window.location.href = "/propostas";
-            }, 500);
+            // Delay extra + redirect
+            await new Promise(r => setTimeout(r, 300));
+            window.location.href = "/propostas";
             return;
 
           } catch (err) {

@@ -65,17 +65,18 @@ export class BrowserPixelProvider {
         timestamp: new Date().toISOString()
       });
 
-      // Disparar o evento com ou sem Advanced Matching
+      // ✅ CORREÇÃO: Usar setUserData para Advanced Matching (método correto do Meta)
       if (userData && Object.keys(userData).length > 0) {
-        // Usar fbq com Advanced Matching - passar userData separadamente
-        // O Meta Pixel aceita userData no 4º parâmetro junto com options
-        const trackOptions = { ...options, ...userData };
-        window.fbq('track', eventName, customData, trackOptions);
-        console.log('✅ Evento disparado via Pixel com Advanced Matching:', eventName, Object.keys(userData));
-      } else {
-        window.fbq('track', eventName, customData, options);
-        console.log('✅ Evento disparado via Pixel:', eventName);
+        // Setar dados do usuário ANTES de disparar o evento
+        // Meta Pixel usa esses campos: em, ph, fn, ln, ct, st, zp, country, external_id
+        window.fbq('setUserData', userData);
+        console.log('📊 Advanced Matching setUserData:', Object.keys(userData));
       }
+
+      // Disparar o evento
+      window.fbq('track', eventName, customData, options);
+      console.log('✅ Evento disparado via Pixel:', eventName, userData ? '(com Advanced Matching)' : '');
+      
       return true;
     } catch (error) {
       console.error('❌ Erro ao disparar evento via Pixel:', error);

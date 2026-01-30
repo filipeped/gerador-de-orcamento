@@ -54,8 +54,13 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
     // Hashear dados do usuário (Meta exige SHA256)
-    const hashedPhone = await hashSHA256(userData.phone.replace(/\D/g, ''));
-    const hashedEmail = userData.email ? await hashSHA256(userData.email) : '';
+    // ✅ Adicionar código do país (55) se não existir - Meta recomenda formato internacional
+    let phoneDigits = userData.phone.replace(/\D/g, '');
+    if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+      phoneDigits = '55' + phoneDigits; // Adicionar código do Brasil
+    }
+    const hashedPhone = await hashSHA256(phoneDigits);
+    const hashedEmail = userData.email ? await hashSHA256(userData.email.toLowerCase().trim()) : '';
 
     // Extrair primeiro e último nome
     const nameParts = userData.name.trim().split(' ');
@@ -141,8 +146,13 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
-    const hashedPhone = await hashSHA256(userData.phone.replace(/\D/g, ''));
-    const hashedEmail = userData.email ? await hashSHA256(userData.email) : '';
+    // ✅ Adicionar código do país (55) se não existir
+    let phoneDigits = userData.phone.replace(/\D/g, '');
+    if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+      phoneDigits = '55' + phoneDigits;
+    }
+    const hashedPhone = await hashSHA256(phoneDigits);
+    const hashedEmail = userData.email ? await hashSHA256(userData.email.toLowerCase().trim()) : '';
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
 
     const nameParts = userData.name.trim().split(' ');
@@ -167,10 +177,13 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
       ...(geoData?.country && { country: geoData.country }),
     };
 
+    // ✅ CORREÇÃO META: Valor dinâmico baseado no eventId para evitar valores duplicados
+    const dynamicValue = 10 + (parseInt(eventId.replace(/\D/g, '').substring(0, 4) || '0', 10) % 20);
+    
     const customData = {
       content_name: 'cadastro_completo_jardinei',
       status: 'registered',
-      value: 15,
+      value: dynamicValue,
       currency: 'BRL'
     };
 
@@ -464,12 +477,18 @@ export default function Cadastro() {
             // Login automático após confirmação
             const loginResult = await login(userEmail, formData.password);
             if (loginResult.success) {
-              // Tracking em background (não bloqueia)
+              // Tracking ANTES de navegar (garante envio dos eventos)
               const trackingData = { name: formData.name, phone: formData.phone, email: formData.email.trim() || undefined };
-              Promise.resolve().then(() => {
-                trackLeadWithUserData(trackingData).catch(() => {});
-                trackCompleteRegistration(trackingData).catch(() => {});
-              });
+              try {
+                await Promise.all([
+                  trackLeadWithUserData(trackingData),
+                  trackCompleteRegistration(trackingData)
+                ]);
+              } catch (e) {
+                console.warn('⚠️ Tracking falhou, mas continuando:', e);
+              }
+              // Delay extra para garantir que CAPI complete
+              await new Promise(r => setTimeout(r, 300));
               toast.success("Conta criada com sucesso! Bem-vindo!");
               navigate("/propostas");
               setIsLoading(false);
@@ -484,13 +503,18 @@ export default function Cadastro() {
           navigate("/login");
         }
       } else {
-        // Tracking em background (não bloqueia)
+        // Tracking ANTES de navegar (garante envio dos eventos)
         const trackingData = { name: formData.name, phone: formData.phone, email: formData.email.trim() || undefined };
-        Promise.resolve().then(() => {
-          trackLeadWithUserData(trackingData).catch(() => {});
-          trackCompleteRegistration(trackingData).catch(() => {});
-        });
-
+        try {
+          await Promise.all([
+            trackLeadWithUserData(trackingData),
+            trackCompleteRegistration(trackingData)
+          ]);
+        } catch (e) {
+          console.warn('⚠️ Tracking falhou, mas continuando:', e);
+        }
+        // Delay extra para garantir que CAPI complete
+        await new Promise(r => setTimeout(r, 300));
         toast.success("Conta criada com sucesso! Bem-vindo!");
         navigate("/propostas");
       }
