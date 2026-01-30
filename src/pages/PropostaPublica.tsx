@@ -128,7 +128,9 @@ export default function PropostaPublica() {
       ]);
 
       // Set style settings
+      console.log("🎨 Style fetch result:", { styleResult, userId: proposalData.user_id });
       if (!styleResult.error && styleResult.data) {
+        console.log("✅ Style data loaded:", styleResult.data);
         setStyle({
           showLogo: styleResult.data.show_logo ?? true,
           showCnpj: styleResult.data.show_cnpj ?? true,
@@ -143,7 +145,9 @@ export default function PropostaPublica() {
       }
 
       // Set profile data
+      console.log("🔍 Profile fetch result:", { profileResult, userId: proposalData.user_id });
       if (!profileResult.error && profileResult.data) {
+        console.log("✅ Profile data loaded:", profileResult.data);
         setProfileData({
           bio: profileResult.data.bio || "",
           instagram: profileResult.data.instagram || "",
@@ -151,6 +155,8 @@ export default function PropostaPublica() {
           address: profileResult.data.address || "",
           logoUrl: profileResult.data.logo_url || "",
         });
+      } else {
+        console.log("❌ No profile data found or error:", profileResult.error);
       }
     } catch (error) {
       console.error("Error fetching proposal style and profile:", error);
