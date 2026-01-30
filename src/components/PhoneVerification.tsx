@@ -4,6 +4,117 @@ import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
 import { getSupabase } from "@/lib/supabase";
+import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
+import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
+import { RealCAPIProvider } from "@/tracking/providers/RealCAPIProvider";
+import { CookieManager } from "@/tracking/utils/CookieManager";
+import { IPDetector } from "@/tracking/utils/IPDetector";
+import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
+
+// Função para hash SHA256
+async function hashSHA256(value: string): Promise<string> {
+  if (!value || typeof value !== 'string') return '';
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(value.toLowerCase().trim());
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
+// ✅ Tracking após verificação do telefone (para usuários Google OAuth)
+async function trackPhoneVerified(userData: { phone: string; name?: string; userId: string }) {
+  try {
+    console.log('📱 PHONE VERIFIED: Iniciando tracking com telefone...');
+    
+    // Verificar se já disparou nesta sessão
+    const trackKey = `phone_verified_tracked_${userData.userId}`;
+    if (sessionStorage.getItem(trackKey)) {
+      console.log('📱 Phone tracking: Já disparado nesta sessão');
+      return false;
+    }
+
+    const eventId = await DeduplicationEngine.generateEventId('phone_verified');
+    const externalId = await DeduplicationEngine.getValidExternalId();
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback();
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    // Telefone com código 55
+    let phoneDigits = userData.phone.replace(/\D/g, '');
+    if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+      phoneDigits = '55' + phoneDigits;
+    }
+    const hashedPhone = await hashSHA256(phoneDigits);
+
+    // Nome (se disponível)
+    let hashedFirstName = '';
+    let hashedLastName = '';
+    if (userData.name) {
+      const nameParts = userData.name.trim().split(' ');
+      hashedFirstName = await hashSHA256((nameParts[0] || '').toLowerCase().trim());
+      hashedLastName = await hashSHA256((nameParts.length > 1 ? nameParts[nameParts.length - 1] : '').toLowerCase().trim());
+    }
+
+    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+    const capiUserData: Record<string, any> = {
+      external_id: externalId,
+      client_user_agent: navigator.userAgent,
+      ...(fbp && { fbp }),
+      ...(fbc && { fbc }),
+      ...(formattedIP && { client_ip_address: formattedIP }),
+      ...(hashedPhone && { ph: hashedPhone }),
+      ...(hashedFirstName && { fn: hashedFirstName }),
+      ...(hashedLastName && { ln: hashedLastName }),
+      ...(geoData?.ct && { ct: geoData.ct }),
+      ...(geoData?.st && { st: geoData.st }),
+      ...(geoData?.zp && { zp: geoData.zp }),
+      ...(geoData?.country && { country: geoData.country }),
+    };
+
+    // ✅ Disparar Lead com telefone (evento adicional para melhorar matching)
+    const customData = {
+      content_name: 'phone_verification_jardinei',
+      content_category: 'phone_verified',
+      value: 5,
+      currency: 'BRL'
+    };
+
+    // Pixel com Advanced Matching
+    const pixelUserData: Record<string, string> = {};
+    if (hashedPhone) pixelUserData.ph = hashedPhone;
+    if (hashedFirstName) pixelUserData.fn = hashedFirstName;
+    if (hashedLastName) pixelUserData.ln = hashedLastName;
+
+    let pixelSuccess = false;
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId }, pixelUserData);
+    } catch (err) {
+      console.error('❌ Erro Pixel Phone Verified:', err);
+    }
+
+    let capiSuccess = false;
+    try {
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+    } catch (err) {
+      console.error('❌ Erro CAPI Phone Verified:', err);
+    }
+
+    // Marcar como disparado
+    sessionStorage.setItem(trackKey, 'true');
+    
+    console.log('📱 PHONE VERIFIED: Resultado:', { pixelSuccess, capiSuccess });
+    return pixelSuccess || capiSuccess;
+  } catch (error) {
+    console.error('❌ PHONE VERIFIED: Erro crítico:', error);
+    return false;
+  }
+}
 
 interface PhoneVerificationProps {
   userId: string;
@@ -141,6 +252,13 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
           phone_verified: true,
         })
         .eq("user_id", userId);
+
+      // ✅ TRACKING: Disparar Lead com telefone verificado (melhora matching Meta)
+      trackPhoneVerified({
+        phone: phoneDigits,
+        name: userName,
+        userId: userId
+      }).catch(() => {}); // Não bloqueia se falhar
 
       // Enviar mensagem de boas-vindas via WhatsApp
       fetch("/api/verify-phone", {
