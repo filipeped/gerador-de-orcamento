@@ -395,7 +395,7 @@ export default function PropostaPublica() {
           <div className="grid grid-cols-2 border-b border-stone-200">
             <div className="p-3 sm:p-6 border-r border-stone-200">
               <p className="text-xs text-stone-400 uppercase tracking-wider mb-1 sm:mb-2">Cliente</p>
-              <p className="font-semibold text-stone-900 text-xs sm:text-base">{proposal.client.name}</p>
+              <p className="font-semibold text-stone-900 text-xs sm:text-base">{proposal.client.name?.replace(/[\r\n]+/g, ' ')}</p>
               {proposal.client.phone && (
                 <p className="text-stone-600 text-xs sm:text-sm mt-1">{proposal.client.phone}</p>
               )}
