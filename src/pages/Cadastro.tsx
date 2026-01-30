@@ -178,8 +178,11 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
       ...(geoData?.country && { country: geoData.country }),
     };
 
-    // ✅ CORREÇÃO META: Valor dinâmico baseado no eventId para evitar valores duplicados
-    const dynamicValue = 10 + (parseInt(eventId.replace(/\D/g, '').substring(0, 4) || '0', 10) % 20);
+    // ✅ CORREÇÃO META V10: Valor dinâmico com range maior (1-100) para evitar erro "mesmo preço"
+    // Usa mais caracteres do eventId para maior variação
+    const hashNum = parseInt(eventId.replace(/\D/g, '').substring(0, 8) || '12345678', 10);
+    const dynamicValue = 1 + (hashNum % 100); // Range 1-100 (100 valores possíveis)
+    console.log('💰 CompleteRegistration value:', dynamicValue, 'from eventId:', eventId.substring(0, 12));
     
     const customData = {
       content_name: 'cadastro_completo_jardinei',

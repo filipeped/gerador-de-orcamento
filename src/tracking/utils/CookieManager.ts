@@ -206,12 +206,33 @@ export class CookieManager {
     // Conforme Meta Pixel SDK: 'example.com' = 1, 'www.example.com' = 2
     const subdomainIndex = this.calculateSubdomainIndex();
 
-    // ✅ CORREÇÃO: Usar milissegundos consistentemente (não segundos)
-    const timestamp = Date.now(); // Milissegundos - padrão consistente
+    // ✅ CORREÇÃO META V10: Usar timestamp do momento do clique (não do envio)
+    // Se já salvamos o timestamp quando o usuário chegou com fbclid, usar ele
+    // Isso evita o erro "fbclid modificado" da Meta
+    const clickTimestamp = sessionStorage.getItem('_fbclid_click_time');
+    const timestamp = clickTimestamp ? parseInt(clickTimestamp) : Date.now();
     const formattedFbc = `fb.${subdomainIndex}.${timestamp}.${fbclid}`;
 
-    console.log('🔧 FBC formatado (subdomain index correto):', formattedFbc.substring(0, 30) + '...');
+    console.log('🔧 FBC formatado (timestamp preservado):', {
+      fbclid: fbclid.substring(0, 10) + '...',
+      timestamp,
+      usedStoredTime: !!clickTimestamp
+    });
     return formattedFbc;
+  }
+
+  // ✅ NOVO V10: Capturar timestamp do clique quando usuário chega com fbclid
+  static captureClickTimestamp(): void {
+    try {
+      if (typeof window !== 'undefined' && window.location.search.includes('fbclid=')) {
+        if (!sessionStorage.getItem('_fbclid_click_time')) {
+          sessionStorage.setItem('_fbclid_click_time', Date.now().toString());
+          console.log('📌 Timestamp do clique fbclid salvo:', Date.now());
+        }
+      }
+    } catch (e) {
+      console.warn('⚠️ Erro ao salvar timestamp do clique:', e);
+    }
   }
 
   // ✅ NOVA FUNÇÃO: Calcular subdomain index conforme documentação da Meta
