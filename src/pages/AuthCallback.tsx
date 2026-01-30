@@ -134,17 +134,26 @@ async function trackGoogleSignupLead(userData: { email: string; name?: string; p
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
-    // Hashear dados
-    const hashedEmail = await hashSHA256(userData.email);
-    const hashedPhone = userData.phone ? await hashSHA256(userData.phone.replace(/\D/g, '')) : '';
+    // ✅ BOAS PRÁTICAS META: Hashear dados com normalização correta
+    const hashedEmail = await hashSHA256(userData.email.toLowerCase().trim());
+    
+    // ✅ Telefone com código do país 55 (se disponível)
+    let hashedPhone = '';
+    if (userData.phone) {
+      let phoneDigits = userData.phone.replace(/\D/g, '');
+      if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+        phoneDigits = '55' + phoneDigits;
+      }
+      hashedPhone = await hashSHA256(phoneDigits);
+    }
 
-    // Extrair nome do Google (se disponível)
+    // Extrair nome do Google (se disponível) - normalizar antes de hashear
     let hashedFirstName = '';
     let hashedLastName = '';
     if (userData.name) {
       const nameParts = userData.name.trim().split(' ');
-      hashedFirstName = await hashSHA256(nameParts[0] || '');
-      hashedLastName = await hashSHA256(nameParts.length > 1 ? nameParts[nameParts.length - 1] : '');
+      hashedFirstName = await hashSHA256((nameParts[0] || '').toLowerCase().trim());
+      hashedLastName = await hashSHA256((nameParts.length > 1 ? nameParts[nameParts.length - 1] : '').toLowerCase().trim());
     }
 
     console.log('📊 Dados Google hasheados para CAPI:', {
@@ -240,7 +249,7 @@ export default function AuthCallback() {
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    const handleAuth = () => {
+    const handleAuth = async () => {
       console.log("AuthCallback - URL:", window.location.href);
 
       // Get tokens from hash

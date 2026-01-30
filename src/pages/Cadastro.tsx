@@ -62,10 +62,10 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
     const hashedPhone = await hashSHA256(phoneDigits);
     const hashedEmail = userData.email ? await hashSHA256(userData.email.toLowerCase().trim()) : '';
 
-    // Extrair primeiro e último nome
+    // ✅ BOAS PRÁTICAS META: Extrair e normalizar primeiro e último nome
     const nameParts = userData.name.trim().split(' ');
-    const firstName = nameParts[0] || '';
-    const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+    const firstName = (nameParts[0] || '').toLowerCase().trim();
+    const lastName = (nameParts.length > 1 ? nameParts[nameParts.length - 1] : '').toLowerCase().trim();
     const hashedFirstName = await hashSHA256(firstName);
     const hashedLastName = await hashSHA256(lastName);
 
@@ -155,9 +155,10 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
     const hashedEmail = userData.email ? await hashSHA256(userData.email.toLowerCase().trim()) : '';
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
 
+    // ✅ BOAS PRÁTICAS META: Normalizar nomes antes de hashear
     const nameParts = userData.name.trim().split(' ');
-    const firstName = nameParts[0] || '';
-    const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+    const firstName = (nameParts[0] || '').toLowerCase().trim();
+    const lastName = (nameParts.length > 1 ? nameParts[nameParts.length - 1] : '').toLowerCase().trim();
     const hashedFirstName = await hashSHA256(firstName);
     const hashedLastName = await hashSHA256(lastName);
 
