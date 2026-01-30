@@ -564,25 +564,14 @@ export default function PropostaPublica() {
           </div>
         </div>
 
-        {/* Rodapé com contatos */}
-        <div className="mt-4 sm:mt-6 flex justify-center gap-2 sm:gap-3 no-print">
-          {whatsappLink && (
-            <a
-              href={whatsappLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-xs sm:text-sm rounded-md transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              WhatsApp
-            </a>
-          )}
+        {/* Botão baixar PDF */}
+        <div className="mt-4 sm:mt-6 flex justify-center no-print">
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-xs sm:text-sm rounded-md transition-colors"
+            className="flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-sm rounded-lg transition-colors"
           >
-            <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            Imprimir / PDF
+            <Download className="w-4 h-4" />
+            Baixar PDF
           </button>
         </div>
       </div>
