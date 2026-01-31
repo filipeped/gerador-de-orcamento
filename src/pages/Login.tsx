@@ -60,12 +60,23 @@ export default function Login() {
   };
 
   // Converter telefone para email interno
+  // Normaliza: remove 55, adiciona 9 se necessário
   const getLoginEmail = (input: string) => {
     if (isPhoneInput(input)) {
-      const digits = input.replace(/\D/g, '');
-      // Remover 55 se começar com 55
-      const phone = digits.startsWith('55') && digits.length > 11 ? digits.slice(2) : digits;
-      return `${phone}@jardinei.app`;
+      let digits = input.replace(/\D/g, '');
+
+      // Remover 55 se começar com 55 e tiver mais de 11 dígitos
+      if (digits.startsWith('55') && digits.length >= 12) {
+        digits = digits.slice(2);
+      }
+
+      // Adicionar 9 após DDD se tiver 10 dígitos (formato antigo)
+      // Ex: 4789136827 -> 47989136827
+      if (digits.length === 10) {
+        digits = digits.slice(0, 2) + '9' + digits.slice(2);
+      }
+
+      return `${digits}@jardinei.app`;
     }
     return input;
   };

@@ -50,13 +50,21 @@ export default function EsqueciSenha() {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
+  // Formatar telefone para exibição
+  // Aceita: +55 47 8913-6827, 47989136827, 5547989136827
   const formatPhone = (value: string) => {
     let numbers = value.replace(/\D/g, "");
     if (!numbers) return "";
-    if (numbers.length > 11 && numbers.startsWith("55")) {
+
+    // Remover 55 se presente
+    if (numbers.startsWith("55") && numbers.length >= 12) {
       numbers = numbers.slice(2);
     }
+
+    // Limitar a 11 dígitos
     numbers = numbers.slice(0, 11);
+
+    // Formatar para exibição
     if (numbers.length <= 2) {
       return `(${numbers}`;
     } else if (numbers.length <= 7) {
@@ -64,6 +72,23 @@ export default function EsqueciSenha() {
     } else {
       return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
     }
+  };
+
+  // Normalizar telefone para enviar à API (adiciona 9 se necessário)
+  const normalizePhone = (value: string) => {
+    let digits = value.replace(/\D/g, "");
+
+    // Remover 55 se presente
+    if (digits.startsWith("55") && digits.length >= 12) {
+      digits = digits.slice(2);
+    }
+
+    // Adicionar 9 após DDD se tiver 10 dígitos
+    if (digits.length === 10) {
+      digits = digits.slice(0, 2) + '9' + digits.slice(2);
+    }
+
+    return digits;
   };
 
   // ============================================
@@ -104,7 +129,7 @@ export default function EsqueciSenha() {
   // WHATSAPP: Enviar código
   // ============================================
   const handleSendCode = async () => {
-    const phoneDigits = phone.replace(/\D/g, "");
+    const phoneDigits = normalizePhone(phone);
 
     if (!phoneDigits) {
       setError("WhatsApp é obrigatório");
@@ -166,7 +191,7 @@ export default function EsqueciSenha() {
     setError("");
 
     try {
-      const phoneDigits = phone.replace(/\D/g, "");
+      const phoneDigits = normalizePhone(phone);
       const response = await fetch('/api/verify-phone', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -227,7 +252,7 @@ export default function EsqueciSenha() {
     setError("");
 
     try {
-      const phoneDigits = phone.replace(/\D/g, "");
+      const phoneDigits = normalizePhone(phone);
       const response = await fetch('/api/verify-phone', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
