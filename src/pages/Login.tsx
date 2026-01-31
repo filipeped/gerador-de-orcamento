@@ -80,11 +80,56 @@ export default function Login() {
     return digits;
   };
 
+  // Buscar email real pelo telefone (para contas com email real)
+  const findEmailByPhone = async (phone: string): Promise<string | null> => {
+    try {
+      const normalized = normalizePhone(phone);
+
+      // Gerar variações do telefone para busca
+      const variations = [
+        normalized,                                    // 47989136827
+        '55' + normalized,                             // 5547989136827
+        normalized.slice(0, 2) + normalized.slice(3),  // 4789136827 (sem 9)
+        '55' + normalized.slice(0, 2) + normalized.slice(3), // 554789136827
+      ];
+
+      // Buscar na API
+      const response = await fetch('/api/verify-phone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'find-email-by-phone',
+          phone: normalized,
+          variations
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.email) {
+          console.log('📱 Email encontrado pelo telefone:', data.email);
+          return data.email;
+        }
+      }
+    } catch (error) {
+      console.error('Erro ao buscar email por telefone:', error);
+    }
+    return null;
+  };
+
   // Converter telefone para email interno
-  const getLoginEmail = (input: string) => {
+  const getLoginEmail = async (input: string): Promise<string> => {
     if (isPhoneInput(input)) {
       const normalized = normalizePhone(input);
       console.log('📱 Login telefone:', input, '→', normalized);
+
+      // Primeiro tenta encontrar email real pelo telefone
+      const realEmail = await findEmailByPhone(input);
+      if (realEmail) {
+        return realEmail;
+      }
+
+      // Fallback: email gerado pelo telefone (para contas sem email)
       return `${normalized}@jardinei.app`;
     }
     return input;
@@ -116,7 +161,8 @@ export default function Login() {
 
     setIsLoading(true);
 
-    const loginEmail = getLoginEmail(email);
+    // Buscar email (pode ser async se for telefone)
+    const loginEmail = await getLoginEmail(email);
     const result = await login(loginEmail, password);
 
     if (result.success) {

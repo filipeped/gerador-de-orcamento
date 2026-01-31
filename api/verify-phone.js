@@ -769,5 +769,45 @@ Se você não solicitou, ignore esta mensagem.`;
     }
   }
 
-  return res.status(400).json({ error: 'Action inválida. Use: check, send, verify, confirm-user, send-welcome, send-recovery, verify-recovery, reset-password ou admin-reset-password' });
+  // ============================================
+  // ACTION: FIND-EMAIL-BY-PHONE - Busca email real pelo telefone (para login)
+  // ============================================
+  if (action === 'find-email-by-phone') {
+    try {
+      // Buscar todas as variações possíveis do telefone
+      const variations = getPhoneVariations(phone);
+      const orConditions = variations.map(v => `phone.eq.${v}`).join(',');
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('user_id')
+        .or(orConditions)
+        .limit(1)
+        .single();
+
+      if (profileError || !profile) {
+        return res.status(404).json({ error: 'Telefone não encontrado' });
+      }
+
+      // Buscar email real do usuário no auth
+      const { data: { user }, error: userError } = await supabase.auth.admin.getUserById(profile.user_id);
+
+      if (userError || !user) {
+        return res.status(404).json({ error: 'Usuário não encontrado' });
+      }
+
+      // Retornar o email real (não o telefone@jardinei.app)
+      console.log('📱 Email encontrado pelo telefone:', user.email);
+      return res.status(200).json({
+        success: true,
+        email: user.email
+      });
+
+    } catch (error) {
+      console.error('Erro ao buscar email por telefone:', error);
+      return res.status(500).json({ error: 'Erro ao buscar email' });
+    }
+  }
+
+  return res.status(400).json({ error: 'Action inválida' });
 }
