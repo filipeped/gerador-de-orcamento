@@ -33,12 +33,70 @@ function generateCode() {
 }
 
 // Formatar telefone para padrão internacional
+// Aceita: 4789136827, 47989136827, 554789136827, 5547989136827
 function formatPhone(phone) {
   let cleaned = phone.replace(/\D/g, '');
-  if (cleaned.length === 11 || cleaned.length === 10) {
+
+  // Remover 55 se presente para normalizar
+  if (cleaned.startsWith('55') && cleaned.length >= 12) {
+    cleaned = cleaned.slice(2);
+  }
+
+  // Se tem 10 dígitos (sem o 9), adicionar o 9 após DDD
+  // Ex: 4789136827 -> 47989136827
+  if (cleaned.length === 10) {
+    cleaned = cleaned.slice(0, 2) + '9' + cleaned.slice(2);
+  }
+
+  // Adicionar 55 na frente
+  if (cleaned.length === 11) {
     cleaned = '55' + cleaned;
   }
+
   return cleaned;
+}
+
+// Gerar variações do telefone para busca no banco
+// Retorna array com todas as possíveis formas de salvar o telefone
+function getPhoneVariations(phone) {
+  let cleaned = phone.replace(/\D/g, '');
+
+  // Remover 55 se presente
+  if (cleaned.startsWith('55') && cleaned.length >= 12) {
+    cleaned = cleaned.slice(2);
+  }
+
+  const variations = [];
+
+  // Se tem 10 dígitos (sem o 9)
+  if (cleaned.length === 10) {
+    const withNine = cleaned.slice(0, 2) + '9' + cleaned.slice(2);
+    variations.push(
+      cleaned,                    // 4789136827 (10 dígitos)
+      '55' + cleaned,             // 554789136827 (12 dígitos)
+      withNine,                   // 47989136827 (11 dígitos)
+      '55' + withNine             // 5547989136827 (13 dígitos)
+    );
+  }
+  // Se tem 11 dígitos (com o 9)
+  else if (cleaned.length === 11) {
+    const withoutNine = cleaned.slice(0, 2) + cleaned.slice(3);
+    variations.push(
+      cleaned,                    // 47989136827 (11 dígitos)
+      '55' + cleaned,             // 5547989136827 (13 dígitos)
+      withoutNine,                // 4789136827 (10 dígitos)
+      '55' + withoutNine          // 554789136827 (12 dígitos)
+    );
+  }
+  // Outros casos
+  else {
+    variations.push(cleaned);
+    if (!cleaned.startsWith('55')) {
+      variations.push('55' + cleaned);
+    }
+  }
+
+  return [...new Set(variations)]; // Remove duplicatas
 }
 
 // Enviar código via WhatsApp
@@ -152,28 +210,18 @@ export default async function handler(req, res) {
   // ============================================
   if (action === 'check') {
     try {
+      // Buscar todas as variações possíveis do telefone
+      const variations = getPhoneVariations(phone);
+      const orConditions = variations.map(v => `phone.eq.${v}`).join(',');
+
       const { data: existingProfile, error } = await supabase
         .from('profiles')
         .select('user_id, full_name')
-        .eq('phone', formattedPhone)
+        .or(orConditions)
+        .limit(1)
         .single();
 
       if (existingProfile) {
-        return res.status(200).json({
-          exists: true,
-          message: 'Este WhatsApp já está cadastrado. Faça login ou recupere sua senha.'
-        });
-      }
-
-      // Verificar também sem o 55
-      const phoneWithout55 = formattedPhone.startsWith('55') ? formattedPhone.slice(2) : formattedPhone;
-      const { data: existingProfile2 } = await supabase
-        .from('profiles')
-        .select('user_id')
-        .eq('phone', phoneWithout55)
-        .single();
-
-      if (existingProfile2) {
         return res.status(200).json({
           exists: true,
           message: 'Este WhatsApp já está cadastrado. Faça login ou recupere sua senha.'
@@ -192,11 +240,15 @@ export default async function handler(req, res) {
   // ============================================
   if (action === 'send') {
     try {
-      // Verificar se telefone já existe
+      // Verificar se telefone já existe (todas as variações)
+      const variations = getPhoneVariations(phone);
+      const orConditions = variations.map(v => `phone.eq.${v}`).join(',');
+
       const { data: existingProfile } = await supabase
         .from('profiles')
         .select('user_id')
-        .or(`phone.eq.${formattedPhone},phone.eq.${formattedPhone.slice(2)}`)
+        .or(orConditions)
+        .limit(1)
         .single();
 
       if (existingProfile) {
@@ -418,11 +470,15 @@ export default async function handler(req, res) {
   // ============================================
   if (action === 'send-recovery') {
     try {
-      // Verificar se telefone EXISTE (ao contrário do send que bloqueia existentes)
+      // Verificar se telefone EXISTE (todas as variações)
+      const variations = getPhoneVariations(phone);
+      const orConditions = variations.map(v => `phone.eq.${v}`).join(',');
+      console.log('🔍 Buscando telefone com variações:', variations);
+
       const { data: existingProfile, error: profileError } = await supabase
         .from('profiles')
         .select('user_id, full_name, phone')
-        .or(`phone.eq.${formattedPhone},phone.eq.${formattedPhone.slice(2)}`)
+        .or(orConditions)
         .limit(1)
         .single();
 
@@ -560,11 +616,14 @@ Se você não solicitou, ignore esta mensagem.`;
         .update({ used: true })
         .eq('id', verificationData.id);
 
-      // Buscar user_id pelo telefone
+      // Buscar user_id pelo telefone (todas as variações)
+      const profileVariations = getPhoneVariations(phone);
+      const profileOrConditions = profileVariations.map(v => `phone.eq.${v}`).join(',');
+
       const { data: profile } = await supabase
         .from('profiles')
         .select('user_id')
-        .or(`phone.eq.${formattedPhone},phone.eq.${formattedPhone.slice(2)}`)
+        .or(profileOrConditions)
         .limit(1)
         .single();
 
