@@ -50,14 +50,33 @@ export default function EsqueciSenha() {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
-  // Formatar telefone para exibição
-  // Aceita: +55 47 8913-6827, 47989136827, 5547989136827
+  // Normalizar telefone para formato padrão (11 dígitos)
+  // Aceita TUDO: +55 47 98913-6827, 5547989136827, 47 8913-6827, (47) 98913-6827, etc.
+  const normalizePhone = (value: string): string => {
+    // Remove TUDO que não é número (+, espaços, traços, parênteses)
+    let digits = value.replace(/\D/g, '');
+
+    // Remove 55 do início se presente
+    if (digits.startsWith('55')) {
+      digits = digits.slice(2);
+    }
+
+    // Se tem 10 dígitos (sem o 9), adiciona o 9 após DDD
+    if (digits.length === 10) {
+      digits = digits.slice(0, 2) + '9' + digits.slice(2);
+    }
+
+    return digits;
+  };
+
+  // Formatar telefone para exibição bonita
   const formatPhone = (value: string) => {
+    // Primeiro normaliza
     let numbers = value.replace(/\D/g, "");
     if (!numbers) return "";
 
-    // Remover 55 se presente
-    if (numbers.startsWith("55") && numbers.length >= 12) {
+    // Remove 55 se presente
+    if (numbers.startsWith("55")) {
       numbers = numbers.slice(2);
     }
 
@@ -72,23 +91,6 @@ export default function EsqueciSenha() {
     } else {
       return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
     }
-  };
-
-  // Normalizar telefone para enviar à API (adiciona 9 se necessário)
-  const normalizePhone = (value: string) => {
-    let digits = value.replace(/\D/g, "");
-
-    // Remover 55 se presente
-    if (digits.startsWith("55") && digits.length >= 12) {
-      digits = digits.slice(2);
-    }
-
-    // Adicionar 9 após DDD se tiver 10 dígitos
-    if (digits.length === 10) {
-      digits = digits.slice(0, 2) + '9' + digits.slice(2);
-    }
-
-    return digits;
   };
 
   // ============================================

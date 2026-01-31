@@ -59,24 +59,33 @@ export default function Login() {
     return digits.length >= 10 && digits.length <= 13 && /^[\d\s()+-]+$/.test(value.trim());
   };
 
+  // Normalizar telefone para formato padrão (11 dígitos)
+  // Aceita: +55 47 98913-6827, 5547989136827, 47 8913-6827, etc.
+  const normalizePhone = (value: string): string => {
+    // Remove TUDO que não é número
+    let digits = value.replace(/\D/g, '');
+
+    // Remove 55 do início se presente
+    if (digits.startsWith('55')) {
+      digits = digits.slice(2);
+    }
+
+    // Se tem 10 dígitos (sem o 9), adiciona o 9 após DDD
+    if (digits.length === 10) {
+      digits = digits.slice(0, 2) + '9' + digits.slice(2);
+    }
+
+    // Se ainda tem 11 dígitos, está ok
+    // Se tem mais ou menos, retorna como está (a validação vai pegar)
+    return digits;
+  };
+
   // Converter telefone para email interno
-  // Normaliza: remove 55, adiciona 9 se necessário
   const getLoginEmail = (input: string) => {
     if (isPhoneInput(input)) {
-      let digits = input.replace(/\D/g, '');
-
-      // Remover 55 se começar com 55 e tiver mais de 11 dígitos
-      if (digits.startsWith('55') && digits.length >= 12) {
-        digits = digits.slice(2);
-      }
-
-      // Adicionar 9 após DDD se tiver 10 dígitos (formato antigo)
-      // Ex: 4789136827 -> 47989136827
-      if (digits.length === 10) {
-        digits = digits.slice(0, 2) + '9' + digits.slice(2);
-      }
-
-      return `${digits}@jardinei.app`;
+      const normalized = normalizePhone(input);
+      console.log('📱 Login telefone:', input, '→', normalized);
+      return `${normalized}@jardinei.app`;
     }
     return input;
   };
