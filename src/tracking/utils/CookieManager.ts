@@ -149,7 +149,7 @@ export class CookieManager {
   }
 
   // Extrair fbclid dos parâmetros da URL
-  private static getFbclidFromUrl(): string | null {
+  static getFbclidFromUrl(): string | null {
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const fbclid = urlParams.get('fbclid');
@@ -189,7 +189,7 @@ export class CookieManager {
   }
 
   // Formatar FBC a partir do fbclid (formato oficial da Meta: fb.{subdomainIndex}.{timestamp}.{fbclid})
-  private static formatFbcFromFbclid(fbclid: string): string {
+  static formatFbcFromFbclid(fbclid: string): string {
     // ✅ VALIDAÇÃO CRÍTICA: Verificar se fbclid não foi modificado
     if (!fbclid || fbclid.length < 10) {
       console.error('❌ fbclid inválido para formatação:', fbclid);
@@ -221,22 +221,57 @@ export class CookieManager {
     return formattedFbc;
   }
 
-  // ✅ NOVO V10: Capturar timestamp do clique quando usuário chega com fbclid
+  // ✅ CORREÇÃO CRÍTICA: Capturar fbclid E salvar como cookie _fbc imediatamente
+  // Isso evita perda do FBC quando usuário navega (problema de 7% de cobertura)
   static captureClickTimestamp(): void {
     try {
       if (typeof window !== 'undefined' && window.location.search.includes('fbclid=')) {
+        const now = Date.now();
+
+        // Salvar timestamp se não existe
         if (!sessionStorage.getItem('_fbclid_click_time')) {
-          sessionStorage.setItem('_fbclid_click_time', Date.now().toString());
-          console.log('📌 Timestamp do clique fbclid salvo:', Date.now());
+          sessionStorage.setItem('_fbclid_click_time', now.toString());
+          console.log('📌 Timestamp do clique fbclid salvo:', now);
+        }
+
+        // ✅ CRÍTICO: Criar cookie _fbc IMEDIATAMENTE se não existe
+        // Isso garante que o FBC persiste mesmo após navegação
+        const existingFbc = this.getFbcCookie();
+        if (!existingFbc) {
+          const fbclid = this.getFbclidFromUrl();
+          if (fbclid) {
+            const fbc = this.formatFbcFromFbclid(fbclid);
+            if (fbc) {
+              this.setFbcCookie(fbc);
+              console.log('🍪 Cookie _fbc criado a partir do fbclid da URL:', fbc.substring(0, 30) + '...');
+            }
+          }
         }
       }
     } catch (e) {
-      console.warn('⚠️ Erro ao salvar timestamp do clique:', e);
+      console.warn('⚠️ Erro ao capturar fbclid:', e);
+    }
+  }
+
+  // ✅ NOVO: Definir cookie FBC (persistir por 90 dias)
+  static setFbcCookie(fbc: string): void {
+    try {
+      const expirationDate = new Date();
+      expirationDate.setDate(expirationDate.getDate() + 90); // 90 dias (padrão Meta)
+
+      // Detectar ambiente
+      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const domainPart = isLocalhost ? '' : '; domain=.jardinei.com';
+
+      document.cookie = `_fbc=${fbc}; expires=${expirationDate.toUTCString()}; path=/${domainPart}; SameSite=Lax`;
+      console.log('🍪 Cookie _fbc definido:', fbc.substring(0, 30) + '...', isLocalhost ? '(localhost)' : '(production)');
+    } catch (error) {
+      console.warn('⚠️ Erro ao definir cookie _fbc:', error);
     }
   }
 
   // ✅ NOVA FUNÇÃO: Calcular subdomain index conforme documentação da Meta
-  private static calculateSubdomainIndex(): number {
+  static calculateSubdomainIndex(): number {
     try {
       const hostname = window.location.hostname;
 

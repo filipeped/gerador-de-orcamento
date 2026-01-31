@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Search, Download } from "lucide-react";
+import { Search, Download, Copy, Check } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { AdminLayout } from "@/components/admin/AdminLayout";
@@ -33,10 +33,14 @@ export default function AdminAssinantes() {
   const [showExtendModal, setShowExtendModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
   const [newPlan, setNewPlan] = useState("free");
   const [newPeriod, setNewPeriod] = useState("monthly");
   const [extendDays, setExtendDays] = useState(30);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
+  const [generatedPassword, setGeneratedPassword] = useState("");
+  const [passwordCopied, setPasswordCopied] = useState(false);
 
   useEffect(() => {
     loadUsers();
@@ -247,6 +251,55 @@ export default function AdminAssinantes() {
     }
   };
 
+  const handleResetPassword = async () => {
+    if (!selectedUser) return;
+
+    setResetPasswordLoading(true);
+    setGeneratedPassword("");
+    setPasswordCopied(false);
+
+    try {
+      const { data: { user: adminUser } } = await getSupabase().auth.getUser();
+
+      if (!adminUser) {
+        throw new Error("Usuário não autenticado");
+      }
+
+      const response = await fetch('/api/verify-phone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'admin-reset-password',
+          phone: selectedUser.phone || '0', // phone é obrigatório na API
+          userId: selectedUser.user_id,
+          adminId: adminUser.id
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Erro ao redefinir senha');
+      }
+
+      setGeneratedPassword(result.newPassword);
+      toast.success("Senha redefinida com sucesso!");
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      toast.error(error instanceof Error ? error.message : "Erro ao redefinir senha");
+      setShowResetPasswordModal(false);
+    } finally {
+      setResetPasswordLoading(false);
+    }
+  };
+
+  const copyPassword = () => {
+    navigator.clipboard.writeText(generatedPassword);
+    setPasswordCopied(true);
+    toast.success("Senha copiada!");
+    setTimeout(() => setPasswordCopied(false), 2000);
+  };
+
   const exportCSV = () => {
     const headers = ["Nome", "Email", "Plano", "Status", "Cadastro"];
     const rows = filteredUsers.map((u) => [
@@ -360,6 +413,12 @@ export default function AdminAssinantes() {
           onDeleteUser={(user) => {
             setSelectedUser(user);
             setShowDeleteModal(true);
+          }}
+          onResetPassword={(user) => {
+            setSelectedUser(user);
+            setGeneratedPassword("");
+            setPasswordCopied(false);
+            setShowResetPasswordModal(true);
           }}
         />
 
@@ -674,6 +733,105 @@ export default function AdminAssinantes() {
                   {deleteLoading ? "Excluindo..." : "Excluir"}
                 </Button>
               </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Reset Password Modal */}
+        <Dialog open={showResetPasswordModal} onOpenChange={(open) => {
+          if (!open) {
+            setShowResetPasswordModal(false);
+            setGeneratedPassword("");
+          }
+        }}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader className="sr-only">
+              <DialogTitle>Redefinir senha</DialogTitle>
+            </DialogHeader>
+            <div className="text-center py-4">
+              {/* Ícone */}
+              <div className="mx-auto w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mb-4">
+                <svg className="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+              </div>
+
+              {/* Título visual */}
+              <h3 className="text-lg font-semibold text-neutral-900 mb-2">
+                {generatedPassword ? "Senha redefinida!" : "Redefinir senha?"}
+              </h3>
+
+              {/* Nome do usuário */}
+              <p className="text-neutral-600 mb-4">
+                <span className="font-medium text-neutral-900">{selectedUser?.full_name || "Usuário"}</span>
+                <br />
+                <span className="text-sm text-neutral-500">{selectedUser?.email}</span>
+              </p>
+
+              {generatedPassword ? (
+                <>
+                  {/* Senha gerada */}
+                  <div className="bg-neutral-100 rounded-xl p-4 mb-4">
+                    <p className="text-xs text-neutral-500 mb-2">Nova senha (6 dígitos)</p>
+                    <div className="flex items-center justify-center gap-3">
+                      <span className="text-3xl font-mono font-bold text-neutral-900 tracking-widest">
+                        {generatedPassword}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-10 w-10"
+                        onClick={copyPassword}
+                      >
+                        {passwordCopied ? (
+                          <Check className="h-5 w-5 text-emerald-500" />
+                        ) : (
+                          <Copy className="h-5 w-5 text-neutral-500" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-neutral-500 mb-6">
+                    Copie e envie para o cliente. Recomende que ele altere após o primeiro login.
+                  </p>
+
+                  <Button
+                    onClick={() => {
+                      setShowResetPasswordModal(false);
+                      setGeneratedPassword("");
+                    }}
+                    className="w-full bg-emerald-600 hover:bg-emerald-700"
+                  >
+                    Fechar
+                  </Button>
+                </>
+              ) : (
+                <>
+                  {/* Aviso */}
+                  <p className="text-sm text-neutral-500 mb-6">
+                    Uma nova senha de 6 dígitos será gerada automaticamente.
+                  </p>
+
+                  {/* Botões */}
+                  <div className="flex gap-3">
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowResetPasswordModal(false)}
+                      className="flex-1"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      onClick={handleResetPassword}
+                      disabled={resetPasswordLoading}
+                      className="flex-1 bg-amber-500 hover:bg-amber-600"
+                    >
+                      {resetPasswordLoading ? "Gerando..." : "Gerar nova senha"}
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
           </DialogContent>
         </Dialog>

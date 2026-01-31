@@ -5,6 +5,7 @@ import {
   RefreshCw,
   Trash2,
   Clock,
+  KeyRound,
 } from "lucide-react";
 import { cn, fixEncoding } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -74,6 +75,7 @@ interface UsersTableProps {
   onExtendPlan: (user: UserProfile) => void;
   onViewPayments: (user: UserProfile) => void;
   onDeleteUser: (user: UserProfile) => void;
+  onResetPassword: (user: UserProfile) => void;
 }
 
 export function UsersTable({
@@ -83,6 +85,7 @@ export function UsersTable({
   onChangePlan,
   onExtendPlan,
   onDeleteUser,
+  onResetPassword,
 }: UsersTableProps) {
   const getPlanBadge = (plan: string) => {
     const styles = {
@@ -188,6 +191,9 @@ export function UsersTable({
                 </Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onExtendPlan(user)}>
                   <Clock className="h-4 w-4 text-neutral-500" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onResetPassword(user)}>
+                  <KeyRound className="h-4 w-4 text-amber-500" />
                 </Button>
                 {user.user_id !== currentUserId && (
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onDeleteUser(user)}>
@@ -301,6 +307,20 @@ export function UsersTable({
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent>Estender prazo</TooltipContent>
+                    </Tooltip>
+
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => onResetPassword(user)}
+                        >
+                          <KeyRound className="h-4 w-4 text-amber-500" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Redefinir senha</TooltipContent>
                     </Tooltip>
 
                     {user.user_id !== currentUserId && (

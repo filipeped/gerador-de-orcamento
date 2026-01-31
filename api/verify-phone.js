@@ -413,5 +413,294 @@ export default async function handler(req, res) {
     }
   }
 
-  return res.status(400).json({ error: 'Action inválida. Use: check, send, verify, confirm-user ou send-welcome' });
+  // ============================================
+  // ACTION: SEND-RECOVERY - Envia código para recuperar senha (telefone deve existir)
+  // ============================================
+  if (action === 'send-recovery') {
+    try {
+      // Verificar se telefone EXISTE (ao contrário do send que bloqueia existentes)
+      const { data: existingProfile, error: profileError } = await supabase
+        .from('profiles')
+        .select('user_id, full_name, phone')
+        .or(`phone.eq.${formattedPhone},phone.eq.${formattedPhone.slice(2)}`)
+        .limit(1)
+        .single();
+
+      if (profileError || !existingProfile) {
+        return res.status(404).json({
+          error: 'WhatsApp não encontrado. Verifique o número ou crie uma conta.',
+          notFound: true
+        });
+      }
+
+      // Verificar rate limit (max 8 códigos por hora por telefone)
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const { data: recentCodes } = await supabase
+        .from('verification_codes')
+        .select('id')
+        .eq('phone', formattedPhone)
+        .gte('created_at', oneHourAgo);
+
+      if (recentCodes && recentCodes.length >= 8) {
+        return res.status(429).json({
+          error: 'Muitas tentativas. Aguarde 1 hora.'
+        });
+      }
+
+      // Gerar código
+      const verificationCode = generateCode();
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString(); // 5 minutos
+
+      // Salvar código no banco
+      const { error: insertError } = await supabase
+        .from('verification_codes')
+        .insert({
+          phone: formattedPhone,
+          code: verificationCode,
+          expires_at: expiresAt,
+          attempts: 0,
+        });
+
+      if (insertError) {
+        console.error('Erro ao salvar código:', insertError);
+        return res.status(500).json({ error: 'Erro ao gerar código' });
+      }
+
+      // Mensagem customizada para recuperação
+      const message = `🌱 *JARDINEI*
+
+Seu código para recuperar a senha: *${verificationCode}*
+
+Válido por 5 minutos.
+
+Se você não solicitou, ignore esta mensagem.`;
+
+      const phoneNumber = formatPhone(phone);
+      const response = await fetch(`${EVOLUTION_URL}/message/sendText/${EVOLUTION_INSTANCE}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': EVOLUTION_API_KEY,
+        },
+        body: JSON.stringify({ number: phoneNumber, text: message }),
+      });
+
+      if (!response.ok) {
+        return res.status(500).json({
+          error: 'Não foi possível enviar o código. Verifique se o número tem WhatsApp.'
+        });
+      }
+
+      console.log('📱 Código de recuperação enviado para:', phoneNumber);
+      return res.status(200).json({
+        success: true,
+        message: 'Código enviado via WhatsApp',
+        expiresIn: 300,
+        userId: existingProfile.user_id // Para usar no reset
+      });
+
+    } catch (error) {
+      console.error('Erro ao enviar código de recuperação:', error);
+      return res.status(500).json({ error: 'Erro ao enviar código' });
+    }
+  }
+
+  // ============================================
+  // ACTION: VERIFY-RECOVERY - Verifica código de recuperação
+  // ============================================
+  if (action === 'verify-recovery') {
+    if (!code) {
+      return res.status(400).json({ error: 'Código é obrigatório' });
+    }
+
+    try {
+      // Buscar código válido mais recente (tipo recovery)
+      const { data: verificationData, error: fetchError } = await supabase
+        .from('verification_codes')
+        .select('*')
+        .eq('phone', formattedPhone)
+        .eq('code', code)
+        .eq('used', false)
+        .gte('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+
+      if (fetchError || !verificationData) {
+        // Incrementar tentativas
+        const { data: latestCode } = await supabase
+          .from('verification_codes')
+          .select('id, attempts')
+          .eq('phone', formattedPhone)
+          .eq('used', false)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .single();
+
+        if (latestCode) {
+          await supabase
+            .from('verification_codes')
+            .update({ attempts: latestCode.attempts + 1 })
+            .eq('id', latestCode.id);
+
+          if (latestCode.attempts >= 7) {
+            return res.status(400).json({
+              error: 'Código incorreto. Solicite um novo código.',
+              maxAttempts: true
+            });
+          }
+        }
+
+        return res.status(400).json({ error: 'Código inválido ou expirado' });
+      }
+
+      // Marcar código como usado
+      await supabase
+        .from('verification_codes')
+        .update({ used: true })
+        .eq('id', verificationData.id);
+
+      // Buscar user_id pelo telefone
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('user_id')
+        .or(`phone.eq.${formattedPhone},phone.eq.${formattedPhone.slice(2)}`)
+        .limit(1)
+        .single();
+
+      if (!profile) {
+        return res.status(404).json({ error: 'Conta não encontrada' });
+      }
+
+      // Gerar token de reset (válido por 10 minutos)
+      const resetToken = `rt_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
+
+      // Salvar token no banco
+      await supabase
+        .from('verification_codes')
+        .update({ verification_token: resetToken })
+        .eq('id', verificationData.id);
+
+      console.log('✅ Código de recuperação verificado para:', formattedPhone);
+      return res.status(200).json({
+        success: true,
+        verified: true,
+        resetToken,
+        userId: profile.user_id
+      });
+
+    } catch (error) {
+      console.error('Erro ao verificar código de recuperação:', error);
+      return res.status(500).json({ error: 'Erro ao verificar código' });
+    }
+  }
+
+  // ============================================
+  // ACTION: RESET-PASSWORD - Troca a senha do usuário
+  // ============================================
+  if (action === 'reset-password') {
+    const { newPassword, userId, resetToken } = req.body;
+
+    if (!newPassword || newPassword.length < 8) {
+      return res.status(400).json({ error: 'Senha deve ter pelo menos 8 caracteres' });
+    }
+
+    if (!userId) {
+      return res.status(400).json({ error: 'Usuário inválido' });
+    }
+
+    try {
+      // Verificar se o token de reset é válido
+      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const { data: tokenData, error: tokenError } = await supabase
+        .from('verification_codes')
+        .select('id')
+        .eq('verification_token', resetToken)
+        .eq('used', true)
+        .gte('created_at', tenMinutesAgo)
+        .limit(1)
+        .single();
+
+      if (tokenError || !tokenData) {
+        return res.status(400).json({ error: 'Token expirado. Solicite um novo código.' });
+      }
+
+      // Atualizar senha via Admin API
+      const { error: updateError } = await supabase.auth.admin.updateUserById(userId, {
+        password: newPassword,
+      });
+
+      if (updateError) {
+        console.error('Erro ao atualizar senha:', updateError);
+        return res.status(500).json({ error: 'Erro ao atualizar senha' });
+      }
+
+      // Invalidar o token usado
+      await supabase
+        .from('verification_codes')
+        .update({ verification_token: null })
+        .eq('id', tokenData.id);
+
+      console.log('✅ Senha atualizada para user:', userId);
+      return res.status(200).json({ success: true });
+
+    } catch (error) {
+      console.error('Erro ao resetar senha:', error);
+      return res.status(500).json({ error: 'Erro ao atualizar senha' });
+    }
+  }
+
+  // ============================================
+  // ACTION: ADMIN-RESET-PASSWORD - Admin redefine senha do usuário
+  // Gera senha aleatória de 6 dígitos e retorna para o admin
+  // ============================================
+  if (action === 'admin-reset-password') {
+    const { userId, adminId } = req.body;
+
+    if (!userId) {
+      return res.status(400).json({ error: 'userId é obrigatório' });
+    }
+
+    if (!adminId) {
+      return res.status(400).json({ error: 'adminId é obrigatório' });
+    }
+
+    try {
+      // Verificar se quem está fazendo a requisição é admin
+      const { data: adminProfile, error: adminError } = await supabase
+        .from('profiles')
+        .select('is_admin')
+        .eq('user_id', adminId)
+        .single();
+
+      if (adminError || !adminProfile?.is_admin) {
+        return res.status(403).json({ error: 'Apenas administradores podem redefinir senhas' });
+      }
+
+      // Gerar senha aleatória de 6 dígitos numéricos
+      const newPassword = Math.floor(100000 + Math.random() * 900000).toString();
+
+      // Atualizar senha via Admin API
+      const { error: updateError } = await supabase.auth.admin.updateUserById(userId, {
+        password: newPassword,
+      });
+
+      if (updateError) {
+        console.error('Erro ao atualizar senha:', updateError);
+        return res.status(500).json({ error: 'Erro ao atualizar senha' });
+      }
+
+      console.log('✅ Senha redefinida pelo admin para user:', userId);
+      return res.status(200).json({
+        success: true,
+        newPassword, // Retorna para o admin mostrar/copiar
+      });
+
+    } catch (error) {
+      console.error('Erro ao resetar senha (admin):', error);
+      return res.status(500).json({ error: 'Erro ao atualizar senha' });
+    }
+  }
+
+  return res.status(400).json({ error: 'Action inválida. Use: check, send, verify, confirm-user, send-welcome, send-recovery, verify-recovery, reset-password ou admin-reset-password' });
 }
