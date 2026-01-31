@@ -724,6 +724,12 @@ Se você não solicitou, ignore esta mensagem.`;
       return res.status(400).json({ error: 'adminId é obrigatório' });
     }
 
+    // Verificar se Service Role Key está configurada
+    if (!supabaseServiceKey) {
+      console.error('❌ SUPABASE_SERVICE_ROLE_KEY não configurada!');
+      return res.status(500).json({ error: 'Configuração do servidor incompleta (SERVICE_ROLE_KEY)' });
+    }
+
     try {
       // Verificar se quem está fazendo a requisição é admin
       const { data: adminProfile, error: adminError } = await supabase
@@ -739,17 +745,19 @@ Se você não solicitou, ignore esta mensagem.`;
       // Gerar senha aleatória de 6 dígitos numéricos
       const newPassword = Math.floor(100000 + Math.random() * 900000).toString();
 
+      console.log('🔑 Tentando atualizar senha para user:', userId, '| Nova senha:', newPassword);
+
       // Atualizar senha via Admin API
-      const { error: updateError } = await supabase.auth.admin.updateUserById(userId, {
+      const { data: updateData, error: updateError } = await supabase.auth.admin.updateUserById(userId, {
         password: newPassword,
       });
 
       if (updateError) {
-        console.error('Erro ao atualizar senha:', updateError);
-        return res.status(500).json({ error: 'Erro ao atualizar senha' });
+        console.error('❌ Erro ao atualizar senha:', updateError);
+        return res.status(500).json({ error: 'Erro ao atualizar senha: ' + updateError.message });
       }
 
-      console.log('✅ Senha redefinida pelo admin para user:', userId);
+      console.log('✅ Senha redefinida pelo admin para user:', userId, '| Resposta:', JSON.stringify(updateData));
       return res.status(200).json({
         success: true,
         newPassword, // Retorna para o admin mostrar/copiar
