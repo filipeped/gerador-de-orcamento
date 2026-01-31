@@ -750,8 +750,8 @@ export default function AdminAssinantes() {
             </DialogHeader>
             <div className="text-center py-4">
               {/* Ícone */}
-              <div className="mx-auto w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mb-4">
-                <svg className="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="mx-auto w-12 h-12 bg-verde-100 rounded-full flex items-center justify-center mb-4">
+                <svg className="w-6 h-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                 </svg>
               </div>
@@ -771,7 +771,7 @@ export default function AdminAssinantes() {
               {generatedPassword ? (
                 <>
                   {/* Senha gerada */}
-                  <div className="bg-neutral-100 rounded-xl p-4 mb-4">
+                  <div className="bg-verde-50 border border-verde-200 rounded-xl p-4 mb-4">
                     <p className="text-xs text-neutral-500 mb-2">Nova senha (6 dígitos)</p>
                     <div className="flex items-center justify-center gap-3">
                       <span className="text-3xl font-mono font-bold text-neutral-900 tracking-widest">
@@ -784,7 +784,7 @@ export default function AdminAssinantes() {
                         onClick={copyPassword}
                       >
                         {passwordCopied ? (
-                          <Check className="h-5 w-5 text-emerald-500" />
+                          <Check className="h-5 w-5 text-primary" />
                         ) : (
                           <Copy className="h-5 w-5 text-neutral-500" />
                         )}
@@ -801,7 +801,7 @@ export default function AdminAssinantes() {
                       setShowResetPasswordModal(false);
                       setGeneratedPassword("");
                     }}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700"
+                    className="w-full"
                   >
                     Fechar
                   </Button>
@@ -825,7 +825,7 @@ export default function AdminAssinantes() {
                     <Button
                       onClick={handleResetPassword}
                       disabled={resetPasswordLoading}
-                      className="flex-1 bg-amber-500 hover:bg-amber-600"
+                      className="flex-1"
                     >
                       {resetPasswordLoading ? "Gerando..." : "Gerar nova senha"}
                     </Button>

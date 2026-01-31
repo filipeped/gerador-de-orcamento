@@ -193,7 +193,7 @@ export function UsersTable({
                   <Clock className="h-4 w-4 text-neutral-500" />
                 </Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onResetPassword(user)}>
-                  <KeyRound className="h-4 w-4 text-amber-500" />
+                  <KeyRound className="h-4 w-4 text-neutral-500" />
                 </Button>
                 {user.user_id !== currentUserId && (
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onDeleteUser(user)}>
@@ -317,7 +317,7 @@ export function UsersTable({
                           className="h-8 w-8"
                           onClick={() => onResetPassword(user)}
                         >
-                          <KeyRound className="h-4 w-4 text-amber-500" />
+                          <KeyRound className="h-4 w-4 text-neutral-500" />
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent>Redefinir senha</TooltipContent>
