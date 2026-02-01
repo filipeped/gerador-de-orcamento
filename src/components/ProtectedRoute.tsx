@@ -41,15 +41,22 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
       }
 
       try {
-        const { data } = await getSupabase()
+        const { data, error } = await getSupabase()
           .from("profiles")
           .select("onboarding_completed, phone_verified")
           .eq("user_id", user.id)
-          .single();
+          .maybeSingle(); // Use maybeSingle em vez de single para evitar erro 406
 
-        setOnboardingCompleted(data?.onboarding_completed || false);
-        setPhoneVerified(data?.phone_verified || false);
-      } catch {
+        if (error) {
+          console.error('Erro ao buscar perfil:', error);
+          setOnboardingCompleted(false);
+          setPhoneVerified(false);
+        } else {
+          setOnboardingCompleted(data?.onboarding_completed || false);
+          setPhoneVerified(data?.phone_verified || false);
+        }
+      } catch (e) {
+        console.error('Exceção ao buscar perfil:', e);
         // No profile yet = not completed
         setOnboardingCompleted(false);
         setPhoneVerified(false);
