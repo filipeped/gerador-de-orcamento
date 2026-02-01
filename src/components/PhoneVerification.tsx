@@ -1,15 +1,15 @@
-﻿import { useState, useEffect, useRef } from \"react\";
-import { Phone, Loader2, ArrowLeft } from \"lucide-react\";
-import { Input } from \"@/components/ui/input\";
-import { Logo } from \"@/components/Logo\";
-import { toast } from \"sonner\";
-import { getSupabase } from \"@/lib/supabase\";
-import { DeduplicationEngine } from \"@/tracking/core/DeduplicationEngine\";
-import { BrowserPixelProvider } from \"@/tracking/providers/BrowserPixelProvider\";
-import { RealCAPIProvider } from \"@/tracking/providers/RealCAPIProvider\";
-import { CookieManager } from \"@/tracking/utils/CookieManager\";
-import { IPDetector } from \"@/tracking/utils/IPDetector\";
-import { GeoEnrichment } from \"@/tracking/utils/GeoEnrichment\";
+import { useState, useEffect, useRef } from "react";
+import { Phone, Loader2, ArrowLeft } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Logo } from "@/components/Logo";
+import { toast } from "sonner";
+import { getSupabase } from "@/lib/supabase";
+import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
+import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
+import { RealCAPIProvider } from "@/tracking/providers/RealCAPIProvider";
+import { CookieManager } from "@/tracking/utils/CookieManager";
+import { IPDetector } from "@/tracking/utils/IPDetector";
+import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
 
 // Funcao para hash SHA256
 async function hashSHA256(value: string): Promise<string> {
@@ -45,7 +45,7 @@ async function trackPhoneVerified(userData: { phone: string; name?: string; user
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
     // Telefone com codigo 55
-    let phoneDigits = userData.phone.replace(/\D/g, '');
+    let phoneDigits = userData.phone.replace(/D/g, '');
     if (phoneDigits.length === 10 || phoneDigits.length === 11) {
       phoneDigits = '55' + phoneDigits;
     }
@@ -122,13 +122,13 @@ interface PhoneVerificationProps {
   onComplete: () => void;
 }
 
-type Step = \"phone\" | \"code\";
+type Step = "phone" | "code";
 
 export function PhoneVerification({ userId, userName, onComplete }: PhoneVerificationProps) {
-  const [step, setStep] = useState<Step>(\"phone\");
-  const [phone, setPhone] = useState(\"\");
-  const [code, setCode] = useState(\"\");
-  const [error, setError] = useState(\"\");
+  const [step, setStep] = useState<Step>("phone");
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const codeInputRef = useRef<HTMLInputElement>(null);
@@ -142,16 +142,16 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
 
   // Focus no input de codigo
   useEffect(() => {
-    if (step === \"code\" && codeInputRef.current) {
+    if (step === "code" && codeInputRef.current) {
       setTimeout(() => codeInputRef.current?.focus(), 100);
     }
   }, [step]);
 
   // Formatar telefone
   const formatPhone = (value: string) => {
-    let digits = value.replace(/\D/g, \"\");
+    let digits = value.replace(/D/g, "");
     // Remover prefixo 55 se colou com +55
-    if (digits.length > 11 && digits.startsWith(\"55\")) {
+    if (digits.length > 11 && digits.startsWith("55")) {
       digits = digits.slice(2);
     }
     digits = digits.slice(0, 11);
@@ -161,9 +161,9 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
   };
 
   const handleQuickSave = async () => {
-    const phoneDigits = phone.replace(/\D/g, \"\");
+    const phoneDigits = phone.replace(/D/g, "");
     if (phoneDigits && (phoneDigits.length < 10 || phoneDigits.length > 11)) {
-      setError(\"WhatsApp invalido\");
+      setError("WhatsApp invalido");
       return;
     }
 
@@ -172,12 +172,12 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
       if (phoneDigits) {
         // Salva no perfil e marca como verificado (bypass)
         await getSupabase()
-          .from(\"profiles\")
+          .from("profiles")
           .update({
             phone: phoneDigits,
             phone_verified: true,
           })
-          .eq(\"user_id\", userId);
+          .eq("user_id", userId);
 
         // Dispara Tracking com o telefone para a Meta
         trackPhoneVerified({
@@ -188,14 +188,14 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
       } else {
         // Se pular sem numero, apenas marca como verificado para nao pedir de novo
         await getSupabase()
-          .from(\"profiles\")
+          .from("profiles")
           .update({ phone_verified: true })
-          .eq(\"user_id\", userId);
+          .eq("user_id", userId);
       }
       
       onComplete();
     } catch (err) {
-      console.error(\"Erro ao salvar telefone:\", err);
+      console.error("Erro ao salvar telefone:", err);
       onComplete(); // Prossegue mesmo com erro para nao travar o usuario
     }
     setIsLoading(false);
@@ -205,12 +205,12 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
     setIsLoading(true);
     try {
       await getSupabase()
-        .from(\"profiles\")
+        .from("profiles")
         .update({ phone_verified: true })
-        .eq(\"user_id\", userId);
+        .eq("user_id", userId);
       onComplete();
     } catch (err) {
-      console.error(\"Erro ao pular:\", err);
+      console.error("Erro ao pular:", err);
       onComplete();
     }
     setIsLoading(false);
@@ -223,86 +223,86 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
 
   const handleResendCode = async () => {
     if (countdown > 0) return;
-    setCode(\"\");
+    setCode("");
     await handleQuickSave();
   };
 
   return (
-    <div className=\"min-h-screen bg-neutral-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8\">
-      <div className=\"sm:mx-auto sm:w-full sm:max-w-md\">
+    <div className="min-h-screen bg-neutral-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md">
         {/* Logo */}
-        <div className=\"flex justify-center mb-8\">
-          <a href=\"/\">
-            <Logo size=\"lg\" />
+        <div className="flex justify-center mb-8">
+          <a href="/">
+            <Logo size="lg" />
           </a>
         </div>
 
         {/* Card */}
-        <div className=\"bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-8 animate-card-in\">
+        <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-8 animate-card-in">
 
-          {step === \"phone\" && (
+          {step === "phone" && (
             <>
-              <h2 className=\"text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2\">
-                {userName ? `Ola, ${userName.split(\" \")[0]}!` : \"Quase la!\"}
+              <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
+                {userName ? `Ola, ${userName.split(" ")[0]}!` : "Quase la!"}
               </h2>
-              <p className=\"text-sm text-neutral-500 text-center mb-8\">
+              <p className="text-sm text-neutral-500 text-center mb-8">
                 Adicione seu WhatsApp para receber notificacoes
               </p>
 
-              <div className=\"space-y-5\">
-                <div className=\"space-y-1.5\">
-                  <label htmlFor=\"phone\" className=\"text-xs font-medium text-neutral-500\">Seu WhatsApp</label>
-                  <div className=\"relative\">
-                    <Phone className=\"absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4\" />
+              <div className="space-y-5">
+                <div className="space-y-1.5">
+                  <label htmlFor="phone" className="text-xs font-medium text-neutral-500">Seu WhatsApp</label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <Input
-                      id=\"phone\"
-                      type=\"tel\"
-                      placeholder=\"(11) 99999-9999\"
+                      id="phone"
+                      type="tel"
+                      placeholder="(11) 99999-9999"
                       value={phone}
                       onChange={(e) => {
                         setPhone(formatPhone(e.target.value));
-                        setError(\"\");
+                        setError("");
                       }}
-                      onKeyDown={(e) => e.key === \"Enter\" && handleQuickSave()}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${error ? \"border-red-500\" : \"\"}`}
+                      onKeyDown={(e) => e.key === "Enter" && handleQuickSave()}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${error ? "border-red-500" : ""}`}
                       autoFocus
                     />
                   </div>
-                  {error && <p className=\"text-xs text-red-500\">{error}</p>}
+                  {error && <p className="text-xs text-red-500">{error}</p>}
                 </div>
 
                 <button
                   onClick={handleQuickSave}
                   disabled={isLoading}
-                  className=\"w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback\"
+                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className=\"mr-2 w-4 h-4 animate-spin\" />
+                      <Loader2 className="mr-2 w-4 h-4 animate-spin" />
                       Enviando...
                     </>
                   ) : (
-                    \"Salvar e Continuar\"
+                    "Salvar e Continuar"
                   )}
                 </button>
                 
                 <button 
                   onClick={handleSkip} 
-                  type=\"button\"
-                  className=\"w-full py-2 text-neutral-400 hover:text-neutral-600 text-xs transition-colors\"
+                  type="button"
+                  className="w-full py-2 text-neutral-400 hover:text-neutral-600 text-xs transition-colors"
                 >
                   Pular e continuar depois
                 </button>
 
-                <p className=\"text-xs text-center text-neutral-400\">
+                <p className="text-xs text-center text-neutral-400">
                   Opcional: melhora sua experiencia e seguranca
                 </p>
               </div>
             </>
           )}
 
-          {step === \"code\" && (
-            <div className=\"text-center\">
+          {step === "code" && (
+            <div className="text-center">
               <p>Redirecionando...</p>
             </div>
           )}
@@ -311,3 +311,5 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
     </div>
   );
 }
+
+
