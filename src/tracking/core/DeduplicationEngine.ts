@@ -4,50 +4,43 @@ export class DeduplicationEngine {
   private static readonly EXTERNAL_ID_CREATED_KEY = 'external_id_created';
   private static readonly EXTERNAL_ID_VALIDITY_HOURS = 24;
 
-  // ✅ Cache em memória para evitar SHA256 repetido
+  // ✅ Cache em memória para evitar SHA256 repetido (apenas para External ID)
   private static _cachedExternalId: string | null = null;
   private static _cacheTimestamp: number | null = null;
 
   // ✅ CORREÇÃO RACE CONDITION: Mutex para geração de External ID
   private static _generationPromise: Promise<string> | null = null;
 
-  // ✅ Cache de event_id para garantir consistência Pixel/CAPI
-  private static _eventIdCache: Map<string, string> = new Map();
-  private static _eventIdCacheTimestamp: number = Date.now();
-
-  // ✅ Contador de eventos para garantir unicidade
+  // ✅ Contador de eventos para garantir unicidade de event_id
   private static _eventCounters: Map<string, number> = new Map();
-  // ✅ CORRIGIDO: Gerar event_id determinístico para consistência Pixel/CAPI
+  // ✅ CORRIGIDO: Gerar event_id ÚNICO para cada evento (não cachear)
   static async generateEventId(eventType: string = 'lead'): Promise<string> {
     const prefix = eventType.toLowerCase().replace(/[^a-z]/g, '');
     const sessionId = this.getOrCreateSessionId();
 
-    // ✅ CRÍTICO: Usar cache para garantir mesmo ID para o mesmo evento
-    // Limpar cache se passou mais de 1 hora (evitar memory leak)
+    // ✅ CRÍTICO: Incrementar contador para garantir unicidade por tipo de evento
+    const currentCount = this.getAndIncrementEventCounter(eventType);
+
+    // ✅ CORREÇÃO DESDUPLICAÇÃO: Usar timestamp com milissegundos + contador para garantir unicidade
+    // Isso evita que múltiplos eventos Lead na mesma sessão tenham o mesmo ID
     const now = Date.now();
-    if (now - this._eventIdCacheTimestamp > 60 * 60 * 1000) {
-      this._eventIdCache.clear();
-      this._eventIdCacheTimestamp = now;
-    }
-
-    // Criar chave única para o evento baseada em tipo e sessão
-    const eventKey = `${prefix}_${sessionId}`;
-
-    // Verificar se já existe no cache
-    if (this._eventIdCache.has(eventKey)) {
-      return this._eventIdCache.get(eventKey)!;
-    }
-
-    // Gerar novo ID usando timestamp fixo para consistência
     const timestamp = Math.floor(now / 1000);
-    const deterministicData = `${prefix}_${timestamp}_${sessionId}`;
+    const microtime = now % 1000; // Milissegundos para unicidade adicional
+
+    // Criar dados determinísticos únicos para este evento específico
+    const deterministicData = `${prefix}_${timestamp}_${microtime}_${currentCount}_${sessionId}`;
 
     // ✅ USAR SHA256 REAL para garantir unicidade e evitar colisões
     const fullHash = await this.hashSHA256(deterministicData);
     const eventId = `evt_${fullHash.substring(0, 16)}`;
 
-    // Armazenar no cache
-    this._eventIdCache.set(eventKey, eventId);
+    console.log('🆔 Event ID gerado:', {
+      eventType,
+      eventId: eventId.substring(0, 20) + '...',
+      counter: currentCount,
+      microtime,
+      uniquenessGuaranteed: true
+    });
 
     return eventId;
   }

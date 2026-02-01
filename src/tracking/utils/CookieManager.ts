@@ -197,10 +197,12 @@ export class CookieManager {
       return '';
     }
 
-    // ✅ VERIFICAÇÃO ANTI-MODIFICAÇÃO: Garantir que fbclid mantém case original
+    // ✅ CORREÇÃO CRÍTICA META: NUNCA modificar fbclid original
+    // Meta rejeita qualquer modificação incluindo trim(), toLowerCase(), etc.
+    // Se fbclid tem espaços ou formato inválido, REJEITAR completamente
     if (fbclid !== fbclid.trim()) {
-      console.warn('⚠️ fbclid com espaços detectado, limpando...');
-      fbclid = fbclid.trim();
+      console.error('❌ fbclid com espaços/formato inválido - REJEITADO para evitar modificação:', fbclid);
+      return ''; // Retornar vazio em vez de modificar
     }
 
     // ✅ CORREÇÃO NOTIFICAÇÃO META: Calcular subdomain index = número de pontos no hostname
@@ -270,12 +272,15 @@ export class CookieManager {
       const expirationDate = new Date();
       expirationDate.setDate(expirationDate.getDate() + 90); // 90 dias (padrão Meta)
 
-      // Detectar ambiente
-      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const domainPart = isLocalhost ? '' : '; domain=.jardinei.com';
+      // ✅ CORREÇÃO: Domain dinâmico (igual ao index.html)
+      const currentDomain = window.location.hostname;
+      const isLocalhost = currentDomain === 'localhost' || currentDomain === '127.0.0.1';
+      const domainPart = isLocalhost
+        ? ''
+        : `; domain=.${currentDomain.replace(/^www\./, '')}`; // Remove www. se presente
 
       document.cookie = `_fbc=${fbc}; expires=${expirationDate.toUTCString()}; path=/${domainPart}; SameSite=Lax`;
-      console.log('🍪 Cookie _fbc definido:', fbc.substring(0, 30) + '...', isLocalhost ? '(localhost)' : '(production)');
+      console.log('🍪 Cookie _fbc definido:', fbc.substring(0, 30) + '...', isLocalhost ? '(localhost)' : `(${currentDomain})`);
     } catch (error) {
       console.warn('⚠️ Erro ao definir cookie _fbc:', error);
     }
@@ -361,12 +366,15 @@ export class CookieManager {
       const expirationDate = new Date();
       expirationDate.setDate(expirationDate.getDate() + 90); // 90 dias
 
-      // ✅ CORRIGIDO: Detectar ambiente automaticamente
-      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const domainPart = isLocalhost ? '' : '; domain=.jardinei.com';
+      // ✅ CORREÇÃO: Domain dinâmico (igual ao index.html)
+      const currentDomain = window.location.hostname;
+      const isLocalhost = currentDomain === 'localhost' || currentDomain === '127.0.0.1';
+      const domainPart = isLocalhost
+        ? ''
+        : `; domain=.${currentDomain.replace(/^www\./, '')}`; // Remove www. se presente
 
       document.cookie = `_fbp=${fbp}; expires=${expirationDate.toUTCString()}; path=/${domainPart}; SameSite=Lax`;
-      console.log('🍪 Cookie FBP restaurado:', fbp.substring(0, 20) + '...', isLocalhost ? '(localhost)' : '(production)');
+      console.log('🍪 Cookie FBP restaurado:', fbp.substring(0, 20) + '...', isLocalhost ? '(localhost)' : `(${currentDomain})`);
     } catch (error) {
       console.warn('⚠️ Erro ao definir cookie FBP:', error);
     }

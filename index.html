@@ -450,17 +450,34 @@
         });
         console.log('📄 PageView disparado via Pixel (eventID:', pageviewEventId + ')');
 
-        // ✅ Enviar PageView via CAPI em paralelo
-        try {
-          // ✅ CORREÇÃO: Incluir fbc/fbp no PageView CAPI para atribuição correta
-          var fbcCookie = (function() {
-            var match = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
-            return match ? match[1] : null;
-          })();
-          var fbpCookie = (function() {
-            var match = document.cookie.match(/(?:^|;\s*)_fbp=([^;]*)/);
-            return match ? match[1] : null;
-          })();
+        // ✅ AGUARDAR FBP CARREGAR (timeout 3s) antes de enviar CAPI
+        setTimeout(async function() {
+          try {
+            // ✅ CORREÇÃO CRÍTICA: Aguardar FBP ser criado pelo Pixel (máx 3s)
+            var fbpCookie = null;
+            var fbcCookie = null;
+            var attempts = 0;
+            var maxAttempts = 30; // 30 x 100ms = 3 segundos
+
+            // Polling para aguardar FBP ser criado
+            while (!fbpCookie && attempts < maxAttempts) {
+              var match = document.cookie.match(/(?:^|;\s*)_fbp=([^;]*)/);
+              if (match && match[1]) {
+                fbpCookie = match[1];
+                console.log('✅ FBP encontrado após ' + (attempts * 100) + 'ms:', fbpCookie.substring(0, 20) + '...');
+                break;
+              }
+              await new Promise(resolve => setTimeout(resolve, 100));
+              attempts++;
+            }
+
+            if (!fbpCookie) {
+              console.warn('⚠️ FBP não encontrado após 3s - enviando CAPI sem FBP');
+            }
+
+            // Obter FBC (pode não existir se não veio de anúncio)
+            var fbcMatch = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
+            fbcCookie = fbcMatch ? fbcMatch[1] : null;
 
           const capiPayload = {
             data: [{
@@ -500,9 +517,10 @@
           }).catch(err => {
             console.warn('⚠️ Erro CAPI PageView:', err);
           });
-        } catch (capiError) {
-          console.warn('⚠️ Erro ao preparar CAPI PageView:', capiError);
-        }
+          } catch (capiError) {
+            console.warn('⚠️ Erro ao preparar CAPI PageView:', capiError);
+          }
+        }, 500); // ✅ Aguardar 500ms para Pixel inicializar antes de buscar FBP
       })();
 
       // Sistema de backup removido - agora gerenciado pelo CookieManager robusto

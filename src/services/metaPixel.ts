@@ -201,26 +201,19 @@ export const trackPageView = async () => {
     let pixelSuccess = false;
     let capiSuccess = false;
 
-    // ✅ 1. DISPARAR VIA PIXEL COM BOAS PRÁTICAS
-    await new Promise(resolve => {
-      const checkPixel = () => {
-        if (typeof window !== 'undefined' && window.fbq) {
-          console.log('✅ Pixel carregado, disparando PageView...');
-          window.fbq('track', 'PageView', {
-            content_name: 'pagina_jardinei',
-            content_category: 'jardinei_app',
-            source: 'direct_traffic'
-          }, {
-            eventID: eventId
-          });
-          pixelSuccess = true;
-          resolve(true);
-        } else {
-          setTimeout(checkPixel, 100);
-        }
-      };
-      checkPixel();
-    });
+    // ✅ 1. DISPARAR VIA PIXEL USANDO BROWSERPIXELPROVIDER (padronizado)
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('PageView', {
+        content_name: 'pagina_jardinei',
+        content_category: 'jardinei_app',
+        source: 'direct_traffic'
+      }, {
+        eventID: eventId
+      });
+      console.log('✅ PageView Pixel:', pixelSuccess);
+    } catch (err) {
+      console.error('❌ Erro Pixel PageView:', err);
+    }
 
     // ✅ 2. DISPARAR VIA CAPI COM VALIDAÇÃO
     try {
@@ -353,28 +346,21 @@ export const trackViewContent = async () => {
     let pixelSuccess = false;
     let capiSuccess = false;
 
-    // ✅ 1. DISPARAR VIA PIXEL COM BOAS PRÁTICAS
-    await new Promise(resolve => {
-      const checkPixel = () => {
-        if (typeof window !== 'undefined' && window.fbq) {
-          console.log('✅ Pixel carregado, disparando ViewContent...');
-          window.fbq('track', 'ViewContent', {
-            content_name: 'conteudo_jardinei',
-            content_category: 'jardinei_content',
-            source: 'content_view',
-            value: dynamicValue, // Usar valor dinâmico
-            currency: validCurrency // Usar moeda validada
-          }, {
-            eventID: eventId
-          });
-          pixelSuccess = true;
-          resolve(true);
-        } else {
-          setTimeout(checkPixel, 100);
-        }
-      };
-      checkPixel();
-    });
+    // ✅ 1. DISPARAR VIA PIXEL USANDO BROWSERPIXELPROVIDER (padronizado)
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('ViewContent', {
+        content_name: 'conteudo_jardinei',
+        content_category: 'jardinei_content',
+        source: 'content_view',
+        value: dynamicValue,
+        currency: validCurrency
+      }, {
+        eventID: eventId
+      });
+      console.log('✅ ViewContent Pixel:', pixelSuccess);
+    } catch (err) {
+      console.error('❌ Erro Pixel ViewContent:', err);
+    }
 
     // ✅ 2. DISPARAR VIA CAPI COM VALIDAÇÃO
     try {

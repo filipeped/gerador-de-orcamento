@@ -75,6 +75,17 @@ export class BrowserPixelProvider {
         console.log('📊 Advanced Matching incluído:', Object.keys(userData));
       }
 
+      // ✅ CRÍTICO: Verificar se eventID está presente nos trackOptions
+      if (!trackOptions.eventID) {
+        console.error('❌ ERRO CRÍTICO: eventID ausente nos trackOptions!', {
+          originalOptions: options,
+          finalTrackOptions: trackOptions,
+          eventName
+        });
+      } else {
+        console.log('✅ eventID presente:', trackOptions.eventID.substring(0, 20) + '...');
+      }
+
       // Disparar o evento com Advanced Matching embutido
       window.fbq('track', eventName, customData, trackOptions);
       console.log('✅ Evento disparado via Pixel:', eventName, userData ? '(com Advanced Matching)' : '');
