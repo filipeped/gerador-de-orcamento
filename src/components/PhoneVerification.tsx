@@ -337,9 +337,9 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
                       Enviando...
                     </>
                   ) : (
-                    \"Salvar e Continuar\"
+                    "Salvar e Continuar"
                   )}
-                </button><button onClick={handleSkip} className=\"w-full py-2 text-neutral-400 hover:text-neutral-600 text-xs transition-colors\">Pular e continuar depois</button><p className=\"text-xs text-center text-neutral-400\">
+                </button><button onClick={handleSkip} className="w-full py-2 text-neutral-400 hover:text-neutral-600 text-xs transition-colors">Pular e continuar depois</button><p className=\"text-xs text-center text-neutral-400\">
                   Opcional: melhora sua experiencia e seguranca
                 </p>
               </div>
@@ -425,5 +425,6 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
     </div>
   );
 }
+
 
 
