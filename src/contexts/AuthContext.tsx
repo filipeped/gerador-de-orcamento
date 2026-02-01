@@ -433,6 +433,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
 
         // Create or update profile with name and phone
+        // Se forneceu telefone, marcar como verificado (não mostra modal)
+        // Se não forneceu, phone_verified=false (mostra modal opcional)
         await getSupabase()
           .from("profiles")
           .upsert({

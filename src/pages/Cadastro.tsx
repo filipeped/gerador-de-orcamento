@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Lock, User, Phone, Loader2, ArrowLeft, CheckCircle2, MessageCircle, Mail } from "lucide-react";
+import { Eye, EyeOff, Lock, User, Phone, Loader2, Mail } from "lucide-react";
 import { trackPageView } from "@/services/metaPixel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,6 @@ interface FormErrors {
   name?: string;
   email?: string;
   phone?: string;
-  code?: string;
   password?: string;
   confirmPassword?: string;
   acceptTerms?: string;
@@ -42,7 +41,7 @@ async function hashSHA256(value: string): Promise<string> {
 }
 
 // Função para tracking de Lead com dados do usuário
-async function trackLeadWithUserData(userData: { name: string; phone: string; email?: string }) {
+async function trackLeadWithUserData(userData: { name: string; phone?: string; email: string }) {
   try {
     console.log('🎯 LEAD CADASTRO: Iniciando tracking com dados do usuário...');
 
@@ -54,13 +53,18 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
     // Hashear dados do usuário (Meta exige SHA256)
-    // ✅ Adicionar código do país (55) se não existir - Meta recomenda formato internacional
-    let phoneDigits = userData.phone.replace(/\D/g, '');
-    if (phoneDigits.length === 10 || phoneDigits.length === 11) {
-      phoneDigits = '55' + phoneDigits; // Adicionar código do Brasil
+    // Email é obrigatório (identificador principal)
+    const hashedEmail = await hashSHA256(userData.email.toLowerCase().trim());
+
+    // Telefone é opcional (melhora matching se fornecido)
+    let hashedPhone = '';
+    if (userData.phone) {
+      let phoneDigits = userData.phone.replace(/\D/g, '');
+      if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+        phoneDigits = '55' + phoneDigits; // Adicionar código do Brasil
+      }
+      hashedPhone = await hashSHA256(phoneDigits);
     }
-    const hashedPhone = await hashSHA256(phoneDigits);
-    const hashedEmail = userData.email ? await hashSHA256(userData.email.toLowerCase().trim()) : '';
 
     // ✅ BOAS PRÁTICAS META: Extrair e normalizar primeiro e último nome
     const nameParts = userData.name.trim().split(' ');
@@ -135,7 +139,7 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
 }
 
 // Tracking CompleteRegistration
-async function trackCompleteRegistration(userData: { name: string; phone: string; email?: string }) {
+async function trackCompleteRegistration(userData: { name: string; phone?: string; email: string }) {
   try {
     console.log('✅ COMPLETE REGISTRATION: Iniciando tracking...');
 
@@ -146,14 +150,19 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
-    // ✅ Adicionar código do país (55) se não existir
-    let phoneDigits = userData.phone.replace(/\D/g, '');
-    if (phoneDigits.length === 10 || phoneDigits.length === 11) {
-      phoneDigits = '55' + phoneDigits;
-    }
-    const hashedPhone = await hashSHA256(phoneDigits);
-    const hashedEmail = userData.email ? await hashSHA256(userData.email.toLowerCase().trim()) : '';
+    // Email é obrigatório (identificador principal)
+    const hashedEmail = await hashSHA256(userData.email.toLowerCase().trim());
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+    // Telefone é opcional (melhora matching se fornecido)
+    let hashedPhone = '';
+    if (userData.phone) {
+      let phoneDigits = userData.phone.replace(/\D/g, '');
+      if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+        phoneDigits = '55' + phoneDigits;
+      }
+      hashedPhone = await hashSHA256(phoneDigits);
+    }
 
     // ✅ BOAS PRÁTICAS META: Normalizar nomes antes de hashear
     const nameParts = userData.name.trim().split(' ');
@@ -221,30 +230,23 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
   }
 }
 
-type Step = 'phone' | 'code' | 'details';
-
 export default function Cadastro() {
   const navigate = useNavigate();
   const { register, login } = useAuth();
-  const [step, setStep] = useState<Step>('phone');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [countdown, setCountdown] = useState(0);
-  const [verificationToken, setVerificationToken] = useState('');
 
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
-    code: "",
     password: "",
     confirmPassword: "",
     acceptTerms: false,
   });
 
   const hasTracked = useRef(false);
-  const codeInputRef = useRef<HTMLInputElement>(null);
 
   // Tracking: PageView
   useEffect(() => {
@@ -253,21 +255,6 @@ export default function Cadastro() {
       trackPageView();
     }
   }, []);
-
-  // Countdown para reenviar código
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [countdown]);
-
-  // Focus no input de código quando mudar para step code
-  useEffect(() => {
-    if (step === 'code' && codeInputRef.current) {
-      codeInputRef.current.focus();
-    }
-  }, [step]);
 
   const formatPhone = (value: string) => {
     // Extrair apenas números
@@ -302,117 +289,7 @@ export default function Cadastro() {
   };
 
   // ============================================
-  // STEP 1: Enviar código para WhatsApp
-  // ============================================
-  const handleSendCode = async () => {
-    const phoneDigits = formData.phone.replace(/\D/g, "");
-
-    if (!phoneDigits) {
-      setErrors({ phone: "WhatsApp é obrigatório" });
-      return;
-    }
-    if (phoneDigits.length < 10 || phoneDigits.length > 11) {
-      setErrors({ phone: "WhatsApp inválido" });
-      return;
-    }
-
-    setIsLoading(true);
-    setErrors({});
-
-    try {
-      // Verificar se telefone já existe
-      const checkResponse = await fetch('/api/verify-phone', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'check', phone: phoneDigits }),
-      });
-      const checkData = await checkResponse.json();
-
-      if (checkData.exists) {
-        setErrors({ phone: checkData.message || "Este WhatsApp já está cadastrado" });
-        setIsLoading(false);
-        return;
-      }
-
-      // Enviar código
-      const sendResponse = await fetch('/api/verify-phone', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'send', phone: phoneDigits }),
-      });
-      const sendData = await sendResponse.json();
-
-      if (!sendResponse.ok || !sendData.success) {
-        if (sendResponse.status === 429) {
-          toast.error("Muitas tentativas. Aguarde 1 hora.");
-        } else {
-          toast.error(sendData.error || "Erro ao enviar código");
-        }
-        setIsLoading(false);
-        return;
-      }
-
-      toast.success("Código enviado para seu WhatsApp!");
-      setStep('code');
-      setCountdown(60); // 60 segundos para reenviar
-    } catch (error) {
-      console.error('Erro ao enviar código:', error);
-      toast.error("Erro de conexão. Tente novamente.");
-    }
-
-    setIsLoading(false);
-  };
-
-  // ============================================
-  // STEP 2: Verificar código
-  // ============================================
-  const handleVerifyCode = async (codeOverride?: string) => {
-    const codeToVerify = codeOverride || formData.code;
-    if (!codeToVerify || codeToVerify.length !== 4) {
-      setErrors({ code: "Digite o codigo de 4 digitos" });
-      return;
-    }
-
-    setIsLoading(true);
-    setErrors({});
-
-    try {
-      const phoneDigits = formData.phone.replace(/\D/g, "");
-      const response = await fetch('/api/verify-phone', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'verify',
-          phone: phoneDigits,
-          code: codeToVerify,
-        }),
-      });
-      const data = await response.json();
-
-      if (!response.ok || !data.verified) {
-        if (data.maxAttempts) {
-          toast.error("Muitas tentativas erradas. Solicite um novo código.");
-          setStep('phone');
-        } else {
-          setErrors({ code: data.error || "Código inválido" });
-        }
-        setIsLoading(false);
-        return;
-      }
-
-      setVerificationToken(data.verificationToken);
-      toast.success("WhatsApp verificado!");
-      setStep('details');
-    } catch (error) {
-      console.error('Erro ao verificar código:', error);
-      toast.error("Erro de conexão. Tente novamente.");
-    }
-
-    setIsLoading(false);
-  };
-
-  // ============================================
-  // STEP 3: Criar conta
+  // Criar conta
   // ============================================
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -423,6 +300,20 @@ export default function Cadastro() {
       newErrors.name = "Nome é obrigatório";
     } else if (formData.name.trim().length < 3) {
       newErrors.name = "Nome deve ter pelo menos 3 caracteres";
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = "Email é obrigatório";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      newErrors.email = "Email inválido";
+    }
+
+    // Validar WhatsApp se foi preenchido
+    if (formData.phone) {
+      const phoneDigits = formData.phone.replace(/\D/g, "");
+      if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+        newErrors.phone = "WhatsApp inválido";
+      }
     }
 
     if (!formData.password) {
@@ -448,23 +339,14 @@ export default function Cadastro() {
 
     setIsLoading(true);
 
-    // Usar email fornecido ou gerar email baseado no telefone
-    const phoneDigits = formData.phone.replace(/\D/g, "");
-    const userEmail = formData.email.trim() || `${phoneDigits}@jardinei.app`;
+    const phoneDigits = formData.phone ? formData.phone.replace(/\D/g, "") : undefined;
+    const userEmail = formData.email.trim();
 
     const result = await register(formData.name, userEmail, formData.password, phoneDigits);
     console.log('📱 CADASTRO resultado:', result);
 
     if (result.success) {
-      // Se precisa confirmação de email, auto-confirmar via API (já verificou WhatsApp)
       console.log('📱 CADASTRO needsConfirmation:', result.needsConfirmation);
-      // Enviar mensagem de boas-vindas em BACKGROUND (não bloqueia o cadastro)
-      console.log('📱 CADASTRO: Enviando boas-vindas para:', phoneDigits, formData.name);
-      fetch('/api/verify-phone', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'send-welcome', phone: phoneDigits, name: formData.name }),
-      }).catch(() => {}); // Ignora erros - não bloqueia
 
       if (result.needsConfirmation) {
         console.log('📱 CADASTRO: Caminho COM confirmação - chamando confirm-user');
@@ -481,8 +363,12 @@ export default function Cadastro() {
             // Login automático após confirmação
             const loginResult = await login(userEmail, formData.password);
             if (loginResult.success) {
-              // Tracking ANTES de navegar (garante envio dos eventos)
-              const trackingData = { name: formData.name, phone: formData.phone, email: formData.email.trim() || undefined };
+              // Tracking ANTES de navegar
+              const trackingData = {
+                name: formData.name,
+                phone: phoneDigits,
+                email: userEmail
+              };
               try {
                 await Promise.all([
                   trackLeadWithUserData(trackingData),
@@ -491,7 +377,6 @@ export default function Cadastro() {
               } catch (e) {
                 console.warn('⚠️ Tracking falhou, mas continuando:', e);
               }
-              // Delay extra para garantir que CAPI complete
               await new Promise(r => setTimeout(r, 300));
               toast.success("Conta criada com sucesso! Bem-vindo!");
               navigate("/propostas");
@@ -499,7 +384,6 @@ export default function Cadastro() {
               return;
             }
           }
-          // Se falhou a confirmação, avisa o usuário
           toast.error("Erro ao confirmar conta. Tente fazer login.");
           navigate("/login");
         } catch {
@@ -507,8 +391,12 @@ export default function Cadastro() {
           navigate("/login");
         }
       } else {
-        // Tracking ANTES de navegar (garante envio dos eventos)
-        const trackingData = { name: formData.name, phone: formData.phone, email: formData.email.trim() || undefined };
+        // Tracking ANTES de navegar
+        const trackingData = {
+          name: formData.name,
+          phone: phoneDigits,
+          email: userEmail
+        };
         try {
           await Promise.all([
             trackLeadWithUserData(trackingData),
@@ -517,7 +405,6 @@ export default function Cadastro() {
         } catch (e) {
           console.warn('⚠️ Tracking falhou, mas continuando:', e);
         }
-        // Delay extra para garantir que CAPI complete
         await new Promise(r => setTimeout(r, 300));
         toast.success("Conta criada com sucesso! Bem-vindo!");
         navigate("/propostas");
@@ -527,23 +414,6 @@ export default function Cadastro() {
     }
 
     setIsLoading(false);
-  };
-
-  // Reenviar código
-  const handleResendCode = async () => {
-    if (countdown > 0) return;
-    setFormData({ ...formData, code: '' });
-    await handleSendCode();
-  };
-
-  // Voltar para step anterior
-  const handleBack = () => {
-    if (step === 'code') {
-      setStep('phone');
-      setFormData({ ...formData, code: '' });
-    } else if (step === 'details') {
-      setStep('code');
-    }
   };
 
   return (
@@ -558,325 +428,168 @@ export default function Cadastro() {
 
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-8 animate-card-in">
+          <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
+            Crie sua conta gratis
+          </h2>
+          <p className="text-sm text-neutral-500 text-center mb-8">
+            Preencha seus dados para comecar
+          </p>
 
-          {/* ============================================ */}
-          {/* STEP 1: TELEFONE */}
-          {/* ============================================ */}
-          {step === 'phone' && (
-            <>
-              <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
-                Crie sua conta gratis
-              </h2>
-              <p className="text-sm text-neutral-500 text-center mb-8">
-                Digite seu WhatsApp para comecar
-              </p>
+          <form onSubmit={handleCreateAccount} className="space-y-5">
+            {/* Name */}
+            <div className="space-y-1.5">
+              <label htmlFor="name" className="text-xs font-medium text-neutral-500">Seu nome</label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Joao Silva"
+                  value={formData.name}
+                  onChange={(e) => updateField("name", e.target.value)}
+                  className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.name ? "border-red-500" : ""}`}
+                  disabled={isLoading}
+                  autoFocus
+                />
+              </div>
+              {errors.name && (
+                <p className="text-xs text-red-500">{errors.name}</p>
+              )}
+            </div>
 
-              <div className="space-y-5">
-                <div className="space-y-1.5">
-                  <label htmlFor="phone" className="text-xs font-medium text-neutral-500">WhatsApp</label>
-                  <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
-                    <Input
-                      id="phone"
-                      type="tel"
-                      placeholder="(11) 99999-9999"
-                      value={formData.phone}
-                      onChange={(e) => updateField("phone", formatPhone(e.target.value))}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.phone ? "border-red-500" : ""}`}
-                      disabled={isLoading}
-                      autoFocus
-                    />
-                  </div>
-                  {errors.phone && (
-                    <div className="space-y-2">
-                      <p className="text-xs text-red-500">{errors.phone}</p>
-                      {errors.phone.includes("já está cadastrado") && (
-                        <div className="flex gap-2">
-                          <Link
-                            to="/login"
-                            className="flex-1 py-2 px-3 bg-primary text-white text-xs font-medium rounded-lg text-center hover:bg-primary/90 transition-colors"
-                          >
-                            Fazer Login
-                          </Link>
-                          <Link
-                            to="/esqueci-senha"
-                            className="flex-1 py-2 px-3 bg-neutral-100 text-neutral-700 text-xs font-medium rounded-lg text-center hover:bg-neutral-200 transition-colors"
-                          >
-                            Recuperar Senha
-                          </Link>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
+            {/* WhatsApp (opcional) */}
+            <div className="space-y-1.5">
+              <label htmlFor="phone" className="text-xs font-medium text-neutral-500">
+                WhatsApp <span className="text-neutral-400">(opcional - melhora o matching de anuncios)</span>
+              </label>
+              <div className="relative">
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="(11) 99999-9999"
+                  value={formData.phone}
+                  onChange={(e) => updateField("phone", formatPhone(e.target.value))}
+                  className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.phone ? "border-red-500" : ""}`}
+                  disabled={isLoading}
+                />
+              </div>
+              {errors.phone && (
+                <p className="text-xs text-red-500">{errors.phone}</p>
+              )}
+            </div>
 
+            {/* Email */}
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="text-xs font-medium text-neutral-500">
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="seu@email.com"
+                  value={formData.email}
+                  onChange={(e) => updateField("email", e.target.value)}
+                  className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.email ? "border-red-500" : ""}`}
+                  disabled={isLoading}
+                />
+              </div>
+              {errors.email && (
+                <p className="text-xs text-red-500">{errors.email}</p>
+              )}
+            </div>
+
+            {/* Password */}
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="text-xs font-medium text-neutral-500">Crie uma senha</label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Minimo 8 caracteres"
+                  value={formData.password}
+                  onChange={(e) => updateField("password", e.target.value)}
+                  className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-base ${errors.password ? "border-red-500" : ""}`}
+                  disabled={isLoading}
+                />
                 <button
                   type="button"
-                  onClick={handleSendCode}
-                  disabled={isLoading}
-                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
                 >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Verificando...
-                    </>
-                  ) : (
-                    "Enviar codigo via WhatsApp"
-                  )}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
-
-                <p className="text-xs text-center text-neutral-400">
-                  Vamos enviar um codigo de 4 digitos para seu WhatsApp
-                </p>
               </div>
-            </>
-          )}
+              {errors.password && (
+                <p className="text-xs text-red-500">{errors.password}</p>
+              )}
+            </div>
 
-          {/* ============================================ */}
-          {/* STEP 2: CÓDIGO */}
-          {/* ============================================ */}
-          {step === 'code' && (
-            <>
-              <button
-                onClick={handleBack}
-                className="flex items-center text-xs text-neutral-400 hover:text-neutral-600 mb-6"
-              >
-                <ArrowLeft size={14} className="mr-1" />
-                Trocar numero
-              </button>
-
-              <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
-                Digite o codigo
-              </h2>
-              <p className="text-sm text-neutral-500 text-center mb-8">
-                Enviamos para <strong>{formData.phone}</strong>
-              </p>
-
-              <div className="space-y-5">
-                <div className="space-y-1.5">
-                  <label htmlFor="code" className="text-xs font-medium text-neutral-500">Codigo de verificacao</label>
-                  <Input
-                    ref={codeInputRef}
-                    id="code"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder="0000"
-                    value={formData.code}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-                      updateField("code", value);
-                      if (value.length === 4) {
-                        setTimeout(() => handleVerifyCode(value), 100);
-                      }
-                    }}
-                    className={`text-center text-2xl tracking-[0.5em] h-14 font-mono rounded-xl border-neutral-200 ${errors.code ? "border-red-500" : ""}`}
-                    disabled={isLoading}
-                  />
-                  {errors.code && (
-                    <p className="text-xs text-red-500 text-center">{errors.code}</p>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleVerifyCode()}
-                  disabled={isLoading || formData.code.length !== 4}
-                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Verificando...
-                    </>
-                  ) : (
-                    "Verificar codigo"
-                  )}
-                </button>
-
-                <div className="text-center">
-                  {countdown > 0 ? (
-                    <p className="text-xs text-neutral-400">
-                      Reenviar codigo em {countdown}s
-                    </p>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleResendCode}
-                      className="text-xs text-primary font-medium hover:text-primary/80"
-                    >
-                      Reenviar codigo
-                    </button>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* ============================================ */}
-          {/* STEP 3: DETALHES DA CONTA */}
-          {/* ============================================ */}
-          {step === 'details' && (
-            <>
-              <button
-                onClick={handleBack}
-                className="flex items-center text-xs text-neutral-400 hover:text-neutral-600 mb-6"
-              >
-                <ArrowLeft size={14} className="mr-1" />
-                Voltar
-              </button>
-
-              <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
-                Quase la!
-              </h2>
-              <p className="text-sm text-neutral-500 text-center mb-8">
-                Complete seus dados para criar a conta
-              </p>
-
-              <form onSubmit={handleCreateAccount} className="space-y-5">
-                {/* WhatsApp verificado */}
-                <div className="flex items-center gap-2 p-3 bg-emerald-50 rounded-xl">
-                  <CheckCircle2 className="text-emerald-600 w-4 h-4" />
-                  <span className="text-xs text-emerald-700">
-                    WhatsApp verificado: <strong>{formData.phone}</strong>
-                  </span>
-                </div>
-
-                {/* Name */}
-                <div className="space-y-1.5">
-                  <label htmlFor="name" className="text-xs font-medium text-neutral-500">Seu nome</label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
-                    <Input
-                      id="name"
-                      type="text"
-                      placeholder="Joao Silva"
-                      value={formData.name}
-                      onChange={(e) => updateField("name", e.target.value)}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.name ? "border-red-500" : ""}`}
-                      disabled={isLoading}
-                      autoFocus
-                    />
-                  </div>
-                  {errors.name && (
-                    <p className="text-xs text-red-500">{errors.name}</p>
-                  )}
-                </div>
-
-                {/* Email (opcional) */}
-                <div className="space-y-1.5">
-                  <label htmlFor="email" className="text-xs font-medium text-neutral-500">
-                    Email <span className="text-neutral-400">(opcional)</span>
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="seu@email.com"
-                      value={formData.email}
-                      onChange={(e) => updateField("email", e.target.value)}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.email ? "border-red-500" : ""}`}
-                      disabled={isLoading}
-                    />
-                  </div>
-                  {errors.email && (
-                    <p className="text-xs text-red-500">{errors.email}</p>
-                  )}
-                </div>
-
-                {/* Password */}
-                <div className="space-y-1.5">
-                  <label htmlFor="password" className="text-xs font-medium text-neutral-500">Crie uma senha</label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Minimo 8 caracteres"
-                      value={formData.password}
-                      onChange={(e) => updateField("password", e.target.value)}
-                      className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-base ${errors.password ? "border-red-500" : ""}`}
-                      disabled={isLoading}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                  {errors.password && (
-                    <p className="text-xs text-red-500">{errors.password}</p>
-                  )}
-                </div>
-
-                {/* Confirm Password */}
-                <div className="space-y-1.5">
-                  <label htmlFor="confirmPassword" className="text-xs font-medium text-neutral-500">Confirmar senha</label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
-                    <Input
-                      id="confirmPassword"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Repita a senha"
-                      value={formData.confirmPassword}
-                      onChange={(e) => updateField("confirmPassword", e.target.value)}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.confirmPassword ? "border-red-500" : ""}`}
-                      disabled={isLoading}
-                    />
-                  </div>
-                  {errors.confirmPassword && (
-                    <p className="text-xs text-red-500">{errors.confirmPassword}</p>
-                  )}
-                </div>
-
-                {/* Terms */}
-                <div className="space-y-1.5">
-                  <div className="flex items-start gap-3">
-                    <Checkbox
-                      id="terms"
-                      checked={formData.acceptTerms}
-                      onCheckedChange={(checked) => updateField("acceptTerms", checked as boolean)}
-                      className={`mt-0.5 ${errors.acceptTerms ? "border-red-500" : ""}`}
-                      disabled={isLoading}
-                    />
-                    <label htmlFor="terms" className="text-xs text-neutral-500">
-                      Li e aceito os{" "}
-                      <Link to="/termos" className="text-primary hover:text-primary/80">
-                        Termos de Uso
-                      </Link>{" "}
-                      e{" "}
-                      <Link to="/privacidade" className="text-primary hover:text-primary/80">
-                        Politica de Privacidade
-                      </Link>
-                    </label>
-                  </div>
-                  {errors.acceptTerms && (
-                    <p className="text-xs text-red-500">{errors.acceptTerms}</p>
-                  )}
-                </div>
-
-                {/* Submit Button */}
-                <button
-                  type="submit"
+            {/* Confirm Password */}
+            <div className="space-y-1.5">
+              <label htmlFor="confirmPassword" className="text-xs font-medium text-neutral-500">Confirmar senha</label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                <Input
+                  id="confirmPassword"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Repita a senha"
+                  value={formData.confirmPassword}
+                  onChange={(e) => updateField("confirmPassword", e.target.value)}
+                  className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.confirmPassword ? "border-red-500" : ""}`}
                   disabled={isLoading}
-                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Criando conta...
-                    </>
-                  ) : (
-                    "Criar minha conta"
-                  )}
-                </button>
-              </form>
-            </>
-          )}
+                />
+              </div>
+              {errors.confirmPassword && (
+                <p className="text-xs text-red-500">{errors.confirmPassword}</p>
+              )}
+            </div>
+
+            {/* Terms */}
+            <div className="space-y-1.5">
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="terms"
+                  checked={formData.acceptTerms}
+                  onCheckedChange={(checked) => updateField("acceptTerms", checked as boolean)}
+                  className={`mt-0.5 ${errors.acceptTerms ? "border-red-500" : ""}`}
+                  disabled={isLoading}
+                />
+                <label htmlFor="terms" className="text-xs text-neutral-500">
+                  Li e aceito os{" "}
+                  <Link to="/termos" className="text-primary hover:text-primary/80">
+                    Termos de Uso
+                  </Link>{" "}
+                  e{" "}
+                  <Link to="/privacidade" className="text-primary hover:text-primary/80">
+                    Politica de Privacidade
+                  </Link>
+                </label>
+              </div>
+              {errors.acceptTerms && (
+                <p className="text-xs text-red-500">{errors.acceptTerms}</p>
+              )}
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Criando conta...
+                </>
+              ) : (
+                "Criar minha conta"
+              )}
+            </button>
+          </form>
 
           {/* Login link */}
           <p className="text-center text-xs text-neutral-500 mt-6">
