@@ -519,12 +519,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.log("ðŸ“± CADASTRO - ConfirmaÃ§Ã£o necessÃ¡ria. Phone salvo no metadata:", phone);
         console.log("ðŸ“± CADASTRO - User metadata:", data.user.user_metadata);
 
-        // TRACKING: Disparar Lead no cadastro (email como identificador)
-        trackUserRegistered({
-          email: email,
-          name: name,
-          userId: data.user.id
-        }).catch(() => {}); // Nao bloqueia se falhar
+        // ✅ TRACKING removido daqui - será disparado no Cadastro.tsx após confirmação
+        // Evita duplicação de eventos Lead
 
         return { success: true, needsConfirmation: true };
       }
