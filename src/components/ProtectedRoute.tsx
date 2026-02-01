@@ -106,16 +106,20 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   }
 
   // ============================================
-  // VERIFICACAO DE WHATSAPP - DESATIVADA EM 2026-02-01
-  // Motivo: Economia (usar email em vez de WhatsApp pago)
-  // Para reativar: trocar "false &&" por "" na linha abaixo
+  // VERIFICACAO DE WHATSAPP
+  // Para usuários Google: obrigatório (allowSkip=false)
+  // Para usuários cadastro manual: opcional (allowSkip=true)
   // ============================================
   if (phoneVerified === false) {
+    // Detectar se é usuário do Google (email real, não @jardinei.app)
+    const isGoogleUser = user?.email && !user.email.endsWith('@jardinei.app');
+
     return (
       <PhoneVerification
         userId={user!.id}
         userName={user?.name}
         onComplete={() => setPhoneVerified(true)}
+        allowSkip={!isGoogleUser} // Google = não pode pular, Manual = pode pular
       />
     );
   }

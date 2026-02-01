@@ -120,9 +120,10 @@ interface PhoneVerificationProps {
   userId: string;
   userName?: string;
   onComplete: () => void;
+  allowSkip?: boolean; // Se false, não mostra botão "Pular" (importante para tracking)
 }
 
-export function PhoneVerification({ userId, userName, onComplete }: PhoneVerificationProps) {
+export function PhoneVerification({ userId, userName, onComplete, allowSkip = true }: PhoneVerificationProps) {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -256,18 +257,29 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
               )}
             </button>
 
-            {/* Botão Pular */}
-            <button
-              onClick={handleSkip}
-              disabled={isLoading}
-              className="w-full py-3 bg-neutral-100 hover:bg-neutral-200 active:bg-neutral-300 active:scale-[0.98] disabled:bg-neutral-300 text-neutral-700 rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
-            >
-              Pular e continuar depois
-            </button>
+            {/* Botão Pular - só mostra se allowSkip=true */}
+            {allowSkip && (
+              <>
+                <button
+                  onClick={handleSkip}
+                  disabled={isLoading}
+                  className="w-full py-3 bg-neutral-100 hover:bg-neutral-200 active:bg-neutral-300 active:scale-[0.98] disabled:bg-neutral-300 text-neutral-700 rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
+                >
+                  Pular e continuar depois
+                </button>
 
-            <p className="text-xs text-center text-neutral-400">
-              Voce pode adicionar seu WhatsApp depois nas configuracoes
-            </p>
+                <p className="text-xs text-center text-neutral-400">
+                  Voce pode adicionar seu WhatsApp depois nas configuracoes
+                </p>
+              </>
+            )}
+
+            {/* Mensagem quando não pode pular (Google login) */}
+            {!allowSkip && (
+              <p className="text-xs text-center text-neutral-500">
+                O WhatsApp ajuda a melhorar o tracking de anuncios e encontrar seus clientes
+              </p>
+            )}
           </div>
         </div>
 
