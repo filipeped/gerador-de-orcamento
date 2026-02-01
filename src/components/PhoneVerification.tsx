@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import { Phone, Loader2, ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
@@ -11,7 +11,7 @@ import { CookieManager } from "@/tracking/utils/CookieManager";
 import { IPDetector } from "@/tracking/utils/IPDetector";
 import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
 
-// Função para hash SHA256
+// FunÃ§Ã£o para hash SHA256
 async function hashSHA256(value: string): Promise<string> {
   if (!value || typeof value !== 'string') return '';
   try {
@@ -25,15 +25,15 @@ async function hashSHA256(value: string): Promise<string> {
   }
 }
 
-// ✅ Tracking após verificação do telefone (para usuários Google OAuth)
+// âœ… Tracking apÃ³s verificaÃ§Ã£o do telefone (para usuÃ¡rios Google OAuth)
 async function trackPhoneVerified(userData: { phone: string; name?: string; userId: string }) {
   try {
-    console.log('📱 PHONE VERIFIED: Iniciando tracking com telefone...');
+    console.log('ðŸ“± PHONE VERIFIED: Iniciando tracking com telefone...');
     
-    // Verificar se já disparou nesta sessão
+    // Verificar se jÃ¡ disparou nesta sessÃ£o
     const trackKey = `phone_verified_tracked_${userData.userId}`;
     if (sessionStorage.getItem(trackKey)) {
-      console.log('📱 Phone tracking: Já disparado nesta sessão');
+      console.log('ðŸ“± Phone tracking: JÃ¡ disparado nesta sessÃ£o');
       return false;
     }
 
@@ -44,14 +44,14 @@ async function trackPhoneVerified(userData: { phone: string; name?: string; user
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
-    // Telefone com código 55
+    // Telefone com cÃ³digo 55
     let phoneDigits = userData.phone.replace(/\D/g, '');
     if (phoneDigits.length === 10 || phoneDigits.length === 11) {
       phoneDigits = '55' + phoneDigits;
     }
     const hashedPhone = await hashSHA256(phoneDigits);
 
-    // Nome (se disponível)
+    // Nome (se disponÃ­vel)
     let hashedFirstName = '';
     let hashedLastName = '';
     if (userData.name) {
@@ -76,7 +76,7 @@ async function trackPhoneVerified(userData: { phone: string; name?: string; user
       ...(geoData?.country && { country: geoData.country }),
     };
 
-    // ✅ Disparar Lead com telefone (evento adicional para melhorar matching)
+    // âœ… Disparar Lead com telefone (evento adicional para melhorar matching)
     const customData = {
       content_name: 'phone_verification_jardinei',
       content_category: 'phone_verified',
@@ -94,7 +94,7 @@ async function trackPhoneVerified(userData: { phone: string; name?: string; user
     try {
       pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId }, pixelUserData);
     } catch (err) {
-      console.error('❌ Erro Pixel Phone Verified:', err);
+      console.error('âŒ Erro Pixel Phone Verified:', err);
     }
 
     let capiSuccess = false;
@@ -102,16 +102,16 @@ async function trackPhoneVerified(userData: { phone: string; name?: string; user
       const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
       capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
     } catch (err) {
-      console.error('❌ Erro CAPI Phone Verified:', err);
+      console.error('âŒ Erro CAPI Phone Verified:', err);
     }
 
     // Marcar como disparado
     sessionStorage.setItem(trackKey, 'true');
     
-    console.log('📱 PHONE VERIFIED: Resultado:', { pixelSuccess, capiSuccess });
+    console.log('ðŸ“± PHONE VERIFIED: Resultado:', { pixelSuccess, capiSuccess });
     return pixelSuccess || capiSuccess;
   } catch (error) {
-    console.error('❌ PHONE VERIFIED: Erro crítico:', error);
+    console.error('âŒ PHONE VERIFIED: Erro crÃ­tico:', error);
     return false;
   }
 }
@@ -140,7 +140,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
     return () => clearTimeout(timer);
   }, [countdown]);
 
-  // Focus no input de código
+  // Focus no input de cÃ³digo
   useEffect(() => {
     if (step === "code" && codeInputRef.current) {
       setTimeout(() => codeInputRef.current?.focus(), 100);
@@ -160,7 +160,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
     return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
   };
 
-  const handleSendCode = async () => {
+  const handleQuickSave = async () => {
     const phoneDigits = phone.replace(/\D/g, "");
     if (!phoneDigits || phoneDigits.length < 10 || phoneDigits.length > 11) {
       setError("WhatsApp invalido");
@@ -171,7 +171,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
     setError("");
 
     try {
-      // Verificar se telefone já existe em outra conta
+      // Verificar se telefone jÃ¡ existe em outra conta
       const checkResponse = await fetch("/api/verify-phone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -185,7 +185,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
         return;
       }
 
-      // Enviar código
+      // Enviar cÃ³digo
       const sendResponse = await fetch("/api/verify-phone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -253,19 +253,19 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
         })
         .eq("user_id", userId);
 
-      // ✅ TRACKING: Disparar Lead com telefone verificado (melhora matching Meta)
+      // âœ… TRACKING: Disparar Lead com telefone verificado (melhora matching Meta)
       trackPhoneVerified({
         phone: phoneDigits,
         name: userName,
         userId: userId
-      }).catch(() => {}); // Não bloqueia se falhar
+      }).catch(() => {}); // NÃ£o bloqueia se falhar
 
       // Enviar mensagem de boas-vindas via WhatsApp
       fetch("/api/verify-phone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "send-welcome", phone: phoneDigits, name: userName || "" }),
-      }).catch(() => {}); // Não bloqueia se falhar
+      }).catch(() => {}); // NÃ£o bloqueia se falhar
 
       toast.success("WhatsApp verificado!");
       onComplete();
@@ -279,7 +279,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
   const handleResendCode = async () => {
     if (countdown > 0) return;
     setCode("");
-    await handleSendCode();
+    await handleQuickSave();
   };
 
   return (
@@ -301,7 +301,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
                 {userName ? `Ola, ${userName.split(" ")[0]}!` : "Quase la!"}
               </h2>
               <p className="text-sm text-neutral-500 text-center mb-8">
-                Confirme seu WhatsApp para continuar
+                Adicione seu WhatsApp para receber notificacoes
               </p>
 
               <div className="space-y-5">
@@ -318,7 +318,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
                         setPhone(formatPhone(e.target.value));
                         setError("");
                       }}
-                      onKeyDown={(e) => e.key === "Enter" && handleSendCode()}
+                      onKeyDown={(e) => e.key === "Enter" && handleQuickSave()}
                       className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${error ? "border-red-500" : ""}`}
                       autoFocus
                     />
@@ -327,7 +327,7 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
                 </div>
 
                 <button
-                  onClick={handleSendCode}
+                  onClick={handleQuickSave}
                   disabled={isLoading}
                   className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
                 >
@@ -337,12 +337,10 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
                       Enviando...
                     </>
                   ) : (
-                    "Enviar codigo via WhatsApp"
+                    \"Salvar e Continuar\"
                   )}
-                </button>
-
-                <p className="text-xs text-center text-neutral-400">
-                  Vamos enviar um codigo de 4 digitos para seu WhatsApp
+                </button><button onClick={handleSkip} className=\"w-full py-2 text-neutral-400 hover:text-neutral-600 text-xs transition-colors\">Pular e continuar depois</button><p className=\"text-xs text-center text-neutral-400\">
+                  Opcional: melhora sua experiencia e seguranca
                 </p>
               </div>
             </>
@@ -427,3 +425,5 @@ export function PhoneVerification({ userId, userName, onComplete }: PhoneVerific
     </div>
   );
 }
+
+

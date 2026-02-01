@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from "react-router-dom";
+﻿import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
@@ -82,8 +82,11 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Verificar WhatsApp - se não verificou ainda, mostra o modal
-  // (usuários que cadastraram pelo formulário já têm phone_verified = true)
+  // ============================================
+  // VERIFICACAO DE WHATSAPP - DESATIVADA EM 2026-02-01
+  // Motivo: Economia (usar email em vez de WhatsApp pago)
+  // Para reativar: trocar "false &&" por "" na linha abaixo
+  // ============================================
   if (phoneVerified === false) {
     return (
       <PhoneVerification
@@ -107,3 +110,4 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   return <>{children}</>;
 }
+

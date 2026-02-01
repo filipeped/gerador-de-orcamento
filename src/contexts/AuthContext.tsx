@@ -1,5 +1,107 @@
-import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
+﻿import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
 import { supabase, getSupabase, getStoredSession, clearStoredSession, SESSION_STORAGE_KEY, isTokenExpired, refreshSession } from "@/lib/supabase";
+import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
+import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
+import { RealCAPIProvider } from "@/tracking/providers/RealCAPIProvider";
+import { CookieManager } from "@/tracking/utils/CookieManager";
+import { IPDetector } from "@/tracking/utils/IPDetector";
+import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
+
+
+// Funcao para hash SHA256
+async function hashSHA256(value: string): Promise<string> {
+  if (!value || typeof value !== "string") return "";
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(value.toLowerCase().trim());
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return "";
+  }
+}
+
+// Tracking de Lead no cadastro (usando email em vez de telefone)
+async function trackUserRegistered(userData: { email: string; name?: string; userId: string }) {
+  try {
+    console.log("REGISTRO: Iniciando tracking com email...");
+    
+    const trackKey = `user_registered_tracked_${userData.userId}`;
+    if (sessionStorage.getItem(trackKey)) {
+      console.log("Registro tracking: Ja disparado nesta sessao");
+      return false;
+    }
+
+    const eventId = await DeduplicationEngine.generateEventId("user_registered");
+    const externalId = await DeduplicationEngine.getValidExternalId();
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback();
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    const hashedEmail = await hashSHA256(userData.email);
+
+    let hashedFirstName = "";
+    let hashedLastName = "";
+    if (userData.name) {
+      const nameParts = userData.name.trim().split(" ");
+      hashedFirstName = await hashSHA256((nameParts[0] || "").toLowerCase().trim());
+      hashedLastName = await hashSHA256((nameParts.length > 1 ? nameParts[nameParts.length - 1] : "").toLowerCase().trim());
+    }
+
+    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+    const capiUserData: Record<string, any> = {
+      external_id: externalId,
+      client_user_agent: navigator.userAgent,
+      ...(fbp && { fbp }),
+      ...(fbc && { fbc }),
+      ...(formattedIP && { client_ip_address: formattedIP }),
+      ...(hashedEmail && { em: hashedEmail }),
+      ...(hashedFirstName && { fn: hashedFirstName }),
+      ...(hashedLastName && { ln: hashedLastName }),
+      ...(geoData?.ct && { ct: geoData.ct }),
+      ...(geoData?.st && { st: geoData.st }),
+      ...(geoData?.zp && { zp: geoData.zp }),
+      ...(geoData?.country && { country: geoData.country }),
+    };
+
+    const customData = {
+      content_name: "user_registration_jardinei",
+      content_category: "registration",
+      value: 5,
+      currency: "BRL"
+    };
+
+    const pixelUserData: Record<string, string> = {};
+    if (hashedEmail) pixelUserData.em = hashedEmail;
+    if (hashedFirstName) pixelUserData.fn = hashedFirstName;
+    if (hashedLastName) pixelUserData.ln = hashedLastName;
+
+    let pixelSuccess = false;
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent("Lead", customData, { eventID: eventId }, pixelUserData);
+    } catch (err) {
+      console.error("Erro Pixel Registration:", err);
+    }
+
+    let capiSuccess = false;
+    try {
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload("Lead", eventId, capiUserData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+    } catch (err) {
+      console.error("Erro CAPI Registration:", err);
+    }
+
+    sessionStorage.setItem(trackKey, "true");
+    
+    console.log("REGISTRO: Resultado tracking:", { pixelSuccess, capiSuccess });
+    return pixelSuccess || capiSuccess;
+  } catch (error) {
+    console.error("REGISTRO: Erro critico tracking:", error);
+    return false;
+  }
+}
 
 interface User {
   id: string;
@@ -10,17 +112,17 @@ interface User {
   planStatus: string;
   company: string;
   isAdmin: boolean;
-  isInTrial: boolean; // true se está nos primeiros 7 dias (trial ProMax)
+  isInTrial: boolean; // true se estÃ¡ nos primeiros 7 dias (trial ProMax)
   trialEndsAt: string | null; // data que o trial acaba
   phoneVerified: boolean;
 }
 
-// Duração do trial em dias
+// DuraÃ§Ã£o do trial em dias
 const TRIAL_DAYS = 7;
 
-// Verifica se está no período de trial (7 dias após plan_started_at ou created_at)
+// Verifica se estÃ¡ no perÃ­odo de trial (7 dias apÃ³s plan_started_at ou created_at)
 function checkIsInTrial(planStartedAt: string | null, createdAt: string | null, plan: string): { isInTrial: boolean; trialEndsAt: string | null } {
-  // Só aplica trial para plano free (Basic)
+  // SÃ³ aplica trial para plano free (Basic)
   if (plan !== 'free') {
     return { isInTrial: false, trialEndsAt: null };
   }
@@ -28,7 +130,7 @@ function checkIsInTrial(planStartedAt: string | null, createdAt: string | null, 
   // Usar plan_started_at ou created_at como fallback
   const startDateStr = planStartedAt || createdAt;
   if (!startDateStr) {
-    return { isInTrial: true, trialEndsAt: null }; // Sem data, assume novo usuário
+    return { isInTrial: true, trialEndsAt: null }; // Sem data, assume novo usuÃ¡rio
   }
 
   const startDate = new Date(startDateStr);
@@ -96,7 +198,7 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
 
   const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
 
-  // Mapear plano para nome amigável
+  // Mapear plano para nome amigÃ¡vel
   const planNames: Record<string, string> = {
     free: "Basic",
     essential: "Start",
@@ -162,7 +264,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           // Pegar telefone do metadata (salvo durante o cadastro)
           const phoneFromMetadata = session.user.user_metadata?.phone || null;
-          console.log("📱 CHECK SESSION - Phone do metadata:", phoneFromMetadata);
+          console.log("ðŸ“± CHECK SESSION - Phone do metadata:", phoneFromMetadata);
 
           // Check if profile exists first
           let { data: profile } = await getSupabase()
@@ -173,7 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           // Only create if doesn't exist (preserves is_admin)
           if (!profile) {
-            console.log("📱 CHECK SESSION - Perfil NÃO existe, criando com phone:", phoneFromMetadata);
+            console.log("ðŸ“± CHECK SESSION - Perfil NÃƒO existe, criando com phone:", phoneFromMetadata);
             const { data: newProfile } = await getSupabase()
               .from("profiles")
               .insert({
@@ -185,25 +287,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .single();
             profile = newProfile;
           } else if (!profile.phone && phoneFromMetadata) {
-            // Se perfil existe mas não tem telefone, atualizar
-            console.log("📱 CHECK SESSION - Perfil existe SEM phone, atualizando com:", phoneFromMetadata);
+            // Se perfil existe mas nÃ£o tem telefone, atualizar
+            console.log("ðŸ“± CHECK SESSION - Perfil existe SEM phone, atualizando com:", phoneFromMetadata);
             await getSupabase()
               .from("profiles")
               .update({ phone: phoneFromMetadata })
               .eq("user_id", session.user.id);
             profile.phone = phoneFromMetadata;
           } else {
-            console.log("📱 CHECK SESSION - Perfil já tem phone:", profile.phone);
+            console.log("ðŸ“± CHECK SESSION - Perfil jÃ¡ tem phone:", profile.phone);
           }
 
 
-          // Novos usuários: 7 dias trial (tudo liberado), depois Basic (2 propostas/mês)
+          // Novos usuÃ¡rios: 7 dias trial (tudo liberado), depois Basic (2 propostas/mÃªs)
           // Se quiser mais, paga Start ou ProMax
           if (profile && profile.plan === 'free' && !profile.plan_started_at) {
             const { error: setupError } = await getSupabase()
               .from("profiles")
               .update({
-                plan: 'free', // Basic grátis
+                plan: 'free', // Basic grÃ¡tis
                 plan_status: 'active',
                 plan_started_at: new Date().toISOString(),
                 show_tour: true,
@@ -213,7 +315,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (!setupError) {
               profile.plan = 'free';
               profile.plan_status = 'active';
-              console.log("✅ Plano Basic ativado para:", session.user.email);
+              console.log("âœ… Plano Basic ativado para:", session.user.email);
             }
           }
 
@@ -308,7 +410,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // Pegar telefone do metadata (salvo no cadastro)
         const phoneFromMetadata = data.user.user_metadata?.phone || null;
-        console.log("📱 LOGIN - Phone do metadata:", phoneFromMetadata, "| Metadata:", data.user.user_metadata);
+        console.log("ðŸ“± LOGIN - Phone do metadata:", phoneFromMetadata, "| Metadata:", data.user.user_metadata);
 
         // Check if profile exists first (preserves is_admin)
         let { data: profile } = await getSupabase()
@@ -319,7 +421,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // Only create if doesn't exist
         if (!profile) {
-          console.log("📱 LOGIN - Perfil NÃO existe, criando com phone:", phoneFromMetadata);
+          console.log("ðŸ“± LOGIN - Perfil NÃƒO existe, criando com phone:", phoneFromMetadata);
           const { data: newProfile } = await getSupabase()
             .from("profiles")
             .insert({
@@ -331,15 +433,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .single();
           profile = newProfile;
         } else if (!profile.phone && phoneFromMetadata) {
-          // Se perfil existe mas não tem telefone, atualizar
-          console.log("📱 LOGIN - Perfil existe SEM phone, atualizando com:", phoneFromMetadata);
+          // Se perfil existe mas nÃ£o tem telefone, atualizar
+          console.log("ðŸ“± LOGIN - Perfil existe SEM phone, atualizando com:", phoneFromMetadata);
           await getSupabase()
             .from("profiles")
             .update({ phone: phoneFromMetadata })
             .eq("user_id", data.user.id);
           profile.phone = phoneFromMetadata;
         } else {
-          console.log("📱 LOGIN - Perfil já tem phone:", profile.phone);
+          console.log("ðŸ“± LOGIN - Perfil jÃ¡ tem phone:", profile.phone);
         }
 
         // Build user data from profile directly
@@ -363,7 +465,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           trialEndsAt: trialStatus.trialEndsAt,
           phoneVerified: profile?.phone_verified || false,
         });
-        console.log("📱 LOGIN - Trial status:", trialStatus.isInTrial);
+        console.log("ðŸ“± LOGIN - Trial status:", trialStatus.isInTrial);
         return { success: true, isAdmin };
       }
 
@@ -379,7 +481,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = async (name: string, email: string, password: string, phone?: string): Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }> => {
-    console.log("📱 CADASTRO - Phone recebido:", phone);
+    console.log("ðŸ“± CADASTRO - Phone recebido:", phone);
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -411,11 +513,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // User created but needs email confirmation
       if (data.user && !data.session) {
-        // Telefone já está salvo no user_metadata durante o signUp
-        // O RLS bloqueia update sem sessão, então vamos confiar no metadata
-        // No login, o telefone será recuperado do metadata e salvo no perfil
-        console.log("📱 CADASTRO - Confirmação necessária. Phone salvo no metadata:", phone);
-        console.log("📱 CADASTRO - User metadata:", data.user.user_metadata);
+        // Telefone jÃ¡ estÃ¡ salvo no user_metadata durante o signUp
+        // O RLS bloqueia update sem sessÃ£o, entÃ£o vamos confiar no metadata
+        // No login, o telefone serÃ¡ recuperado do metadata e salvo no perfil
+        console.log("ðŸ“± CADASTRO - ConfirmaÃ§Ã£o necessÃ¡ria. Phone salvo no metadata:", phone);
+        console.log("ðŸ“± CADASTRO - User metadata:", data.user.user_metadata);
+
+        // TRACKING: Disparar Lead no cadastro (email como identificador)
+        trackUserRegistered({
+          email: email,
+          name: name,
+          userId: data.user.id
+        }).catch(() => {}); // Nao bloqueia se falhar
 
         return { success: true, needsConfirmation: true };
       }
@@ -501,3 +610,7 @@ export function useAuth() {
   }
   return context;
 }
+
+
+
+

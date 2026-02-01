@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Lock, User, Phone, Loader2, ArrowLeft, CheckCircle2, MessageCircle, Mail } from "lucide-react";
 import { trackPageView } from "@/services/metaPixel";
@@ -27,7 +27,7 @@ interface FormErrors {
   acceptTerms?: string;
 }
 
-// Função para hash SHA256 (para enviar dados hasheados ao Meta)
+// FunÃ§Ã£o para hash SHA256 (para enviar dados hasheados ao Meta)
 async function hashSHA256(value: string): Promise<string> {
   if (!value || typeof value !== 'string') return '';
   try {
@@ -41,10 +41,10 @@ async function hashSHA256(value: string): Promise<string> {
   }
 }
 
-// Função para tracking de Lead com dados do usuário
+// FunÃ§Ã£o para tracking de Lead com dados do usuÃ¡rio
 async function trackLeadWithUserData(userData: { name: string; phone: string; email?: string }) {
   try {
-    console.log('🎯 LEAD CADASTRO: Iniciando tracking com dados do usuário...');
+    console.log('ðŸŽ¯ LEAD CADASTRO: Iniciando tracking com dados do usuÃ¡rio...');
 
     const eventId = await DeduplicationEngine.generateEventId('lead');
     const externalId = await DeduplicationEngine.getValidExternalId();
@@ -53,23 +53,23 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
-    // Hashear dados do usuário (Meta exige SHA256)
-    // ✅ Adicionar código do país (55) se não existir - Meta recomenda formato internacional
+    // Hashear dados do usuÃ¡rio (Meta exige SHA256)
+    // âœ… Adicionar cÃ³digo do paÃ­s (55) se nÃ£o existir - Meta recomenda formato internacional
     let phoneDigits = userData.phone.replace(/\D/g, '');
     if (phoneDigits.length === 10 || phoneDigits.length === 11) {
-      phoneDigits = '55' + phoneDigits; // Adicionar código do Brasil
+      phoneDigits = '55' + phoneDigits; // Adicionar cÃ³digo do Brasil
     }
     const hashedPhone = await hashSHA256(phoneDigits);
     const hashedEmail = userData.email ? await hashSHA256(userData.email.toLowerCase().trim()) : '';
 
-    // ✅ BOAS PRÁTICAS META: Extrair e normalizar primeiro e último nome
+    // âœ… BOAS PRÃTICAS META: Extrair e normalizar primeiro e Ãºltimo nome
     const nameParts = userData.name.trim().split(' ');
     const firstName = (nameParts[0] || '').toLowerCase().trim();
     const lastName = (nameParts.length > 1 ? nameParts[nameParts.length - 1] : '').toLowerCase().trim();
     const hashedFirstName = await hashSHA256(firstName);
     const hashedLastName = await hashSHA256(lastName);
 
-    console.log('📊 Dados hasheados para CAPI:', {
+    console.log('ðŸ“Š Dados hasheados para CAPI:', {
       phone: hashedPhone.substring(0, 16) + '...',
       firstName: hashedFirstName.substring(0, 16) + '...',
       lastName: hashedLastName.substring(0, 16) + '...'
@@ -99,7 +99,7 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
       currency: 'BRL'
     };
 
-    // Preparar dados do usuário para Advanced Matching no Pixel
+    // Preparar dados do usuÃ¡rio para Advanced Matching no Pixel
     const pixelUserData: Record<string, string> = {};
     if (hashedPhone) pixelUserData.ph = hashedPhone;
     if (hashedEmail) pixelUserData.em = hashedEmail;
@@ -110,9 +110,9 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
     let pixelSuccess = false;
     try {
       pixelSuccess = BrowserPixelProvider.trackEvent('Lead', customData, { eventID: eventId }, pixelUserData);
-      console.log('✅ Lead Pixel com Advanced Matching:', pixelSuccess, Object.keys(pixelUserData));
+      console.log('âœ… Lead Pixel com Advanced Matching:', pixelSuccess, Object.keys(pixelUserData));
     } catch (err) {
-      console.error('❌ Erro Pixel Lead:', err);
+      console.error('âŒ Erro Pixel Lead:', err);
     }
 
     // Disparar via CAPI
@@ -120,16 +120,16 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
     try {
       const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, capiUserData, customData);
       capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
-      console.log('✅ Lead CAPI:', capiSuccess);
+      console.log('âœ… Lead CAPI:', capiSuccess);
     } catch (err) {
-      console.error('❌ Erro CAPI Lead:', err);
+      console.error('âŒ Erro CAPI Lead:', err);
     }
 
-    console.log('🎯 LEAD CADASTRO: Resultado final:', { pixelSuccess, capiSuccess });
+    console.log('ðŸŽ¯ LEAD CADASTRO: Resultado final:', { pixelSuccess, capiSuccess });
     return pixelSuccess || capiSuccess;
 
   } catch (error) {
-    console.error('❌ LEAD CADASTRO: Erro crítico:', error);
+    console.error('âŒ LEAD CADASTRO: Erro crÃ­tico:', error);
     return false;
   }
 }
@@ -137,7 +137,7 @@ async function trackLeadWithUserData(userData: { name: string; phone: string; em
 // Tracking CompleteRegistration
 async function trackCompleteRegistration(userData: { name: string; phone: string; email?: string }) {
   try {
-    console.log('✅ COMPLETE REGISTRATION: Iniciando tracking...');
+    console.log('âœ… COMPLETE REGISTRATION: Iniciando tracking...');
 
     const eventId = await DeduplicationEngine.generateEventId('complete_reg');
     const externalId = await DeduplicationEngine.getValidExternalId();
@@ -146,7 +146,7 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
     const clientIP = await IPDetector.getClientIPForCAPI();
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
-    // ✅ Adicionar código do país (55) se não existir
+    // âœ… Adicionar cÃ³digo do paÃ­s (55) se nÃ£o existir
     let phoneDigits = userData.phone.replace(/\D/g, '');
     if (phoneDigits.length === 10 || phoneDigits.length === 11) {
       phoneDigits = '55' + phoneDigits;
@@ -155,7 +155,7 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
     const hashedEmail = userData.email ? await hashSHA256(userData.email.toLowerCase().trim()) : '';
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
 
-    // ✅ BOAS PRÁTICAS META: Normalizar nomes antes de hashear
+    // âœ… BOAS PRÃTICAS META: Normalizar nomes antes de hashear
     const nameParts = userData.name.trim().split(' ');
     const firstName = (nameParts[0] || '').toLowerCase().trim();
     const lastName = (nameParts.length > 1 ? nameParts[nameParts.length - 1] : '').toLowerCase().trim();
@@ -178,11 +178,11 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
       ...(geoData?.country && { country: geoData.country }),
     };
 
-    // ✅ CORREÇÃO META V10: Valor dinâmico com range maior (1-100) para evitar erro "mesmo preço"
-    // Usa mais caracteres do eventId para maior variação
+    // âœ… CORREÃ‡ÃƒO META V10: Valor dinÃ¢mico com range maior (1-100) para evitar erro "mesmo preÃ§o"
+    // Usa mais caracteres do eventId para maior variaÃ§Ã£o
     const hashNum = parseInt(eventId.replace(/\D/g, '').substring(0, 8) || '12345678', 10);
-    const dynamicValue = 1 + (hashNum % 100); // Range 1-100 (100 valores possíveis)
-    console.log('💰 CompleteRegistration value:', dynamicValue, 'from eventId:', eventId.substring(0, 12));
+    const dynamicValue = 1 + (hashNum % 100); // Range 1-100 (100 valores possÃ­veis)
+    console.log('ðŸ’° CompleteRegistration value:', dynamicValue, 'from eventId:', eventId.substring(0, 12));
     
     const customData = {
       content_name: 'cadastro_completo_jardinei',
@@ -191,7 +191,7 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
       currency: 'BRL'
     };
 
-    // Preparar dados do usuário para Advanced Matching no Pixel
+    // Preparar dados do usuÃ¡rio para Advanced Matching no Pixel
     const pixelUserData: Record<string, string> = {};
     if (hashedPhone) pixelUserData.ph = hashedPhone;
     if (hashedEmail) pixelUserData.em = hashedEmail;
@@ -202,7 +202,7 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
     try {
       pixelSuccess = BrowserPixelProvider.trackEvent('CompleteRegistration', customData, { eventID: eventId }, pixelUserData);
     } catch (err) {
-      console.error('❌ Erro Pixel CompleteRegistration:', err);
+      console.error('âŒ Erro Pixel CompleteRegistration:', err);
     }
 
     let capiSuccess = false;
@@ -210,13 +210,13 @@ async function trackCompleteRegistration(userData: { name: string; phone: string
       const capiPayload = RealCAPIProvider.prepareCAPIPayload('CompleteRegistration', eventId, capiUserData, customData);
       capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
     } catch (err) {
-      console.error('❌ Erro CAPI CompleteRegistration:', err);
+      console.error('âŒ Erro CAPI CompleteRegistration:', err);
     }
 
-    console.log('✅ COMPLETE REGISTRATION: Resultado:', { pixelSuccess, capiSuccess });
+    console.log('âœ… COMPLETE REGISTRATION: Resultado:', { pixelSuccess, capiSuccess });
     return pixelSuccess || capiSuccess;
   } catch (error) {
-    console.error('❌ COMPLETE REGISTRATION: Erro crítico:', error);
+    console.error('âŒ COMPLETE REGISTRATION: Erro crÃ­tico:', error);
     return false;
   }
 }
@@ -226,7 +226,7 @@ type Step = 'phone' | 'code' | 'details';
 export default function Cadastro() {
   const navigate = useNavigate();
   const { register, login } = useAuth();
-  const [step, setStep] = useState<Step>('phone');
+  const [step, setStep] = useState<Step>('details') // MUDADO: Comecar direto no cadastro por email;
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -254,7 +254,7 @@ export default function Cadastro() {
     }
   }, []);
 
-  // Countdown para reenviar código
+  // Countdown para reenviar cÃ³digo
   useEffect(() => {
     if (countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -262,7 +262,7 @@ export default function Cadastro() {
     }
   }, [countdown]);
 
-  // Focus no input de código quando mudar para step code
+  // Focus no input de cÃ³digo quando mudar para step code
   useEffect(() => {
     if (step === 'code' && codeInputRef.current) {
       codeInputRef.current.focus();
@@ -270,7 +270,7 @@ export default function Cadastro() {
   }, [step]);
 
   const formatPhone = (value: string) => {
-    // Extrair apenas números
+    // Extrair apenas nÃºmeros
     let numbers = value.replace(/\D/g, "");
 
     // Se vazio, retorna vazio
@@ -281,10 +281,10 @@ export default function Cadastro() {
       numbers = numbers.slice(2);
     }
 
-    // Limitar a 11 dígitos
+    // Limitar a 11 dÃ­gitos
     numbers = numbers.slice(0, 11);
 
-    // Aplicar máscara progressivamente
+    // Aplicar mÃ¡scara progressivamente
     if (numbers.length <= 2) {
       return `(${numbers}`;
     } else if (numbers.length <= 7) {
@@ -302,17 +302,17 @@ export default function Cadastro() {
   };
 
   // ============================================
-  // STEP 1: Enviar código para WhatsApp
+  // STEP 1: Enviar cÃ³digo para WhatsApp
   // ============================================
   const handleSendCode = async () => {
     const phoneDigits = formData.phone.replace(/\D/g, "");
 
     if (!phoneDigits) {
-      setErrors({ phone: "WhatsApp é obrigatório" });
+      setErrors({ phone: "WhatsApp Ã© obrigatÃ³rio" });
       return;
     }
     if (phoneDigits.length < 10 || phoneDigits.length > 11) {
-      setErrors({ phone: "WhatsApp inválido" });
+      setErrors({ phone: "WhatsApp invÃ¡lido" });
       return;
     }
 
@@ -320,7 +320,7 @@ export default function Cadastro() {
     setErrors({});
 
     try {
-      // Verificar se telefone já existe
+      // Verificar se telefone jÃ¡ existe
       const checkResponse = await fetch('/api/verify-phone', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -329,12 +329,12 @@ export default function Cadastro() {
       const checkData = await checkResponse.json();
 
       if (checkData.exists) {
-        setErrors({ phone: checkData.message || "Este WhatsApp já está cadastrado" });
+        setErrors({ phone: checkData.message || "Este WhatsApp jÃ¡ estÃ¡ cadastrado" });
         setIsLoading(false);
         return;
       }
 
-      // Enviar código
+      // Enviar cÃ³digo
       const sendResponse = await fetch('/api/verify-phone', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -346,25 +346,25 @@ export default function Cadastro() {
         if (sendResponse.status === 429) {
           toast.error("Muitas tentativas. Aguarde 1 hora.");
         } else {
-          toast.error(sendData.error || "Erro ao enviar código");
+          toast.error(sendData.error || "Erro ao enviar cÃ³digo");
         }
         setIsLoading(false);
         return;
       }
 
-      toast.success("Código enviado para seu WhatsApp!");
+      toast.success("CÃ³digo enviado para seu WhatsApp!");
       setStep('code');
       setCountdown(60); // 60 segundos para reenviar
     } catch (error) {
-      console.error('Erro ao enviar código:', error);
-      toast.error("Erro de conexão. Tente novamente.");
+      console.error('Erro ao enviar cÃ³digo:', error);
+      toast.error("Erro de conexÃ£o. Tente novamente.");
     }
 
     setIsLoading(false);
   };
 
   // ============================================
-  // STEP 2: Verificar código
+  // STEP 2: Verificar cÃ³digo
   // ============================================
   const handleVerifyCode = async (codeOverride?: string) => {
     const codeToVerify = codeOverride || formData.code;
@@ -391,10 +391,10 @@ export default function Cadastro() {
 
       if (!response.ok || !data.verified) {
         if (data.maxAttempts) {
-          toast.error("Muitas tentativas erradas. Solicite um novo código.");
+          toast.error("Muitas tentativas erradas. Solicite um novo cÃ³digo.");
           setStep('phone');
         } else {
-          setErrors({ code: data.error || "Código inválido" });
+          setErrors({ code: data.error || "CÃ³digo invÃ¡lido" });
         }
         setIsLoading(false);
         return;
@@ -404,8 +404,8 @@ export default function Cadastro() {
       toast.success("WhatsApp verificado!");
       setStep('details');
     } catch (error) {
-      console.error('Erro ao verificar código:', error);
-      toast.error("Erro de conexão. Tente novamente.");
+      console.error('Erro ao verificar cÃ³digo:', error);
+      toast.error("Erro de conexÃ£o. Tente novamente.");
     }
 
     setIsLoading(false);
@@ -420,13 +420,13 @@ export default function Cadastro() {
     const newErrors: FormErrors = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = "Nome é obrigatório";
+      newErrors.name = "Nome Ã© obrigatÃ³rio";
     } else if (formData.name.trim().length < 3) {
       newErrors.name = "Nome deve ter pelo menos 3 caracteres";
     }
 
     if (!formData.password) {
-      newErrors.password = "Senha é obrigatória";
+      newErrors.password = "Senha Ã© obrigatÃ³ria";
     } else if (formData.password.length < 8) {
       newErrors.password = "Senha deve ter pelo menos 8 caracteres";
     }
@@ -434,11 +434,11 @@ export default function Cadastro() {
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = "Confirme sua senha";
     } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "As senhas não coincidem";
+      newErrors.confirmPassword = "As senhas nÃ£o coincidem";
     }
 
     if (!formData.acceptTerms) {
-      newErrors.acceptTerms = "Você deve aceitar os termos";
+      newErrors.acceptTerms = "VocÃª deve aceitar os termos";
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -449,25 +449,26 @@ export default function Cadastro() {
     setIsLoading(true);
 
     // Usar email fornecido ou gerar email baseado no telefone
-    const phoneDigits = formData.phone.replace(/\D/g, "");
-    const userEmail = formData.email.trim() || `${phoneDigits}@jardinei.app`;
+    // Cadastro por email (sem telefone)
+      const userEmail = formData.email.trim();
+      const phoneDigits = formData.phone ? formData.phone.replace(/\\D/g, "") : "";
 
     const result = await register(formData.name, userEmail, formData.password, phoneDigits);
-    console.log('📱 CADASTRO resultado:', result);
+    console.log('ðŸ“± CADASTRO resultado:', result);
 
     if (result.success) {
-      // Se precisa confirmação de email, auto-confirmar via API (já verificou WhatsApp)
-      console.log('📱 CADASTRO needsConfirmation:', result.needsConfirmation);
-      // Enviar mensagem de boas-vindas em BACKGROUND (não bloqueia o cadastro)
-      console.log('📱 CADASTRO: Enviando boas-vindas para:', phoneDigits, formData.name);
+      // Se precisa confirmaÃ§Ã£o de email, auto-confirmar via API (jÃ¡ verificou WhatsApp)
+      console.log('ðŸ“± CADASTRO needsConfirmation:', result.needsConfirmation);
+      // Enviar mensagem de boas-vindas em BACKGROUND (nÃ£o bloqueia o cadastro)
+      console.log('ðŸ“± CADASTRO: Enviando boas-vindas para:', phoneDigits, formData.name);
       fetch('/api/verify-phone', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'send-welcome', phone: phoneDigits, name: formData.name }),
-      }).catch(() => {}); // Ignora erros - não bloqueia
+      }).catch(() => {}); // Ignora erros - nÃ£o bloqueia
 
       if (result.needsConfirmation) {
-        console.log('📱 CADASTRO: Caminho COM confirmação - chamando confirm-user');
+        console.log('ðŸ“± CADASTRO: Caminho COM confirmaÃ§Ã£o - chamando confirm-user');
         try {
           const confirmRes = await fetch('/api/verify-phone', {
             method: 'POST',
@@ -475,10 +476,10 @@ export default function Cadastro() {
             body: JSON.stringify({ action: 'confirm-user', email: userEmail, phone: phoneDigits }),
           });
           const confirmData = await confirmRes.json();
-          console.log('📱 CADASTRO: Resultado confirm-user:', confirmData);
+          console.log('ðŸ“± CADASTRO: Resultado confirm-user:', confirmData);
 
           if (confirmData.success) {
-            // Login automático após confirmação
+            // Login automÃ¡tico apÃ³s confirmaÃ§Ã£o
             const loginResult = await login(userEmail, formData.password);
             if (loginResult.success) {
               // Tracking ANTES de navegar (garante envio dos eventos)
@@ -489,7 +490,7 @@ export default function Cadastro() {
                   trackCompleteRegistration(trackingData)
                 ]);
               } catch (e) {
-                console.warn('⚠️ Tracking falhou, mas continuando:', e);
+                console.warn('âš ï¸ Tracking falhou, mas continuando:', e);
               }
               // Delay extra para garantir que CAPI complete
               await new Promise(r => setTimeout(r, 300));
@@ -499,11 +500,11 @@ export default function Cadastro() {
               return;
             }
           }
-          // Se falhou a confirmação, avisa o usuário
+          // Se falhou a confirmaÃ§Ã£o, avisa o usuÃ¡rio
           toast.error("Erro ao confirmar conta. Tente fazer login.");
           navigate("/login");
         } catch {
-          toast.error("Erro de conexão. Tente fazer login.");
+          toast.error("Erro de conexÃ£o. Tente fazer login.");
           navigate("/login");
         }
       } else {
@@ -515,7 +516,7 @@ export default function Cadastro() {
             trackCompleteRegistration(trackingData)
           ]);
         } catch (e) {
-          console.warn('⚠️ Tracking falhou, mas continuando:', e);
+          console.warn('âš ï¸ Tracking falhou, mas continuando:', e);
         }
         // Delay extra para garantir que CAPI complete
         await new Promise(r => setTimeout(r, 300));
@@ -529,7 +530,7 @@ export default function Cadastro() {
     setIsLoading(false);
   };
 
-  // Reenviar código
+  // Reenviar cÃ³digo
   const handleResendCode = async () => {
     if (countdown > 0) return;
     setFormData({ ...formData, code: '' });
@@ -590,7 +591,7 @@ export default function Cadastro() {
                   {errors.phone && (
                     <div className="space-y-2">
                       <p className="text-xs text-red-500">{errors.phone}</p>
-                      {errors.phone.includes("já está cadastrado") && (
+                      {errors.phone.includes("jÃ¡ estÃ¡ cadastrado") && (
                         <div className="flex gap-2">
                           <Link
                             to="/login"
@@ -634,7 +635,7 @@ export default function Cadastro() {
           )}
 
           {/* ============================================ */}
-          {/* STEP 2: CÓDIGO */}
+          {/* STEP 2: CÃ“DIGO */}
           {/* ============================================ */}
           {step === 'code' && (
             <>
@@ -719,30 +720,16 @@ export default function Cadastro() {
           {/* ============================================ */}
           {step === 'details' && (
             <>
-              <button
-                onClick={handleBack}
-                className="flex items-center text-xs text-neutral-400 hover:text-neutral-600 mb-6"
-              >
-                <ArrowLeft size={14} className="mr-1" />
-                Voltar
-              </button>
+              {/* Botao Voltar removido - cadastro direto por email */}
 
               <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
-                Quase la!
+                Crie sua conta gratis
               </h2>
               <p className="text-sm text-neutral-500 text-center mb-8">
-                Complete seus dados para criar a conta
+                Preencha seus dados para comecar
               </p>
 
               <form onSubmit={handleCreateAccount} className="space-y-5">
-                {/* WhatsApp verificado */}
-                <div className="flex items-center gap-2 p-3 bg-emerald-50 rounded-xl">
-                  <CheckCircle2 className="text-emerald-600 w-4 h-4" />
-                  <span className="text-xs text-emerald-700">
-                    WhatsApp verificado: <strong>{formData.phone}</strong>
-                  </span>
-                </div>
-
                 {/* Name */}
                 <div className="space-y-1.5">
                   <label htmlFor="name" className="text-xs font-medium text-neutral-500">Seu nome</label>
@@ -764,10 +751,29 @@ export default function Cadastro() {
                   )}
                 </div>
 
+                {/* WhatsApp (opcional - melhora tracking) */}
+                <div className="space-y-1.5">
+                  <label htmlFor="phone" className="text-xs font-medium text-neutral-500">
+                    WhatsApp <span className="text-neutral-400">(opcional)</span>
+                  </label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                    <Input
+                      id="phone"
+                      type="tel"
+                      placeholder="(11) 99999-9999"
+                      value={formData.phone}
+                      onChange={(e) => updateField("phone", formatPhone(e.target.value))}
+                      className="pl-10 h-12 rounded-xl border-neutral-200 text-base"
+                      disabled={isLoading}
+                    />
+                  </div>
+                </div>
+
                 {/* Email (opcional) */}
                 <div className="space-y-1.5">
                   <label htmlFor="email" className="text-xs font-medium text-neutral-500">
-                    Email <span className="text-neutral-400">(opcional)</span>
+                    Email
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
@@ -784,6 +790,25 @@ export default function Cadastro() {
                   {errors.email && (
                     <p className="text-xs text-red-500">{errors.email}</p>
                   )}
+                </div>
+
+                {/* WhatsApp (opcional - melhora tracking) */}
+                <div className="space-y-1.5">
+                  <label htmlFor="phone" className="text-xs font-medium text-neutral-500">
+                    WhatsApp <span className="text-neutral-400">(opcional)</span>
+                  </label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                    <Input
+                      id="phone"
+                      type="tel"
+                      placeholder="(11) 99999-9999"
+                      value={formData.phone}
+                      onChange={(e) => updateField("phone", formatPhone(e.target.value))}
+                      className="pl-10 h-12 rounded-xl border-neutral-200 text-base"
+                      disabled={isLoading}
+                    />
+                  </div>
                 </div>
 
                 {/* Password */}
@@ -897,3 +922,14 @@ export default function Cadastro() {
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
