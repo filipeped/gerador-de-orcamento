@@ -1,7 +1,7 @@
 ﻿import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, getStoredSession } from "@/lib/supabase";
 import { OnboardingWizard } from "@/components/OnboardingWizard";
 import { PhoneVerification } from "@/components/PhoneVerification";
 
@@ -40,24 +40,38 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
         return;
       }
 
+      // Verificar se tem sessão válida antes de fazer query
+      const session = getStoredSession();
+      if (!session?.access_token) {
+        console.warn('⚠️ Sem token de acesso - pulando verificação de perfil');
+        setCheckingOnboarding(false);
+        return;
+      }
+
+      console.log('🔍 Verificando perfil do usuário:', user.id);
+
       try {
         const { data, error } = await getSupabase()
           .from("profiles")
           .select("onboarding_completed, phone_verified")
           .eq("user_id", user.id)
-          .maybeSingle(); // Use maybeSingle em vez de single para evitar erro 406
+          .maybeSingle();
 
         if (error) {
-          console.error('Erro ao buscar perfil:', error);
+          console.error('❌ Erro ao buscar perfil:', error.message, error.code);
+          // Se erro for de autenticação, não setar como false (usuário precisa relogar)
+          if (error.code === 'PGRST301' || error.code === '42501') {
+            console.error('🔐 Erro de autenticação - token pode estar inválido');
+          }
           setOnboardingCompleted(false);
           setPhoneVerified(false);
         } else {
+          console.log('✅ Perfil carregado:', data);
           setOnboardingCompleted(data?.onboarding_completed || false);
           setPhoneVerified(data?.phone_verified || false);
         }
       } catch (e) {
-        console.error('Exceção ao buscar perfil:', e);
-        // No profile yet = not completed
+        console.error('❌ Exceção ao buscar perfil:', e);
         setOnboardingCompleted(false);
         setPhoneVerified(false);
       } finally {
@@ -67,6 +81,8 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
     if (isAuthenticated && user?.id) {
       checkOnboarding();
+    } else {
+      setCheckingOnboarding(false);
     }
   }, [isAuthenticated, user?.id]);
 
