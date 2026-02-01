@@ -129,18 +129,19 @@ export class CookieManager {
 
   // Obter FBC com fallback para fbclid da URL (seguindo diretrizes oficiais da Meta)
   static getFbcWithFallback(): string | null {
-    // 1. Primeiro: tentar obter do cookie _fbc
-    const fbcFromCookie = this.getFbcCookie();
-    if (fbcFromCookie) {
-      console.log('🍪 FBC obtido do cookie:', fbcFromCookie.substring(0, 20) + '...');
-      return fbcFromCookie;
+    // ✅ CORREÇÃO CRÍTICA: SEMPRE usar cookie _fbc se existir (NUNCA recriar)
+    // Isso evita o erro "FBC modificado" da Meta
+    const fbcFromCookie = this.getCookie('_fbc'); // Usar getCookie direto (sem validação)
+    if (fbcFromCookie && fbcFromCookie.length > 10) {
+      console.log('🍪 FBC do cookie (preservado sem modificação):', fbcFromCookie.substring(0, 30) + '...');
+      return fbcFromCookie; // ✅ RETORNAR original, mesmo que formato não seja padrão
     }
 
-    // 2. Fallback: capturar fbclid da URL
+    // 2. SOMENTE se NÃO existir cookie: capturar fbclid da URL
     const fbclidFromUrl = this.getFbclidFromUrl();
     if (fbclidFromUrl) {
       const formattedFbc = this.formatFbcFromFbclid(fbclidFromUrl);
-      console.log('🔗 FBC criado do fbclid da URL:', formattedFbc.substring(0, 20) + '...');
+      console.log('🔗 FBC criado do fbclid da URL:', formattedFbc.substring(0, 30) + '...');
       return formattedFbc;
     }
 
@@ -207,9 +208,9 @@ export class CookieManager {
     const subdomainIndex = this.calculateSubdomainIndex();
 
     // ✅ CORREÇÃO META V10: Usar timestamp do momento do clique (não do envio)
-    // Se já salvamos o timestamp quando o usuário chegou com fbclid, usar ele
-    // Isso evita o erro "fbclid modificado" da Meta
-    const clickTimestamp = sessionStorage.getItem('_fbclid_click_time');
+    // Tentar recuperar do sessionStorage OU localStorage (persistência entre navegações)
+    const clickTimestamp = sessionStorage.getItem('_fbclid_click_time') ||
+                          localStorage.getItem('_fbclid_click_time'); // ✅ Fallback localStorage
     const timestamp = clickTimestamp ? parseInt(clickTimestamp) : Date.now();
     const formattedFbc = `fb.${subdomainIndex}.${timestamp}.${fbclid}`;
 
@@ -228,10 +229,11 @@ export class CookieManager {
       if (typeof window !== 'undefined' && window.location.search.includes('fbclid=')) {
         const now = Date.now();
 
-        // Salvar timestamp se não existe
+        // Salvar timestamp se não existe (session + localStorage para persistência)
         if (!sessionStorage.getItem('_fbclid_click_time')) {
           sessionStorage.setItem('_fbclid_click_time', now.toString());
-          console.log('📌 Timestamp do clique fbclid salvo:', now);
+          localStorage.setItem('_fbclid_click_time', now.toString()); // ✅ Persistir entre navegações
+          console.log('📌 Timestamp do clique fbclid salvo (session + localStorage):', now);
         }
 
         // ✅ CRÍTICO: Criar cookie _fbc IMEDIATAMENTE se não existe
@@ -256,6 +258,15 @@ export class CookieManager {
   // ✅ NOVO: Definir cookie FBC (persistir por 90 dias)
   static setFbcCookie(fbc: string): void {
     try {
+      // ✅ VERIFICAÇÃO ANTI-MODIFICAÇÃO: Detectar se FBC está sendo sobrescrito
+      const existingFbc = this.getCookie('_fbc');
+      if (existingFbc && existingFbc !== fbc) {
+        console.error('🚨 ATENÇÃO: FBC sendo sobrescrito! (pode causar aviso Meta)', {
+          antigo: existingFbc.substring(0, 30) + '...',
+          novo: fbc.substring(0, 30) + '...'
+        });
+      }
+
       const expirationDate = new Date();
       expirationDate.setDate(expirationDate.getDate() + 90); // 90 dias (padrão Meta)
 
