@@ -511,6 +511,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: errorMessage };
       }
 
+      // IMPORTANTE: Supabase não retorna erro quando email já existe (segurança anti-enumeration)
+      // Em vez disso, retorna user com identities vazio
+      if (data.user && (!data.user.identities || data.user.identities.length === 0)) {
+        console.log("📱 CADASTRO - Email já existe (identities vazio)");
+        return { success: false, error: "Este email ja esta cadastrado. Tente fazer login." };
+      }
+
       // User created but needs email confirmation
       if (data.user && !data.session) {
         // Telefone jÃ¡ estÃ¡ salvo no user_metadata durante o signUp
