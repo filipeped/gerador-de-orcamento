@@ -248,6 +248,14 @@ export default function Cadastro() {
 
   const hasTracked = useRef(false);
 
+  // Verificar se formulário está válido para habilitar botão
+  const isFormValid =
+    formData.name.trim().length >= 3 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) &&
+    formData.password.length >= 8 &&
+    formData.password === formData.confirmPassword &&
+    formData.acceptTerms;
+
   // Tracking: PageView
   useEffect(() => {
     if (!hasTracked.current) {
@@ -584,8 +592,8 @@ export default function Cadastro() {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={isLoading}
-              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
+              disabled={isLoading || !isFormValid}
+              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 disabled:cursor-not-allowed text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
             >
               {isLoading ? (
                 <>
