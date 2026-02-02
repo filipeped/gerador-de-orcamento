@@ -41,3 +41,11 @@ coverage/
 # Misc
 *.tsbuildinfo
 .claude/
+
+# Windows
+desktop.ini
+nul
+
+# Windows
+desktop.ini
+nul
