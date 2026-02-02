@@ -350,6 +350,8 @@ export default function Cadastro() {
 
       if (result.needsConfirmation) {
         console.log('📱 CADASTRO: Caminho COM confirmação - chamando confirm-user');
+        let confirmSuccess = false;
+
         try {
           const confirmRes = await fetch('/api/verify-phone', {
             method: 'POST',
@@ -358,38 +360,43 @@ export default function Cadastro() {
           });
           const confirmData = await confirmRes.json();
           console.log('📱 CADASTRO: Resultado confirm-user:', confirmData);
-
-          if (confirmData.success) {
-            // Login automático após confirmação
-            const loginResult = await login(userEmail, formData.password);
-            if (loginResult.success) {
-              // Tracking ANTES de navegar
-              const trackingData = {
-                name: formData.name,
-                phone: phoneDigits,
-                email: userEmail
-              };
-              try {
-                await Promise.all([
-                  trackLeadWithUserData(trackingData),
-                  trackCompleteRegistration(trackingData)
-                ]);
-              } catch (e) {
-                console.warn('⚠️ Tracking falhou, mas continuando:', e);
-              }
-              await new Promise(r => setTimeout(r, 300));
-              toast.success("Conta criada com sucesso! Bem-vindo!");
-              navigate("/propostas");
-              setIsLoading(false);
-              return;
-            }
-          }
-          toast.error("Erro ao confirmar conta. Tente fazer login.");
-          navigate("/login");
-        } catch {
-          toast.error("Erro de conexão. Tente fazer login.");
-          navigate("/login");
+          confirmSuccess = confirmData.success;
+        } catch (err) {
+          console.warn('⚠️ Erro ao chamar confirm-user, tentando login direto:', err);
         }
+
+        // Tentar login automático (mesmo se confirmação falhou - pode já estar confirmado)
+        const loginResult = await login(userEmail, formData.password);
+
+        if (loginResult.success) {
+          // Tracking ANTES de navegar
+          const trackingData = {
+            name: formData.name,
+            phone: phoneDigits,
+            email: userEmail
+          };
+          try {
+            await Promise.all([
+              trackLeadWithUserData(trackingData),
+              trackCompleteRegistration(trackingData)
+            ]);
+          } catch (e) {
+            console.warn('⚠️ Tracking falhou, mas continuando:', e);
+          }
+          await new Promise(r => setTimeout(r, 300));
+          toast.success("Conta criada com sucesso! Bem-vindo!");
+          navigate("/propostas");
+          setIsLoading(false);
+          return;
+        }
+
+        // Se login falhou, mostrar mensagem e redirecionar
+        if (loginResult.error?.includes("Confirme seu email")) {
+          toast.error("Verifique seu email para confirmar a conta.");
+        } else {
+          toast.error(loginResult.error || "Erro ao fazer login. Tente novamente.");
+        }
+        navigate("/login");
       } else {
         // Tracking ANTES de navegar
         const trackingData = {

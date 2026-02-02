@@ -404,18 +404,35 @@ export default async function handler(req, res) {
     }
 
     try {
-      // Buscar usuario pelo email
-      const { data: { users }, error: listError } = await supabase.auth.admin.listUsers();
+      // Aguardar um pouco para garantir que o usuário foi criado no banco
+      await new Promise(resolve => setTimeout(resolve, 500));
 
-      if (listError) {
-        console.error('Erro ao listar usuarios:', listError);
-        return res.status(500).json({ error: 'Erro interno' });
+      // Buscar usuario pelo email (com paginação para ser mais eficiente)
+      let user = null;
+      let page = 1;
+      const perPage = 100;
+
+      // Tentar encontrar o usuário nas primeiras páginas
+      while (!user && page <= 5) {
+        const { data: { users }, error: listError } = await supabase.auth.admin.listUsers({
+          page,
+          perPage,
+        });
+
+        if (listError) {
+          console.error('Erro ao listar usuarios (página ' + page + '):', listError);
+          break;
+        }
+
+        user = users.find(u => u.email === email);
+
+        if (users.length < perPage) break; // Última página
+        page++;
       }
 
-      const user = users.find(u => u.email === email);
-
       if (!user) {
-        return res.status(404).json({ error: 'Usuário não encontrado' });
+        console.error('Usuário não encontrado após busca:', email);
+        return res.status(404).json({ error: 'Usuário não encontrado. Tente fazer login.' });
       }
 
       // Auto-confirmar email
