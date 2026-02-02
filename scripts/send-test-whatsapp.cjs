@@ -3,7 +3,7 @@ const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
 const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
 
 async function sendWhatsApp() {
-  const phone = '5551992185607';
+  const phone = '5547988303482';
   const nome = 'filipe';
 
   const msg = `🎁 *Oferta especial pra você!*
