@@ -106,9 +106,9 @@ export class LeadTracker {
       while (!pixelSuccess && pixelAttempts < maxAttempts) {
         try {
           pixelSuccess = BrowserPixelProvider.trackEvent('Lead', {
-            content_name: 'lead_paisagismo_personalizado',
-            content_category: 'landscaping_lead',
-            source: 'whatsapp_form_optimized',
+            content_name: 'lead_jardinei',
+            content_category: 'jardinei_lead',
+            source: 'form_submit',
             value: options.value,
             currency: options.currency
           }, {
