@@ -76,11 +76,12 @@ async function trackPhoneVerified(userData: { phone: string; name?: string; user
       ...(geoData?.country && { country: geoData.country }),
     };
 
-    // ✅ Disparar Lead com telefone (evento adicional para melhorar matching)
+    // ✅ PADRONIZADO: Lead com telefone verificado (mesmos valores base)
     const customData = {
-      content_name: 'phone_verification_jardinei',
-      content_category: 'phone_verified',
-      value: 5,
+      content_name: 'lead_jardinei',
+      content_category: 'jardinei_lead',
+      source: 'phone_verified',
+      value: 50,
       currency: 'BRL'
     };
 

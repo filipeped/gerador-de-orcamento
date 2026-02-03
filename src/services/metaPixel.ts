@@ -7,8 +7,79 @@ import { CookieManager } from '../tracking/utils/CookieManager';
 import { IPDetector } from '../tracking/utils/IPDetector';
 import { RealCAPIProvider } from '../tracking/providers/RealCAPIProvider';
 import { GeoEnrichment } from '../tracking/utils/GeoEnrichment';
+import { BrowserPixelProvider } from '../tracking/providers/BrowserPixelProvider';
 
 // ✅ OTIMIZAÇÃO: Removidas funções duplicadas - usando IPDetector centralizado
+
+// ✅ FUNÇÃO PARA HASH SHA256
+async function hashSHA256(value: string): Promise<string> {
+  if (!value || typeof value !== 'string') return '';
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(value.toLowerCase().trim());
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
+// ✅ OBTER DADOS DO USUÁRIO LOGADO (para melhorar qualidade dos eventos)
+async function getLoggedUserData(): Promise<{
+  em?: string;
+  fn?: string;
+  ln?: string;
+  ph?: string;
+} | null> {
+  try {
+    // Verificar se há sessão do Supabase
+    const sessionData = localStorage.getItem('sb-nnqctrjvtacswjvdgred-auth-token');
+    if (!sessionData) return null;
+
+    const session = JSON.parse(sessionData);
+    const user = session?.user;
+    if (!user) return null;
+
+    const userData: { em?: string; fn?: string; ln?: string; ph?: string } = {};
+
+    // Email (sempre presente se logado)
+    if (user.email) {
+      userData.em = await hashSHA256(user.email.toLowerCase().trim());
+    }
+
+    // Nome do metadata
+    const fullName = user.user_metadata?.name || user.user_metadata?.full_name;
+    if (fullName) {
+      const nameParts = fullName.trim().split(' ');
+      const firstName = (nameParts[0] || '').toLowerCase().trim();
+      const lastName = (nameParts.length > 1 ? nameParts[nameParts.length - 1] : '').toLowerCase().trim();
+
+      if (firstName) userData.fn = await hashSHA256(firstName);
+      if (lastName) userData.ln = await hashSHA256(lastName);
+    }
+
+    // Telefone do metadata
+    const phone = user.user_metadata?.phone || user.phone;
+    if (phone) {
+      let phoneDigits = phone.replace(/\D/g, '');
+      if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+        phoneDigits = '55' + phoneDigits;
+      }
+      userData.ph = await hashSHA256(phoneDigits);
+    }
+
+    if (Object.keys(userData).length > 0) {
+      console.log('👤 Dados do usuário logado encontrados:', Object.keys(userData));
+      return userData;
+    }
+
+    return null;
+  } catch (error) {
+    console.warn('⚠️ Erro ao obter dados do usuário logado:', error);
+    return null;
+  }
+}
 
 // ✅ 2. CONFIGURAÇÃO DO PIXEL
 const PIXEL_CONFIG = {
@@ -219,7 +290,10 @@ export const trackPageView = async () => {
     try {
       // ✅ PREPARAR USER_DATA COM VALIDAÇÃO E GEO-ENRICHMENT
       // 🌐 Formatar IP para Meta CAPI (IPv6 preferido) - usando IPDetector otimizado
-    const formattedIP = hasValidIP ? IPDetector.formatIPForMeta(clientIP) : null;
+      const formattedIP = hasValidIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+      // 👤 MELHORIA QUALIDADE: Obter dados do usuário logado (se disponível)
+      const loggedUserData = await getLoggedUserData();
 
       const userData = {
         external_id: externalId,
@@ -231,7 +305,12 @@ export const trackPageView = async () => {
         ...(geoData?.ct && { ct: geoData.ct }),
         ...(geoData?.st && { st: geoData.st }),
         ...(geoData?.zp && { zp: geoData.zp }),
-        ...(geoData?.country && { country: geoData.country })
+        ...(geoData?.country && { country: geoData.country }),
+        // 👤 Adicionar dados do usuário logado (melhora qualidade do evento)
+        ...(loggedUserData?.em && { em: loggedUserData.em }),
+        ...(loggedUserData?.fn && { fn: loggedUserData.fn }),
+        ...(loggedUserData?.ln && { ln: loggedUserData.ln }),
+        ...(loggedUserData?.ph && { ph: loggedUserData.ph })
       };
 
       // 🌍 Log dos dados de geolocalização hasheados
@@ -242,6 +321,7 @@ export const trackPageView = async () => {
           zp: geoData.zp ? geoData.zp.substring(0, 16) + '...' : 'N/A',
           country: geoData.country ? geoData.country.substring(0, 16) + '...' : 'N/A',
           eventId: eventId.substring(0, 20) + '...',
+          hasLoggedUser: !!loggedUserData,
           note: 'Dados geográficos recebidos já com hash SHA256 (campos corretos Meta CAPI)'
         });
       }
@@ -366,7 +446,10 @@ export const trackViewContent = async () => {
     try {
       // ✅ PREPARAR USER_DATA COM VALIDAÇÃO E GEO-ENRICHMENT
       // 🌐 Formatar IP para Meta CAPI (IPv6 preferido) - usando IPDetector otimizado
-    const formattedIP = hasValidIP ? IPDetector.formatIPForMeta(clientIP) : null;
+      const formattedIP = hasValidIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+      // 👤 MELHORIA QUALIDADE: Obter dados do usuário logado (se disponível)
+      const loggedUserData = await getLoggedUserData();
 
       const userData = {
         external_id: externalId,
@@ -378,18 +461,25 @@ export const trackViewContent = async () => {
         ...(geoData?.ct && { ct: geoData.ct }),
         ...(geoData?.st && { st: geoData.st }),
         ...(geoData?.zp && { zp: geoData.zp }),
-        ...(geoData?.country && { country: geoData.country })
+        ...(geoData?.country && { country: geoData.country }),
+        // 👤 Adicionar dados do usuário logado (melhora qualidade do evento)
+        ...(loggedUserData?.em && { em: loggedUserData.em }),
+        ...(loggedUserData?.fn && { fn: loggedUserData.fn }),
+        ...(loggedUserData?.ln && { ln: loggedUserData.ln }),
+        ...(loggedUserData?.ph && { ph: loggedUserData.ph })
       };
 
       // 🌍 Log dos dados de geolocalização hasheados
-      if (hasGeoData) {
-        console.log('🌍 GEO: Dados de localização (já hasheados) adicionados ao ViewContent:', {
-          ct: geoData.ct ? geoData.ct.substring(0, 16) + '...' : 'N/A',
-          st: geoData.st ? geoData.st.substring(0, 16) + '...' : 'N/A',
-          zp: geoData.zp ? geoData.zp.substring(0, 16) + '...' : 'N/A',
-          country: geoData.country ? geoData.country.substring(0, 16) + '...' : 'N/A',
+      if (hasGeoData || loggedUserData) {
+        console.log('🌍 GEO + 👤 USER: Dados adicionados ao ViewContent:', {
+          ct: geoData?.ct ? geoData.ct.substring(0, 16) + '...' : 'N/A',
+          st: geoData?.st ? geoData.st.substring(0, 16) + '...' : 'N/A',
+          zp: geoData?.zp ? geoData.zp.substring(0, 16) + '...' : 'N/A',
+          country: geoData?.country ? geoData.country.substring(0, 16) + '...' : 'N/A',
           eventId: eventId.substring(0, 20) + '...',
-          note: 'Dados geográficos recebidos já com hash SHA256 (campos corretos Meta CAPI)'
+          hasLoggedUser: !!loggedUserData,
+          userFields: loggedUserData ? Object.keys(loggedUserData) : [],
+          note: 'Dados com hash SHA256'
         });
       }
 
@@ -401,7 +491,7 @@ export const trackViewContent = async () => {
       console.error('❌ Erro no CAPI ViewContent:', error);
     }
 
-    // ✅ RESULTADO FINAL COM QUALIDADE (incluindo geo-data)
+    // ✅ RESULTADO FINAL COM QUALIDADE (incluindo geo-data e user data)
     const overallSuccess = pixelSuccess || capiSuccess;
     const dataQuality = calculateDataQualityScore(hasValidFbp, hasValidFbc, hasValidIP, hasGeoData);
 

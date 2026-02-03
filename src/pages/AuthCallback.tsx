@@ -77,8 +77,10 @@ async function trackCompleteRegistration(userData: { email: string; name?: strin
     const dynamicValue = 1 + (hashNum % 100); // Range 1-100 (100 valores possíveis)
     console.log('💰 CompleteRegistration value:', dynamicValue, 'from eventId:', eventId.substring(0, 12));
     
+    // ✅ PADRONIZADO: CompleteRegistration com content_category
     const customData = {
       content_name: 'cadastro_completo_jardinei',
+      content_category: 'jardinei_registration',
       status: 'registered',
       value: dynamicValue,
       currency: 'BRL'
@@ -183,10 +185,12 @@ async function trackGoogleSignupLead(userData: { email: string; name?: string; p
       ...(geoData?.country && { country: geoData.country }),
     };
 
+    // ✅ PADRONIZADO: Mesmos valores que todos os outros Leads
     const customData = {
-      content_name: 'cadastro_google_jardinei',
-      content_category: 'signup_google',
-      value: 10,
+      content_name: 'lead_jardinei',
+      content_category: 'jardinei_lead',
+      source: 'google_signup',
+      value: 50,
       currency: 'BRL'
     };
 

@@ -465,7 +465,7 @@
             var fbpCookie = null;
             var fbcCookie = null;
             var attempts = 0;
-            var maxAttempts = 30; // 30 x 100ms = 3 segundos
+            var maxAttempts = 50; // 50 x 100ms = 5 segundos (igual ao metaPixel.ts)
 
             // Polling para aguardar FBP ser criado
             while (!fbpCookie && attempts < maxAttempts) {
@@ -480,7 +480,7 @@
             }
 
             if (!fbpCookie) {
-              console.warn('⚠️ FBP não encontrado após 3s - enviando CAPI sem FBP');
+              console.warn('⚠️ FBP não encontrado após 5s - enviando CAPI sem FBP');
             }
 
             // Obter FBC (pode não existir se não veio de anúncio)

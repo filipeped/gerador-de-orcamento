@@ -96,10 +96,12 @@ async function trackLeadWithUserData(userData: { name: string; phone?: string; e
       ...(geoData?.country && { country: geoData.country }),
     };
 
+    // ✅ PADRONIZADO: Mesmos valores em todos os locais de tracking Lead
     const customData = {
-      content_name: 'cadastro_jardinei',
-      content_category: 'signup',
-      value: 10,
+      content_name: 'lead_jardinei',
+      content_category: 'jardinei_lead',
+      source: 'form_submit',
+      value: 50, // Valor fixo intermediário para Lead
       currency: 'BRL'
     };
 
@@ -193,8 +195,10 @@ async function trackCompleteRegistration(userData: { name: string; phone?: strin
     const dynamicValue = 1 + (hashNum % 100); // Range 1-100 (100 valores possíveis)
     console.log('💰 CompleteRegistration value:', dynamicValue, 'from eventId:', eventId.substring(0, 12));
     
+    // ✅ PADRONIZADO: CompleteRegistration com content_category
     const customData = {
       content_name: 'cadastro_completo_jardinei',
+      content_category: 'jardinei_registration',
       status: 'registered',
       value: dynamicValue,
       currency: 'BRL'

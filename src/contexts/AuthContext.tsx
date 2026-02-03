@@ -66,10 +66,12 @@ async function trackUserRegistered(userData: { email: string; name?: string; use
       ...(geoData?.country && { country: geoData.country }),
     };
 
+    // ✅ PADRONIZADO: Mesmos valores que Cadastro.tsx e metaPixel.ts para evitar duplicação
     const customData = {
-      content_name: "user_registration_jardinei",
-      content_category: "registration",
-      value: 5,
+      content_name: "lead_jardinei",
+      content_category: "jardinei_lead",
+      source: "form_submit",
+      value: 50, // Valor fixo intermediário para registro via AuthContext
       currency: "BRL"
     };
 
