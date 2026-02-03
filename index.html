@@ -91,6 +91,14 @@
           const fbclid = urlParams.get('fbclid');
 
           if (fbclid && fbclid.length > 0) {
+            // ✅ CORREÇÃO CRÍTICA: Verificar se cookie _fbc já existe ANTES de criar
+            // Isso evita sobrescrever o cookie com novo timestamp (causa erro "fbclid modificado")
+            const existingFbc = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
+            if (existingFbc && existingFbc[1] && existingFbc[1].length > 20) {
+              console.log('🍪 Cookie _fbc já existe, preservando valor original:', existingFbc[1].substring(0, 30) + '...');
+              return; // ✅ NÃO sobrescrever cookie existente
+            }
+
             // ✅ CORREÇÃO NOTIFICAÇÃO META: Validação flexível do fbclid
             // - Aceita QUALQUER formato válido conforme Meta
             // - Preserva case-sensitivity conforme diretrizes Meta
