@@ -508,11 +508,27 @@
               console.warn('⚠️ FBP não encontrado após 5s - enviando CAPI sem FBP');
             }
 
-            // Obter FBC (pode não existir se não veio de anúncio)
-            var fbcMatch = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
-            fbcCookie = fbcMatch ? fbcMatch[1] : null;
+            // ✅ CORREÇÃO: Polling para FBC também (igual FBP) - aguardar cookie ser criado
+            var fbcAttempts = 0;
+            var maxFbcAttempts = 30; // 30 x 100ms = 3 segundos para FBC
 
-            // ✅ FALLBACK: Tentar localStorage se cookie não encontrado
+            while (!fbcCookie && fbcAttempts < maxFbcAttempts) {
+              var fbcMatch = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
+              if (fbcMatch && fbcMatch[1] && fbcMatch[1].length > 10) {
+                fbcCookie = fbcMatch[1];
+                console.log('✅ FBC encontrado após ' + (fbcAttempts * 100) + 'ms:', fbcCookie.substring(0, 30) + '...');
+                // Sincronizar com localStorage
+                try {
+                  localStorage.setItem('_fbc_backup', fbcCookie);
+                  localStorage.setItem('_fbc_backup_time', Date.now().toString());
+                } catch (e) {}
+                break;
+              }
+              await new Promise(resolve => setTimeout(resolve, 100));
+              fbcAttempts++;
+            }
+
+            // ✅ FALLBACK 1: Tentar localStorage se cookie não encontrado
             if (!fbcCookie) {
               try {
                 var storedFbc = localStorage.getItem('_fbc_backup');
@@ -532,6 +548,26 @@
                 }
               } catch (e) {
                 // Ignorar erro de localStorage
+              }
+            }
+
+            // ✅ FALLBACK 2: Criar FBC do fbclid da URL se ainda não temos
+            if (!fbcCookie) {
+              try {
+                var urlParams = new URLSearchParams(window.location.search);
+                var fbclid = urlParams.get('fbclid');
+                if (fbclid && fbclid.length >= 10) {
+                  var timestamp = Date.now();
+                  var hostname = window.location.hostname;
+                  var subdomainIndex = hostname === 'localhost' || hostname === '127.0.0.1' ? 1 : Math.max(0, hostname.split('.').length - 1);
+                  fbcCookie = 'fb.' + subdomainIndex + '.' + timestamp + '.' + fbclid;
+                  console.log('🔗 FBC criado do fbclid para PageView CAPI:', fbcCookie.substring(0, 30) + '...');
+                  // Salvar para futuras requisições
+                  localStorage.setItem('_fbc_backup', fbcCookie);
+                  localStorage.setItem('_fbc_backup_time', timestamp.toString());
+                }
+              } catch (e) {
+                // Ignorar erro
               }
             }
 
