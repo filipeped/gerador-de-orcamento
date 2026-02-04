@@ -148,20 +148,34 @@ export class CookieManager {
       return fbcFromStorage;
     }
 
-    // 3. SOMENTE se NÃO existir cookie NEM localStorage: capturar fbclid da URL
+    // 3. Tentar fbclid da URL atual
     const fbclidFromUrl = this.getFbclidFromUrl();
     if (fbclidFromUrl) {
       const formattedFbc = this.formatFbcFromFbclid(fbclidFromUrl);
       if (formattedFbc) {
         console.log('🔗 FBC criado do fbclid da URL:', formattedFbc.substring(0, 30) + '...');
-        // ✅ IMPORTANTE: Salvar no localStorage E criar cookie
         this.saveFbcToStorage(formattedFbc);
-        this.setFbcCookie(formattedFbc);
+        // ✅ NÃO criar cookie aqui para evitar conflito com Pixel
         return formattedFbc;
       }
     }
 
-    console.warn('⚠️ FBC não disponível - nem cookie, nem localStorage, nem fbclid na URL');
+    // 4. ÚLTIMO RECURSO: Usar fbclid original salvo anteriormente
+    try {
+      const originalFbclid = localStorage.getItem('_fbclid_original');
+      if (originalFbclid && originalFbclid.length >= 10) {
+        const formattedFbc = this.formatFbcFromFbclid(originalFbclid);
+        if (formattedFbc) {
+          console.log('🔗 FBC criado do fbclid original salvo:', formattedFbc.substring(0, 30) + '...');
+          this.saveFbcToStorage(formattedFbc);
+          return formattedFbc;
+        }
+      }
+    } catch (e) {
+      // Ignorar erro de localStorage
+    }
+
+    console.warn('⚠️ FBC não disponível - nenhuma fonte encontrada');
     return null;
   }
 
@@ -284,8 +298,8 @@ export class CookieManager {
     return formattedFbc;
   }
 
-  // ✅ CORREÇÃO CRÍTICA: Capturar fbclid E salvar como cookie _fbc imediatamente
-  // Isso evita perda do FBC quando usuário navega (problema de 7% de cobertura)
+  // ✅ CORREÇÃO: Salvar fbclid e timestamp, mas NÃO criar cookie (deixar Pixel criar)
+  // Isso evita o erro "fbclid modificado" da Meta
   static captureClickTimestamp(): void {
     try {
       if (typeof window !== 'undefined' && window.location.search.includes('fbclid=')) {
@@ -294,42 +308,33 @@ export class CookieManager {
         // Salvar timestamp se não existe (session + localStorage para persistência)
         if (!sessionStorage.getItem('_fbclid_click_time')) {
           sessionStorage.setItem('_fbclid_click_time', now.toString());
-          localStorage.setItem('_fbclid_click_time', now.toString()); // ✅ Persistir entre navegações
-          console.log('📌 Timestamp do clique fbclid salvo (session + localStorage):', now);
+          localStorage.setItem('_fbclid_click_time', now.toString());
+          console.log('📌 Timestamp do clique fbclid salvo:', now);
         }
 
-        // ✅ CRÍTICO: Criar cookie _fbc IMEDIATAMENTE se não existe
-        // Isso garante que o FBC persiste mesmo após navegação
+        // ✅ SALVAR FBCLID ORIGINAL (para fallback posterior)
+        const fbclid = this.getFbclidFromUrl();
+        if (fbclid && !localStorage.getItem('_fbclid_original')) {
+          localStorage.setItem('_fbclid_original', fbclid);
+          console.log('📌 fbclid original salvo para backup');
+        }
+
+        // ✅ Se cookie já existe (criado pelo Pixel), apenas sincronizar com localStorage
         const existingFbc = this.getFbcCookie();
-        if (!existingFbc) {
-          const fbclid = this.getFbclidFromUrl();
-          if (fbclid) {
-            const fbc = this.formatFbcFromFbclid(fbclid);
-            if (fbc) {
-              this.setFbcCookie(fbc);
-              // ✅ NOVO: Salvar também no localStorage como backup
-              try {
-                localStorage.setItem('_fbc_backup', fbc);
-                localStorage.setItem('_fbc_backup_time', now.toString());
-                console.log('🍪💾 Cookie _fbc criado + backup localStorage:', fbc.substring(0, 30) + '...');
-              } catch (e) {
-                console.log('🍪 Cookie _fbc criado a partir do fbclid da URL:', fbc.substring(0, 30) + '...');
-              }
-            }
-          }
-        } else {
-          // ✅ NOVO: Se cookie existe, garantir que está no localStorage também
+        if (existingFbc) {
           try {
             const storedFbc = localStorage.getItem('_fbc_backup');
             if (!storedFbc || storedFbc !== existingFbc) {
               localStorage.setItem('_fbc_backup', existingFbc);
               localStorage.setItem('_fbc_backup_time', now.toString());
-              console.log('💾 FBC existente sincronizado com localStorage:', existingFbc.substring(0, 30) + '...');
+              console.log('💾 FBC do Pixel sincronizado com localStorage:', existingFbc.substring(0, 30) + '...');
             }
           } catch (e) {
             // Ignorar erro de localStorage
           }
         }
+        // ✅ NÃO criar cookie aqui - deixar o Pixel da Meta criar
+        // O index.html tem fallback que cria após 2s se Pixel não criar
       }
     } catch (e) {
       console.warn('⚠️ Erro ao capturar fbclid:', e);

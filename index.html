@@ -102,99 +102,58 @@
         }
       })();
 
-      // ✅ 1. CAPTURAR FBCLID E CRIAR COOKIE _FBC AUTOMATICAMENTE
+      // ✅ 1. AGUARDAR PIXEL DA META CRIAR COOKIE _FBC (não criar manualmente para evitar "fbclid modificado")
+      // O Pixel da Meta DEVE criar o cookie _fbc. Só criamos backup no localStorage.
       (function() {
         try {
           const urlParams = new URLSearchParams(window.location.search);
           const fbclid = urlParams.get('fbclid');
 
-          if (fbclid && fbclid.length > 0) {
-            // ✅ CORREÇÃO CRÍTICA: Verificar se cookie _fbc já existe ANTES de criar
-            // Isso evita sobrescrever o cookie com novo timestamp (causa erro "fbclid modificado")
-            const existingFbc = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
-            if (existingFbc && existingFbc[1] && existingFbc[1].length > 20) {
-              console.log('🍪 Cookie _fbc já existe, preservando valor original:', existingFbc[1].substring(0, 30) + '...');
-              return; // ✅ NÃO sobrescrever cookie existente
-            }
+          if (fbclid && fbclid.length >= 10) {
+            // ✅ SALVAR TIMESTAMP DO CLIQUE IMEDIATAMENTE (para uso posterior se necessário)
+            const clickTimestamp = Date.now();
+            sessionStorage.setItem('_fbclid_click_time', clickTimestamp.toString());
+            localStorage.setItem('_fbclid_click_time', clickTimestamp.toString());
 
-            // ✅ CORREÇÃO NOTIFICAÇÃO META: Validação flexível do fbclid
-            // - Aceita QUALQUER formato válido conforme Meta
-            // - Preserva case-sensitivity conforme diretrizes Meta
-            // - NUNCA aplica modificações ao valor original
-            const fbclidPattern = /^[A-Za-z0-9_-]{15,}$/; // Mínimo 15 chars, padrão típico da Meta
+            // ✅ SALVAR FBCLID ORIGINAL NO LOCALSTORAGE (backup, sem modificação)
+            localStorage.setItem('_fbclid_original', fbclid);
+            console.log('📌 fbclid salvo para backup:', fbclid.substring(0, 15) + '...');
 
-            if (!fbclidPattern.test(fbclid)) {
-              // Se não atende ao padrão típico, mas tem pelo menos 10 chars, ainda processa
-              if (fbclid.length >= 10) {
-                console.warn('⚠️ fbclid com formato não padrão, mas preservando:', fbclid.substring(0, 10) + '...');
-                // Continua processamento - Meta pode ter formatos especiais
+            // ✅ AGUARDAR PIXEL DA META CRIAR O COOKIE _FBC (2 segundos)
+            // Isso evita o erro "fbclid modificado" - deixamos o Pixel criar
+            setTimeout(function() {
+              const existingFbc = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
+
+              if (existingFbc && existingFbc[1] && existingFbc[1].length > 20) {
+                // ✅ PIXEL CRIOU - apenas sincronizar com localStorage
+                console.log('✅ Cookie _fbc criado pelo Pixel, sincronizando:', existingFbc[1].substring(0, 30) + '...');
+                try {
+                  localStorage.setItem('_fbc_backup', existingFbc[1]);
+                  localStorage.setItem('_fbc_backup_time', Date.now().toString());
+                } catch (e) {}
               } else {
-                console.warn('⚠️ fbclid muito curto, ignorando:', fbclid);
-                return; // Não processa fbclid muito curtos
-              }
-            }
+                // ⚠️ PIXEL NÃO CRIOU - criar manualmente como fallback
+                console.warn('⚠️ Pixel não criou _fbc após 2s, criando manualmente...');
 
-            // ✅ CORREÇÃO NOTIFICAÇÃO META: Calcular subdomain index = número de pontos no hostname
-            // Conforme Meta Pixel SDK: 'example.com' = 1, 'www.example.com' = 2
-            function calculateSubdomainIndex() {
-              try {
                 const hostname = window.location.hostname;
+                const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1';
+                const subdomainIndex = isLocalhost ? 1 : Math.max(0, hostname.split('.').length - 1);
+                const fbcValue = 'fb.' + subdomainIndex + '.' + clickTimestamp + '.' + fbclid;
 
-                // Casos especiais para desenvolvimento
-                if (hostname === 'localhost' || hostname === '127.0.0.1') {
-                  return 1; // Usar 1 para desenvolvimento local
-                }
+                const domain = isLocalhost ? '' : '; domain=.' + hostname.replace(/^www\./, '');
+                const expirationDate = new Date();
+                expirationDate.setDate(expirationDate.getDate() + 90);
 
-                // Contar pontos: 'example.com' = 1 ponto = index 1, 'www.example.com' = 2 pontos = index 2
-                const parts = hostname.split('.');
+                document.cookie = '_fbc=' + fbcValue + '; expires=' + expirationDate.toUTCString() + '; path=/' + domain + '; SameSite=Lax';
 
-                // Se for apenas um TLD (ex: 'com'), retorna 0
-                if (parts.length <= 1) {
-                  return 0;
-                }
+                try {
+                  localStorage.setItem('_fbc_backup', fbcValue);
+                  localStorage.setItem('_fbc_backup_time', clickTimestamp.toString());
+                } catch (e) {}
 
-                // Calcular índice = número de pontos no hostname (conforme Meta Pixel SDK)
-                const subdomainIndex = Math.max(0, parts.length - 1);
-
-                console.log('🌐 Subdomain index calculado:', {
-                  hostname,
-                  parts: parts.length,
-                  index: subdomainIndex
-                });
-
-                return subdomainIndex;
-              } catch (error) {
-                console.warn('⚠️ Erro ao calcular subdomain index, usando fallback 1:', error);
-                return 1; // Fallback seguro
+                console.log('✅ Cookie _fbc criado manualmente (fallback):', fbcValue.substring(0, 30) + '...');
               }
-            }
-
-            // Criar cookie _fbc no formato oficial da Meta: fb.{subdomainIndex}.{timestamp}.{fbclid}
-            const timestamp = Date.now();
-            const subdomainIndex = calculateSubdomainIndex();
-            const fbcValue = `fb.${subdomainIndex}.${timestamp}.${fbclid}`;
-
-            // ✅ CORREÇÃO: Domain dinâmico baseado no hostname atual
-            const currentDomain = window.location.hostname;
-            const domain = currentDomain.includes('localhost') || currentDomain.includes('127.0.0.1')
-              ? '' // Sem domain para desenvolvimento local
-              : `.${currentDomain.replace(/^www\./, '')}`; // Remove www. se presente
-
-            // Definir cookie _fbc com duração de 90 dias (padrão Meta)
-            const expirationDate = new Date();
-            expirationDate.setDate(expirationDate.getDate() + 90);
-
-            const cookieString = `_fbc=${fbcValue}; expires=${expirationDate.toUTCString()}; path=/; SameSite=Lax${domain ? `; domain=${domain}` : ''}`;
-            document.cookie = cookieString;
-
-            // ✅ CRÍTICO: Salvar também no localStorage como backup (navegação SPA perde cookies às vezes)
-            try {
-              localStorage.setItem('_fbc_backup', fbcValue);
-              localStorage.setItem('_fbc_backup_time', timestamp.toString());
-              console.log('✅ Cookie _fbc criado + localStorage backup:', fbcValue.substring(0, 30) + '...');
-            } catch (e) {
-              console.log('✅ Cookie _fbc criado automaticamente:', fbcValue.substring(0, 30) + '...');
-            }
+            }, 2000); // Aguardar 2 segundos para Pixel criar
           }
         } catch (error) {
           console.warn('⚠️ Erro ao processar fbclid:', error);
