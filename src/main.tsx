@@ -11,6 +11,17 @@ initSentry();
 // Isso evita o erro "fbclid modificado" - Meta quer o timestamp original
 CookieManager.captureClickTimestamp();
 
+// ✅ CORREÇÃO COBERTURA FBC: Sincronizar cookie existente com localStorage
+// Isso garante que o FBC não se perca durante navegação SPA
+try {
+  const existingFbc = CookieManager.getFbcWithFallback();
+  if (existingFbc) {
+    console.log('🔄 FBC sincronizado no carregamento:', existingFbc.substring(0, 30) + '...');
+  }
+} catch (e) {
+  // Ignorar erros de sincronização
+}
+
 // Handler para erros de módulos não encontrados após deploy
 // Isso acontece quando o Vercel faz deploy e os arquivos JS mudam de hash
 window.addEventListener('error', (event) => {

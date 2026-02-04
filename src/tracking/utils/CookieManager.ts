@@ -134,19 +134,79 @@ export class CookieManager {
     const fbcFromCookie = this.getCookie('_fbc'); // Usar getCookie direto (sem validação)
     if (fbcFromCookie && fbcFromCookie.length > 10) {
       console.log('🍪 FBC do cookie (preservado sem modificação):', fbcFromCookie.substring(0, 30) + '...');
+      // ✅ BACKUP: Salvar no localStorage para garantir persistência
+      this.saveFbcToStorage(fbcFromCookie);
       return fbcFromCookie; // ✅ RETORNAR original, mesmo que formato não seja padrão
     }
 
-    // 2. SOMENTE se NÃO existir cookie: capturar fbclid da URL
+    // 2. FALLBACK CRÍTICO: Tentar recuperar do localStorage (navegação SPA perde URL params)
+    const fbcFromStorage = this.getFbcFromStorage();
+    if (fbcFromStorage && fbcFromStorage.length > 10) {
+      console.log('💾 FBC recuperado do localStorage:', fbcFromStorage.substring(0, 30) + '...');
+      // Tentar restaurar o cookie
+      this.setFbcCookie(fbcFromStorage);
+      return fbcFromStorage;
+    }
+
+    // 3. SOMENTE se NÃO existir cookie NEM localStorage: capturar fbclid da URL
     const fbclidFromUrl = this.getFbclidFromUrl();
     if (fbclidFromUrl) {
       const formattedFbc = this.formatFbcFromFbclid(fbclidFromUrl);
-      console.log('🔗 FBC criado do fbclid da URL:', formattedFbc.substring(0, 30) + '...');
-      return formattedFbc;
+      if (formattedFbc) {
+        console.log('🔗 FBC criado do fbclid da URL:', formattedFbc.substring(0, 30) + '...');
+        // ✅ IMPORTANTE: Salvar no localStorage E criar cookie
+        this.saveFbcToStorage(formattedFbc);
+        this.setFbcCookie(formattedFbc);
+        return formattedFbc;
+      }
     }
 
-    console.warn('⚠️ FBC não disponível - nem cookie nem fbclid na URL');
+    console.warn('⚠️ FBC não disponível - nem cookie, nem localStorage, nem fbclid na URL');
     return null;
+  }
+
+  // ✅ NOVO: Obter FBC do localStorage (backup crítico para navegação SPA)
+  private static getFbcFromStorage(): string | null {
+    try {
+      const storedFbc = localStorage.getItem('_fbc_backup');
+      if (storedFbc && storedFbc.length > 10) {
+        // Verificar se não expirou (90 dias)
+        const storedTime = localStorage.getItem('_fbc_backup_time');
+        if (storedTime) {
+          const ageInDays = (Date.now() - parseInt(storedTime)) / (1000 * 60 * 60 * 24);
+          if (ageInDays < 90) {
+            return storedFbc;
+          } else {
+            // Limpar dados expirados
+            localStorage.removeItem('_fbc_backup');
+            localStorage.removeItem('_fbc_backup_time');
+            console.log('🗑️ FBC expirado removido do localStorage');
+          }
+        } else {
+          // Se não tem timestamp, considerar válido (compatibilidade)
+          return storedFbc;
+        }
+      }
+    } catch (error) {
+      console.warn('⚠️ Erro ao acessar localStorage para FBC:', error);
+    }
+    return null;
+  }
+
+  // ✅ NOVO: Salvar FBC no localStorage (backup)
+  private static saveFbcToStorage(fbc: string): void {
+    try {
+      // ✅ Verificar se já existe o mesmo valor (evitar sobrescrita desnecessária)
+      const existing = localStorage.getItem('_fbc_backup');
+      if (existing === fbc) {
+        return; // Já salvo, não precisa atualizar
+      }
+      localStorage.setItem('_fbc_backup', fbc);
+      localStorage.setItem('_fbc_backup_time', Date.now().toString());
+      console.log('💾 FBC salvo no localStorage como backup');
+    } catch (error) {
+      console.warn('⚠️ Erro ao salvar FBC no localStorage:', error);
+    }
   }
 
   // Extrair fbclid dos parâmetros da URL
@@ -247,8 +307,27 @@ export class CookieManager {
             const fbc = this.formatFbcFromFbclid(fbclid);
             if (fbc) {
               this.setFbcCookie(fbc);
-              console.log('🍪 Cookie _fbc criado a partir do fbclid da URL:', fbc.substring(0, 30) + '...');
+              // ✅ NOVO: Salvar também no localStorage como backup
+              try {
+                localStorage.setItem('_fbc_backup', fbc);
+                localStorage.setItem('_fbc_backup_time', now.toString());
+                console.log('🍪💾 Cookie _fbc criado + backup localStorage:', fbc.substring(0, 30) + '...');
+              } catch (e) {
+                console.log('🍪 Cookie _fbc criado a partir do fbclid da URL:', fbc.substring(0, 30) + '...');
+              }
             }
+          }
+        } else {
+          // ✅ NOVO: Se cookie existe, garantir que está no localStorage também
+          try {
+            const storedFbc = localStorage.getItem('_fbc_backup');
+            if (!storedFbc || storedFbc !== existingFbc) {
+              localStorage.setItem('_fbc_backup', existingFbc);
+              localStorage.setItem('_fbc_backup_time', now.toString());
+              console.log('💾 FBC existente sincronizado com localStorage:', existingFbc.substring(0, 30) + '...');
+            }
+          } catch (e) {
+            // Ignorar erro de localStorage
           }
         }
       }
@@ -267,6 +346,8 @@ export class CookieManager {
           antigo: existingFbc.substring(0, 30) + '...',
           novo: fbc.substring(0, 30) + '...'
         });
+        // ✅ CORREÇÃO: Não sobrescrever se já existe (preservar original)
+        return;
       }
 
       const expirationDate = new Date();
@@ -280,6 +361,15 @@ export class CookieManager {
         : `; domain=.${currentDomain.replace(/^www\./, '')}`; // Remove www. se presente
 
       document.cookie = `_fbc=${fbc}; expires=${expirationDate.toUTCString()}; path=/${domainPart}; SameSite=Lax`;
+
+      // ✅ SEMPRE salvar no localStorage como backup (garante persistência SPA)
+      try {
+        localStorage.setItem('_fbc_backup', fbc);
+        localStorage.setItem('_fbc_backup_time', Date.now().toString());
+      } catch (e) {
+        // Ignorar erro de localStorage
+      }
+
       console.log('🍪 Cookie _fbc definido:', fbc.substring(0, 30) + '...', isLocalhost ? '(localhost)' : `(${currentDomain})`);
     } catch (error) {
       console.warn('⚠️ Erro ao definir cookie _fbc:', error);

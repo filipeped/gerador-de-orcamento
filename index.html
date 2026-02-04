@@ -84,6 +84,24 @@
 
     <!-- Meta Pixel Code com FBC Auto-Setup -->
     <script>
+      // ✅ 0. SINCRONIZAR COOKIE _FBC EXISTENTE COM LOCALSTORAGE (backup para navegação SPA)
+      (function() {
+        try {
+          const existingFbcMatch = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
+          if (existingFbcMatch && existingFbcMatch[1] && existingFbcMatch[1].length > 10) {
+            const existingFbc = existingFbcMatch[1];
+            const storedFbc = localStorage.getItem('_fbc_backup');
+            if (!storedFbc || storedFbc !== existingFbc) {
+              localStorage.setItem('_fbc_backup', existingFbc);
+              localStorage.setItem('_fbc_backup_time', Date.now().toString());
+              console.log('🔄 Cookie _fbc sincronizado com localStorage:', existingFbc.substring(0, 30) + '...');
+            }
+          }
+        } catch (e) {
+          // Ignorar erros de localStorage
+        }
+      })();
+
       // ✅ 1. CAPTURAR FBCLID E CRIAR COOKIE _FBC AUTOMATICAMENTE
       (function() {
         try {
@@ -169,7 +187,14 @@
             const cookieString = `_fbc=${fbcValue}; expires=${expirationDate.toUTCString()}; path=/; SameSite=Lax${domain ? `; domain=${domain}` : ''}`;
             document.cookie = cookieString;
 
-            console.log('✅ Cookie _fbc criado automaticamente:', fbcValue.substring(0, 30) + '...');
+            // ✅ CRÍTICO: Salvar também no localStorage como backup (navegação SPA perde cookies às vezes)
+            try {
+              localStorage.setItem('_fbc_backup', fbcValue);
+              localStorage.setItem('_fbc_backup_time', timestamp.toString());
+              console.log('✅ Cookie _fbc criado + localStorage backup:', fbcValue.substring(0, 30) + '...');
+            } catch (e) {
+              console.log('✅ Cookie _fbc criado automaticamente:', fbcValue.substring(0, 30) + '...');
+            }
           }
         } catch (error) {
           console.warn('⚠️ Erro ao processar fbclid:', error);
@@ -486,6 +511,29 @@
             // Obter FBC (pode não existir se não veio de anúncio)
             var fbcMatch = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
             fbcCookie = fbcMatch ? fbcMatch[1] : null;
+
+            // ✅ FALLBACK: Tentar localStorage se cookie não encontrado
+            if (!fbcCookie) {
+              try {
+                var storedFbc = localStorage.getItem('_fbc_backup');
+                var storedTime = localStorage.getItem('_fbc_backup_time');
+                if (storedFbc && storedFbc.length > 10) {
+                  // Verificar se não expirou (90 dias)
+                  if (storedTime) {
+                    var ageInDays = (Date.now() - parseInt(storedTime)) / (1000 * 60 * 60 * 24);
+                    if (ageInDays < 90) {
+                      fbcCookie = storedFbc;
+                      console.log('💾 FBC recuperado do localStorage para CAPI:', storedFbc.substring(0, 30) + '...');
+                    }
+                  } else {
+                    fbcCookie = storedFbc;
+                    console.log('💾 FBC recuperado do localStorage (sem timestamp):', storedFbc.substring(0, 30) + '...');
+                  }
+                }
+              } catch (e) {
+                // Ignorar erro de localStorage
+              }
+            }
 
           const capiPayload = {
             data: [{
