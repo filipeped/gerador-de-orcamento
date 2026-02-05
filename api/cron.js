@@ -16,6 +16,9 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.FROM_EMAIL || 'JARDINEI <noreply@jardinei.com>';
+// 🚫 KILL SWITCH: Desativado temporariamente para evitar block no WhatsApp
+const WHATSAPP_DISABLED = true;
+
 const EVOLUTION_URL = process.env.EVOLUTION_URL || 'https://digitalpaisagismo-evolution.cloudfy.live';
 const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
 const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
@@ -40,6 +43,10 @@ async function sendEmail(to, subject, html) {
 }
 
 async function sendWhatsApp(phone, message) {
+  if (WHATSAPP_DISABLED) {
+    console.log('⏸️ WhatsApp desativado (kill switch). Msg não enviada para:', phone);
+    return false;
+  }
   if (!EVOLUTION_API_KEY || !phone) return false;
   try {
     let phoneNumber = phone.replace(/\D/g, '');

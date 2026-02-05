@@ -10,6 +10,9 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 // Evolution API (WhatsApp)
+// 🚫 KILL SWITCH: Desativado temporariamente para evitar block no WhatsApp
+const WHATSAPP_DISABLED = true;
+
 const EVOLUTION_URL = process.env.EVOLUTION_URL || 'https://digitalpaisagismo-evolution.cloudfy.live';
 const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
 const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
@@ -96,7 +99,7 @@ export default async function handler(req, res) {
         .eq('user_id', proposal.user_id)
         .single();
 
-      if (profile?.phone && EVOLUTION_API_KEY) {
+      if (profile?.phone && EVOLUTION_API_KEY && !WHATSAPP_DISABLED) {
         let phoneNumber = profile.phone.replace(/\D/g, '');
         if (phoneNumber.length === 11) phoneNumber = '55' + phoneNumber;
 

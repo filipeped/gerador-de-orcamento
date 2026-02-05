@@ -9,6 +9,9 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+// 🚫 KILL SWITCH: Desativado temporariamente para evitar block no WhatsApp
+const WHATSAPP_DISABLED = true;
+
 const EVOLUTION_URL = process.env.EVOLUTION_URL || 'https://digitalpaisagismo-evolution.cloudfy.live';
 const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
 const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
@@ -115,6 +118,12 @@ Bom trabalho! 💪
 — JARDINEI`;
 
     console.log('Enviando WhatsApp para:', phoneNumber);
+
+    // Kill switch ativo - não enviar
+    if (WHATSAPP_DISABLED) {
+      console.log('⏸️ WhatsApp desativado (kill switch). Msg não enviada para:', phoneNumber);
+      return res.status(200).json({ success: true, message: 'WhatsApp desativado (kill switch)' });
+    }
 
     // Enviar via Evolution API
     const response = await fetch(`${EVOLUTION_URL}/message/sendText/${EVOLUTION_INSTANCE}`, {

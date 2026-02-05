@@ -19,12 +19,19 @@ const CAPI_URL = "https://cap.jardinei.com/api/events";
 const PIXEL_ID = "888149620416465";
 
 // Configuração do Evolution API (WhatsApp)
+// 🚫 KILL SWITCH: Desativado temporariamente para evitar block no WhatsApp
+const WHATSAPP_DISABLED = true;
+
 const EVOLUTION_URL = process.env.EVOLUTION_URL || 'https://digitalpaisagismo-evolution.cloudfy.live';
 const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
 const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
 
 // Enviar mensagem WhatsApp
 async function sendWhatsAppMessage(phone, message) {
+  if (WHATSAPP_DISABLED) {
+    console.log('⏸️ WhatsApp desativado (kill switch). Msg não enviada para:', phone);
+    return false;
+  }
   if (!EVOLUTION_API_KEY || !phone) return false;
 
   try {
