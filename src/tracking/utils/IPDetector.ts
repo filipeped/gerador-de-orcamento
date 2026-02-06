@@ -10,9 +10,10 @@ export class IPDetector {
 
     try {
       // ✅ TENTAR MÚLTIPLAS FONTES DE IP CONFIÁVEIS
+      // 🌐 PRIORIDADE IPv6: api64 primeiro para melhor matching no Meta
       const ipSources = [
-        'https://api.ipify.org?format=json',
-        'https://api64.ipify.org?format=json',
+        'https://api64.ipify.org?format=json', // IPv6 preferido (Meta recomenda)
+        'https://api.ipify.org?format=json',   // Fallback IPv4
         'https://api.myip.com'
       ];
 

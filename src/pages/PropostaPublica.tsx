@@ -73,31 +73,45 @@ export default function PropostaPublica() {
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [style, setStyle] = useState<ProposalStyle>(defaultStyle);
   const [profileData, setProfileData] = useState<ProfileData>(defaultProfile);
-  const hasTracked = useRef(false);
+  const hasTrackedPageView = useRef(false);
+  const hasTrackedViewContent = useRef(false);
 
   // Payment state
   const [isCreatingPayment, setIsCreatingPayment] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [showPaymentOption, setShowPaymentOption] = useState(false);
 
-  // 🎯 Tracking: PageView + ViewContent (cliente vendo proposta)
+  // 🎯 Tracking: PageView imediato
   useEffect(() => {
-    if (!hasTracked.current) {
-      hasTracked.current = true;
+    if (!hasTrackedPageView.current) {
+      hasTrackedPageView.current = true;
 
-      // PageView imediato
+      // PageView imediato (sem dados do cliente - ainda não carregou)
       trackPageView().then((success) => {
         console.log('📄 PropostaPublica: PageView tracked:', success);
       });
-
-      // ViewContent após 2 segundos (cliente está vendo a proposta)
-      setTimeout(() => {
-        trackViewContent().then((success) => {
-          console.log('👁️ PropostaPublica: ViewContent tracked:', success);
-        });
-      }, 2000);
     }
   }, []);
+
+  // 🎯 Tracking: ViewContent após proposta carregar (com dados do cliente!)
+  useEffect(() => {
+    if (proposal && !isLoading && !hasTrackedViewContent.current) {
+      hasTrackedViewContent.current = true;
+
+      // ViewContent com dados do cliente para melhorar qualidade do evento
+      const timer = setTimeout(() => {
+        trackViewContent({
+          name: proposal.client.name,
+          email: proposal.client.email || undefined,
+          phone: proposal.client.phone || undefined
+        }).then((success) => {
+          console.log('👁️ PropostaPublica: ViewContent tracked (com dados do cliente):', success);
+        });
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [proposal, isLoading]);
 
   // Load style settings and profile data from Supabase based on proposal owner
   const fetchProposalStyleAndProfile = async (proposalId: string) => {
