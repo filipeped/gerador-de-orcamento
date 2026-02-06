@@ -199,9 +199,16 @@ function handleLeadSubmit() {
   });
 }
 
+// ✅ Interface para dados opcionais do cliente (melhora qualidade do evento)
+interface PageViewClientData {
+  name?: string;
+  email?: string;
+  phone?: string;
+}
+
 // ✅ 5. FUNÇÕES LEGACY (para compatibilidade)
-export const trackPageView = async () => {
-  console.log('📄 PageView disparado');
+export const trackPageView = async (clientData?: PageViewClientData) => {
+  console.log('📄 PageView disparado', clientData ? '(com dados do cliente)' : '');
 
   try {
     // ✅ CORREÇÃO COBERTURA: Verificar se PageView inicial já foi disparado pelo HTML
@@ -295,6 +302,32 @@ export const trackPageView = async () => {
       // 👤 MELHORIA QUALIDADE: Obter dados do usuário logado (se disponível)
       const loggedUserData = await getLoggedUserData();
 
+      // 👤 MELHORIA QUALIDADE: Processar dados do cliente passados (ex: PropostaPublica)
+      let clientUserData: { em?: string; fn?: string; ln?: string; ph?: string } = {};
+      if (clientData) {
+        if (clientData.email) {
+          clientUserData.em = await hashSHA256(clientData.email.toLowerCase().trim());
+        }
+        if (clientData.name) {
+          const nameParts = clientData.name.trim().split(' ');
+          const firstName = (nameParts[0] || '').toLowerCase().trim();
+          const lastName = (nameParts.length > 1 ? nameParts[nameParts.length - 1] : '').toLowerCase().trim();
+          if (firstName) clientUserData.fn = await hashSHA256(firstName);
+          if (lastName) clientUserData.ln = await hashSHA256(lastName);
+        }
+        if (clientData.phone) {
+          let phoneDigits = clientData.phone.replace(/\D/g, '');
+          if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+            phoneDigits = '55' + phoneDigits;
+          }
+          clientUserData.ph = await hashSHA256(phoneDigits);
+        }
+        console.log('👤 PageView: Dados do cliente (proposta) processados:', Object.keys(clientUserData));
+      }
+
+      // 👤 Combinar dados: cliente passado > usuário logado
+      const hasClientData = Object.keys(clientUserData).length > 0;
+
       const userData = {
         external_id: externalId,
         client_user_agent: navigator.userAgent,
@@ -306,15 +339,15 @@ export const trackPageView = async () => {
         ...(geoData?.st && { st: geoData.st }),
         ...(geoData?.zp && { zp: geoData.zp }),
         ...(geoData?.country && { country: geoData.country }),
-        // 👤 Adicionar dados do usuário logado (melhora qualidade do evento)
-        ...(loggedUserData?.em && { em: loggedUserData.em }),
-        ...(loggedUserData?.fn && { fn: loggedUserData.fn }),
-        ...(loggedUserData?.ln && { ln: loggedUserData.ln }),
-        ...(loggedUserData?.ph && { ph: loggedUserData.ph })
+        // 👤 Prioridade: dados do cliente passados > dados do usuário logado
+        ...(clientUserData.em || loggedUserData?.em ? { em: clientUserData.em || loggedUserData?.em } : {}),
+        ...(clientUserData.fn || loggedUserData?.fn ? { fn: clientUserData.fn || loggedUserData?.fn } : {}),
+        ...(clientUserData.ln || loggedUserData?.ln ? { ln: clientUserData.ln || loggedUserData?.ln } : {}),
+        ...(clientUserData.ph || loggedUserData?.ph ? { ph: clientUserData.ph || loggedUserData?.ph } : {})
       };
 
       // 🌍 Log dos dados de geolocalização hasheados
-      if (hasGeoData) {
+      if (hasGeoData || hasClientData) {
         console.log('🌍 GEO: Dados de localização (já hasheados) adicionados ao PageView:', {
           ct: geoData.ct ? geoData.ct.substring(0, 16) + '...' : 'N/A',
           st: geoData.st ? geoData.st.substring(0, 16) + '...' : 'N/A',
@@ -322,6 +355,7 @@ export const trackPageView = async () => {
           country: geoData.country ? geoData.country.substring(0, 16) + '...' : 'N/A',
           eventId: eventId.substring(0, 20) + '...',
           hasLoggedUser: !!loggedUserData,
+          hasClientData: hasClientData,
           note: 'Dados geográficos recebidos já com hash SHA256 (campos corretos Meta CAPI)'
         });
       }

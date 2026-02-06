@@ -73,7 +73,8 @@ export default function PropostaPublica() {
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [style, setStyle] = useState<ProposalStyle>(defaultStyle);
   const [profileData, setProfileData] = useState<ProfileData>(defaultProfile);
-  const hasTrackedPageView = useRef(false);
+  const hasTrackedPageViewInitial = useRef(false);
+  const hasTrackedPageViewWithData = useRef(false);
   const hasTrackedViewContent = useRef(false);
 
   // Payment state
@@ -81,35 +82,54 @@ export default function PropostaPublica() {
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [showPaymentOption, setShowPaymentOption] = useState(false);
 
-  // 🎯 Tracking: PageView imediato
+  // 🎯 Tracking: PageView inicial (fallback se proposta demorar)
   useEffect(() => {
-    if (!hasTrackedPageView.current) {
-      hasTrackedPageView.current = true;
+    if (!hasTrackedPageViewInitial.current) {
+      hasTrackedPageViewInitial.current = true;
 
-      // PageView imediato (sem dados do cliente - ainda não carregou)
-      trackPageView().then((success) => {
-        console.log('📄 PropostaPublica: PageView tracked:', success);
-      });
+      // Aguarda 3s - se proposta não carregar, dispara PageView sem dados
+      const timer = setTimeout(() => {
+        if (!hasTrackedPageViewWithData.current) {
+          trackPageView().then((success) => {
+            console.log('📄 PropostaPublica: PageView tracked (sem dados - timeout):', success);
+          });
+        }
+      }, 3000);
+
+      return () => clearTimeout(timer);
     }
   }, []);
 
-  // 🎯 Tracking: ViewContent após proposta carregar (com dados do cliente!)
+  // 🎯 Tracking: PageView + ViewContent após proposta carregar (com dados do cliente!)
   useEffect(() => {
-    if (proposal && !isLoading && !hasTrackedViewContent.current) {
-      hasTrackedViewContent.current = true;
-
-      // ViewContent com dados do cliente para melhorar qualidade do evento
-      const timer = setTimeout(() => {
-        trackViewContent({
+    if (proposal && !isLoading) {
+      // PageView com dados do cliente (cancela o fallback)
+      if (!hasTrackedPageViewWithData.current) {
+        hasTrackedPageViewWithData.current = true;
+        trackPageView({
           name: proposal.client.name,
           email: proposal.client.email || undefined,
           phone: proposal.client.phone || undefined
         }).then((success) => {
-          console.log('👁️ PropostaPublica: ViewContent tracked (com dados do cliente):', success);
+          console.log('📄 PropostaPublica: PageView tracked (com dados do cliente):', success);
         });
-      }, 1000);
+      }
 
-      return () => clearTimeout(timer);
+      // ViewContent com dados do cliente (após 1s)
+      if (!hasTrackedViewContent.current) {
+        hasTrackedViewContent.current = true;
+        const timer = setTimeout(() => {
+          trackViewContent({
+            name: proposal.client.name,
+            email: proposal.client.email || undefined,
+            phone: proposal.client.phone || undefined
+          }).then((success) => {
+            console.log('👁️ PropostaPublica: ViewContent tracked (com dados do cliente):', success);
+          });
+        }, 1000);
+
+        return () => clearTimeout(timer);
+      }
     }
   }, [proposal, isLoading]);
 
