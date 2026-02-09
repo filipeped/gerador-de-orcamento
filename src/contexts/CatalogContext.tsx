@@ -179,7 +179,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
           name: planta.nome_popular,
           category: "Plantas",
           image: "🌿",
-          imageUrl: planta.imagem_principal || undefined,
+          imageUrl: (planta.imagem_principal && !planta.imagem_principal.includes('jardineiro.net')) ? planta.imagem_principal : undefined,
           defaultPrice: planta.preco || 0,
           unit: planta.unidade || undefined,
           nomeCientifico: planta.nome_cientifico || undefined,
