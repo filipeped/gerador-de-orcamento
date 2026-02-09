@@ -49,3 +49,5 @@ nul
 # Windows
 desktop.ini
 nul
+
+.env*.local
