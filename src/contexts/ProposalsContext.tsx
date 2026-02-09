@@ -40,6 +40,7 @@ export const PLAN_LIMITS = {
   free: { proposalsPerMonth: 0, historyDays: 30 },
   essential: { proposalsPerMonth: 30, historyDays: Infinity },
   pro: { proposalsPerMonth: Infinity, historyDays: Infinity },
+  admin: { proposalsPerMonth: Infinity, historyDays: Infinity },
 };
 
 // Limite de propostas ENVIADAS durante o trial
@@ -123,7 +124,7 @@ interface ProposalsContextType {
   monthlyProposalsCount: number;
   monthlyLimit: number;
   canCreateProposal: boolean;
-  userPlan: "free" | "essential" | "pro";
+  userPlan: "free" | "essential" | "pro" | "admin";
   // Histórico
   historyDays: number;
   // Bloqueio por inadimplência
@@ -142,7 +143,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   const { user, isLoading: isAuthLoading } = useAuth();
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [userPlan, setUserPlan] = useState<"free" | "essential" | "pro">("free");
+  const [userPlan, setUserPlan] = useState<"free" | "essential" | "pro" | "admin">("free");
   const [isBlocked, setIsBlocked] = useState(false);
   const [blockReason, setBlockReason] = useState<string | null>(null);
 
@@ -153,13 +154,19 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
       try {
         const { data } = await getSupabase()
           .from("profiles")
-          .select("plan, plan_status, plan_expires_at, plan_overdue_since")
+          .select("plan, plan_status, plan_expires_at, plan_overdue_since, is_admin")
           .eq("user_id", user.id)
           .single();
 
         // Resetar bloqueio
         setIsBlocked(false);
         setBlockReason(null);
+
+        // Admin tem tudo liberado
+        if (data?.is_admin) {
+          setUserPlan("admin");
+          return;
+        }
 
         if (data?.plan && ["free", "essential", "pro"].includes(data.plan)) {
           const now = new Date();
@@ -240,7 +247,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             const expiresAt = new Date(data.plan_expires_at);
             if (expiresAt > now) {
               // Ainda tem acesso ate expirar
-              setUserPlan(data.plan as "free" | "essential" | "pro");
+              setUserPlan(data.plan as "free" | "essential" | "pro" | "admin");
             } else {
               // Expirou = volta pro Basic (NAO bloqueia)
               setUserPlan("free");
@@ -249,7 +256,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             }
           } else {
             // Plano ativo ou Basic
-            setUserPlan(data.plan as "free" | "essential" | "pro");
+            setUserPlan(data.plan as "free" | "essential" | "pro" | "admin");
           }
         }
       } catch (error) {
