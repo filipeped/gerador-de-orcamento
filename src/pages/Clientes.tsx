@@ -29,6 +29,7 @@ const CLIENT_LIMITS = {
   free: 5,
   essential: Infinity,
   pro: Infinity,
+  admin: Infinity,
 };
 
 interface Client {
@@ -54,12 +55,14 @@ export default function Clientes() {
   }, []);
 
   // Determinar plano do usuário para limites
-  const userPlan = useMemo((): "free" | "essential" | "pro" => {
+  const userPlan = useMemo((): "free" | "essential" | "pro" | "admin" => {
+    if (user?.isAdmin) return "admin";
     if (!user?.plan) return "free";
     if (user.plan === "Start") return "essential";
     if (user.plan === "ProMax") return "pro";
+    if (user.plan === "Admin") return "admin";
     return "free";
-  }, [user?.plan]);
+  }, [user?.plan, user?.isAdmin]);
 
   // Se está no trial, clientes ilimitados. Depois, aplica limite
   const clientLimit = user?.isInTrial ? Infinity : CLIENT_LIMITS[userPlan];

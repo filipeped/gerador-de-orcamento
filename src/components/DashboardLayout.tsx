@@ -596,7 +596,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         )}
 
         {/* Banner Trial */}
-        {user?.isInTrial && user?.plan === "Basic" && (() => {
+        {user?.isInTrial && user?.plan === "Basic" && !user?.isAdmin && (() => {
           const trialDaysLeft = user?.trialEndsAt
             ? Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))
             : 7;
@@ -638,7 +638,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         })()}
 
         {/* Banner Trial Expirado com Cupom */}
-        {!user?.isInTrial && user?.plan === "Basic" && (
+        {!user?.isInTrial && user?.plan === "Basic" && !user?.isAdmin && (
           <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2.5">
             <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">

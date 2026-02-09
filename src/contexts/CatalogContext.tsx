@@ -38,6 +38,7 @@ export const CATALOG_LIMITS = {
   free: { customItemsLimit: 0 },
   essential: { customItemsLimit: 20 },
   pro: { customItemsLimit: Infinity },
+  admin: { customItemsLimit: Infinity },
 };
 
 interface CatalogContextType {
@@ -119,12 +120,14 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   }, [dbItems]);
 
   // Determinar plano do usuário para limites
-  const userPlan = useMemo((): "free" | "essential" | "pro" => {
+  const userPlan = useMemo((): "free" | "essential" | "pro" | "admin" => {
+    if (user?.isAdmin) return "admin";
     if (!user?.plan) return "free";
     if (user.plan === "Start") return "essential";
     if (user.plan === "ProMax") return "pro";
+    if (user.plan === "Admin") return "admin";
     return "free";
-  }, [user?.plan]);
+  }, [user?.plan, user?.isAdmin]);
 
   // Se está no trial (7 dias), tem itens ilimitados
   // Depois do trial, aplica o limite do plano

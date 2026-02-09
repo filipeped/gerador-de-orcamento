@@ -205,10 +205,11 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
     free: "Basic",
     essential: "Start",
     pro: "ProMax",
+    admin: "Admin",
   };
 
-  const userPlan = profile?.plan || "free";
-  const trialStatus = checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
+  const userPlan = profile?.is_admin ? "admin" : (profile?.plan || "free");
+  const trialStatus = profile?.is_admin ? { isInTrial: false, trialEndsAt: null } : checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
   return {
     id: sessionUser.id,
@@ -324,7 +325,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Build user data from profile (avoiding extra query)
           const name = profile?.full_name || fullName;
           const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
-          const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax" };
+          const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax", admin: "Admin" };
           const userPlan = profile?.plan || "free";
           const trialStatus = checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
@@ -449,7 +450,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Build user data from profile directly
         const name = profile?.full_name || fullName;
         const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
-        const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax" };
+        const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax", admin: "Admin" };
         const userPlan = profile?.plan || "free";
         const trialStatus = checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
