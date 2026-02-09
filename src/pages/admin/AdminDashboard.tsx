@@ -85,10 +85,18 @@ const PLAN_NAMES: Record<string, string> = {
   pro: "ProMax",
 };
 
-const PLAN_PRICES: Record<string, number> = {
+const PLAN_PRICES_MONTHLY: Record<string, number> = {
   free: 0,
   essential: 67,
   pro: 87,
+  admin: 0,
+};
+
+const PLAN_PRICES_ANNUAL: Record<string, number> = {
+  free: 0,
+  essential: 684,
+  pro: 888,
+  admin: 0,
 };
 
 export default function AdminDashboard() {
@@ -106,11 +114,11 @@ export default function AdminDashboard() {
       // Carregar todos os perfis
       const { data: profiles, error: profilesError } = await getSupabase()
         .from("profiles")
-        .select("id, user_id, plan, plan_status, created_at, plan_started_at, plan_expires_at, updated_at");
+        .select("id, user_id, plan, plan_status, plan_period, is_admin, created_at, plan_started_at, plan_expires_at, updated_at");
 
       if (profilesError) throw profilesError;
 
-      // Carregar pagamentos
+      // Carregar pagamentos do payment_history (onde o webhook salva)
       const startOfMonth = new Date();
       startOfMonth.setDate(1);
       startOfMonth.setHours(0, 0, 0, 0);
@@ -119,9 +127,9 @@ export default function AdminDashboard() {
       startOfPrevMonth.setMonth(startOfPrevMonth.getMonth() - 1);
 
       const { data: payments } = await getSupabase()
-        .from("payments")
-        .select("amount, status, created_at")
-        .gte("created_at", startOfPrevMonth.toISOString());
+        .from("payment_history")
+        .select("amount, status, paid_at, created_at")
+        .gte("paid_at", startOfPrevMonth.toISOString());
 
       // Datas de referência
       const now = new Date();
@@ -129,44 +137,51 @@ export default function AdminDashboard() {
       const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
       const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
+      // Excluir admin das estatísticas
+      const nonAdminProfiles = profiles?.filter((p) => !p.is_admin) || [];
+
       // Estatísticas básicas
-      const total_users = profiles?.length || 0;
-      const paying_users = profiles?.filter(
+      const total_users = nonAdminProfiles.length;
+      const paying_users = nonAdminProfiles.filter(
         (p) => ["essential", "pro"].includes(p.plan) && p.plan_status === "active"
-      ).length || 0;
-      const free_users = profiles?.filter(
+      ).length;
+      const free_users = nonAdminProfiles.filter(
         (p) => p.plan === "free" && p.plan_status === "active"
-      ).length || 0;
+      ).length;
 
       // Novos usuários (30 dias atual vs anterior)
-      const new_users_30d = profiles?.filter(
+      const new_users_30d = nonAdminProfiles.filter(
         (p) => new Date(p.created_at) > thirtyDaysAgo
-      ).length || 0;
-      const new_users_prev_30d = profiles?.filter(
+      ).length;
+      const new_users_prev_30d = nonAdminProfiles.filter(
         (p) => {
           const created = new Date(p.created_at);
           return created > sixtyDaysAgo && created <= thirtyDaysAgo;
         }
-      ).length || 0;
+      ).length;
 
       // Cancelamentos (30 dias atual vs anterior)
-      const cancelled_30d = profiles?.filter(
+      const cancelled_30d = nonAdminProfiles.filter(
         (p) => p.plan_status === "cancelled" && new Date(p.updated_at || p.created_at) > thirtyDaysAgo
-      ).length || 0;
-      const cancelled_prev_30d = profiles?.filter(
+      ).length;
+      const cancelled_prev_30d = nonAdminProfiles.filter(
         (p) => {
           const updated = new Date(p.updated_at || p.created_at);
           return p.plan_status === "cancelled" && updated > sixtyDaysAgo && updated <= thirtyDaysAgo;
         }
-      ).length || 0;
+      ).length;
 
-      // MRR atual
-      const mrr = profiles?.reduce((acc, p) => {
-        if (p.plan_status === "active") {
-          return acc + (PLAN_PRICES[p.plan] || 0);
+      // MRR atual (receita mensal recorrente)
+      // Para anuais: valor anual / 12
+      const mrr = nonAdminProfiles.reduce((acc, p) => {
+        if (p.plan_status === "active" && ["essential", "pro"].includes(p.plan)) {
+          if (p.plan_period === "annual") {
+            return acc + (PLAN_PRICES_ANNUAL[p.plan] || 0) / 12;
+          }
+          return acc + (PLAN_PRICES_MONTHLY[p.plan] || 0);
         }
         return acc;
-      }, 0) || 0;
+      }, 0);
 
       // MRR do mês anterior (estimativa)
       const mrr_prev = mrr * 0.92;
@@ -174,16 +189,19 @@ export default function AdminDashboard() {
       // ARR
       const arr = mrr * 12;
 
-      // Receita do mês atual
+      // Receita do mês atual (payment_history usa status "paid")
       const month_revenue = payments
-        ?.filter(p => p.status === "confirmed" && new Date(p.created_at) >= startOfMonth)
+        ?.filter(p => {
+          const paidDate = new Date(p.paid_at || p.created_at);
+          return p.status === "paid" && paidDate >= startOfMonth;
+        })
         .reduce((acc, p) => acc + (p.amount || 0), 0) || 0;
 
       // Receita do mês anterior
       const month_revenue_prev = payments
         ?.filter(p => {
-          const created = new Date(p.created_at);
-          return p.status === "confirmed" && created >= startOfPrevMonth && created < startOfMonth;
+          const paidDate = new Date(p.paid_at || p.created_at);
+          return p.status === "paid" && paidDate >= startOfPrevMonth && paidDate < startOfMonth;
         })
         .reduce((acc, p) => acc + (p.amount || 0), 0) || 0;
 
@@ -207,19 +225,23 @@ export default function AdminDashboard() {
       const ticket_medio = paying_users > 0 ? mrr / paying_users : 0;
 
       // Usuários ativos (7 dias)
-      const active_users_7d = profiles?.filter(
+      const active_users_7d = nonAdminProfiles.filter(
         (p) => new Date(p.updated_at || p.created_at) > sevenDaysAgo
-      ).length || 0;
+      ).length;
 
       // Distribuição por plano com receita
       const planCounts: Record<string, { count: number; revenue: number }> = {};
-      profiles?.forEach((p) => {
+      nonAdminProfiles.forEach((p) => {
         if (p.plan_status === "active") {
           if (!planCounts[p.plan]) {
             planCounts[p.plan] = { count: 0, revenue: 0 };
           }
           planCounts[p.plan].count++;
-          planCounts[p.plan].revenue += PLAN_PRICES[p.plan] || 0;
+          if (p.plan_period === "annual") {
+            planCounts[p.plan].revenue += (PLAN_PRICES_ANNUAL[p.plan] || 0) / 12;
+          } else {
+            planCounts[p.plan].revenue += PLAN_PRICES_MONTHLY[p.plan] || 0;
+          }
         }
       });
       const plan_distribution = Object.entries(planCounts).map(([plan, data]) => ({
@@ -242,14 +264,14 @@ export default function AdminDashboard() {
       }
 
       // Alertas de vencimento próximo
-      const expiringSoon = profiles?.filter(p => {
+      const expiringSoon = nonAdminProfiles.filter(p => {
         if (p.plan_expires_at) {
           const expires = new Date(p.plan_expires_at);
           const daysUntilExpire = (expires.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
           return daysUntilExpire > 0 && daysUntilExpire <= 7;
         }
         return false;
-      }).length || 0;
+      }).length;
 
       if (expiringSoon > 0) {
         alerts.push({
@@ -261,11 +283,11 @@ export default function AdminDashboard() {
       }
 
       // Usuários inativos
-      const inactive = profiles?.filter(p => {
+      const inactive = nonAdminProfiles.filter(p => {
         const lastActivity = new Date(p.updated_at || p.created_at);
         const daysSinceActivity = (now.getTime() - lastActivity.getTime()) / (1000 * 60 * 60 * 24);
         return daysSinceActivity > 30 && p.plan_status === "active";
-      }).length || 0;
+      }).length;
 
       if (inactive > 0) {
         alerts.push({
@@ -309,12 +331,17 @@ export default function AdminDashboard() {
         const monthStart = new Date(date.getFullYear(), date.getMonth(), 1);
         const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0);
 
-        const usersAtMonth = profiles?.filter(p => {
+        const usersAtMonth = nonAdminProfiles.filter(p => {
           const started = new Date(p.plan_started_at || p.created_at);
-          return started <= monthEnd && p.plan_status === "active";
-        }) || [];
+          return started <= monthEnd && ["essential", "pro"].includes(p.plan) && p.plan_status === "active";
+        });
 
-        const mrrAtMonth = usersAtMonth.reduce((acc, p) => acc + (PLAN_PRICES[p.plan] || 0), 0);
+        const mrrAtMonth = usersAtMonth.reduce((acc, p) => {
+          if (p.plan_period === "annual") {
+            return acc + (PLAN_PRICES_ANNUAL[p.plan] || 0) / 12;
+          }
+          return acc + (PLAN_PRICES_MONTHLY[p.plan] || 0);
+        }, 0);
 
         months.push({
           month: monthName.charAt(0).toUpperCase() + monthName.slice(1).replace(".", ""),
@@ -332,10 +359,10 @@ export default function AdminDashboard() {
         const weekEnd = new Date(weekStart);
         weekEnd.setDate(weekEnd.getDate() + 7);
 
-        const usersInWeek = profiles?.filter(p => {
+        const usersInWeek = nonAdminProfiles.filter(p => {
           const created = new Date(p.created_at);
           return created >= weekStart && created < weekEnd;
-        }).length || 0;
+        }).length;
 
         weeks.push({
           week: `Sem ${8 - i}`,
