@@ -93,12 +93,12 @@ export default function AdminRelatorios() {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - days);
 
-      // Carregar pagamentos
+      // Carregar pagamentos do payment_history (onde o webhook salva)
       const { data: payments } = await getSupabase()
-        .from("payments")
-        .select("amount, status, created_at")
-        .gte("created_at", startDate.toISOString())
-        .order("created_at", { ascending: true });
+        .from("payment_history")
+        .select("amount, status, paid_at, created_at")
+        .gte("paid_at", startDate.toISOString())
+        .order("paid_at", { ascending: true });
 
       // Carregar perfis
       const { data: profiles } = await getSupabase()
@@ -116,11 +116,11 @@ export default function AdminRelatorios() {
       if (days <= 30) {
         // Agrupar por dia
         payments?.forEach(p => {
-          const date = new Date(p.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+          const date = new Date(p.paid_at || p.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
           if (!revenueByPeriod[date]) {
             revenueByPeriod[date] = { revenue: 0, payments: 0 };
           }
-          if (p.status === "confirmed") {
+          if (p.status === "paid") {
             revenueByPeriod[date].revenue += p.amount || 0;
           }
           revenueByPeriod[date].payments++;
@@ -128,7 +128,7 @@ export default function AdminRelatorios() {
       } else {
         // Agrupar por semana
         payments?.forEach(p => {
-          const date = new Date(p.created_at);
+          const date = new Date(p.paid_at || p.created_at);
           const weekStart = new Date(date);
           weekStart.setDate(date.getDate() - date.getDay());
           const weekLabel = weekStart.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
@@ -136,7 +136,7 @@ export default function AdminRelatorios() {
           if (!revenueByPeriod[weekLabel]) {
             revenueByPeriod[weekLabel] = { revenue: 0, payments: 0 };
           }
-          if (p.status === "confirmed") {
+          if (p.status === "paid") {
             revenueByPeriod[weekLabel].revenue += p.amount || 0;
           }
           revenueByPeriod[weekLabel].payments++;
@@ -150,10 +150,10 @@ export default function AdminRelatorios() {
         }))
       );
 
-      // Calcular resumo de pagamentos
-      const confirmed = payments?.filter(p => p.status === "confirmed") || [];
+      // Calcular resumo de pagamentos (payment_history usa status "paid")
+      const confirmed = payments?.filter(p => p.status === "paid") || [];
       const pending = payments?.filter(p => p.status === "pending") || [];
-      const failed = payments?.filter(p => p.status === "failed" || p.status === "overdue") || [];
+      const failed = payments?.filter(p => p.status === "failed" || p.status === "overdue" || p.status === "refunded") || [];
 
       setPaymentSummary({
         confirmed: confirmed.length,

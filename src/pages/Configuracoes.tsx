@@ -1540,7 +1540,7 @@ export default function Configuracoes() {
                     <p className="text-sm text-neutral-500">Plano atual</p>
                     <div className="flex items-center gap-2">
                       <p className="text-2xl font-bold text-primary capitalize">
-                        {userPlan === "free" ? "Basic" : userPlan === "essential" ? "Start" : "Pro"}
+                        {userPlan === "admin" ? "Admin" : userPlan === "free" ? "Basic" : userPlan === "essential" ? "Start" : "Pro"}
                       </p>
                       {planStatus === "overdue" && (
                         <span className="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full">
@@ -1565,10 +1565,10 @@ export default function Configuracoes() {
                       )}
                     </div>
                     <p className="text-sm text-neutral-500">
-                      {userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? (planPeriod === "annual" ? "R$ 57/mês (anual)" : "R$ 67/mês") : (planPeriod === "annual" ? "R$ 74/mês (anual)" : "R$ 87/mês")}
+                      {userPlan === "admin" ? "Tudo liberado" : userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? (planPeriod === "annual" ? "R$ 57/mês (anual)" : "R$ 67/mês") : (planPeriod === "annual" ? "R$ 74/mês (anual)" : "R$ 87/mês")}
                     </p>
                   </div>
-                  {userPlan !== "pro" && (
+                  {userPlan !== "pro" && userPlan !== "admin" && (
                     <Button asChild><Link to="/upgrade">Fazer Upgrade</Link></Button>
                   )}
                 </div>
@@ -1620,15 +1620,15 @@ export default function Configuracoes() {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm py-2 border-b border-neutral-100">
                     <span className="text-neutral-600">Propostas este mês</span>
-                    <span className="font-medium">{monthlyProposalsCount} / {monthlyLimit}</span>
+                    <span className="font-medium">{monthlyProposalsCount} / {monthlyLimit === Infinity ? "∞" : monthlyLimit}</span>
                   </div>
                   <div className="flex justify-between text-sm py-2 border-b border-neutral-100">
                     <span className="text-neutral-600">Clientes cadastrados</span>
-                    <span className="font-medium">{clientsCount} / {user?.isInTrial ? "∞" : userPlan === "free" ? 5 : "∞"}</span>
+                    <span className="font-medium">{clientsCount} / {user?.isAdmin || user?.isInTrial ? "∞" : userPlan === "free" ? 5 : "∞"}</span>
                   </div>
                   <div className="flex justify-between text-sm py-2">
                     <span className="text-neutral-600">Itens personalizados</span>
-                    <span className="font-medium">{user?.isInTrial ? "∞" : userPlan === "free" ? 0 : userPlan === "essential" ? 20 : "∞"}</span>
+                    <span className="font-medium">{user?.isAdmin || user?.isInTrial ? "∞" : userPlan === "free" ? 0 : userPlan === "essential" ? 20 : "∞"}</span>
                   </div>
                 </div>
 
