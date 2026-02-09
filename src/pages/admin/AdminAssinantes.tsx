@@ -34,6 +34,8 @@ export default function AdminAssinantes() {
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
   const [newPlan, setNewPlan] = useState("free");
   const [newPeriod, setNewPeriod] = useState("monthly");
   const [extendDays, setExtendDays] = useState(30);
@@ -121,6 +123,7 @@ export default function AdminAssinantes() {
     }
 
     setFilteredUsers(filtered);
+    setCurrentPage(1);
   };
 
   const handleChangePlan = async () => {
@@ -386,7 +389,7 @@ export default function AdminAssinantes() {
 
         {/* Table */}
         <UsersTable
-          users={filteredUsers}
+          users={filteredUsers.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)}
           currentUserId={currentUser?.id}
           onViewDetails={(user) => {
             setSelectedUser(user);
@@ -421,6 +424,56 @@ export default function AdminAssinantes() {
             setShowResetPasswordModal(true);
           }}
         />
+
+        {/* Pagination */}
+        {filteredUsers.length > ITEMS_PER_PAGE && (
+          <div className="flex items-center justify-between pt-2">
+            <p className="text-sm text-neutral-500">
+              {(currentPage - 1) * ITEMS_PER_PAGE + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredUsers.length)} de {filteredUsers.length}
+            </p>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                Anterior
+              </Button>
+              {Array.from({ length: Math.ceil(filteredUsers.length / ITEMS_PER_PAGE) }, (_, i) => i + 1)
+                .filter(page => {
+                  const total = Math.ceil(filteredUsers.length / ITEMS_PER_PAGE);
+                  if (total <= 7) return true;
+                  if (page === 1 || page === total) return true;
+                  if (Math.abs(page - currentPage) <= 1) return true;
+                  return false;
+                })
+                .map((page, idx, arr) => (
+                  <span key={page} className="flex items-center">
+                    {idx > 0 && arr[idx - 1] !== page - 1 && (
+                      <span className="px-1 text-neutral-400">...</span>
+                    )}
+                    <Button
+                      variant={currentPage === page ? "default" : "outline"}
+                      size="sm"
+                      className={`w-9 ${currentPage === page ? "bg-emerald-600 hover:bg-emerald-700" : ""}`}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </Button>
+                  </span>
+                ))}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.min(Math.ceil(filteredUsers.length / ITEMS_PER_PAGE), p + 1))}
+                disabled={currentPage === Math.ceil(filteredUsers.length / ITEMS_PER_PAGE)}
+              >
+                Próximo
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Details Modal */}
         <UserDetailsModal
