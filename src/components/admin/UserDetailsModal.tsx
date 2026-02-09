@@ -101,12 +101,31 @@ export function UserDetailsModal({ user, open, onClose }: UserDetailsModalProps)
       confirmed: "bg-emerald-100 text-emerald-700",
       approved: "bg-emerald-100 text-emerald-700",
       pending: "bg-amber-100 text-amber-700",
+      draft: "bg-neutral-100 text-neutral-600",
       sent: "bg-blue-100 text-blue-700",
       viewed: "bg-purple-100 text-purple-700",
       cancelled: "bg-red-100 text-red-700",
       expired: "bg-neutral-100 text-neutral-600",
     };
     return colors[status] || "bg-neutral-100 text-neutral-600";
+  };
+
+  const translateStatus = (status: string) => {
+    const translations: Record<string, string> = {
+      active: "Ativo",
+      confirmed: "Confirmado",
+      approved: "Aprovada",
+      pending: "Pendente",
+      draft: "Rascunho",
+      sent: "Enviada",
+      viewed: "Visualizada",
+      cancelled: "Cancelado",
+      expired: "Expirado",
+      overdue: "Inadimplente",
+      paid: "Pago",
+      refunded: "Reembolsado",
+    };
+    return translations[status] || status;
   };
 
   if (!user) return null;
@@ -116,7 +135,7 @@ export function UserDetailsModal({ user, open, onClose }: UserDetailsModalProps)
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
-            <span>Detalhes do Usuario</span>
+            <span>Detalhes do Usuário</span>
           </DialogTitle>
         </DialogHeader>
 
@@ -165,14 +184,14 @@ export function UserDetailsModal({ user, open, onClose }: UserDetailsModalProps)
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-xs text-neutral-500 mb-1">Plano</p>
-                <Badge className="bg-purple-100 text-purple-700">
-                  {user.plan === "pro" ? "ProMax" : user.plan === "essential" ? "Start" : "Basic"}
+                <Badge className={user.email === "admin@jardinei.com" ? "bg-neutral-900 text-white" : "bg-purple-100 text-purple-700"}>
+                  {user.email === "admin@jardinei.com" ? "Admin" : user.plan === "pro" ? "ProMax" : user.plan === "essential" ? "Start" : "Basic"}
                 </Badge>
               </div>
               <div>
                 <p className="text-xs text-neutral-500 mb-1">Status</p>
                 <Badge className={getStatusColor(user.plan_status)}>
-                  {user.plan_status === "active" ? "Ativo" : user.plan_status}
+                  {translateStatus(user.plan_status)}
                 </Badge>
               </div>
               <div>
@@ -228,7 +247,7 @@ export function UserDetailsModal({ user, open, onClose }: UserDetailsModalProps)
                         </p>
                       </div>
                       <Badge className={getStatusColor(payment.status)}>
-                        {payment.status}
+                        {translateStatus(payment.status)}
                       </Badge>
                     </div>
                   ))}
@@ -261,7 +280,7 @@ export function UserDetailsModal({ user, open, onClose }: UserDetailsModalProps)
                         </p>
                       </div>
                       <Badge className={getStatusColor(proposal.status)}>
-                        {proposal.status}
+                        {translateStatus(proposal.status)}
                       </Badge>
                     </div>
                   ))}

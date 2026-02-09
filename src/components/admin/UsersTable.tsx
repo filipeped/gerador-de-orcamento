@@ -87,7 +87,16 @@ export function UsersTable({
   onDeleteUser,
   onResetPassword,
 }: UsersTableProps) {
-  const getPlanBadge = (plan: string) => {
+  const ADMIN_EMAIL = "admin@jardinei.com";
+
+  const getPlanBadge = (plan: string, email?: string) => {
+    if (email === ADMIN_EMAIL) {
+      return (
+        <Badge className={cn("font-medium", "bg-neutral-900 text-white")}>
+          Admin
+        </Badge>
+      );
+    }
     const styles = {
       free: "bg-neutral-100 text-neutral-600",
       essential: "bg-blue-100 text-blue-700",
@@ -168,7 +177,7 @@ export function UsersTable({
 
             {/* Badges + Info */}
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
-              {getPlanBadge(user.plan)}
+              {getPlanBadge(user.plan, user.email)}
               {getTrialBadge(user.plan_started_at, user.created_at, user.plan)}
               <span className="text-xs text-neutral-400">{formatDate(user.created_at)}</span>
               {getStatusBadge(user.plan_status)}
@@ -247,7 +256,7 @@ export function UsersTable({
                     </div>
                   </td>
                   <td className="px-3 py-3">
-                    {getPlanBadge(user.plan)}
+                    {getPlanBadge(user.plan, user.email)}
                   </td>
                   <td className="px-3 py-3">
                     {getTrialBadge(user.plan_started_at, user.created_at, user.plan)}
