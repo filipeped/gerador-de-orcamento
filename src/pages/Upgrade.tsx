@@ -288,7 +288,15 @@ export default function Upgrade() {
       });
       const data = await response.json();
       if (!response.ok || !data.paymentUrl) {
-        throw new Error(data.error || "Erro ao criar pagamento");
+        // Se erro de CPF/CNPJ, manter modal aberto para corrigir
+        const errorMsg = data.error || "Erro ao criar pagamento";
+        if (errorMsg.toLowerCase().includes("cpf") || errorMsg.toLowerCase().includes("cnpj")) {
+          setCpfCnpj("");
+          setIsLoading(false);
+          toast.error(errorMsg);
+          return;
+        }
+        throw new Error(errorMsg);
       }
       window.location.href = data.paymentUrl;
     } catch (error) {
@@ -411,7 +419,18 @@ export default function Upgrade() {
           setSelectedPlan(null);
           return;
         }
-        throw new Error(data.error || "Erro ao criar pagamento");
+        // Se erro de CPF/CNPJ, reabrir modal para corrigir
+        const errorMsg = data.error || "Erro ao criar pagamento";
+        if (errorMsg.toLowerCase().includes("cpf") || errorMsg.toLowerCase().includes("cnpj")) {
+          setPendingPlanId(planId);
+          setShowCpfModal(true);
+          setCpfCnpj("");
+          setIsLoading(false);
+          setSelectedPlan(null);
+          toast.error(errorMsg);
+          return;
+        }
+        throw new Error(errorMsg);
       }
       window.location.href = data.paymentUrl;
     } catch (error) {

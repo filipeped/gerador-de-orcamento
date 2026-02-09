@@ -147,22 +147,39 @@ export default async function handler(req, res) {
 
     if (searchData.data && searchData.data.length > 0) {
       customerId = searchData.data[0].id;
-      console.log('Cliente encontrado:', customerId);
+      console.log('Cliente encontrado por email:', customerId);
+    }
 
-      // Atualizar CPF/CNPJ se necessário
-      if (cpfCnpj) {
-        await fetch(`${ASAAS_URL}/customers/${customerId}`, {
-          method: 'PUT',
-          headers: {
-            'access_token': asaasToken,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            cpfCnpj: cpfCnpj,
-          }),
-        });
-        console.log('CPF/CNPJ atualizado no cliente');
+    // Fallback: buscar por CPF/CNPJ (caso o cliente exista com outro email)
+    if (!customerId && cpfCnpj) {
+      const searchByCpfResponse = await fetch(`${ASAAS_URL}/customers?cpfCnpj=${cpfCnpj}`, {
+        headers: { 'access_token': asaasToken },
+      });
+      const searchByCpfData = await searchByCpfResponse.json();
+
+      if (searchByCpfData.data && searchByCpfData.data.length > 0) {
+        customerId = searchByCpfData.data[0].id;
+        console.log('Cliente encontrado por CPF/CNPJ:', customerId);
       }
+    }
+
+    if (customerId) {
+      // Atualizar dados do cliente existente
+      await fetch(`${ASAAS_URL}/customers/${customerId}`, {
+        method: 'PUT',
+        headers: {
+          'access_token': asaasToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: name,
+          email: customerEmail,
+          ...(cpfCnpj && { cpfCnpj }),
+          ...(phone && { phone }),
+          externalReference: userId,
+        }),
+      });
+      console.log('Cliente atualizado:', customerId);
     } else {
       // Criar novo cliente
       const createCustomerResponse = await fetch(`${ASAAS_URL}/customers`, {
@@ -182,8 +199,18 @@ export default async function handler(req, res) {
       const customerData = await createCustomerResponse.json();
 
       if (customerData.errors) {
-        console.error('Erro ao criar cliente:', customerData.errors);
-        return res.status(400).json({ error: 'Failed to create customer', details: customerData.errors });
+        console.error('Erro ao criar cliente:', JSON.stringify(customerData.errors));
+        const asaasError = customerData.errors[0]?.description || '';
+        const asaasCode = customerData.errors[0]?.code || '';
+        let userMessage = 'Erro ao criar cadastro de pagamento. Tente novamente.';
+        if (asaasCode === 'invalid_cpfCnpj' || asaasError.toLowerCase().includes('cpf') || asaasError.toLowerCase().includes('cnpj')) {
+          userMessage = 'CPF ou CNPJ inválido. Verifique o número e tente novamente.';
+        } else if (asaasError.toLowerCase().includes('email')) {
+          userMessage = 'E-mail inválido. Verifique seu e-mail nas configurações.';
+        } else if (asaasError.toLowerCase().includes('name') || asaasError.toLowerCase().includes('nome')) {
+          userMessage = 'Nome inválido. Preencha seu nome nas configurações.';
+        }
+        return res.status(400).json({ error: userMessage, details: customerData.errors });
       }
 
       customerId = customerData.id;
