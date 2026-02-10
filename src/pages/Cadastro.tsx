@@ -255,6 +255,7 @@ export default function Cadastro() {
   // Verificar se formulário está válido para habilitar botão
   const isFormValid =
     formData.name.trim().length >= 3 &&
+    formData.name.trim().split(/\s+/).length >= 2 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) &&
     formData.password.length >= 8 &&
     formData.password === formData.confirmPassword &&
@@ -314,6 +315,8 @@ export default function Cadastro() {
       newErrors.name = "Nome é obrigatório";
     } else if (formData.name.trim().length < 3) {
       newErrors.name = "Nome deve ter pelo menos 3 caracteres";
+    } else if (formData.name.trim().split(/\s+/).length < 2) {
+      newErrors.name = "Informe seu nome e sobrenome";
     }
 
     if (!formData.email.trim()) {
@@ -459,13 +462,13 @@ export default function Cadastro() {
           <form onSubmit={handleCreateAccount} className="space-y-5">
             {/* Name */}
             <div className="space-y-1.5">
-              <label htmlFor="name" className="text-xs font-medium text-neutral-500">Seu nome</label>
+              <label htmlFor="name" className="text-xs font-medium text-neutral-500">Nome completo</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                 <Input
                   id="name"
                   type="text"
-                  placeholder="Joao Silva"
+                  placeholder="Ex: João Silva"
                   value={formData.name}
                   onChange={(e) => updateField("name", e.target.value)}
                   className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.name ? "border-red-500" : ""}`}
