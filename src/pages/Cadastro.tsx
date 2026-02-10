@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Lock, User, Phone, Loader2, Mail } from "lucide-react";
-import { trackPageView } from "@/services/metaPixel";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -260,11 +260,13 @@ export default function Cadastro() {
     formData.password === formData.confirmPassword &&
     formData.acceptTerms;
 
-  // Tracking: PageView
+  // Tracking: PageView + ViewContent
   useEffect(() => {
     if (!hasTracked.current) {
       hasTracked.current = true;
       trackPageView();
+      const timer = setTimeout(() => trackViewContent(), 2000);
+      return () => clearTimeout(timer);
     }
   }, []);
 

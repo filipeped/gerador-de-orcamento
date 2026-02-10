@@ -4,7 +4,7 @@ import { useProposals, ProposalItem, ServiceType, SERVICE_TYPES } from "@/contex
 import { useCatalog, CatalogItem } from "@/contexts/CatalogContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { getSupabase } from "@/lib/supabase";
-import { trackPageView } from "@/services/metaPixel";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 import {
   ArrowLeft,
   Plus,
@@ -69,9 +69,11 @@ export default function NovaProposta() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
-  // Tracking: PageView
+  // Tracking: PageView + ViewContent
   useEffect(() => {
     trackPageView();
+    const timer = setTimeout(() => trackViewContent(), 2000);
+    return () => clearTimeout(timer);
   }, []);
 
   const [proposal, setProposal] = useState({

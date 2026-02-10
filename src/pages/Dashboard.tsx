@@ -1,7 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 import {
   TrendingUp,
   TrendingDown,
@@ -18,6 +19,13 @@ import { cn } from "@/lib/utils";
 
 export default function Dashboard() {
   const { proposals } = useProposals();
+
+  // Tracking: PageView + ViewContent
+  useEffect(() => {
+    trackPageView();
+    const timer = setTimeout(() => trackViewContent(), 2000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Estatísticas gerais
   const stats = useMemo(() => {

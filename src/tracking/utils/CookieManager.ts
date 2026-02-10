@@ -127,55 +127,33 @@ export class CookieManager {
     return false;
   }
 
-  // Obter FBC com fallback para fbclid da URL (seguindo diretrizes oficiais da Meta)
+  // ✅ V9.4: FBC - Apenas cookie real do Pixel ou backup exato (NUNCA criar novo)
+  // Meta: "do not apply any modifications to the Click ID value"
+  // FIX: Remover fallbacks que CRIAM fbc (causavam erro "fbclid modificado")
   static getFbcWithFallback(): string | null {
-    // ✅ CORREÇÃO CRÍTICA: SEMPRE usar cookie _fbc se existir (NUNCA recriar)
-    // Isso evita o erro "FBC modificado" da Meta
-    const fbcFromCookie = this.getCookie('_fbc'); // Usar getCookie direto (sem validação)
-    if (fbcFromCookie && fbcFromCookie.length > 10) {
+    // 1. PRIORIDADE: Cookie _fbc real (criado pelo Meta Pixel)
+    const fbcFromCookie = this.getCookie('_fbc');
+    if (fbcFromCookie && fbcFromCookie.length > 20) {
       console.log('🍪 FBC do cookie (preservado sem modificação):', fbcFromCookie.substring(0, 30) + '...');
-      // ✅ BACKUP: Salvar no localStorage para garantir persistência
       this.saveFbcToStorage(fbcFromCookie);
-      return fbcFromCookie; // ✅ RETORNAR original, mesmo que formato não seja padrão
+      return fbcFromCookie;
     }
 
-    // 2. FALLBACK CRÍTICO: Tentar recuperar do localStorage (navegação SPA perde URL params)
+    // 2. BACKUP: localStorage (cópia exata de um cookie anterior do Pixel)
     const fbcFromStorage = this.getFbcFromStorage();
-    if (fbcFromStorage && fbcFromStorage.length > 10) {
-      console.log('💾 FBC recuperado do localStorage:', fbcFromStorage.substring(0, 30) + '...');
-      // Tentar restaurar o cookie
-      this.setFbcCookie(fbcFromStorage);
-      return fbcFromStorage;
-    }
-
-    // 3. Tentar fbclid da URL atual
-    const fbclidFromUrl = this.getFbclidFromUrl();
-    if (fbclidFromUrl) {
-      const formattedFbc = this.formatFbcFromFbclid(fbclidFromUrl);
-      if (formattedFbc) {
-        console.log('🔗 FBC criado do fbclid da URL:', formattedFbc.substring(0, 30) + '...');
-        this.saveFbcToStorage(formattedFbc);
-        // ✅ NÃO criar cookie aqui para evitar conflito com Pixel
-        return formattedFbc;
+    if (fbcFromStorage && fbcFromStorage.length > 20) {
+      // Validar que é formato de cookie real (fb.X.timestamp.fbclid)
+      const fbcFormat = /^fb\.[0-9]+\.[0-9]{10,}\..+$/;
+      if (fbcFormat.test(fbcFromStorage)) {
+        console.log('💾 FBC recuperado do localStorage (backup do cookie real):', fbcFromStorage.substring(0, 30) + '...');
+        this.setFbcCookie(fbcFromStorage);
+        return fbcFromStorage;
       }
     }
 
-    // 4. ÚLTIMO RECURSO: Usar fbclid original salvo anteriormente
-    try {
-      const originalFbclid = localStorage.getItem('_fbclid_original');
-      if (originalFbclid && originalFbclid.length >= 10) {
-        const formattedFbc = this.formatFbcFromFbclid(originalFbclid);
-        if (formattedFbc) {
-          console.log('🔗 FBC criado do fbclid original salvo:', formattedFbc.substring(0, 30) + '...');
-          this.saveFbcToStorage(formattedFbc);
-          return formattedFbc;
-        }
-      }
-    } catch (e) {
-      // Ignorar erro de localStorage
-    }
-
-    console.warn('⚠️ FBC não disponível - nenhuma fonte encontrada');
+    // ✅ NÃO criar fbc a partir de fbclid - melhor omitir do que enviar valor fabricado
+    // Isso evita o erro "O servidor está enviando um valor fbclid modificado no parâmetro fbc"
+    console.log('ℹ️ FBC não disponível (cookie do Pixel não encontrado) - omitindo para evitar erro Meta');
     return null;
   }
 

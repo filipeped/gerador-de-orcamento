@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useProposals } from "@/contexts/ProposalsContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { trackPageView } from "@/services/metaPixel";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 import {
   Search,
   User,
@@ -49,9 +49,11 @@ export default function Clientes() {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Tracking: PageView
+  // Tracking: PageView + ViewContent
   useEffect(() => {
     trackPageView();
+    const timer = setTimeout(() => trackViewContent(), 2000);
+    return () => clearTimeout(timer);
   }, []);
 
   // Determinar plano do usuário para limites

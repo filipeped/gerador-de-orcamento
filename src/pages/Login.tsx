@@ -6,7 +6,7 @@ import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { trackPageView } from "@/services/metaPixel";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -21,13 +21,15 @@ export default function Login() {
 
   const from = location.state?.from?.pathname || "/propostas";
 
-  // 🎯 Tracking: PageView
+  // 🎯 Tracking: PageView + ViewContent
   useEffect(() => {
     if (!hasTracked.current) {
       hasTracked.current = true;
       trackPageView().then((success) => {
         console.log('📄 Login: PageView tracked:', success);
       });
+      const timer = setTimeout(() => trackViewContent(), 2000);
+      return () => clearTimeout(timer);
     }
   }, []);
 

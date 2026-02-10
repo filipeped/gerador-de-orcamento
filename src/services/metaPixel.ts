@@ -26,6 +26,7 @@ async function hashSHA256(value: string): Promise<string> {
 }
 
 // ✅ OBTER DADOS DO USUÁRIO LOGADO (para melhorar qualidade dos eventos)
+// Usa 2 fontes: (1) cache do profile (phone/name reais) + (2) auth metadata (fallback)
 async function getLoggedUserData(): Promise<{
   em?: string;
   fn?: string;
@@ -43,13 +44,25 @@ async function getLoggedUserData(): Promise<{
 
     const userData: { em?: string; fn?: string; ln?: string; ph?: string } = {};
 
+    // ✅ FONTE 1: Cache do profile (dados reais da tabela profiles - salvo pelo AuthContext)
+    let profilePhone = '';
+    let profileName = '';
+    try {
+      const profileCache = localStorage.getItem('jardinei_profile_tracking');
+      if (profileCache) {
+        const profile = JSON.parse(profileCache);
+        profilePhone = profile.phone || '';
+        profileName = profile.full_name || '';
+      }
+    } catch { /* ignore */ }
+
     // Email (sempre presente se logado)
     if (user.email) {
       userData.em = await hashSHA256(user.email.toLowerCase().trim());
     }
 
-    // Nome do metadata
-    const fullName = user.user_metadata?.name || user.user_metadata?.full_name;
+    // Nome: profile > auth metadata
+    const fullName = profileName || user.user_metadata?.name || user.user_metadata?.full_name;
     if (fullName) {
       const nameParts = fullName.trim().split(' ');
       const firstName = (nameParts[0] || '').toLowerCase().trim();
@@ -59,14 +72,16 @@ async function getLoggedUserData(): Promise<{
       if (lastName) userData.ln = await hashSHA256(lastName);
     }
 
-    // Telefone do metadata
-    const phone = user.user_metadata?.phone || user.phone;
+    // Telefone: profile > auth metadata
+    const phone = profilePhone || user.user_metadata?.phone || user.phone;
     if (phone) {
       let phoneDigits = phone.replace(/\D/g, '');
       if (phoneDigits.length === 10 || phoneDigits.length === 11) {
         phoneDigits = '55' + phoneDigits;
       }
-      userData.ph = await hashSHA256(phoneDigits);
+      if (phoneDigits.length >= 10) {
+        userData.ph = await hashSHA256(phoneDigits);
+      }
     }
 
     if (Object.keys(userData).length > 0) {
@@ -410,6 +425,17 @@ export const trackViewContent = async (clientData?: ViewContentClientData) => {
   console.log('👁️ ViewContent disparado', clientData ? '(com dados do cliente)' : '');
 
   try {
+    // ✅ DEDUPLICAÇÃO: Verificar se ViewContent inicial já foi disparado pelo HTML
+    // Janela de 8s porque index.html ViewContent dispara em ~3.5-5.5s (500ms + polling + 2s)
+    const initialVCFired = (window as any).__initialViewContentFired;
+    const timeSinceLoad = performance.now();
+
+    if (initialVCFired && timeSinceLoad < 8000) {
+      console.log('👁️ ViewContent: Já disparado pelo HTML (evita duplicação)');
+      (window as any).__initialViewContentFired = false;
+      return true;
+    }
+
     // ✅ GERAR DADOS ÚNICOS COM NOVA IMPLEMENTAÇÃO SHA256
     const eventId = await DeduplicationEngine.generateEventId('viewcontent');
     const externalId = await DeduplicationEngine.getValidExternalId(); // ✅ Usar versão com refresh automático

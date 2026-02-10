@@ -6,7 +6,7 @@ import { DashboardLayout } from "@/components/DashboardLayout";
 import { getSupabase, supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProposals } from "@/contexts/ProposalsContext";
-import { trackPageView } from "@/services/metaPixel";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 import {
   CreditCard,
   Settings,
@@ -123,9 +123,11 @@ export default function Configuracoes() {
   const [isSavingStyle, setIsSavingStyle] = useState(false);
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
 
-  // Tracking: PageView
+  // Tracking: PageView + ViewContent
   useEffect(() => {
     trackPageView();
+    const timer = setTimeout(() => trackViewContent(), 2000);
+    return () => clearTimeout(timer);
   }, []);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -684,6 +686,15 @@ export default function Configuracoes() {
           console.error("Erro ao enviar boas-vindas:", err);
         }
       }
+
+      // Atualizar cache do tracking com dados atualizados do profile
+      try {
+        const trackingData: Record<string, string> = {};
+        if (user.email) trackingData.email = user.email;
+        if (profile.phone) trackingData.phone = profile.phone;
+        if (profile.name) trackingData.full_name = profile.name;
+        localStorage.setItem('jardinei_profile_tracking', JSON.stringify(trackingData));
+      } catch { /* ignore */ }
 
       toast.success("Configurações salvas!");
       // Animação de refresh - tela branca brevemente

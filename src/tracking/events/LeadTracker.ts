@@ -6,7 +6,63 @@ import { CookieManager } from '../utils/CookieManager';
 import { IPDetector } from '../utils/IPDetector';
 import { GeoEnrichment } from '../utils/GeoEnrichment';
 
-// ✅ A função hashSHA256 foi removida para centralizar a lógica em GeoEnrichment
+// ✅ Hash SHA256 para PII do usuário logado
+async function hashSHA256(value: string): Promise<string> {
+  if (!value || typeof value !== 'string') return '';
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(value.toLowerCase().trim());
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
+// ✅ Obter dados do usuário logado para melhorar EMQ do Lead
+async function getLoggedUserDataForLead(): Promise<{ em?: string; fn?: string; ln?: string; ph?: string } | null> {
+  try {
+    const sessionData = localStorage.getItem('sb-nnqctrjvtacswjvdgred-auth-token');
+    if (!sessionData) return null;
+    const session = JSON.parse(sessionData);
+    const user = session?.user;
+    if (!user) return null;
+
+    const userData: { em?: string; fn?: string; ln?: string; ph?: string } = {};
+
+    // Cache do profile (dados reais da tabela profiles)
+    let profilePhone = '', profileName = '';
+    try {
+      const cache = localStorage.getItem('jardinei_profile_tracking');
+      if (cache) {
+        const p = JSON.parse(cache);
+        profilePhone = p.phone || '';
+        profileName = p.full_name || '';
+      }
+    } catch { /* ignore */ }
+
+    if (user.email) userData.em = await hashSHA256(user.email.toLowerCase().trim());
+
+    const fullName = profileName || user.user_metadata?.name || user.user_metadata?.full_name;
+    if (fullName) {
+      const parts = fullName.trim().split(' ');
+      if (parts[0]) userData.fn = await hashSHA256(parts[0].toLowerCase());
+      if (parts.length > 1) userData.ln = await hashSHA256(parts[parts.length - 1].toLowerCase());
+    }
+
+    const phone = profilePhone || user.user_metadata?.phone || user.phone;
+    if (phone) {
+      let digits = phone.replace(/\D/g, '');
+      if (digits.length === 10 || digits.length === 11) digits = '55' + digits;
+      if (digits.length >= 10) userData.ph = await hashSHA256(digits);
+    }
+
+    return Object.keys(userData).length > 0 ? userData : null;
+  } catch {
+    return null;
+  }
+}
 
 interface LeadTrackingOptions {
   eventId: string;
@@ -71,9 +127,11 @@ export class LeadTracker {
         }
       });
 
-      // ✅ 4. PREPARAR USER_DATA (SEM PII) COM VALIDAÇÃO E GEO-ENRICHMENT
-      // 🌐 Formatar IP para Meta CAPI (IPv6 preferido) - usando IPDetector otimizado
-    const formattedIP = hasValidIP ? IPDetector.formatIPForMeta(clientIP) : null;
+      // ✅ 4. PREPARAR USER_DATA COM PII + GEO-ENRICHMENT (melhora EMQ do Lead)
+      const formattedIP = hasValidIP ? IPDetector.formatIPForMeta(clientIP) : null;
+
+      // ✅ Obter dados do usuário logado para melhorar match quality
+      const loggedUserData = await getLoggedUserDataForLead();
 
       const userData = {
         external_id: externalId,
@@ -81,14 +139,17 @@ export class LeadTracker {
         ...(hasValidFbp && { fbp: fbp }),
         ...(hasValidFbc && { fbc: fbc }),
         ...(hasValidIP && { client_ip_address: formattedIP }),
-        // 🌍 GEO-ENRICHMENT: Usar dados já hasheados de GeoEnrichment
-        // ✅ CORREÇÃO CRÍTICA: Usar campos corretos do Meta CAPI (ct, st, zp, country)
         ...(hasGeoData && {
           ct: geoData.ct,
           st: geoData.st,
           zp: geoData.zp,
           country: geoData.country
-        })
+        }),
+        // 👤 Dados do usuário logado (em/fn/ln/ph hasheados)
+        ...(loggedUserData?.em && { em: loggedUserData.em }),
+        ...(loggedUserData?.fn && { fn: loggedUserData.fn }),
+        ...(loggedUserData?.ln && { ln: loggedUserData.ln }),
+        ...(loggedUserData?.ph && { ph: loggedUserData.ph })
       };
 
       // ✅ 5. PREPARAR CUSTOM_DATA COM PARÂMETROS OFICIAIS

@@ -211,6 +211,16 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
   const userPlan = profile?.is_admin ? "admin" : (profile?.plan || "free");
   const trialStatus = profile?.is_admin ? { isInTrial: false, trialEndsAt: null } : checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
+  // Cache dados do profile para tracking (Meta CAPI) - ponte entre React context e metaPixel.ts
+  try {
+    const trackingData: Record<string, string> = {};
+    if (sessionUser.email) trackingData.email = sessionUser.email;
+    if (profile?.phone) trackingData.phone = profile.phone;
+    if (profile?.full_name) trackingData.full_name = profile.full_name;
+    else if (name && name !== "Usuario") trackingData.full_name = name;
+    localStorage.setItem('jardinei_profile_tracking', JSON.stringify(trackingData));
+  } catch { /* ignore */ }
+
   return {
     id: sessionUser.id,
     name,
@@ -451,8 +461,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const name = profile?.full_name || fullName;
         const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
         const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax", admin: "Admin" };
-        const userPlan = profile?.plan || "free";
-        const trialStatus = checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
+        const userPlan = profile?.is_admin ? "admin" : (profile?.plan || "free");
+        const trialStatus = profile?.is_admin ? { isInTrial: false, trialEndsAt: null } : checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
         const isAdmin = profile?.is_admin || false;
         setUser({

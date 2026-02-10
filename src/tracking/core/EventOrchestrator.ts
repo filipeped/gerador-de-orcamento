@@ -113,9 +113,9 @@ export class EventOrchestrator {
       }
     }
 
-    // Gerenciamento automático de _fbp e _fbc (com fallback para fbclid)
+    // Gerenciamento automático de _fbp e _fbc
     const fbp = CookieManager.getFbpCookie();
-    const fbc = CookieManager.getFbcWithFallback(); // ✅ Agora com fallback para fbclid da URL
+    const fbc = CookieManager.getFbcWithFallback();
 
     // 🌍 GEO-ENRICHMENT AUTOMÁTICO: Enriquecer com dados de localização
     const clientIP = event.capiData?.data?.[0]?.user_data?.client_ip_address;
@@ -123,7 +123,8 @@ export class EventOrchestrator {
 
     if (event.capiData && event.capiData.data && event.capiData.data[0] && event.capiData.data[0].user_data) {
       if (fbp) event.capiData.data[0].user_data.fbp = fbp;
-      if (fbc) event.capiData.data[0].user_data.fbc = fbc;
+      // ✅ V9.4: Só definir fbc se NÃO existir no evento (não sobrescrever valor do caller)
+      if (fbc && !event.capiData.data[0].user_data.fbc) event.capiData.data[0].user_data.fbc = fbc;
 
       // 🌍 Adicionar dados de geolocalização já hasheados (sem sobrescrever)
       if (geoData) {

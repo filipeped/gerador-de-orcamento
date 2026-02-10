@@ -4,6 +4,7 @@ import { CheckCircle, Sparkles, ArrowRight } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/contexts/AuthContext";
 import { getSupabase } from "@/lib/supabase";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 import { DeduplicationEngine } from "@/tracking/core/DeduplicationEngine";
 import { BrowserPixelProvider } from "@/tracking/providers/BrowserPixelProvider";
 import { RealCAPIProvider } from "@/tracking/providers/RealCAPIProvider";
@@ -192,6 +193,13 @@ export default function PagamentoSucesso() {
     essential: 'JARDINEI Start',
     pro: 'JARDINEI ProMax',
   };
+
+  // Tracking: PageView + ViewContent
+  useEffect(() => {
+    trackPageView();
+    const timer = setTimeout(() => trackViewContent(), 2000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Buscar telefone do perfil para tracking
   useEffect(() => {

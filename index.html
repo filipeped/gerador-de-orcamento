@@ -102,58 +102,36 @@
         }
       })();
 
-      // ✅ 1. AGUARDAR PIXEL DA META CRIAR COOKIE _FBC (não criar manualmente para evitar "fbclid modificado")
-      // O Pixel da Meta DEVE criar o cookie _fbc. Só criamos backup no localStorage.
+      // ✅ V9.4: APENAS SINCRONIZAR cookie _fbc do Pixel com localStorage (NUNCA criar manualmente)
+      // REMOVIDO: Criação manual de _fbc cookie (causava erro "fbclid modificado" na Meta)
+      // O Meta Pixel é o ÚNICO responsável por criar o cookie _fbc
       (function() {
         try {
           const urlParams = new URLSearchParams(window.location.search);
           const fbclid = urlParams.get('fbclid');
 
           if (fbclid && fbclid.length >= 10) {
-            // ✅ SALVAR TIMESTAMP DO CLIQUE IMEDIATAMENTE (para uso posterior se necessário)
+            // Salvar timestamp do clique para referência
             const clickTimestamp = Date.now();
             sessionStorage.setItem('_fbclid_click_time', clickTimestamp.toString());
-            localStorage.setItem('_fbclid_click_time', clickTimestamp.toString());
 
-            // ✅ SALVAR FBCLID ORIGINAL NO LOCALSTORAGE (backup, sem modificação)
-            localStorage.setItem('_fbclid_original', fbclid);
-            console.log('📌 fbclid salvo para backup:', fbclid.substring(0, 15) + '...');
+            console.log('📌 fbclid detectado na URL, aguardando Pixel criar cookie _fbc...');
 
-            // ✅ AGUARDAR PIXEL DA META CRIAR O COOKIE _FBC (2 segundos)
-            // Isso evita o erro "fbclid modificado" - deixamos o Pixel criar
+            // Aguardar Pixel criar o cookie _fbc e sincronizar com localStorage
             setTimeout(function() {
               const existingFbc = document.cookie.match(/(?:^|;\s*)_fbc=([^;]*)/);
 
               if (existingFbc && existingFbc[1] && existingFbc[1].length > 20) {
-                // ✅ PIXEL CRIOU - apenas sincronizar com localStorage
-                console.log('✅ Cookie _fbc criado pelo Pixel, sincronizando:', existingFbc[1].substring(0, 30) + '...');
+                console.log('✅ Cookie _fbc criado pelo Pixel, sincronizando backup:', existingFbc[1].substring(0, 30) + '...');
                 try {
                   localStorage.setItem('_fbc_backup', existingFbc[1]);
                   localStorage.setItem('_fbc_backup_time', Date.now().toString());
                 } catch (e) {}
               } else {
-                // ⚠️ PIXEL NÃO CRIOU - criar manualmente como fallback
-                console.warn('⚠️ Pixel não criou _fbc após 2s, criando manualmente...');
-
-                const hostname = window.location.hostname;
-                const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1';
-                const subdomainIndex = isLocalhost ? 1 : Math.max(0, hostname.split('.').length - 1);
-                const fbcValue = 'fb.' + subdomainIndex + '.' + clickTimestamp + '.' + fbclid;
-
-                const domain = isLocalhost ? '' : '; domain=.' + hostname.replace(/^www\./, '');
-                const expirationDate = new Date();
-                expirationDate.setDate(expirationDate.getDate() + 90);
-
-                document.cookie = '_fbc=' + fbcValue + '; expires=' + expirationDate.toUTCString() + '; path=/' + domain + '; SameSite=Lax';
-
-                try {
-                  localStorage.setItem('_fbc_backup', fbcValue);
-                  localStorage.setItem('_fbc_backup_time', clickTimestamp.toString());
-                } catch (e) {}
-
-                console.log('✅ Cookie _fbc criado manualmente (fallback):', fbcValue.substring(0, 30) + '...');
+                // NÃO criar manualmente - melhor omitir do que enviar valor fabricado
+                console.log('ℹ️ Pixel não criou _fbc após 3s - fbc será omitido nos eventos CAPI');
               }
-            }, 2000); // Aguardar 2 segundos para Pixel criar
+            }, 3000); // Aguardar 3 segundos para Pixel criar
           }
         } catch (error) {
           console.warn('⚠️ Erro ao processar fbclid:', error);
@@ -397,7 +375,45 @@
         // ✅ Buscar dados de geolocalização ANTES de inicializar o Pixel
         const geoData = await getGeoDataForAdvancedMatching();
 
-        // ✅ CORREÇÃO ADVANCED MATCHING: Incluir ct, st, zp, country no fbq('init')
+        // ✅ Buscar dados do profile cacheados (se usuário já visitou logado antes)
+        // IMPORTANTE: Preparar 2 versões - texto puro para fbq('init') e hasheado para CAPI
+        var cachedProfile = null;
+        var cachedUserDataPlain = {};  // Texto puro para fbq('init') - Pixel hasheia sozinho
+        var cachedUserDataHashed = {}; // SHA256 para CAPI
+        try {
+          var profileJson = localStorage.getItem('jardinei_profile_tracking');
+          if (profileJson) {
+            cachedProfile = JSON.parse(profileJson);
+            if (cachedProfile.email) {
+              cachedUserDataPlain.em = cachedProfile.email.toLowerCase().trim();
+              cachedUserDataHashed.em = await hashSHA256(cachedProfile.email.toLowerCase().trim());
+            }
+            if (cachedProfile.full_name) {
+              var parts = cachedProfile.full_name.trim().split(' ');
+              if (parts[0]) {
+                cachedUserDataPlain.fn = parts[0].toLowerCase();
+                cachedUserDataHashed.fn = await hashSHA256(parts[0].toLowerCase());
+              }
+              if (parts.length > 1) {
+                cachedUserDataPlain.ln = parts[parts.length - 1].toLowerCase();
+                cachedUserDataHashed.ln = await hashSHA256(parts[parts.length - 1].toLowerCase());
+              }
+            }
+            if (cachedProfile.phone) {
+              var digits = cachedProfile.phone.replace(/\D/g, '');
+              if (digits.length === 10 || digits.length === 11) digits = '55' + digits;
+              if (digits.length >= 10) {
+                cachedUserDataPlain.ph = digits;
+                cachedUserDataHashed.ph = await hashSHA256(digits);
+              }
+            }
+            if (Object.keys(cachedUserDataPlain).length > 0) {
+              console.log('👤 Dados do profile cache encontrados:', Object.keys(cachedUserDataPlain));
+            }
+          }
+        } catch (e) { /* ignore */ }
+
+        // ✅ CORREÇÃO ADVANCED MATCHING: Incluir ct, st, zp, country + em/fn/ln/ph no fbq('init')
         const advancedMatchingData = {
           external_id: externalId
         };
@@ -410,28 +426,30 @@
           if (geoData.country) advancedMatchingData.country = geoData.country;
         }
 
+        // Adicionar dados do usuário em TEXTO PURO (Pixel hasheia automaticamente)
+        if (cachedUserDataPlain.em) advancedMatchingData.em = cachedUserDataPlain.em;
+        if (cachedUserDataPlain.fn) advancedMatchingData.fn = cachedUserDataPlain.fn;
+        if (cachedUserDataPlain.ln) advancedMatchingData.ln = cachedUserDataPlain.ln;
+        if (cachedUserDataPlain.ph) advancedMatchingData.ph = cachedUserDataPlain.ph;
+
         // Inicializar com todos os dados de Advanced Matching
         fbq('init', '888149620416465', advancedMatchingData);
 
         console.log('✅ Meta Pixel inicializado com Advanced Matching completo:', {
           external_id: externalId.substring(0, 20) + '...',
           hasGeoData: !!(geoData && (geoData.ct || geoData.st || geoData.zp)),
+          hasUserData: Object.keys(cachedUserData).length > 0,
           fields: Object.keys(advancedMatchingData)
         });
-
-        if (geoData && (geoData.ct || geoData.st || geoData.zp)) {
-          console.log('🌍 Geolocalização incluída no Advanced Matching');
-        } else {
-          console.log('🌍 Geolocalização não disponível, usando apenas external_id');
-        }
 
         // ✅ CORREÇÃO COBERTURA CAPI: Disparar PageView automático com CAPI
         // Gera event_id único para deduplicação Pixel/CAPI
         const pageviewEventId = `pv_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`;
 
-        // ✅ Marcar que PageView inicial já foi disparado (evita duplicação no React)
+        // ✅ Marcar que PageView e ViewContent iniciais serão disparados pelo HTML (evita duplicação no React)
         window.__initialPageViewFired = true;
         window.__initialPageViewEventId = pageviewEventId;
+        window.__initialViewContentFired = true;
 
         // Disparar PageView no Pixel com eventID
         fbq('track', 'PageView', {
@@ -487,22 +505,20 @@
               fbcAttempts++;
             }
 
-            // ✅ FALLBACK 1: Tentar localStorage se cookie não encontrado
+            // ✅ V9.4: FALLBACK ÚNICO - localStorage backup (cópia exata do cookie do Pixel)
+            // REMOVIDO: Criação manual de fbc a partir de fbclid (causava erro "fbclid modificado")
             if (!fbcCookie) {
               try {
                 var storedFbc = localStorage.getItem('_fbc_backup');
                 var storedTime = localStorage.getItem('_fbc_backup_time');
-                if (storedFbc && storedFbc.length > 10) {
-                  // Verificar se não expirou (90 dias)
+                // Só usar backup se é formato válido do Pixel (fb.X.timestamp.fbclid)
+                if (storedFbc && storedFbc.length > 20 && /^fb\.[0-9]+\.[0-9]{10,}\..+$/.test(storedFbc)) {
                   if (storedTime) {
                     var ageInDays = (Date.now() - parseInt(storedTime)) / (1000 * 60 * 60 * 24);
                     if (ageInDays < 90) {
                       fbcCookie = storedFbc;
-                      console.log('💾 FBC recuperado do localStorage para CAPI:', storedFbc.substring(0, 30) + '...');
+                      console.log('💾 FBC recuperado do localStorage (backup cookie Pixel):', storedFbc.substring(0, 30) + '...');
                     }
-                  } else {
-                    fbcCookie = storedFbc;
-                    console.log('💾 FBC recuperado do localStorage (sem timestamp):', storedFbc.substring(0, 30) + '...');
                   }
                 }
               } catch (e) {
@@ -510,24 +526,9 @@
               }
             }
 
-            // ✅ FALLBACK 2: Criar FBC do fbclid da URL se ainda não temos
+            // Se não tem fbc, não inventar um - melhor omitir
             if (!fbcCookie) {
-              try {
-                var urlParams = new URLSearchParams(window.location.search);
-                var fbclid = urlParams.get('fbclid');
-                if (fbclid && fbclid.length >= 10) {
-                  var timestamp = Date.now();
-                  var hostname = window.location.hostname;
-                  var subdomainIndex = hostname === 'localhost' || hostname === '127.0.0.1' ? 1 : Math.max(0, hostname.split('.').length - 1);
-                  fbcCookie = 'fb.' + subdomainIndex + '.' + timestamp + '.' + fbclid;
-                  console.log('🔗 FBC criado do fbclid para PageView CAPI:', fbcCookie.substring(0, 30) + '...');
-                  // Salvar para futuras requisições
-                  localStorage.setItem('_fbc_backup', fbcCookie);
-                  localStorage.setItem('_fbc_backup_time', timestamp.toString());
-                }
-              } catch (e) {
-                // Ignorar erro
-              }
+              console.log('ℹ️ FBC não disponível - omitindo para evitar erro Meta "fbclid modificado"');
             }
 
           const capiPayload = {
@@ -545,7 +546,11 @@
                 ...(geoData?.ct && { ct: geoData.ct }),
                 ...(geoData?.st && { st: geoData.st }),
                 ...(geoData?.zp && { zp: geoData.zp }),
-                ...(geoData?.country && { country: geoData.country })
+                ...(geoData?.country && { country: geoData.country }),
+                ...(cachedUserDataHashed.em && { em: cachedUserDataHashed.em }),
+                ...(cachedUserDataHashed.fn && { fn: cachedUserDataHashed.fn }),
+                ...(cachedUserDataHashed.ln && { ln: cachedUserDataHashed.ln }),
+                ...(cachedUserDataHashed.ph && { ph: cachedUserDataHashed.ph })
               },
               custom_data: {
                 content_name: 'pagina_jardinei',
@@ -568,6 +573,80 @@
           }).catch(err => {
             console.warn('⚠️ Erro CAPI PageView:', err);
           });
+
+          // ✅ VIEWCONTENT: Disparar 2s após PageView (mesmo padrão do React)
+          // Usa os MESMOS dados (fbp, fbc, geo, em/fn/ln/ph) para qualidade idêntica
+          setTimeout(function() {
+            try {
+              const vcEventId = `vc_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`;
+
+              // Marcar que ViewContent inicial já foi disparado (evita duplicação no React)
+              window.__initialViewContentFired = true;
+              window.__initialViewContentEventId = vcEventId;
+
+              // Disparar ViewContent no Pixel com eventID
+              fbq('track', 'ViewContent', {
+                content_name: 'conteudo_jardinei',
+                content_category: 'jardinei_content',
+                source: 'content_view',
+                value: 5,
+                currency: 'BRL'
+              }, {
+                eventID: vcEventId
+              });
+              console.log('👁️ ViewContent disparado via Pixel (eventID:', vcEventId + ')');
+
+              // Enviar ViewContent via CAPI com MESMOS dados do PageView
+              const vcPayload = {
+                data: [{
+                  event_name: 'ViewContent',
+                  event_id: vcEventId,
+                  event_time: Math.floor(Date.now() / 1000),
+                  event_source_url: window.location.href,
+                  action_source: 'website',
+                  user_data: {
+                    external_id: externalId,
+                    client_user_agent: navigator.userAgent,
+                    ...(fbcCookie && { fbc: fbcCookie }),
+                    ...(fbpCookie && { fbp: fbpCookie }),
+                    ...(geoData?.ct && { ct: geoData.ct }),
+                    ...(geoData?.st && { st: geoData.st }),
+                    ...(geoData?.zp && { zp: geoData.zp }),
+                    ...(geoData?.country && { country: geoData.country }),
+                    ...(cachedUserDataHashed.em && { em: cachedUserDataHashed.em }),
+                    ...(cachedUserDataHashed.fn && { fn: cachedUserDataHashed.fn }),
+                    ...(cachedUserDataHashed.ln && { ln: cachedUserDataHashed.ln }),
+                    ...(cachedUserDataHashed.ph && { ph: cachedUserDataHashed.ph })
+                  },
+                  custom_data: {
+                    content_name: 'conteudo_jardinei',
+                    content_category: 'jardinei_content',
+                    source: 'content_view',
+                    value: 5,
+                    currency: 'BRL'
+                  }
+                }]
+              };
+
+              fetch('https://cap.jardinei.com/api/events', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(vcPayload),
+                keepalive: true
+              }).then(res => {
+                if (res.ok) {
+                  console.log('✅ ViewContent enviado via CAPI');
+                } else {
+                  console.warn('⚠️ CAPI ViewContent falhou:', res.status);
+                }
+              }).catch(err => {
+                console.warn('⚠️ Erro CAPI ViewContent:', err);
+              });
+            } catch (vcError) {
+              console.warn('⚠️ Erro ao disparar ViewContent:', vcError);
+            }
+          }, 2000); // ViewContent 2s após PageView
+
           } catch (capiError) {
             console.warn('⚠️ Erro ao preparar CAPI PageView:', capiError);
           }
