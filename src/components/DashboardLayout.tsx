@@ -543,8 +543,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             </div>
         </header>
 
-        {/* Banner de Aviso - Pagamento Atrasado */}
-        {planStatus === 'overdue' && (
+        {/* Banner de Aviso - Pagamento Atrasado (admin nunca vê) */}
+        {planStatus === 'overdue' && !user?.isAdmin && (
           <div className="bg-neutral-900 px-4 py-3">
             <div className="flex items-center gap-3 max-w-4xl mx-auto">
               <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
@@ -573,7 +573,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         )}
 
         {/* Banner de Aviso - Plano Cancelado/Expirado */}
-        {(planStatus === 'cancelled' || planStatus === 'expired') && (
+        {(planStatus === 'cancelled' || planStatus === 'expired') && !user?.isAdmin && (
           <div className="bg-red-50 border-b border-red-200 px-4 py-3">
             <div className="flex items-center gap-3 max-w-4xl mx-auto">
               <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0" />
