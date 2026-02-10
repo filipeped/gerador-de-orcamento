@@ -72,6 +72,16 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  // Verificar se é chamada legítima do Vercel Cron ou request autenticado
+  const cronSecret = process.env.CRON_SECRET;
+  if (cronSecret) {
+    const authHeader = req.headers.authorization;
+    if (authHeader !== `Bearer ${cronSecret}`) {
+      console.error('Cron rejeitado: token inválido');
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+  }
+
   const { job } = req.query;
 
   try {

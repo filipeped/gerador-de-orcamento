@@ -247,22 +247,37 @@ export default async function handler(req, res) {
 
       console.log('User ID encontrado:', userId);
 
-      // Determinar o plano baseado no valor ou descrição
+      // Determinar o plano baseado na descrição (prioridade) e valor (fallback)
       let plan = 'free';
       const value = payment.value || 0;
       const description = (payment.description || '').toLowerCase();
 
-      // Detectar plano pela descrição ou valor - SINCRONIZADO COM CREATE-PAYMENT.JS
-      // ProMax: R$87/mês ou R$888/ano | Start: R$67/mês ou R$684/ano
-      if (description.includes('promax') || description.includes('pro') || value >= 87 || value >= 888) {
+      // 1. Detectar pela descrição (mais confiável - funciona com cupons de desconto)
+      // create-payment.js envia: "JARDINEI ProMax - Mensal", "JARDINEI Start - Anual (-15%)", etc.
+      if (description.includes('promax')) {
         plan = 'pro';
-      } else if (description.includes('start') || description.includes('essencial') || value >= 67 || value >= 684) {
+      } else if (description.includes('start') || description.includes('essencial')) {
         plan = 'essential';
+      }
+      // 2. Fallback: detectar pelo valor exato (sem desconto)
+      else if (value === 87 || value === 888) {
+        plan = 'pro';
+      } else if (value === 67 || value === 684) {
+        plan = 'essential';
+      }
+      // 3. Último fallback: faixa de valor (com possível desconto de cupom)
+      else if (value > 100) {
+        // Valor alto = anual. ProMax anual >= R$750 (com desconto máx ~15%)
+        plan = value > 750 ? 'pro' : 'essential';
+      } else if (value > 75) {
+        plan = 'pro'; // ProMax mensal com desconto pequeno
+      } else if (value > 0) {
+        plan = 'essential'; // Start mensal com desconto
       }
 
       // Detectar período (mensal ou anual)
       let planPeriod = 'monthly';
-      if (description.includes('anual') || value === 684 || value === 888) {
+      if (description.includes('anual') || value >= 500) {
         planPeriod = 'annual';
       }
 

@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
@@ -45,9 +45,31 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'userId is required' });
     }
 
-    console.log('Deletando conta para user:', userId);
-
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Validar identidade: o usuário só pode deletar a própria conta
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+      return res.status(401).json({ error: 'Authorization header required' });
+    }
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user: authUser }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !authUser) {
+      return res.status(401).json({ error: 'Token inválido' });
+    }
+    // Verificar se é o próprio usuário OU admin
+    if (authUser.id !== userId) {
+      const { data: callerProfile } = await supabase
+        .from('profiles')
+        .select('is_admin')
+        .eq('user_id', authUser.id)
+        .single();
+      if (!callerProfile?.is_admin) {
+        return res.status(403).json({ error: 'Você só pode deletar sua própria conta' });
+      }
+    }
+
+    console.log('Deletando conta para user:', userId, '(por:', authUser.id, ')');
 
     // 1. Cancelar assinatura no Asaas se existir
     try {

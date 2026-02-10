@@ -17,11 +17,26 @@ const EVOLUTION_URL = process.env.EVOLUTION_URL || 'https://digitalpaisagismo-ev
 const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
 const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
 
+// Domínios permitidos (inclui onde propostas públicas são visualizadas)
+const ALLOWED_ORIGINS = [
+  'https://www.jardinei.com',
+  'https://jardinei.com',
+  'https://verproposta.online',
+  'https://www.verproposta.online',
+  'https://verdepro-proposals.vercel.app',
+  'http://localhost:8080',
+  'http://localhost:3000',
+];
+
 export default async function handler(req, res) {
-  // CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // CORS restrito
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();

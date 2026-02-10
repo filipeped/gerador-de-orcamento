@@ -314,6 +314,55 @@ async function handleDeleteUser(req, res) {
   }
 
   try {
+    // 0. Cancelar assinatura no Asaas antes de deletar dados
+    try {
+      // Buscar por externalReference (userId)
+      const searchByRef = await fetch(
+        `${ASAAS_URL}/subscriptions?externalReference=${userId}&status=ACTIVE`,
+        { headers: { 'access_token': asaasToken } }
+      );
+      const refData = await searchByRef.json();
+      if (refData.data && refData.data.length > 0) {
+        for (const sub of refData.data) {
+          await fetch(`${ASAAS_URL}/subscriptions/${sub.id}`, {
+            method: 'DELETE',
+            headers: { 'access_token': asaasToken },
+          });
+          console.log('Assinatura cancelada no Asaas:', sub.id);
+        }
+      }
+
+      // Buscar email do usuário para cancelar por customer também
+      const { data: authData } = await supabase.auth.admin.getUserById(userId);
+      const userEmail = authData?.user?.email;
+      if (userEmail) {
+        const customerSearch = await fetch(
+          `${ASAAS_URL}/customers?email=${encodeURIComponent(userEmail)}`,
+          { headers: { 'access_token': asaasToken } }
+        );
+        const customerData = await customerSearch.json();
+        if (customerData.data && customerData.data.length > 0) {
+          const custId = customerData.data[0].id;
+          const custSubs = await fetch(
+            `${ASAAS_URL}/subscriptions?customer=${custId}&status=ACTIVE`,
+            { headers: { 'access_token': asaasToken } }
+          );
+          const custSubsData = await custSubs.json();
+          if (custSubsData.data && custSubsData.data.length > 0) {
+            for (const sub of custSubsData.data) {
+              await fetch(`${ASAAS_URL}/subscriptions/${sub.id}`, {
+                method: 'DELETE',
+                headers: { 'access_token': asaasToken },
+              });
+              console.log('Assinatura cancelada (por email):', sub.id);
+            }
+          }
+        }
+      }
+    } catch (asaasErr) {
+      console.log('Erro ao cancelar assinatura Asaas (continuando):', asaasErr.message);
+    }
+
     // Buscar IDs das propostas do usuario para deletar proposal_items
     const { data: proposals } = await supabase
       .from('proposals')
