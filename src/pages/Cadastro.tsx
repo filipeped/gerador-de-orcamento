@@ -479,6 +479,9 @@ export default function Cadastro() {
               {errors.name && (
                 <p className="text-xs text-red-500">{errors.name}</p>
               )}
+              {!errors.name && formData.name.trim().length >= 3 && formData.name.trim().split(/\s+/).length < 2 && (
+                <p className="text-xs text-amber-600">Adicione seu sobrenome para continuar</p>
+              )}
             </div>
 
             {/* WhatsApp (opcional) */}
