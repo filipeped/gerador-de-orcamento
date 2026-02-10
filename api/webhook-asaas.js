@@ -81,13 +81,18 @@ function generateEventId(paymentId) {
 
 // Enviar evento Purchase para Facebook CAPI
 // Usa event_id determinístico baseado no payment.id para deduplicação com PagamentoSucesso.tsx
-async function sendPurchaseToFacebook(userData, paymentData) {
+async function sendPurchaseToFacebook(userData, paymentData, clientIP) {
   try {
     const eventId = generateEventId(paymentData.paymentId);
 
     // Hashear dados PII
     const hashedEmail = hashSHA256(userData.email);
-    const hashedPhone = hashSHA256(userData.phone?.replace(/\D/g, '') || '');
+    // Normalizar telefone: adicionar DDI 55 para números brasileiros
+    let phoneDigits = (userData.phone || '').replace(/\D/g, '');
+    if (phoneDigits.length === 10 || phoneDigits.length === 11) {
+      phoneDigits = '55' + phoneDigits;
+    }
+    const hashedPhone = hashSHA256(phoneDigits);
 
     // Extrair primeiro e último nome
     const nameParts = (userData.full_name || '').trim().split(' ');
@@ -104,6 +109,7 @@ async function sendPurchaseToFacebook(userData, paymentData) {
       ...(hashedFirstName && { fn: hashedFirstName }),
       ...(hashedLastName && { ln: hashedLastName }),
       country: hashSHA256('br'), // Brasil
+      ...(clientIP && { client_ip_address: clientIP }),
     };
 
     // Preparar custom_data
@@ -427,7 +433,13 @@ Obrigado por confiar no JARDINEI! 💚
           paymentId: payment.id,
         };
 
-        fbSuccess = await sendPurchaseToFacebook(fbUserData, fbPaymentData);
+        // Extrair IP do cliente para Facebook CAPI
+        const clientIP = (req.headers['x-forwarded-for'] || '').split(',')[0].trim()
+          || req.headers['x-real-ip']
+          || (req.connection && req.connection.remoteAddress)
+          || '';
+
+        fbSuccess = await sendPurchaseToFacebook(fbUserData, fbPaymentData, clientIP);
         console.log('🎯 Facebook Purchase (primeira compra):', fbSuccess ? 'enviado com sucesso' : 'falhou');
       } else {
         console.log('⏭️ Facebook Purchase ignorado - é renovação, não primeira compra');

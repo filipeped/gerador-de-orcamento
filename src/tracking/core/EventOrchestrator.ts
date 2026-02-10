@@ -159,7 +159,6 @@ export class EventOrchestrator {
 
     let pixelSuccess = false;
     let capiSuccess = false;
-    let tentativas = 0;
     let capiError: any = null;
 
     // Envio Pixel (browser)
@@ -176,24 +175,16 @@ export class EventOrchestrator {
       EventOrchestrator.log(event, 'erro_pixel', err);
     }
 
-    // Envio CAPI (server) com retry
-    while (tentativas < 3 && !capiSuccess) {
-      try {
-        console.log(`🔄 Tentativa ${tentativas + 1} de enviar evento ${event.type} via CAPI...`);
-        capiSuccess = await RealCAPIProvider.sendEvent(event.capiData);
-        if (!capiSuccess) throw new Error('Falha no envio CAPI');
-        if (tentativas > 0) this.metrics.reenvios++;
-        console.log(`✅ Evento ${event.type} enviado com sucesso via CAPI na tentativa ${tentativas + 1}`);
-      } catch (err) {
-        capiError = err;
-        tentativas++;
-        console.warn(`⚠️ Tentativa ${tentativas} falhou para evento ${event.type} via CAPI:`, err);
-        if (tentativas < 3) {
-          const backoffTime = 1000 * tentativas;
-          console.log(`⏱️ Aguardando ${backoffTime}ms antes da próxima tentativa...`);
-          await EventOrchestrator.delay(backoffTime); // backoff
-        }
+    // Envio CAPI (server) - chamada única, retry é feito internamente pelo RealCAPIProvider
+    try {
+      console.log(`🔄 Enviando evento ${event.type} via CAPI...`);
+      capiSuccess = await RealCAPIProvider.sendEvent(event.capiData);
+      if (capiSuccess) {
+        console.log(`✅ Evento ${event.type} enviado com sucesso via CAPI`);
       }
+    } catch (err) {
+      capiError = err;
+      console.warn(`⚠️ Falha ao enviar evento ${event.type} via CAPI:`, err);
     }
 
     // Logging detalhado e métricas
@@ -206,8 +197,7 @@ export class EventOrchestrator {
       EventOrchestrator.log(event, 'falha', {
         pixelSuccess,
         capiSuccess,
-        capiError,
-        tentativas
+        capiError
       });
       return false;
     }
@@ -223,10 +213,6 @@ export class EventOrchestrator {
       status,
       info
     });
-  }
-
-  private static delay(ms: number) {
-    return new Promise(resolve => setTimeout(resolve, ms));
   }
 
   // Métodos removidos - agora usando CookieManager diretamente

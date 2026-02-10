@@ -49,14 +49,8 @@ export class CookieManager {
       return fbpFromStorage;
     }
 
-    // 3. Último recurso: gerar FBP de emergência (apenas se necessário)
-    if (this.shouldGenerateEmergencyFbp()) {
-      const emergencyFbp = this.generateEmergencyFbp();
-      console.log('🚨 FBP de emergência gerado:', emergencyFbp.substring(0, 20) + '...');
-      // Salvar no localStorage para futuras sessões
-      this.saveFbpToStorage(emergencyFbp);
-      return emergencyFbp;
-    }
+    // 3. Último recurso: desativado - Meta proíbe fabricar _fbp
+    // generateEmergencyFbp() agora retorna null, não tentamos mais gerar
 
     console.warn('⚠️ FBP não disponível - todas as estratégias falharam');
     return null;
@@ -101,10 +95,10 @@ export class CookieManager {
   private static isValidFbc(fbc: string): boolean {
     if (!fbc || typeof fbc !== 'string') return false;
 
-    // ✅ CORREÇÃO CRÍTICA: FBC deve ter formato: fb.{subdomainIndex}.{timestamp_13_digitos}.{fbclid}
-    // IMPORTANTE: Meta fbclid pode conter QUALQUER caractere - não restringir
+    // ✅ CORREÇÃO: FBC formato: fb.{subdomainIndex}.{timestamp_10+_digitos}.{fbclid}
+    // Aceita timestamps de 10+ dígitos para compatibilidade (segundos e milissegundos)
     // Documentação Meta: "ClickID value is case sensitive - do not apply any modifications"
-    const fbcRegex = /^fb\.[0-9]+\.[0-9]{13}\..+$/;
+    const fbcRegex = /^fb\.[0-9]+\.[0-9]{10,}\..+$/;
     const isValidFormat = fbcRegex.test(fbc);
 
     if (!isValidFormat) return false;
@@ -481,17 +475,10 @@ export class CookieManager {
     return shouldGenerate;
   }
 
-  // Gerar FBP de emergência (formato oficial Meta)
-  private static generateEmergencyFbp(): string {
-    // ✅ REMOVIDO: Registro global de tentativa (agora usa sessão)
-
-    // Gerar FBP no formato oficial: fb.1.{timestamp}.{random_id}
-    const timestamp = Date.now();
-    const randomId = this.generateSecureRandomId();
-    const emergencyFbp = `fb.1.${timestamp}.${randomId}`;
-
-    console.warn('🚨 FBP de emergência gerado devido a falha do sistema');
-    return emergencyFbp;
+  // ✅ CORREÇÃO: Meta PROÍBE fabricar _fbp - retornar null
+  private static generateEmergencyFbp(): null {
+    console.warn('⚠️ FBP de emergência desativado - Meta proíbe fabricar _fbp');
+    return null;
   }
 
   // Gerar ID aleatório seguro
@@ -519,9 +506,8 @@ export class CookieManager {
     const isValidFormat = fbpRegex.test(fbp);
 
     if (!isValidFormat) {
-      // ✅ PRESERVAR dados não reconhecidos para evitar perda
-      console.warn('⚠️ FBP com formato não reconhecido, mas preservando valor:', fbp.substring(0, 20) + '...');
-      return true; // Aceitar para preservar dados
+      console.warn('⚠️ FBP com formato não reconhecido, rejeitando:', fbp.substring(0, 20) + '...');
+      return false; // Rejeitar FBPs que não correspondem ao formato fb.X.timestamp.randomid
     }
 
     // Verificar se timestamp é razoável (não muito antigo ou futuro)
@@ -541,8 +527,8 @@ export class CookieManager {
       }
     }
 
-    // ✅ PRESERVAR mesmo se timestamp inválido
-    console.warn('⚠️ FBP com timestamp inválido, mas preservando valor:', fbp.substring(0, 20) + '...');
-    return true; // Aceitar para preservar dados
+    // Timestamp fora do intervalo ou formato numérico inválido
+    console.warn('⚠️ FBP com timestamp inválido, rejeitando:', fbp.substring(0, 20) + '...');
+    return false; // Rejeitar FBPs com timestamp inválido
   }
 }

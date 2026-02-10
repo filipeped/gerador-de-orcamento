@@ -157,46 +157,31 @@ export class LeadTracker {
         ...options.customData
       };
 
-      // ✅ 6. DUAL TRACKING (PIXEL + CAPI) COM ERROR HANDLING
+      // ✅ 6. DUAL TRACKING (PIXEL + CAPI)
       let pixelSuccess = false;
       let capiSuccess = false;
-      let pixelAttempts = 0;
-      let capiAttempts = 0;
-      const maxAttempts = 3;
-      // Retry automático para Pixel
-      while (!pixelSuccess && pixelAttempts < maxAttempts) {
-        try {
-          pixelSuccess = BrowserPixelProvider.trackEvent('Lead', {
-            content_name: 'lead_jardinei',
-            content_category: 'jardinei_lead',
-            source: 'form_submit',
-            value: options.value,
-            currency: options.currency
-          }, {
-            eventID: eventId
-          });
-          if (!pixelSuccess) throw new Error('Pixel não retornou sucesso');
-        } catch (error) {
-          pixelAttempts++;
-          console.error(`❌ Erro no Pixel Lead (tentativa ${pixelAttempts}):`, error);
-          if (pixelAttempts < maxAttempts) {
-            await new Promise(resolve => setTimeout(resolve, 300));
-          }
-        }
+
+      // Pixel: chamada única (síncrona, sem necessidade de retry)
+      try {
+        pixelSuccess = BrowserPixelProvider.trackEvent('Lead', {
+          content_name: 'lead_jardinei',
+          content_category: 'jardinei_lead',
+          source: 'form_submit',
+          value: options.value,
+          currency: options.currency
+        }, {
+          eventID: eventId
+        });
+      } catch (error) {
+        console.error('❌ Erro no Pixel Lead:', error);
       }
-      // Retry automático para CAPI
-      while (!capiSuccess && capiAttempts < maxAttempts) {
-        try {
-          const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, userData, customData);
-          capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
-          if (!capiSuccess) throw new Error('CAPI não retornou sucesso');
-        } catch (error) {
-          capiAttempts++;
-          console.error(`❌ Erro no CAPI Lead (tentativa ${capiAttempts}):`, error);
-          if (capiAttempts < maxAttempts) {
-            await new Promise(resolve => setTimeout(resolve, 300));
-          }
-        }
+
+      // CAPI: chamada única (RealCAPIProvider já tem retry interno com backoff 1s/2s/4s)
+      try {
+        const capiPayload = RealCAPIProvider.prepareCAPIPayload('Lead', eventId, userData, customData);
+        capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+      } catch (error) {
+        console.error('❌ Erro no CAPI Lead:', error);
       }
 
       // ✅ 7. RESULTADO FINAL COM QUALIDADE

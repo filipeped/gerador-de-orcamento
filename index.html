@@ -149,7 +149,7 @@
           } else {
             // Fallback: gerar SHA256 hash para consistência com Pixel e CAPI
             console.warn('⚠️ DeduplicationEngine não disponível, gerando SHA256 fallback');
-            let existingId = sessionStorage.getItem('external_id');
+            let existingId = localStorage.getItem('external_id');
             // Se já existe um ID SHA256 válido (64 hex chars), reutilizar
             if (existingId && existingId.length === 64 && /^[a-f0-9]{64}$/.test(existingId)) {
               return existingId;
@@ -158,8 +158,8 @@
             const baseId = `${Date.now()}_${Math.random().toString(36).substr(2, 12)}`;
             const hashedId = await hashSHA256(baseId);
             if (hashedId && hashedId.length === 64) {
-              sessionStorage.setItem('external_id', hashedId);
-              sessionStorage.setItem('external_id_created', Date.now().toString());
+              localStorage.setItem('external_id', hashedId);
+              localStorage.setItem('external_id_created', Date.now().toString());
               console.log('🆔 External ID SHA256 gerado:', hashedId.substring(0, 20) + '...');
               return hashedId;
             }
@@ -167,8 +167,8 @@
             const fallbackId = baseId.split('').reduce((hash, char) => {
               return ((hash << 5) - hash + char.charCodeAt(0)) & 0x7fffffff;
             }, 0).toString(16).padStart(16, '0').repeat(4);
-            sessionStorage.setItem('external_id', fallbackId);
-            sessionStorage.setItem('external_id_created', Date.now().toString());
+            localStorage.setItem('external_id', fallbackId);
+            localStorage.setItem('external_id_created', Date.now().toString());
             return fallbackId;
           }
         } catch (error) {
@@ -177,8 +177,8 @@
           const fallbackId = baseId.split('').reduce((hash, char) => {
             return ((hash << 5) - hash + char.charCodeAt(0)) & 0x7fffffff;
           }, 0).toString(16).padStart(16, '0').repeat(4);
-          sessionStorage.setItem('external_id', fallbackId);
-          sessionStorage.setItem('external_id_created', Date.now().toString());
+          localStorage.setItem('external_id', fallbackId);
+          localStorage.setItem('external_id_created', Date.now().toString());
           return fallbackId;
         }
       }
@@ -189,7 +189,7 @@
           try {
             if (typeof window.DeduplicationEngine !== 'undefined') {
               // Garantir que DeduplicationEngine use o mesmo ID já gerado
-              const currentId = sessionStorage.getItem('external_id');
+              const currentId = localStorage.getItem('external_id');
               if (currentId && currentId.length === 64 && /^[a-f0-9]{64}$/.test(currentId)) {
                 console.log('✅ External ID SHA256 já consistente, sincronização OK');
               } else if (currentId) {
@@ -236,6 +236,9 @@
       }
 
       // ✅ 2.1. OBTER DADOS DE GEOLOCALIZAÇÃO PARA ADVANCED MATCHING (com hash SHA256)
+      // Retorna { hashed: { ct, st, zp, country }, plain: { ct, st, zp, country } }
+      // - hashed: SHA256 para payloads CAPI
+      // - plain: texto puro (lowercase) para fbq('init') (Pixel hasheia automaticamente)
       async function getGeoDataForAdvancedMatching() {
         try {
           const CACHE_KEY = '__geo_enrichment_cache';
@@ -248,10 +251,18 @@
             if (Date.now() - timestamp < CACHE_TTL) {
               console.log('🌍 GEO: Dados obtidos do cache IPGeolocation.io para Advanced Matching');
               return {
-                ct: data.city ? await hashSHA256(data.city) : null,
-                st: data.state_prov ? await hashSHA256(data.state_prov) : null,
-                zp: data.zipcode ? await hashSHA256(data.zipcode) : null,
-                country: data.country_code2 ? await hashSHA256(data.country_code2) : null
+                hashed: {
+                  ct: data.city ? await hashSHA256(data.city) : null,
+                  st: data.state_prov ? await hashSHA256(data.state_prov) : null,
+                  zp: data.zipcode ? await hashSHA256(data.zipcode) : null,
+                  country: data.country_code2 ? await hashSHA256(data.country_code2) : null
+                },
+                plain: {
+                  ct: data.city ? data.city.trim().toLowerCase() : null,
+                  st: data.state_prov ? data.state_prov.trim().toLowerCase() : null,
+                  zp: data.zipcode ? data.zipcode.trim().toLowerCase() : null,
+                  country: data.country_code2 ? data.country_code2.trim().toLowerCase() : null
+                }
               };
             }
           }
@@ -287,13 +298,21 @@
               postal: data.zipcode
             });
 
-            // ✅ Aplicar hash SHA256 nos dados geográficos antes de enviar para Meta
+            // ✅ Retornar ambas versões: hashed para CAPI, plain para fbq('init')
             // ✅ CORREÇÃO: Usar state_prov para consistência com GeoEnrichment.ts
             return {
-              ct: data.city ? await hashSHA256(data.city) : null,
-              st: data.state_prov ? await hashSHA256(data.state_prov) : null,
-              zp: data.zipcode ? await hashSHA256(data.zipcode) : null,
-              country: data.country_code2 ? await hashSHA256(data.country_code2) : null
+              hashed: {
+                ct: data.city ? await hashSHA256(data.city) : null,
+                st: data.state_prov ? await hashSHA256(data.state_prov) : null,
+                zp: data.zipcode ? await hashSHA256(data.zipcode) : null,
+                country: data.country_code2 ? await hashSHA256(data.country_code2) : null
+              },
+              plain: {
+                ct: data.city ? data.city.trim().toLowerCase() : null,
+                st: data.state_prov ? data.state_prov.trim().toLowerCase() : null,
+                zp: data.zipcode ? data.zipcode.trim().toLowerCase() : null,
+                country: data.country_code2 ? data.country_code2.trim().toLowerCase() : null
+              }
             };
           }
 
@@ -418,12 +437,12 @@
           external_id: externalId
         };
 
-        // Adicionar dados geográficos se disponíveis
-        if (geoData) {
-          if (geoData.ct) advancedMatchingData.ct = geoData.ct;
-          if (geoData.st) advancedMatchingData.st = geoData.st;
-          if (geoData.zp) advancedMatchingData.zp = geoData.zp;
-          if (geoData.country) advancedMatchingData.country = geoData.country;
+        // Adicionar dados geográficos em TEXTO PURO (Pixel hasheia automaticamente)
+        if (geoData && geoData.plain) {
+          if (geoData.plain.ct) advancedMatchingData.ct = geoData.plain.ct;
+          if (geoData.plain.st) advancedMatchingData.st = geoData.plain.st;
+          if (geoData.plain.zp) advancedMatchingData.zp = geoData.plain.zp;
+          if (geoData.plain.country) advancedMatchingData.country = geoData.plain.country;
         }
 
         // Adicionar dados do usuário em TEXTO PURO (Pixel hasheia automaticamente)
@@ -437,7 +456,7 @@
 
         console.log('✅ Meta Pixel inicializado com Advanced Matching completo:', {
           external_id: externalId.substring(0, 20) + '...',
-          hasGeoData: !!(geoData && (geoData.ct || geoData.st || geoData.zp)),
+          hasGeoData: !!(geoData && geoData.plain && (geoData.plain.ct || geoData.plain.st || geoData.plain.zp)),
           hasUserData: Object.keys(cachedUserDataPlain).length > 0,
           fields: Object.keys(advancedMatchingData)
         });
@@ -451,6 +470,9 @@
         window.__initialPageViewEventId = pageviewEventId;
         window.__initialViewContentFired = true;
 
+        // ✅ Capturar event_time NO MOMENTO do fbq('track'), antes do setTimeout/polling
+        const pageviewTimeSec = Math.floor(Date.now() / 1000);
+
         // Disparar PageView no Pixel com eventID
         fbq('track', 'PageView', {
           content_name: 'pagina_jardinei',
@@ -463,6 +485,32 @@
         // ✅ AGUARDAR FBP CARREGAR (timeout 3s) antes de enviar CAPI
         setTimeout(async function() {
           try {
+            // ✅ DETECÇÃO DE IP: Buscar IP real do usuário (IPv6 preferido) para melhor EMQ
+            var clientIPAddress = null;
+            try {
+              var ipResponse = await Promise.race([
+                fetch('https://api64.ipify.org?format=json').then(r => r.json()),
+                new Promise((_, reject) => setTimeout(() => reject('timeout'), 3000))
+              ]);
+              if (ipResponse && ipResponse.ip) {
+                clientIPAddress = ipResponse.ip;
+                console.log('🌐 IP detectado para CAPI:', clientIPAddress.includes(':') ? 'IPv6' : 'IPv4');
+              }
+            } catch (ipErr) {
+              try {
+                var ipv4Response = await Promise.race([
+                  fetch('https://api.ipify.org?format=json').then(r => r.json()),
+                  new Promise((_, reject) => setTimeout(() => reject('timeout'), 2000))
+                ]);
+                if (ipv4Response && ipv4Response.ip) {
+                  clientIPAddress = ipv4Response.ip;
+                  console.log('🌐 IP (IPv4 fallback) detectado para CAPI');
+                }
+              } catch (e) {
+                console.warn('⚠️ Não foi possível detectar IP para CAPI');
+              }
+            }
+
             // ✅ CORREÇÃO CRÍTICA: Aguardar FBP ser criado pelo Pixel (máx 3s)
             var fbpCookie = null;
             var fbcCookie = null;
@@ -535,18 +583,19 @@
             data: [{
               event_name: 'PageView',
               event_id: pageviewEventId,
-              event_time: Math.floor(Date.now() / 1000),
+              event_time: pageviewTimeSec,
               event_source_url: window.location.href,
               action_source: 'website',
               user_data: {
                 external_id: externalId,
                 client_user_agent: navigator.userAgent,
+                ...(clientIPAddress && { client_ip_address: clientIPAddress }),
                 ...(fbcCookie && { fbc: fbcCookie }),
                 ...(fbpCookie && { fbp: fbpCookie }),
-                ...(geoData?.ct && { ct: geoData.ct }),
-                ...(geoData?.st && { st: geoData.st }),
-                ...(geoData?.zp && { zp: geoData.zp }),
-                ...(geoData?.country && { country: geoData.country }),
+                ...(geoData?.hashed?.ct && { ct: geoData.hashed.ct }),
+                ...(geoData?.hashed?.st && { st: geoData.hashed.st }),
+                ...(geoData?.hashed?.zp && { zp: geoData.hashed.zp }),
+                ...(geoData?.hashed?.country && { country: geoData.hashed.country }),
                 ...(cachedUserDataHashed.em && { em: cachedUserDataHashed.em }),
                 ...(cachedUserDataHashed.fn && { fn: cachedUserDataHashed.fn }),
                 ...(cachedUserDataHashed.ln && { ln: cachedUserDataHashed.ln }),
@@ -580,6 +629,9 @@
             try {
               const vcEventId = `vc_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`;
 
+              // ✅ Capturar event_time NO MOMENTO do fbq('track'), antes de qualquer delay
+              const viewContentTimeSec = Math.floor(Date.now() / 1000);
+
               // Marcar que ViewContent inicial já foi disparado (evita duplicação no React)
               window.__initialViewContentFired = true;
               window.__initialViewContentEventId = vcEventId;
@@ -588,6 +640,7 @@
               fbq('track', 'ViewContent', {
                 content_name: 'conteudo_jardinei',
                 content_category: 'jardinei_content',
+                content_type: 'service',
                 source: 'content_view',
                 value: 5,
                 currency: 'BRL'
@@ -601,18 +654,19 @@
                 data: [{
                   event_name: 'ViewContent',
                   event_id: vcEventId,
-                  event_time: Math.floor(Date.now() / 1000),
+                  event_time: viewContentTimeSec,
                   event_source_url: window.location.href,
                   action_source: 'website',
                   user_data: {
                     external_id: externalId,
                     client_user_agent: navigator.userAgent,
+                    ...(clientIPAddress && { client_ip_address: clientIPAddress }),
                     ...(fbcCookie && { fbc: fbcCookie }),
                     ...(fbpCookie && { fbp: fbpCookie }),
-                    ...(geoData?.ct && { ct: geoData.ct }),
-                    ...(geoData?.st && { st: geoData.st }),
-                    ...(geoData?.zp && { zp: geoData.zp }),
-                    ...(geoData?.country && { country: geoData.country }),
+                    ...(geoData?.hashed?.ct && { ct: geoData.hashed.ct }),
+                    ...(geoData?.hashed?.st && { st: geoData.hashed.st }),
+                    ...(geoData?.hashed?.zp && { zp: geoData.hashed.zp }),
+                    ...(geoData?.hashed?.country && { country: geoData.hashed.country }),
                     ...(cachedUserDataHashed.em && { em: cachedUserDataHashed.em }),
                     ...(cachedUserDataHashed.fn && { fn: cachedUserDataHashed.fn }),
                     ...(cachedUserDataHashed.ln && { ln: cachedUserDataHashed.ln }),
@@ -621,6 +675,7 @@
                   custom_data: {
                     content_name: 'conteudo_jardinei',
                     content_category: 'jardinei_content',
+                    content_type: 'service',
                     source: 'content_view',
                     value: 5,
                     currency: 'BRL'

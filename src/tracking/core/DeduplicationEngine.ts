@@ -1,4 +1,5 @@
-// DeduplicationEngine V2.0 - Otimizado para Meta Attribution
+// DeduplicationEngine V2.1 - Otimizado para Meta Attribution
+// V2.1: Migrado external_id para localStorage (persistência cross-session)
 export class DeduplicationEngine {
   private static readonly EXTERNAL_ID_KEY = 'external_id';
   private static readonly EXTERNAL_ID_CREATED_KEY = 'external_id_created';
@@ -13,6 +14,25 @@ export class DeduplicationEngine {
 
   // ✅ Contador de eventos para garantir unicidade de event_id
   private static _eventCounters: Map<string, number> = new Map();
+
+  // ✅ Helper: Ler de localStorage com fallback para sessionStorage (migração)
+  private static getStoredValue(key: string): string | null {
+    return localStorage.getItem(key) || sessionStorage.getItem(key);
+  }
+
+  // ✅ Helper: Salvar em localStorage (e limpar sessionStorage legado)
+  private static setStoredValue(key: string, value: string): void {
+    localStorage.setItem(key, value);
+    // Limpar sessionStorage legado se existir
+    try { sessionStorage.removeItem(key); } catch { /* ignore */ }
+  }
+
+  // ✅ Helper: Remover de ambos storages
+  private static removeStoredValue(key: string): void {
+    localStorage.removeItem(key);
+    try { sessionStorage.removeItem(key); } catch { /* ignore */ }
+  }
+
   // ✅ CORRIGIDO: Gerar event_id ÚNICO para cada evento (não cachear)
   static async generateEventId(eventType: string = 'lead'): Promise<string> {
     const prefix = eventType.toLowerCase().replace(/[^a-z]/g, '');
@@ -22,10 +42,9 @@ export class DeduplicationEngine {
     const currentCount = this.getAndIncrementEventCounter(eventType);
 
     // ✅ CORREÇÃO DESDUPLICAÇÃO: Usar timestamp com milissegundos + contador para garantir unicidade
-    // Isso evita que múltiplos eventos Lead na mesma sessão tenham o mesmo ID
     const now = Date.now();
     const timestamp = Math.floor(now / 1000);
-    const microtime = now % 1000; // Milissegundos para unicidade adicional
+    const microtime = now % 1000;
 
     // Criar dados determinísticos únicos para este evento específico
     const deterministicData = `${prefix}_${timestamp}_${microtime}_${currentCount}_${sessionId}`;
@@ -47,7 +66,7 @@ export class DeduplicationEngine {
 
   // Gerar external_id com hash SHA256 para melhor atribuição Meta
   static async generateExternalId(): Promise<string> {
-    let externalId = sessionStorage.getItem('external_id');
+    let externalId = this.getStoredValue('external_id');
 
     if (!externalId) {
       // Gerar ID base mais robusto
@@ -59,8 +78,8 @@ export class DeduplicationEngine {
       // Aplicar hash SHA256 para formato consistente
       externalId = await this.hashSHA256(baseId);
 
-      sessionStorage.setItem('external_id', externalId);
-      sessionStorage.setItem('external_id_created', timestamp.toString());
+      this.setStoredValue('external_id', externalId);
+      this.setStoredValue('external_id_created', timestamp.toString());
     }
 
     return externalId;
@@ -70,7 +89,6 @@ export class DeduplicationEngine {
   static async hashSHA256(text: string): Promise<string> {
     // ✅ CORREÇÃO: Verificar se crypto.subtle está disponível (não funciona em HTTP)
     if (typeof crypto === 'undefined' || !crypto.subtle) {
-      // Fallback: gerar hash simples para desenvolvimento (HTTP)
       console.warn('⚠️ crypto.subtle não disponível (HTTP). Usando fallback.');
       let hash = 0;
       for (let i = 0; i < text.length; i++) {
@@ -90,7 +108,6 @@ export class DeduplicationEngine {
       return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
     } catch (error) {
       console.error('❌ Erro ao gerar hash SHA256:', error);
-      // Fallback em caso de erro
       return Math.random().toString(16).substring(2).padEnd(64, '0');
     }
   }
@@ -108,7 +125,7 @@ export class DeduplicationEngine {
     return newCount;
   }
 
-  // Gerar ou recuperar session ID único
+  // Gerar ou recuperar session ID único (session-scoped, OK em sessionStorage)
   static getOrCreateSessionId(): string {
     let sessionId = sessionStorage.getItem('session_id');
     if (!sessionId) {
@@ -120,7 +137,7 @@ export class DeduplicationEngine {
 
   // Verificar se external_id precisa ser renovado (24h)
   static shouldRefreshExternalId(): boolean {
-    const created = sessionStorage.getItem('external_id_created');
+    const created = this.getStoredValue('external_id_created');
     if (!created) return true;
 
     const createdTime = parseInt(created);
@@ -153,63 +170,60 @@ export class DeduplicationEngine {
       const result = await this._generationPromise;
       return result;
     } finally {
-      // ✅ Limpar Promise após conclusão
       this._generationPromise = null;
     }
   }
 
-  // ✅ NOVO: Geração thread-safe de External ID
+  // ✅ Geração thread-safe de External ID
   private static async _generateExternalIdSafe(): Promise<string> {
     console.log('🆔 Gerando External ID thread-safe...');
 
-    // ✅ Verificar sessionStorage
+    // ✅ Verificar TTL
     if (this.shouldRefreshExternalId()) {
       this.clearExternalId();
       this._cachedExternalId = null;
       this._cacheTimestamp = null;
     }
 
-    // Tentar obter do sessionStorage
-    const existingId = sessionStorage.getItem('external_id');
+    // Tentar obter do localStorage (com fallback sessionStorage legado)
+    const existingId = this.getStoredValue('external_id');
     if (existingId && this.validateExternalId(existingId)) {
-      // ✅ Atualizar cache atomicamente
       this._cachedExternalId = existingId;
       this._cacheTimestamp = Date.now();
-      console.log('✅ External ID recuperado do sessionStorage');
+      // Migrar para localStorage se estava em sessionStorage
+      this.setStoredValue('external_id', existingId);
+      console.log('✅ External ID recuperado do storage');
       return existingId;
     }
 
     // ✅ Gerar novo se necessário
     const externalId = await this.generateExternalId();
 
-    // ✅ Validar o ID gerado
     if (!this.validateExternalId(externalId)) {
       throw new Error('Falha na geração de external_id válido');
     }
 
-    // ✅ Atualizar cache atomicamente
     this._cachedExternalId = externalId;
     this._cacheTimestamp = Date.now();
 
-    console.log('✅ External ID gerado com sucesso (thread-safe)');
+    console.log('✅ External ID gerado com sucesso (persistente em localStorage)');
     return externalId;
   }
 
   // Verificar se já existe external_id válido
   static hasExistingExternalId(): boolean {
-    const externalId = sessionStorage.getItem('external_id');
-    const created = sessionStorage.getItem('external_id_created');
+    const externalId = this.getStoredValue('external_id');
+    const created = this.getStoredValue('external_id_created');
 
     if (!externalId || !created) return false;
 
-    // Verificar se não expirou
     return !this.shouldRefreshExternalId();
   }
 
   // Limpar external_id e dados relacionados
   static clearExternalId(): void {
-    sessionStorage.removeItem('external_id');
-    sessionStorage.removeItem('external_id_created');
+    this.removeStoredValue('external_id');
+    this.removeStoredValue('external_id_created');
     this._cachedExternalId = null;
     this._cacheTimestamp = null;
   }
@@ -222,8 +236,8 @@ export class DeduplicationEngine {
     isValid: boolean;
     needsRefresh: boolean;
   } {
-    const id = sessionStorage.getItem('external_id');
-    const createdStr = sessionStorage.getItem('external_id_created');
+    const id = this.getStoredValue('external_id');
+    const createdStr = this.getStoredValue('external_id_created');
     const created = createdStr ? parseInt(createdStr) : null;
     const age = created ? (Date.now() - created) / (1000 * 60 * 60) : 0;
 
