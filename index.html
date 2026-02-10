@@ -438,7 +438,7 @@
         console.log('✅ Meta Pixel inicializado com Advanced Matching completo:', {
           external_id: externalId.substring(0, 20) + '...',
           hasGeoData: !!(geoData && (geoData.ct || geoData.st || geoData.zp)),
-          hasUserData: Object.keys(cachedUserData).length > 0,
+          hasUserData: Object.keys(cachedUserDataPlain).length > 0,
           fields: Object.keys(advancedMatchingData)
         });
 
