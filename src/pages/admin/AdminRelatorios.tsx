@@ -93,12 +93,13 @@ export default function AdminRelatorios() {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - days);
 
-      // Carregar pagamentos do payment_history (onde o webhook salva)
-      const { data: payments } = await getSupabase()
-        .from("payment_history")
-        .select("amount, status, paid_at, created_at")
-        .gte("paid_at", startDate.toISOString())
-        .order("paid_at", { ascending: true });
+      // Carregar pagamentos via API admin (bypass RLS)
+      const session = JSON.parse(localStorage.getItem("sb-nnqctrjvtacswjvdgred-auth-token") || "{}");
+      const paymentsRes = await fetch(`/api/admin-payments?days=${days}`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const paymentsJson = paymentsRes.ok ? await paymentsRes.json() : { payments: [] };
+      const payments = paymentsJson.payments || [];
 
       // Carregar perfis
       const { data: profiles } = await getSupabase()

@@ -118,7 +118,7 @@ export default function AdminDashboard() {
 
       if (profilesError) throw profilesError;
 
-      // Carregar pagamentos do payment_history (onde o webhook salva)
+      // Carregar pagamentos via API admin (bypass RLS)
       const startOfMonth = new Date();
       startOfMonth.setDate(1);
       startOfMonth.setHours(0, 0, 0, 0);
@@ -126,10 +126,12 @@ export default function AdminDashboard() {
       const startOfPrevMonth = new Date(startOfMonth);
       startOfPrevMonth.setMonth(startOfPrevMonth.getMonth() - 1);
 
-      const { data: payments } = await getSupabase()
-        .from("payment_history")
-        .select("amount, status, paid_at, created_at")
-        .gte("paid_at", startOfPrevMonth.toISOString());
+      const session = JSON.parse(localStorage.getItem("sb-nnqctrjvtacswjvdgred-auth-token") || "{}");
+      const paymentsRes = await fetch(`/api/admin-payments?days=60`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const paymentsJson = paymentsRes.ok ? await paymentsRes.json() : { payments: [] };
+      const payments = paymentsJson.payments || [];
 
       // Datas de referência
       const now = new Date();
