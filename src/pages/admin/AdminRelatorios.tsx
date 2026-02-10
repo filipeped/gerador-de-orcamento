@@ -95,7 +95,7 @@ export default function AdminRelatorios() {
 
       // Carregar pagamentos via API admin (bypass RLS)
       const session = JSON.parse(localStorage.getItem("sb-nnqctrjvtacswjvdgred-auth-token") || "{}");
-      const paymentsRes = await fetch(`/api/admin-payments?days=${days}`, {
+      const paymentsRes = await fetch(`/api/manage-asaas?action=admin-payments&days=${days}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
       const paymentsJson = paymentsRes.ok ? await paymentsRes.json() : { payments: [] };

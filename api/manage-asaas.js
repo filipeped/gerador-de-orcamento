@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  if (req.method !== 'POST') {
+  if (req.method !== 'POST' && req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
@@ -51,8 +51,10 @@ export default async function handler(req, res) {
         return await handleDeleteUser(req, res);
       case 'validate-coupon':
         return await handleValidateCoupon(req, res);
+      case 'admin-payments':
+        return await handleAdminPayments(req, res);
       default:
-        return res.status(400).json({ error: 'Action inválida. Use: get-payment-link, get-subscription, list-payments, delete-user, validate-coupon' });
+        return res.status(400).json({ error: 'Action inválida' });
     }
   } catch (error) {
     console.error('Erro na API manage-asaas:', error);
@@ -446,4 +448,50 @@ async function handleValidateCoupon(req, res) {
     discount_percent: coupon.discount_percent,
     code: coupon.code,
   });
+}
+
+// ========== ADMIN PAYMENTS (GET) ==========
+// Retorna todos os pagamentos do payment_history (bypass RLS)
+async function handleAdminPayments(req, res) {
+  const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+  // Verificar admin via token JWT
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const token = authHeader.replace('Bearer ', '');
+  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+
+  if (authError || !user) {
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('is_admin')
+    .eq('user_id', user.id)
+    .single();
+
+  if (!profile?.is_admin) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+
+  const days = parseInt(req.query.days) || 30;
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+
+  const { data: payments, error } = await supabase
+    .from('payment_history')
+    .select('id, user_id, amount, status, paid_at, created_at, asaas_payment_id, invoice_url')
+    .gte('paid_at', startDate.toISOString())
+    .order('paid_at', { ascending: false });
+
+  if (error) {
+    console.error('Erro ao buscar pagamentos:', error);
+    return res.status(500).json({ error: 'Database error' });
+  }
+
+  return res.status(200).json({ payments: payments || [] });
 }
