@@ -180,14 +180,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // 🔐 Verificar token de autenticação do Asaas
-  if (ASAAS_WEBHOOK_TOKEN) {
-    const receivedToken = req.headers['asaas-access-token'] || req.query.token;
-    if (receivedToken !== ASAAS_WEBHOOK_TOKEN) {
-      console.error('❌ Webhook rejeitado: token inválido');
-      return res.status(401).json({ error: 'Unauthorized' });
-    }
-    console.log('✅ Token do webhook validado');
+  // 🔐 Verificar token de autenticação do Asaas (OBRIGATÓRIO)
+  const receivedToken = req.headers['asaas-access-token'] || req.query.token;
+  if (!ASAAS_WEBHOOK_TOKEN) {
+    console.error('❌ ASAAS_WEBHOOK_TOKEN não configurado! Rejeitando webhook.');
+    return res.status(500).json({ error: 'Webhook token not configured' });
+  }
+  if (receivedToken !== ASAAS_WEBHOOK_TOKEN) {
+    console.error('❌ Webhook rejeitado: token inválido');
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
   // Conectar ao Supabase para logs
@@ -236,6 +237,19 @@ export default async function handler(req, res) {
 
       // Conectar ao Supabase com service role (bypass RLS)
       const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+      // Idempotência: verificar se este pagamento já foi processado
+      const { data: existingPayment } = await supabase
+        .from('payment_history')
+        .select('id')
+        .eq('asaas_payment_id', payment.id)
+        .eq('status', 'paid')
+        .single();
+
+      if (existingPayment) {
+        console.log('⏭️ Pagamento já processado (idempotente):', payment.id);
+        return res.status(200).json({ received: true, already_processed: true });
+      }
 
       // Pegar o user_id do externalReference (passado no link de pagamento)
       const userId = payment.externalReference;

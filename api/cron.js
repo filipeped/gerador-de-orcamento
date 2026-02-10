@@ -72,7 +72,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // Verificar se é chamada legítima do Vercel Cron ou request autenticado
+  // Verificar autenticação do cron (OBRIGATÓRIO em produção)
   const cronSecret = process.env.CRON_SECRET;
   if (cronSecret) {
     const authHeader = req.headers.authorization;
@@ -80,6 +80,9 @@ export default async function handler(req, res) {
       console.error('Cron rejeitado: token inválido');
       return res.status(401).json({ error: 'Unauthorized' });
     }
+  } else if (process.env.VERCEL_ENV === 'production') {
+    console.error('❌ CRON_SECRET não configurado em produção!');
+    return res.status(500).json({ error: 'CRON_SECRET not configured' });
   }
 
   const { job } = req.query;

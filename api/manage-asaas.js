@@ -26,7 +26,7 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
@@ -287,30 +287,33 @@ async function handleListPayments(req, res) {
 // ========== DELETE USER (ADMIN) ==========
 // Deleta usuário completamente do sistema (todas as tabelas e storage)
 async function handleDeleteUser(req, res) {
-  const { userId, adminId } = req.body;
+  const { userId } = req.body;
 
-  if (!userId || !adminId) {
-    return res.status(400).json({ error: 'userId e adminId são obrigatórios' });
+  if (!userId) {
+    return res.status(400).json({ error: 'userId é obrigatório' });
   }
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-  // Verificar se quem está chamando é admin
+  // Verificar admin via JWT (não confiar no body)
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
+    return res.status(401).json({ error: 'Authorization header required' });
+  }
+  const token = authHeader.replace('Bearer ', '');
+  const { data: { user: authUser }, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !authUser) {
+    return res.status(401).json({ error: 'Token inválido' });
+  }
+
   const { data: adminData, error: adminError } = await supabase
     .from('profiles')
     .select('is_admin')
-    .eq('user_id', adminId)
+    .eq('user_id', authUser.id)
     .single();
 
-  if (adminError) {
-    console.error('Erro ao verificar admin:', adminError);
-    return res.status(403).json({ error: 'Erro ao verificar permissões' });
-  }
-
-  if (!adminData?.is_admin) {
-    return res.status(403).json({
-      error: 'Acesso não autorizado. Configure is_admin = true no seu perfil.'
-    });
+  if (adminError || !adminData?.is_admin) {
+    return res.status(403).json({ error: 'Acesso não autorizado' });
   }
 
   try {

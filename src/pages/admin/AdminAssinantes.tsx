@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Search, Download, Copy, Check } from "lucide-react";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { UsersTable, UserProfile } from "@/components/admin/UsersTable";
@@ -229,12 +229,16 @@ export default function AdminAssinantes() {
       }
 
       // Chamar API que deleta completamente (incluindo auth.users)
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
       const response = await fetch('/api/manage-asaas?action=delete-user', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { 'Authorization': `Bearer ${token}` }),
+        },
         body: JSON.stringify({
           userId: selectedUser.user_id,
-          adminId: currentUser.id
         })
       });
 
@@ -269,14 +273,18 @@ export default function AdminAssinantes() {
         throw new Error("Usuário não autenticado");
       }
 
+      const { data: adminSession } = await supabase.auth.getSession();
+      const adminToken = adminSession?.session?.access_token;
       const response = await fetch('/api/verify-phone', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(adminToken && { 'Authorization': `Bearer ${adminToken}` }),
+        },
         body: JSON.stringify({
           action: 'admin-reset-password',
-          phone: selectedUser.phone || '0', // phone é obrigatório na API
+          phone: selectedUser.phone || '0',
           userId: selectedUser.user_id,
-          adminId: adminUser.id
         })
       });
 

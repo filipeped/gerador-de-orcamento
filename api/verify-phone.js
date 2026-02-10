@@ -185,7 +185,7 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
@@ -731,14 +731,10 @@ Se você não solicitou, ignore esta mensagem.`;
   // Gera senha aleatória de 6 dígitos e retorna para o admin
   // ============================================
   if (action === 'admin-reset-password') {
-    const { userId, adminId } = req.body;
+    const { userId } = req.body;
 
     if (!userId) {
       return res.status(400).json({ error: 'userId é obrigatório' });
-    }
-
-    if (!adminId) {
-      return res.status(400).json({ error: 'adminId é obrigatório' });
     }
 
     // Verificar se Service Role Key está configurada
@@ -748,11 +744,21 @@ Se você não solicitou, ignore esta mensagem.`;
     }
 
     try {
-      // Verificar se quem está fazendo a requisição é admin
+      // Verificar admin via JWT (não confiar no body)
+      const authHeader = req.headers.authorization;
+      if (!authHeader) {
+        return res.status(401).json({ error: 'Authorization header required' });
+      }
+      const token = authHeader.replace('Bearer ', '');
+      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser(token);
+      if (authError || !authUser) {
+        return res.status(401).json({ error: 'Token inválido' });
+      }
+
       const { data: adminProfile, error: adminError } = await supabase
         .from('profiles')
         .select('is_admin')
-        .eq('user_id', adminId)
+        .eq('user_id', authUser.id)
         .single();
 
       if (adminError || !adminProfile?.is_admin) {
@@ -762,7 +768,7 @@ Se você não solicitou, ignore esta mensagem.`;
       // Gerar senha aleatória de 6 dígitos numéricos
       const newPassword = Math.floor(100000 + Math.random() * 900000).toString();
 
-      console.log('🔑 Tentando atualizar senha para user:', userId, '| Nova senha:', newPassword);
+      console.log('🔑 Admin resetando senha para user:', userId);
 
       // Atualizar senha via Admin API
       const { data: updateData, error: updateError } = await supabase.auth.admin.updateUserById(userId, {

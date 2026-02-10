@@ -78,19 +78,30 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2. Atualizar status para aprovado
-    const { error: updateError } = await supabase
+    // 2. Atualizar status para aprovado (com WHERE status != 'approved' para evitar race condition)
+    const { data: updated, error: updateError } = await supabase
       .from('proposals')
       .update({
         status: 'approved',
         approved_at: new Date().toISOString(),
         signature: clientName || proposal.client_name,
       })
-      .eq('id', proposalId);
+      .eq('id', proposalId)
+      .neq('status', 'approved')
+      .select('id');
 
     if (updateError) {
       console.error('Erro ao atualizar proposta:', updateError);
       return res.status(500).json({ error: 'Erro ao aprovar proposta' });
+    }
+
+    // Se não atualizou nenhuma row, outra request já aprovou (race condition)
+    if (!updated || updated.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: 'Proposta já estava aprovada',
+        alreadyApproved: true
+      });
     }
 
     // 3. Criar notificação para o dono da proposta
