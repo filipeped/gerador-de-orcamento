@@ -235,40 +235,8 @@ export class CookieManager {
     return null;
   }
 
-  // Formatar FBC a partir do fbclid (formato oficial da Meta: fb.{subdomainIndex}.{timestamp}.{fbclid})
-  static formatFbcFromFbclid(fbclid: string): string {
-    // ✅ VALIDAÇÃO CRÍTICA: Verificar se fbclid não foi modificado
-    if (!fbclid || fbclid.length < 10) {
-      console.error('❌ fbclid inválido para formatação:', fbclid);
-      return '';
-    }
-
-    // ✅ CORREÇÃO CRÍTICA META: NUNCA modificar fbclid original
-    // Meta rejeita qualquer modificação incluindo trim(), toLowerCase(), etc.
-    // Se fbclid tem espaços ou formato inválido, REJEITAR completamente
-    if (fbclid !== fbclid.trim()) {
-      console.error('❌ fbclid com espaços/formato inválido - REJEITADO para evitar modificação:', fbclid);
-      return ''; // Retornar vazio em vez de modificar
-    }
-
-    // ✅ CORREÇÃO NOTIFICAÇÃO META: Calcular subdomain index = número de pontos no hostname
-    // Conforme Meta Pixel SDK: 'example.com' = 1, 'www.example.com' = 2
-    const subdomainIndex = this.calculateSubdomainIndex();
-
-    // ✅ CORREÇÃO META V10: Usar timestamp do momento do clique (não do envio)
-    // Tentar recuperar do sessionStorage OU localStorage (persistência entre navegações)
-    const clickTimestamp = sessionStorage.getItem('_fbclid_click_time') ||
-                          localStorage.getItem('_fbclid_click_time'); // ✅ Fallback localStorage
-    const timestamp = clickTimestamp ? parseInt(clickTimestamp) : Date.now();
-    const formattedFbc = `fb.${subdomainIndex}.${timestamp}.${fbclid}`;
-
-    console.log('🔧 FBC formatado (timestamp preservado):', {
-      fbclid: fbclid.substring(0, 10) + '...',
-      timestamp,
-      usedStoredTime: !!clickTimestamp
-    });
-    return formattedFbc;
-  }
+  // REMOVIDO: formatFbcFromFbclid - código morto (nunca chamado)
+  // V9.4: Nunca criar fbc manualmente, apenas usar cookie do Pixel
 
   // ✅ CORREÇÃO: Salvar fbclid e timestamp, mas NÃO criar cookie (deixar Pixel criar)
   // Isso evita o erro "fbclid modificado" da Meta

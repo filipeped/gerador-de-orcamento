@@ -40,6 +40,15 @@ async function hashSHA256(value: string): Promise<string> {
   }
 }
 
+// Valor determinístico baseado no eventId (consistência Pixel/CAPI)
+function generateDeterministicValue(eventId: string, minValue: number = 10, maxValue: number = 100): number {
+  if (!eventId || eventId.length < 8) return minValue;
+  const hexPart = eventId.replace(/[^a-fA-F0-9]/g, '').substring(0, 8);
+  const numericValue = parseInt(hexPart, 16);
+  const range = maxValue - minValue + 1;
+  return (numericValue % range) + minValue;
+}
+
 // Função para tracking de Lead com dados do usuário
 async function trackLeadWithUserData(userData: { name: string; phone?: string; email: string }) {
   try {
@@ -101,7 +110,7 @@ async function trackLeadWithUserData(userData: { name: string; phone?: string; e
       content_name: 'lead_jardinei',
       content_category: 'jardinei_lead',
       source: 'form_submit',
-      value: 50, // Valor fixo intermediário para Lead
+      value: generateDeterministicValue(eventId, 10, 100),
       currency: 'BRL'
     };
 
@@ -308,6 +317,7 @@ export default function Cadastro() {
   // ============================================
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return; // Proteção contra duplo clique
 
     const newErrors: FormErrors = {};
 

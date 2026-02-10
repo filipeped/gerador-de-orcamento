@@ -8,6 +8,15 @@ import { CookieManager } from "@/tracking/utils/CookieManager";
 import { IPDetector } from "@/tracking/utils/IPDetector";
 import { GeoEnrichment } from "@/tracking/utils/GeoEnrichment";
 
+// Valor determinístico baseado no eventId (consistência Pixel/CAPI)
+function generateDeterministicValue(eventId: string, minValue: number = 10, maxValue: number = 100): number {
+  if (!eventId || eventId.length < 8) return minValue;
+  const hexPart = eventId.replace(/[^a-fA-F0-9]/g, '').substring(0, 8);
+  const numericValue = parseInt(hexPart, 16);
+  const range = maxValue - minValue + 1;
+  return (numericValue % range) + minValue;
+}
+
 // Função para hash SHA256
 async function hashSHA256(value: string): Promise<string> {
   if (!value || typeof value !== 'string') return '';
@@ -190,7 +199,7 @@ async function trackGoogleSignupLead(userData: { email: string; name?: string; p
       content_name: 'lead_jardinei',
       content_category: 'jardinei_lead',
       source: 'google_signup',
-      value: 50,
+      value: generateDeterministicValue(eventId, 10, 100),
       currency: 'BRL'
     };
 

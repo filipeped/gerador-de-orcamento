@@ -250,8 +250,8 @@ export class EventOrchestrator {
     if (!obj || typeof obj !== 'object') return;
     for (const key in obj) {
       // ✅ CRÍTICO: Não normalizar FBC/FBP para preservar fbclid original
-      if (key === 'fbc' || key === 'fbp') {
-        continue; // Pular normalização para preservar valores originais da Meta
+      if (key === 'fbc' || key === 'fbp' || key === 'client_ip_address') {
+        continue; // Pular normalização para preservar valores originais
       }
 
       if (typeof obj[key] === 'string') {

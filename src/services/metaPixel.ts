@@ -232,7 +232,7 @@ export const trackPageView = async (clientData?: PageViewClientData) => {
     const initialEventId = (window as any).__initialPageViewEventId;
     const timeSinceLoad = performance.now();
 
-    if (initialFired && timeSinceLoad < 3000) {
+    if (initialFired && timeSinceLoad < 5000) {
       // Se PageView foi disparado há menos de 3 segundos, reutilizar o eventId
       console.log('📄 PageView: Reutilizando eventId do HTML (evita duplicação)');
       (window as any).__initialPageViewFired = false; // Resetar para permitir próximos PageViews
