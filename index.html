@@ -511,6 +511,12 @@
               }
             }
 
+            // ✅ Converter IPv4 para IPv6-mapped (Meta recomenda IPv6)
+            if (clientIPAddress && !clientIPAddress.includes(':')) {
+              clientIPAddress = '::ffff:' + clientIPAddress;
+              console.log('🌐 IPv4 convertido para IPv6-mapped:', clientIPAddress);
+            }
+
             // ✅ CORREÇÃO CRÍTICA: Aguardar FBP ser criado pelo Pixel (máx 3s)
             var fbpCookie = null;
             var fbcCookie = null;
