@@ -259,7 +259,7 @@ export default function Configuracoes() {
           date: p.paid_at || p.created_at,
           amount: p.amount,
           status: p.status === "paid" ? "paid" : p.status === "pending" ? "pending" : "failed",
-          plan: userPlan === "essential" ? "Mensal" : userPlan === "pro" ? "Anual" : "Basic",
+          plan: userPlan === "essential" ? "Mensal" : userPlan === "pro" ? "Anual" : "Grátis",
           invoiceUrl: p.invoice_url || undefined,
         })));
       }
@@ -1556,7 +1556,7 @@ export default function Configuracoes() {
                     <p className="text-sm text-neutral-500">Plano atual</p>
                     <div className="flex items-center gap-2">
                       <p className="text-2xl font-bold text-primary capitalize">
-                        {userPlan === "admin" ? "Admin" : userPlan === "free" ? "Basic" : userPlan === "essential" ? "Mensal" : "Anual"}
+                        {userPlan === "admin" ? "Admin" : userPlan === "free" ? "Grátis" : userPlan === "essential" ? "Mensal" : "Anual"}
                       </p>
                       {planStatus === "overdue" && (
                         <span className="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full">
@@ -1589,7 +1589,7 @@ export default function Configuracoes() {
                   )}
                 </div>
 
-                {/* Info do trial para plano Basic */}
+                {/* Info do trial para plano Grátis */}
                 {userPlan === "free" && user?.isInTrial && (
                   <div className="mt-4 pt-4 border-t border-verde-200">
                     <p className="text-xs text-neutral-500">

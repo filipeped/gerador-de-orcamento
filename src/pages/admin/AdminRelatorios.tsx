@@ -67,7 +67,7 @@ const PLAN_COLORS: Record<string, string> = {
 };
 
 const PLAN_NAMES: Record<string, string> = {
-  free: "Basic",
+  free: "Grátis",
   essential: "Mensal",
   pro: "Anual",
 };

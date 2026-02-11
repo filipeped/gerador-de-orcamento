@@ -182,7 +182,7 @@ export default function Upgrade() {
   }, []);
 
   const planNameToId: Record<string, string> = {
-    "Basic": "free",
+    "Grátis": "free",
     "Mensal": "essential",
     "Pro": "pro",
     "Anual": "pro",
@@ -311,15 +311,15 @@ export default function Upgrade() {
   const plans = [
     {
       id: "free",
-      name: "Teste Gratis",
-      description: "Veja se funciona pra voce",
+      name: "Gratis",
+      description: "Seu teste acabou",
       monthlyPrice: 0,
       annualPrice: 0,
       icon: Zap,
       features: [
-        "Envie ate 5 propostas",
-        "Cliente aprova pelo celular",
-        "Sem cartao, sem compromisso",
+        "Sem criar propostas novas",
+        "Apenas visualizar historico",
+        "PDF com marca d'agua",
       ],
       highlighted: false,
       badge: null,
@@ -328,38 +328,38 @@ export default function Upgrade() {
     {
       id: "essential",
       name: "Mensal",
-      description: "Pra fechar mais servicos",
+      description: "Pra quem quer fechar mais",
       monthlyPrice: 97,
       annualPrice: 97,
       icon: Crown,
       features: [
-        "30 propostas por mes",
-        "Ate 30 clientes novos por mes",
-        "20 itens no catalogo",
-        "Historico de 3 meses",
+        "Propostas que impressionam o cliente",
+        "Sua marca em cada orcamento",
+        "Cliente aprova pelo celular",
         "Parece uma empresa grande",
+        "Historico de todos os clientes",
       ],
       highlighted: currentPlanId === "free",
       badge: "Mais escolhido",
-      cta: "Comecar agora",
+      cta: "Quero fechar mais servicos",
     },
     {
       id: "pro",
       name: "Anual",
-      description: "Pra quem nao para de crescer",
+      description: "Tudo do Mensal, sem limites",
       monthlyPrice: 67,
       annualPrice: 67,
       icon: Rocket,
       features: [
-        "Tudo do Mensal +",
-        "Propostas ilimitadas",
-        "Clientes ilimitados",
-        "Catalogo ilimitado",
-        "Historico completo",
+        "Tudo do Mensal sem nenhum limite",
+        "Propostas e clientes ilimitados",
+        "Catalogo completo de plantas",
+        "Suporte prioritario no WhatsApp",
+        "Economize R$ 360 por ano",
       ],
       highlighted: currentPlanId === "free" || currentPlanId === "essential",
-      badge: "Mais completo",
-      cta: "Quero Anual",
+      badge: "Melhor preco",
+      cta: "Quero o melhor preco",
     },
   ].map(plan => ({
     ...plan,
@@ -469,15 +469,15 @@ export default function Upgrade() {
 
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
             {currentPlanId === "free"
-              ? <>Feche mais orçamentos com <span className="text-emerald-600">propostas profissionais</span></>
+              ? <>Quanto voce perde <span className="text-emerald-600">sem proposta profissional</span>?</>
               : currentPlanId === "pro"
-              ? "Você está no plano completo!"
+              ? "Voce esta no plano completo!"
               : "Desbloqueie todo seu potencial"}
           </h1>
 
           <p className="text-lg text-neutral-500 mb-6 max-w-2xl mx-auto">
             {currentPlanId === "free"
-              ? "Cliente confia mais em quem se apresenta bem. Proposta bonita fecha mais rapido."
+              ? "Jardineiro que manda orcamento no WhatsApp perde cliente pra quem manda proposta bonita."
               : currentPlanId === "pro"
               ? "Voce tem acesso ilimitado a tudo. Aproveite!"
               : `Voce esta no ${user?.plan}. Veja o que esta perdendo.`}
@@ -546,6 +546,11 @@ export default function Upgrade() {
                         {hasDiscount && (
                           <span className="text-lg text-neutral-400 line-through mr-1">
                             R$ {basePrice}
+                          </span>
+                        )}
+                        {plan.id === "pro" && !hasDiscount && (
+                          <span className="text-lg text-neutral-400 line-through mr-1">
+                            R$ 97
                           </span>
                         )}
                         <span className={cn(

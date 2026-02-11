@@ -595,7 +595,7 @@ export default function Propostas() {
                   +{hiddenProposalsCount} proposta{hiddenProposalsCount !== 1 ? 's' : ''} oculta{hiddenProposalsCount !== 1 ? 's' : ''}
                 </p>
                 <p className="text-amber-700 text-xs mt-0.5">
-                  Plano Basic mostra apenas os últimos {historyDays} dias
+                  Plano Grátis mostra apenas os últimos {historyDays} dias
                 </p>
               </div>
               <Link

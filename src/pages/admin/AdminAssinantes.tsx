@@ -156,7 +156,7 @@ export default function AdminAssinantes() {
 
       if (error) throw error;
 
-      toast.success(`Plano alterado para ${newPlan === "pro" ? "Anual" : newPlan === "essential" ? "Mensal" : "Basic"} (${newPeriod === "annual" ? "anual" : "mensal"})`);
+      toast.success(`Plano alterado para ${newPlan === "pro" ? "Anual" : newPlan === "essential" ? "Mensal" : "Grátis"} (${newPeriod === "annual" ? "anual" : "mensal"})`);
       setShowChangePlanModal(false);
       loadUsers();
     } catch (error) {
@@ -392,7 +392,7 @@ export default function AdminAssinantes() {
               className="h-10 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
             >
               <option value="all">Plano</option>
-              <option value="free">Basic</option>
+              <option value="free">Grátis</option>
               <option value="essential">Mensal</option>
               <option value="pro">Anual</option>
             </select>
@@ -547,7 +547,7 @@ export default function AdminAssinantes() {
               <div className="space-y-3">
                 <label className="text-sm font-medium text-neutral-700">Escolha o plano</label>
                 <div className="space-y-2">
-                  {/* Basic */}
+                  {/* Grátis */}
                   <button
                     type="button"
                     onClick={() => setNewPlan("free")}
@@ -564,7 +564,7 @@ export default function AdminAssinantes() {
                         {newPlan === "free" && <div className="w-1.5 h-1.5 bg-white rounded-full" />}
                       </div>
                       <span className={`font-medium ${newPlan === "free" ? "text-emerald-700" : "text-neutral-800"}`}>
-                        Basic
+                        Grátis
                       </span>
                     </div>
                     <span className="text-neutral-500 font-medium">Grátis</span>

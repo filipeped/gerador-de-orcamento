@@ -5,9 +5,10 @@ import { Check, Crown, ShieldCheck } from "lucide-react";
 export const PricingSection = memo(function PricingSection() {
   const plans = [
     {
-      name: "Teste Gratis",
-      description: "Veja se funciona pra voce",
+      name: "Gratis",
+      description: "Teste por 3 dias",
       price: "R$ 0",
+      originalPrice: null as string | null,
       period: "",
       note: null as string | null,
       cta: "Comecar Gratis",
@@ -15,45 +16,47 @@ export const PricingSection = memo(function PricingSection() {
       badge: null as string | null,
       highlight: false,
       features: [
-        "Envie ate 5 propostas",
+        "5 propostas no teste",
         "Cliente aprova pelo celular",
-        "Sem cartao, sem compromisso",
+        "Sem cartao de credito",
       ],
     },
     {
       name: "Mensal",
-      description: "Pra fechar mais servicos",
+      description: "Pra quem quer fechar mais",
       price: "R$ 97",
+      originalPrice: null as string | null,
       period: "/mes",
       note: null as string | null,
-      cta: "Comecar Agora",
+      cta: "Quero fechar mais servicos",
       popular: true,
       badge: "Mais Escolhido",
       highlight: false,
       features: [
-        "30 propostas por mes",
-        "Ate 30 clientes novos por mes",
-        "20 itens no catalogo",
-        "Historico de 3 meses",
+        "Propostas que impressionam o cliente",
+        "Sua marca em cada orcamento",
+        "Cliente aprova pelo celular",
         "Parece uma empresa grande",
+        "Historico de todos os clientes",
       ],
     },
     {
       name: "Anual",
-      description: "Pra quem nao para de crescer",
+      description: "Tudo do Mensal, sem limites",
       price: "R$ 67",
+      originalPrice: "R$ 97",
       period: "/mes",
       note: "Cobrado R$ 804/ano",
-      cta: "Quero Anual",
+      cta: "Quero o melhor preco",
       popular: false,
-      badge: null as string | null,
+      badge: "Melhor preco",
       highlight: true,
       features: [
-        "Tudo do Mensal +",
-        "Propostas ilimitadas",
-        "Clientes ilimitados",
-        "Catalogo ilimitado",
-        "Historico completo",
+        "Tudo do Mensal sem nenhum limite",
+        "Propostas e clientes ilimitados",
+        "Catalogo completo de plantas",
+        "Suporte prioritario no WhatsApp",
+        "Economize R$ 360 por ano",
       ],
     },
   ];
@@ -71,7 +74,7 @@ export const PricingSection = memo(function PricingSection() {
             Cliente confia mais em quem se apresenta bem
           </p>
           <p className="text-xs text-neutral-400 mt-2 bg-emerald-50 inline-block px-3 py-1.5 rounded-full">
-            💡 Servico medio de R$1.500 = paga <strong className="text-emerald-600">15 meses</strong> do plano Mensal
+            💡 1 servico de R$1.500 = paga <strong className="text-emerald-600">o ano inteiro</strong> do plano Anual
           </p>
         </div>
 
@@ -101,6 +104,9 @@ export const PricingSection = memo(function PricingSection() {
                 <h3 className="text-lg font-semibold text-neutral-900 mb-1">{plan.name}</h3>
                 <p className="text-sm text-neutral-500 mb-3">{plan.description}</p>
                 <div className="flex items-baseline justify-center gap-1">
+                  {plan.originalPrice && (
+                    <span className="text-lg text-neutral-400 line-through mr-1">{plan.originalPrice}</span>
+                  )}
                   <span className="text-3xl font-bold text-neutral-900">
                     {plan.price}
                   </span>
