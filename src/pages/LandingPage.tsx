@@ -1,52 +1,66 @@
-import { useEffect } from 'react';
-import { Hero } from '../components/landing/Hero';
-import { ValueProposition } from '../components/landing/ValueProposition';
-import { SocialProof } from '../components/landing/SocialProof';
-import { Features } from '../components/landing/Features';
-import { LeadCapture } from '../components/landing/LeadCapture';
-import { FAQ } from '../components/landing/FAQ';
-import { Footer } from '../components/landing/Footer';
+import { useEffect, useRef, lazy, Suspense } from "react";
+import { useNavigate } from "react-router-dom";
+import { Header } from "@/components/landing/Header";
+import { HeroSection } from "@/components/landing/HeroSection";
+import { SocialProof } from "@/components/landing/SocialProof";
+import { useAuth } from "@/contexts/AuthContext";
+import { trackPageView, trackViewContent } from "@/services/metaPixel";
 
-function LandingPage() {
+// Lazy load seções abaixo do fold para performance
+const HowItWorksSection = lazy(() => import("@/components/landing/HowItWorksSection").then(m => ({ default: m.HowItWorksSection })));
+const TestimonialsSection = lazy(() => import("@/components/landing/TestimonialsSection").then(m => ({ default: m.TestimonialsSection })));
+const PricingSection = lazy(() => import("@/components/landing/PricingSection").then(m => ({ default: m.PricingSection })));
+const FAQSection = lazy(() => import("@/components/landing/FAQSection").then(m => ({ default: m.FAQSection })));
+const Footer = lazy(() => import("@/components/landing/Footer").then(m => ({ default: m.Footer })));
+
+export default function LandingPage() {
+  const { isAuthenticated, isLoading } = useAuth();
+  const navigate = useNavigate();
+  const hasTracked = useRef(false);
+
+  // Tracking: PageView + ViewContent (Pixel + CAPI)
   useEffect(() => {
-    // Set page title
-    document.title = 'Jardinei - Plataforma completa para profissionais de plantas';
-    
-    // Set meta description
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute('content', 
-        'Ferramentas, conhecimento e comunidade para jardineiros, paisagistas e floristas. Calculadoras profissionais, guia de 500+ plantas e muito mais.'
-      );
+    if (!hasTracked.current) {
+      hasTracked.current = true;
+
+      // Disparar PageView com dual tracking (Pixel + CAPI)
+      trackPageView().then((success) => {
+        console.log('📄 LandingPage: PageView tracked:', success);
+      });
+
+      // Disparar ViewContent após 2 segundos (usuário está vendo conteúdo)
+      const viewContentTimer = setTimeout(() => {
+        trackViewContent().then((success) => {
+          console.log('👁️ LandingPage: ViewContent tracked:', success);
+        });
+      }, 2000);
+
+      return () => clearTimeout(viewContentTimer);
     }
   }, []);
 
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      navigate("/propostas");
+    }
+  }, [isAuthenticated, isLoading, navigate]);
+
   return (
-    <main className="min-h-screen">
-      {/* Hero with main CTA */}
-      <section id="hero">
-        <Hero />
-      </section>
-
-      {/* Value proposition - benefits */}
-      <ValueProposition />
-
-      {/* Social proof - testimonials */}
-      <SocialProof />
-
-      {/* Features - what's included */}
-      <Features />
-
-      {/* Secondary lead capture */}
-      <LeadCapture />
-
-      {/* FAQ */}
-      <FAQ />
-
-      {/* Footer */}
-      <Footer />
-    </main>
+    <div className="min-h-screen w-full overflow-x-hidden">
+      <Header />
+      <main>
+        <HeroSection />
+        <SocialProof />
+        <Suspense fallback={<div className="h-96 bg-neutral-50" />}>
+          <HowItWorksSection />
+          <PricingSection />
+          <TestimonialsSection />
+          <FAQSection />
+        </Suspense>
+      </main>
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
+    </div>
   );
 }
-
-export default LandingPage;
