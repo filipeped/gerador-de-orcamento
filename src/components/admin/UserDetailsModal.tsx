@@ -185,7 +185,7 @@ export function UserDetailsModal({ user, open, onClose }: UserDetailsModalProps)
               <div>
                 <p className="text-xs text-neutral-500 mb-1">Plano</p>
                 <Badge className={user.email === "admin@jardinei.com" ? "bg-neutral-900 text-white" : "bg-purple-100 text-purple-700"}>
-                  {user.email === "admin@jardinei.com" ? "Admin" : user.plan === "pro" ? "ProMax" : user.plan === "essential" ? "Start" : "Basic"}
+                  {user.email === "admin@jardinei.com" ? "Admin" : user.plan === "pro" ? "Anual" : user.plan === "essential" ? "Mensal" : "Basic"}
                 </Badge>
               </div>
               <div>

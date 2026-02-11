@@ -14,52 +14,42 @@ import { Slider } from "@/components/ui/slider";
 
 // Preços dos planos (valor mensal equivalente)
 const PRICES = {
-  startMensal: 67,
-  startAnual: 57,
-  promaxMensal: 87,
-  promaxAnual: 74,
+  mensal: 97,
+  anual: 67,   // 804/12
 };
 
 // Cenários pré-definidos
 const SCENARIOS = {
-  conservador: { name: "Conservador", icon: Target, startMensal: 30, startAnual: 15, promaxMensal: 15, promaxAnual: 5 },
-  moderado: { name: "Moderado", icon: TrendingUp, startMensal: 100, startAnual: 50, promaxMensal: 50, promaxAnual: 30 },
-  otimista: { name: "Otimista", icon: Zap, startMensal: 250, startAnual: 100, promaxMensal: 120, promaxAnual: 80 },
-  sonho: { name: "Sonho", icon: Rocket, startMensal: 600, startAnual: 300, promaxMensal: 350, promaxAnual: 150 },
+  conservador: { name: "Conservador", icon: Target, mensal: 30, anual: 15 },
+  moderado: { name: "Moderado", icon: TrendingUp, mensal: 100, anual: 50 },
+  otimista: { name: "Otimista", icon: Zap, mensal: 250, anual: 100 },
+  sonho: { name: "Sonho", icon: Rocket, mensal: 600, anual: 300 },
 };
 
 export default function AdminProjecao() {
-  const [startMensal, setStartMensal] = useState(30);
-  const [startAnual, setStartAnual] = useState(15);
-  const [promaxMensal, setPromaxMensal] = useState(15);
-  const [promaxAnual, setPromaxAnual] = useState(5);
+  const [mensal, setMensal] = useState(30);
+  const [anual, setAnual] = useState(15);
 
   const applyScenario = (scenario: keyof typeof SCENARIOS) => {
     const s = SCENARIOS[scenario];
-    setStartMensal(s.startMensal);
-    setStartAnual(s.startAnual);
-    setPromaxMensal(s.promaxMensal);
-    setPromaxAnual(s.promaxAnual);
+    setMensal(s.mensal);
+    setAnual(s.anual);
   };
 
   const metrics = useMemo(() => {
-    const receitaStartMensal = startMensal * PRICES.startMensal;
-    const receitaStartAnual = startAnual * PRICES.startAnual;
-    const receitaPromaxMensal = promaxMensal * PRICES.promaxMensal;
-    const receitaPromaxAnual = promaxAnual * PRICES.promaxAnual;
-    const mrr = receitaStartMensal + receitaStartAnual + receitaPromaxMensal + receitaPromaxAnual;
+    const receitaMensal = mensal * PRICES.mensal;
+    const receitaAnual = anual * PRICES.anual;
+    const mrr = receitaMensal + receitaAnual;
 
     return {
       mrr,
       arr: mrr * 12,
-      totalClientes: startMensal + startAnual + promaxMensal + promaxAnual,
-      ticketMedio: (startMensal + startAnual + promaxMensal + promaxAnual) > 0 ? mrr / (startMensal + startAnual + promaxMensal + promaxAnual) : 0,
-      receitaStartMensal,
-      receitaStartAnual,
-      receitaPromaxMensal,
-      receitaPromaxAnual,
+      totalClientes: mensal + anual,
+      ticketMedio: (mensal + anual) > 0 ? mrr / (mensal + anual) : 0,
+      receitaMensal,
+      receitaAnual,
     };
-  }, [startMensal, startAnual, promaxMensal, promaxAnual]);
+  }, [mensal, anual]);
 
   const fmt = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(v);
 
@@ -122,10 +112,8 @@ export default function AdminProjecao() {
             <h3 className="text-lg font-semibold text-neutral-900 mb-6">Simulador</h3>
             <div className="space-y-6">
               {[
-                { label: "Start Mensal", price: 67, value: startMensal, set: setStartMensal, max: 500 },
-                { label: "Start Anual", price: 57, value: startAnual, set: setStartAnual, max: 200 },
-                { label: "ProMax Mensal", price: 87, value: promaxMensal, set: setPromaxMensal, max: 500 },
-                { label: "ProMax Anual", price: 74, value: promaxAnual, set: setPromaxAnual, max: 200 },
+                { label: "Mensal", price: 97, value: mensal, set: setMensal, max: 500 },
+                { label: "Anual", price: 67, value: anual, set: setAnual, max: 200 },
               ].map((item) => (
                 <div key={item.label}>
                   <div className="flex justify-between mb-2">
@@ -142,10 +130,8 @@ export default function AdminProjecao() {
             <h3 className="text-lg font-semibold text-neutral-900 mb-6">Receita por Plano</h3>
             <div className="space-y-3">
               {[
-                { label: "Start Mensal", value: metrics.receitaStartMensal },
-                { label: "Start Anual", value: metrics.receitaStartAnual },
-                { label: "ProMax Mensal", value: metrics.receitaPromaxMensal },
-                { label: "ProMax Anual", value: metrics.receitaPromaxAnual },
+                { label: "Mensal (R$97/mês)", value: metrics.receitaMensal },
+                { label: "Anual (R$804/ano = R$67/mês)", value: metrics.receitaAnual },
               ].map((item) => (
                 <div key={item.label} className="flex justify-between py-3 border-b">
                   <span className="text-neutral-600">{item.label}</span>

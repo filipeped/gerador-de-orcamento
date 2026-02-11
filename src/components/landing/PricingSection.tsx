@@ -1,19 +1,19 @@
-import { memo, useState } from "react";
+import { memo } from "react";
 import { Link } from "react-router-dom";
-import { Check, Crown, Zap, ShieldCheck } from "lucide-react";
+import { Check, Crown, ShieldCheck } from "lucide-react";
 
 export const PricingSection = memo(function PricingSection() {
-  const [isAnnual, setIsAnnual] = useState(true);
-
   const plans = [
     {
       name: "Teste Gratis",
       description: "Veja se funciona pra voce",
-      priceMonthly: "R$ 0",
-      priceAnnual: "R$ 0",
+      price: "R$ 0",
       period: "",
+      note: null as string | null,
       cta: "Comecar Gratis",
       popular: false,
+      badge: null as string | null,
+      highlight: false,
       features: [
         "Envie ate 5 propostas",
         "Cliente aprova pelo celular",
@@ -21,41 +21,39 @@ export const PricingSection = memo(function PricingSection() {
       ],
     },
     {
-      name: "Start",
+      name: "Mensal",
       description: "Pra fechar mais servicos",
-      priceMonthly: "R$ 67",
-      priceAnnual: "R$ 57",
-      originalPriceMonthly: null,
-      originalPriceAnnual: "R$ 67",
+      price: "R$ 97",
       period: "/mes",
+      note: null as string | null,
       cta: "Comecar Agora",
       popular: true,
       badge: "Mais Escolhido",
+      highlight: false,
       features: [
         "30 propostas por mes",
-        "Sua marca em todo orcamento",
-        "Cliente aprova em 1 clique",
-        "Historico completo de clientes",
+        "Ate 30 clientes novos por mes",
+        "20 itens no catalogo",
+        "Historico de 3 meses",
         "Parece uma empresa grande",
       ],
     },
     {
-      name: "ProMax",
+      name: "Anual",
       description: "Pra quem nao para de crescer",
-      priceMonthly: "R$ 87",
-      priceAnnual: "R$ 74",
-      originalPriceMonthly: null,
-      originalPriceAnnual: "R$ 87",
+      price: "R$ 67",
       period: "/mes",
-      cta: "Quero ProMax",
+      note: "Cobrado R$ 804/ano",
+      cta: "Quero Anual",
       popular: false,
+      badge: null as string | null,
       highlight: true,
       features: [
-        "Tudo do Start +",
+        "Tudo do Mensal +",
         "Propostas ilimitadas",
-        "Alerta WhatsApp quando aprovam",
-        "Suporte direto no WhatsApp",
-        "Relatorios de fechamento",
+        "Clientes ilimitados",
+        "Catalogo ilimitado",
+        "Historico completo",
       ],
     },
   ];
@@ -64,7 +62,7 @@ export const PricingSection = memo(function PricingSection() {
     <section id="precos" className="py-16 md:py-20 bg-neutral-50">
       <div className="container mx-auto px-4">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-4">
+        <div className="text-center max-w-2xl mx-auto mb-8">
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight text-neutral-900 mb-3">
             1 orcamento aprovado{" "}
             <span className="text-emerald-600">paga o ano inteiro</span>
@@ -73,30 +71,8 @@ export const PricingSection = memo(function PricingSection() {
             Cliente confia mais em quem se apresenta bem
           </p>
           <p className="text-xs text-neutral-400 mt-2 bg-emerald-50 inline-block px-3 py-1.5 rounded-full">
-            💡 Servico medio de R$1.500 = paga <strong className="text-emerald-600">26 meses</strong> do plano Start
+            💡 Servico medio de R$1.500 = paga <strong className="text-emerald-600">15 meses</strong> do plano Mensal
           </p>
-        </div>
-
-        {/* Toggle Mensal/Anual */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <span className={`text-sm font-medium transition-colors ${!isAnnual ? 'text-neutral-900' : 'text-neutral-400'}`}>
-            Mensal
-          </span>
-          <button
-            onClick={() => setIsAnnual(!isAnnual)}
-            className={`relative w-14 h-7 rounded-full transition-colors ${isAnnual ? 'bg-emerald-500' : 'bg-neutral-300'}`}
-          >
-            <div className={`absolute top-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${isAnnual ? 'translate-x-8' : 'translate-x-1'}`} />
-          </button>
-          <span className={`text-sm font-medium transition-colors ${isAnnual ? 'text-neutral-900' : 'text-neutral-400'}`}>
-            Anual
-          </span>
-          {isAnnual && (
-            <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-700 text-xs font-medium px-2 py-1 rounded-full">
-              <Zap size={12} />
-              15% OFF
-            </span>
-          )}
         </div>
 
         {/* Pricing Cards */}
@@ -124,15 +100,17 @@ export const PricingSection = memo(function PricingSection() {
               <div className="text-center mb-5">
                 <h3 className="text-lg font-semibold text-neutral-900 mb-1">{plan.name}</h3>
                 <p className="text-sm text-neutral-500 mb-3">{plan.description}</p>
-                <div className="flex items-baseline justify-center gap-2">
-                  {isAnnual && plan.originalPriceAnnual && (
-                    <span className="text-lg text-neutral-400 line-through">{plan.originalPriceAnnual}</span>
-                  )}
+                <div className="flex items-baseline justify-center gap-1">
                   <span className="text-3xl font-bold text-neutral-900">
-                    {isAnnual ? plan.priceAnnual : plan.priceMonthly}
+                    {plan.price}
                   </span>
-                  <span className="text-sm text-neutral-500">{plan.period}</span>
+                  {plan.period && (
+                    <span className="text-sm text-neutral-500">{plan.period}</span>
+                  )}
                 </div>
+                {plan.note && (
+                  <p className="text-xs text-neutral-400 mt-1">{plan.note}</p>
+                )}
               </div>
 
               {/* Features */}

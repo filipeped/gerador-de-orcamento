@@ -21,13 +21,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Limites de clientes salvos por plano
-// - free (Basic): 5 após trial
-// - essential (Start): Ilimitado
-// - pro (ProMax): Ilimitado
+// Limites de clientes novos por mês por plano
+// - free (Grátis): 5 após trial
+// - essential (Mensal R$97): 30/mês
+// - pro (Anual R$804): Ilimitado
 const CLIENT_LIMITS = {
   free: 5,
-  essential: Infinity,
+  essential: 30,
   pro: Infinity,
   admin: Infinity,
 };
@@ -60,8 +60,8 @@ export default function Clientes() {
   const userPlan = useMemo((): "free" | "essential" | "pro" | "admin" => {
     if (user?.isAdmin) return "admin";
     if (!user?.plan) return "free";
-    if (user.plan === "Start") return "essential";
-    if (user.plan === "ProMax") return "pro";
+    if (user.plan === "Mensal") return "essential";
+    if (user.plan === "Anual") return "pro";
     if (user.plan === "Admin") return "admin";
     return "free";
   }, [user?.plan, user?.isAdmin]);
@@ -229,7 +229,7 @@ export default function Clientes() {
                   +{hiddenClientsCount} cliente{hiddenClientsCount !== 1 ? 's' : ''} oculto{hiddenClientsCount !== 1 ? 's' : ''}
                 </p>
                 <p className="text-amber-700 text-xs mt-0.5">
-                  Plano Basic mostra apenas os 5 mais recentes
+                  Plano Grátis mostra apenas os mais recentes
                 </p>
               </div>
               <Button

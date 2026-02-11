@@ -273,26 +273,23 @@ export default async function handler(req, res) {
       const description = (payment.description || '').toLowerCase();
 
       // 1. Detectar pela descrição (mais confiável - funciona com cupons de desconto)
-      // create-payment.js envia: "JARDINEI ProMax - Mensal", "JARDINEI Start - Anual (-15%)", etc.
-      if (description.includes('promax')) {
+      // create-payment.js envia: "JARDINEI Mensal", "JARDINEI Anual (-15%)", etc.
+      if (description.includes('anual')) {
         plan = 'pro';
-      } else if (description.includes('start') || description.includes('essencial')) {
+      } else if (description.includes('mensal') || description.includes('essencial')) {
         plan = 'essential';
       }
       // 2. Fallback: detectar pelo valor exato (sem desconto)
-      else if (value === 87 || value === 888) {
-        plan = 'pro';
-      } else if (value === 67 || value === 684) {
-        plan = 'essential';
+      else if (value === 804) {
+        plan = 'pro'; // Anual R$804
+      } else if (value === 97) {
+        plan = 'essential'; // Mensal R$97
       }
       // 3. Último fallback: faixa de valor (com possível desconto de cupom)
-      else if (value > 100) {
-        // Valor alto = anual. ProMax anual >= R$750 (com desconto máx ~15%)
-        plan = value > 750 ? 'pro' : 'essential';
-      } else if (value > 75) {
-        plan = 'pro'; // ProMax mensal com desconto pequeno
+      else if (value > 500) {
+        plan = 'pro'; // Anual com desconto (R$804 base)
       } else if (value > 0) {
-        plan = 'essential'; // Start mensal com desconto
+        plan = 'essential'; // Mensal com desconto (R$97 base)
       }
 
       // Detectar período (mensal ou anual)
@@ -376,7 +373,7 @@ export default async function handler(req, res) {
       console.log('Perfil atualizado com sucesso! User:', userId, 'Plano:', plan);
 
       // 🔔 Criar notificação de pagamento confirmado
-      const planName = plan === 'pro' ? 'Pro' : 'Start';
+      const planName = plan === 'pro' ? 'Anual' : 'Mensal';
       await supabase.from('notifications').insert({
         user_id: userId,
         type: 'payment_confirmed',
@@ -401,11 +398,7 @@ Seu plano *JARDINEI ${planName}* está ativo.
 💰 Valor: R$ ${valorFormatado}
 📅 Válido até: ${dataRenovacao}
 
-Agora você tem acesso completo:
-• Propostas ilimitadas
-• Sua marca nos orçamentos
-• Notificação quando cliente abre
-• Aprovação digital
+Agora você tem acesso ao plano ${planName}!
 
 👉 Acesse: jardinei.com/dashboard
 
@@ -533,7 +526,7 @@ Olá ${nome},
 
 Não conseguimos processar seu pagamento de *R$ ${valorFormatado}*.
 
-Você tem *7 dias* para regularizar e manter seu plano ativo. Após esse prazo, sua conta volta para o plano Basic.
+Você tem *7 dias* para regularizar e manter seu plano ativo. Após esse prazo, sua conta volta para o plano Grátis.
 
 🔄 Atualize seus dados de pagamento:
 👉 jardinei.com/configuracoes?tab=billing

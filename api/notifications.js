@@ -85,8 +85,8 @@ const EMAIL_TEMPLATES = {
         <div style="background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border-radius: 12px; padding: 24px; margin-bottom: 20px;">
           <h2 style="color: #166534; margin-top: 0;">Bem-vindo ao JARDINEI!</h2>
           <p>Olá <strong>${data.name}</strong>,</p>
-          <p>Sua conta foi criada! Você está no plano <strong>Basic</strong> com <strong>5 propostas grátis por mês</strong>.</p>
-          <p style="color: #166534;">Quer propostas ilimitadas e sua marca nos orçamentos? Conheça os planos Start e ProMax!</p>
+          <p>Sua conta foi criada! Você está no plano <strong>Grátis</strong> com <strong>5 propostas grátis por mês</strong>.</p>
+          <p style="color: #166534;">Quer mais propostas e recursos? Conheça os planos Mensal (R$97) e Anual (R$804)!</p>
         </div>
         <div style="text-align: center; margin-top: 30px;">
           <a href="https://www.jardinei.com/propostas" style="background: #16a34a; color: white; padding: 12px 24px; border-radius: 25px; text-decoration: none; font-weight: bold;">Criar Primeira Proposta</a>
@@ -118,8 +118,8 @@ Crie orçamentos profissionais em segundos e envie direto pro WhatsApp do client
 ${addUtm('jardinei.com/propostas/nova', 'whatsapp', 'welcome')}
 
 Quer mais propostas? Conheça nossos planos:
-• *Start* R$ 57/mês: 30 propostas + sua marca
-• *ProMax* R$ 74/mês: propostas ilimitadas
+• *Mensal* R$ 97/mês: 30 propostas + sua marca
+• *Anual* R$ 804/ano (R$67/mês): tudo ilimitado
 
 👉 ${addUtm('jardinei.com/upgrade', 'whatsapp', 'welcome')}
 
@@ -167,14 +167,14 @@ Você usou suas *5 propostas grátis* deste mês.
 
 Quer continuar fechando novos clientes?
 
-🚀 *Start* R$ 57/mês:
+🚀 *Mensal* R$ 97/mês:
 • 30 propostas por mês
 • Sua marca nos orçamentos
 • Notificações em tempo real
 
-🔥 *ProMax* R$ 74/mês:
-• Propostas ilimitadas
-• Alertas no WhatsApp
+🔥 *Anual* R$ 804/ano (R$67/mês):
+• Tudo ilimitado
+• Melhor custo-benefício
 • Suporte prioritário
 
 👉 ${addUtm('jardinei.com/upgrade', 'whatsapp', 'limit_reached')}

@@ -104,8 +104,8 @@ export function UsersTable({
     };
     const names = {
       free: "Basic",
-      essential: "Start",
-      pro: "ProMax",
+      essential: "Mensal",
+      pro: "Anual",
     };
     return (
       <Badge className={cn("font-medium", styles[plan as keyof typeof styles] || styles.free)}>

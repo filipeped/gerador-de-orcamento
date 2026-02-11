@@ -110,10 +110,10 @@ export default async function handler(req, res) {
 
 // ========== CHECK PLANS ==========
 // Fluxo SEM trial:
-// - Usuário novo: Basic (grátis pra sempre, 5 propostas/mês)
-// - Pagou: Start ou ProMax
+// - Usuário novo: Grátis (grátis pra sempre, 5 propostas/mês)
+// - Pagou: Mensal (R$97) ou Anual (R$804)
 // - Atrasou: Overdue (7 dias de carência)
-// - Não pagou em 7 dias: Volta pro Basic
+// - Não pagou em 7 dias: Volta pro Grátis
 async function checkPlans(req, res) {
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
   const now = new Date();
@@ -134,7 +134,7 @@ async function checkPlans(req, res) {
     results.plansExpired++;
   }
 
-  // Overdue há mais de 7 dias → volta pro Basic
+  // Overdue há mais de 7 dias → volta pro Grátis
   const fourteenDaysAgo = new Date(now);
   fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 7);
   const { data: overdueUsers } = await supabase
@@ -150,8 +150,8 @@ async function checkPlans(req, res) {
 
     await supabase.from('notifications').insert({
       user_id: user.user_id, type: 'plan_downgraded',
-      title: 'Plano alterado para Basic',
-      message: 'Voce agora tem 5 propostas/mes gratis. Assine Start ou ProMax para mais!',
+      title: 'Plano alterado para Grátis',
+      message: 'Voce agora tem 5 propostas/mes gratis. Assine Mensal ou Anual para mais!',
       read: false,
     });
 
@@ -161,7 +161,7 @@ async function checkPlans(req, res) {
 
 Olá ${nome},
 
-Seu plano foi alterado para *Basic* pois o pagamento não foi identificado.
+Seu plano foi alterado para *Grátis* pois o pagamento não foi identificado.
 
 Você agora tem 5 propostas grátis por mês.
 
@@ -199,7 +199,7 @@ O desconto já está aplicado, é só escolher o plano!
     // 📱 Enviar WhatsApp de lembrete
     if (user.phone) {
       const nome = user.full_name?.split(' ')[0] || 'Cliente';
-      const planoNome = user.plan === 'pro' ? 'ProMax' : 'Start';
+      const planoNome = user.plan === 'pro' ? 'Anual' : 'Mensal';
       const msg = `⏰ *Seu plano expira em 3 dias*
 
 Olá ${nome}!

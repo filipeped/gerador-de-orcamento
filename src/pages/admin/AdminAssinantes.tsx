@@ -154,7 +154,7 @@ export default function AdminAssinantes() {
 
       if (error) throw error;
 
-      toast.success(`Plano alterado para ${newPlan === "pro" ? "ProMax" : newPlan === "essential" ? "Start" : "Basic"} (${newPeriod === "annual" ? "anual" : "mensal"})`);
+      toast.success(`Plano alterado para ${newPlan === "pro" ? "Anual" : newPlan === "essential" ? "Mensal" : "Basic"} (${newPeriod === "annual" ? "anual" : "mensal"})`);
       setShowChangePlanModal(false);
       loadUsers();
     } catch (error) {
@@ -390,8 +390,8 @@ export default function AdminAssinantes() {
             >
               <option value="all">Plano</option>
               <option value="free">Basic</option>
-              <option value="essential">Start</option>
-              <option value="pro">ProMax</option>
+              <option value="essential">Mensal</option>
+              <option value="pro">Anual</option>
             </select>
           </div>
         </div>
@@ -567,7 +567,7 @@ export default function AdminAssinantes() {
                     <span className="text-neutral-500 font-medium">Grátis</span>
                   </button>
 
-                  {/* Start */}
+                  {/* Mensal */}
                   <button
                     type="button"
                     onClick={() => setNewPlan("essential")}
@@ -584,18 +584,18 @@ export default function AdminAssinantes() {
                         {newPlan === "essential" && <div className="w-1.5 h-1.5 bg-white rounded-full" />}
                       </div>
                       <span className={`font-medium ${newPlan === "essential" ? "text-emerald-700" : "text-neutral-800"}`}>
-                        Start
+                        Mensal
                       </span>
                     </div>
                     <span className="font-semibold text-neutral-800">
-                      {newPeriod === "annual" ? "R$ 684" : "R$ 67"}
+                      R$ 97
                       <span className="text-neutral-400 font-normal text-sm">
-                        /{newPeriod === "annual" ? "ano" : "mês"}
+                        /mês
                       </span>
                     </span>
                   </button>
 
-                  {/* ProMax */}
+                  {/* Anual */}
                   <button
                     type="button"
                     onClick={() => setNewPlan("pro")}
@@ -612,13 +612,13 @@ export default function AdminAssinantes() {
                         {newPlan === "pro" && <div className="w-1.5 h-1.5 bg-white rounded-full" />}
                       </div>
                       <span className={`font-medium ${newPlan === "pro" ? "text-emerald-700" : "text-neutral-800"}`}>
-                        ProMax
+                        Anual
                       </span>
                     </div>
                     <span className="font-semibold text-neutral-800">
-                      {newPeriod === "annual" ? "R$ 888" : "R$ 87"}
+                      R$ 804
                       <span className="text-neutral-400 font-normal text-sm">
-                        /{newPeriod === "annual" ? "ano" : "mês"}
+                        /ano (R$ 67/mês)
                       </span>
                     </span>
                   </button>

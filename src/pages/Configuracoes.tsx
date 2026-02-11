@@ -259,7 +259,7 @@ export default function Configuracoes() {
           date: p.paid_at || p.created_at,
           amount: p.amount,
           status: p.status === "paid" ? "paid" : p.status === "pending" ? "pending" : "failed",
-          plan: userPlan === "essential" ? "Start" : userPlan === "pro" ? "Pro" : "Basic",
+          plan: userPlan === "essential" ? "Mensal" : userPlan === "pro" ? "Anual" : "Basic",
           invoiceUrl: p.invoice_url || undefined,
         })));
       }
@@ -1556,7 +1556,7 @@ export default function Configuracoes() {
                     <p className="text-sm text-neutral-500">Plano atual</p>
                     <div className="flex items-center gap-2">
                       <p className="text-2xl font-bold text-primary capitalize">
-                        {userPlan === "admin" ? "Admin" : userPlan === "free" ? "Basic" : userPlan === "essential" ? "Start" : "Pro"}
+                        {userPlan === "admin" ? "Admin" : userPlan === "free" ? "Basic" : userPlan === "essential" ? "Mensal" : "Anual"}
                       </p>
                       {planStatus === "overdue" && (
                         <span className="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full">
@@ -1581,7 +1581,7 @@ export default function Configuracoes() {
                       )}
                     </div>
                     <p className="text-sm text-neutral-500">
-                      {userPlan === "admin" ? "Tudo liberado" : userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? (planPeriod === "annual" ? "R$ 57/mês (anual)" : "R$ 67/mês") : (planPeriod === "annual" ? "R$ 74/mês (anual)" : "R$ 87/mês")}
+                      {userPlan === "admin" ? "Tudo liberado" : userPlan === "free" ? "R$ 0/mês" : userPlan === "essential" ? "R$ 97/mês" : "R$ 804/ano (R$ 67/mês)"}
                     </p>
                   </div>
                   {userPlan !== "pro" && userPlan !== "admin" && (
@@ -1740,7 +1740,7 @@ export default function Configuracoes() {
                       <div>
                         <p className="font-medium text-amber-800">Assinatura cancelada</p>
                         <p className="text-sm text-amber-700 mt-1">
-                          Você ainda tem acesso ao plano {userPlan === "essential" ? "Start" : "Pro"} até{" "}
+                          Você ainda tem acesso ao plano {userPlan === "essential" ? "Mensal" : "Anual"} até{" "}
                           <strong>
                             {new Date(planExpiresAt).toLocaleDateString("pt-BR", {
                               day: "2-digit",

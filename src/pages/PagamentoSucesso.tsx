@@ -192,8 +192,8 @@ export default function PagamentoSucesso() {
   const paymentId = searchParams.get('payment_id') || '';
 
   const planNames: Record<string, string> = {
-    essential: 'JARDINEI Start',
-    pro: 'JARDINEI ProMax',
+    essential: 'JARDINEI Mensal',
+    pro: 'JARDINEI Anual',
   };
 
   // Tracking: PageView + ViewContent

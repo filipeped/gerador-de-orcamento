@@ -24,9 +24,9 @@ const isUUID = (str: string): boolean => {
 };
 
 // Limites de propostas por plano
-// - free (Basic): 0 propostas/mês após trial - FORÇA UPGRADE
-// - essential (Start): 30 propostas/mês - R$ 57/mês
-// - pro (ProMax): Ilimitado - R$ 74/mês
+// - free (Grátis): 0 propostas/mês após trial - FORÇA UPGRADE
+// - essential (Mensal R$97): 30 propostas/mês, 3 meses histórico
+// - pro (Anual R$804/ano): Ilimitado
 //
 // TRIAL (7 dias):
 // - 5 propostas ENVIADAS (não criadas)
@@ -34,11 +34,11 @@ const isUUID = (str: string): boolean => {
 //
 // FLUXO:
 // 1. Novo usuário → Trial 7 dias (5 propostas enviadas)
-// 2. Trial acaba → Basic (0 propostas, só visualiza histórico)
-// 3. Quer criar mais → Paga Start ou ProMax
+// 2. Trial acaba → Grátis (0 propostas, só visualiza histórico)
+// 3. Quer criar mais → Paga Mensal ou Anual
 export const PLAN_LIMITS = {
   free: { proposalsPerMonth: 0, historyDays: 30 },
-  essential: { proposalsPerMonth: 30, historyDays: Infinity },
+  essential: { proposalsPerMonth: 30, historyDays: 90 },
   pro: { proposalsPerMonth: Infinity, historyDays: Infinity },
   admin: { proposalsPerMonth: Infinity, historyDays: Infinity },
 };
@@ -177,7 +177,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             const daysSinceOverdue = Math.floor((now.getTime() - overdueSince.getTime()) / (1000 * 60 * 60 * 24));
 
             if (daysSinceOverdue >= 7) {
-              // Periodo de graca expirou - volta pro Basic (NAO bloqueia)
+              // Periodo de graca expirou - volta pro Grátis (NAO bloqueia)
               setUserPlan("free");
               setIsBlocked(false);
               setBlockReason(null);
@@ -187,13 +187,13 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
                 .from("profiles")
                 .update({
                   plan: "free",
-                  plan_status: "active", // Volta pro Basic ativo
+                  plan_status: "active", // Volta pro Grátis ativo
                   plan_overdue_since: null,
                   updated_at: new Date().toISOString(),
                 })
                 .eq("user_id", user.id);
 
-              // Notificar que voltou pro Basic
+              // Notificar que voltou pro Grátis
               const { data: existingNotification } = await getSupabase()
                 .from("notifications")
                 .select("id")
@@ -206,8 +206,8 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
                 await getSupabase().from("notifications").insert({
                   user_id: user.id,
                   type: "plan_downgraded",
-                  title: "Plano alterado para Basic",
-                  message: "Seu plano foi alterado para Basic (2 propostas/mes). Assine Start ou ProMax para mais.",
+                  title: "Plano alterado para Grátis",
+                  message: "Seu plano foi alterado para Grátis (0 propostas/mês). Assine Mensal ou Anual para mais.",
                   read: false,
                 });
               }
@@ -216,15 +216,15 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
             }
           }
 
-          // Plano expirado = volta pro Basic (NAO bloqueia)
+          // Plano expirado = volta pro plano Grátis (NAO bloqueia)
           if (data.plan_status === "expired") {
             setUserPlan("free");
-            setIsBlocked(false); // NAO bloqueia, volta pro Basic
+            setIsBlocked(false); // NAO bloqueia, volta pro Grátis
             setBlockReason(null);
             return;
           }
 
-          // Backward compatibility: usuários antigos com trial -> volta pro Basic
+          // Backward compatibility: usuários antigos com trial -> volta pro Grátis
           if (data.plan_status === "trial") {
             setUserPlan("free");
             setIsBlocked(false);
@@ -249,13 +249,13 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
               // Ainda tem acesso ate expirar
               setUserPlan(data.plan as "free" | "essential" | "pro" | "admin");
             } else {
-              // Expirou = volta pro Basic (NAO bloqueia)
+              // Expirou = volta pro Grátis (NAO bloqueia)
               setUserPlan("free");
               setIsBlocked(false);
               setBlockReason(null);
             }
           } else {
-            // Plano ativo ou Basic
+            // Plano ativo ou Grátis
             setUserPlan(data.plan as "free" | "essential" | "pro" | "admin");
           }
         }
@@ -267,7 +267,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   }, [user?.id]);
 
   // TRIAL: 7 dias com limite de 5 propostas ENVIADAS
-  // Após trial: aplica limite do plano (0 para Basic)
+  // Após trial: aplica limite do plano (0 para Grátis)
   const monthlyLimit = user?.isInTrial ? TRIAL_SENT_LIMIT : PLAN_LIMITS[userPlan].proposalsPerMonth;
 
   // Limite de histórico (dias)
@@ -316,7 +316,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
   const canCreateProposal = !isBlocked && monthlyProposalsCount < monthlyLimit;
 
   // Log para debug
-  if (user?.plan === "Basic") {
+  if (user?.plan === "Grátis") {
     console.log("📊 Limite propostas ENVIADAS:", monthlyLimit, user?.isInTrial ? "(trial)" : "(plano)", "| Enviadas:", monthlyProposalsCount);
   }
 

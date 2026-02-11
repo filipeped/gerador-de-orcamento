@@ -31,9 +31,9 @@ export interface CartItem {
 }
 
 // Limites de itens próprios por plano
-// - free (Basic): 0 após trial (forçar upgrade)
-// - essential (Start): 20 itens
-// - pro (ProMax): Ilimitado
+// - free (Grátis): 0 após trial (forçar upgrade)
+// - essential (Mensal R$97): 20 itens
+// - pro (Anual R$804): Ilimitado
 export const CATALOG_LIMITS = {
   free: { customItemsLimit: 0 },
   essential: { customItemsLimit: 20 },
@@ -123,8 +123,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const userPlan = useMemo((): "free" | "essential" | "pro" | "admin" => {
     if (user?.isAdmin) return "admin";
     if (!user?.plan) return "free";
-    if (user.plan === "Start") return "essential";
-    if (user.plan === "ProMax") return "pro";
+    if (user.plan === "Mensal") return "essential";
+    if (user.plan === "Anual") return "pro";
     if (user.plan === "Admin") return "admin";
     return "free";
   }, [user?.plan, user?.isAdmin]);
@@ -378,9 +378,9 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
     // Verificar limite de itens próprios do plano
     if (!canAddCustomItem) {
-      const planName = user?.plan || "Basic";
+      const planName = user?.plan || "Grátis";
       if (user?.isInTrial === false && userPlan === "free") {
-        throw new Error("Plano Basic não permite itens próprios. Faça upgrade para Start ou ProMax.");
+        throw new Error("Plano Grátis não permite itens próprios. Faça upgrade para Mensal ou Anual.");
       }
       throw new Error(`Limite de ${customItemsLimit} itens próprios atingido. Faça upgrade para criar mais.`);
     }

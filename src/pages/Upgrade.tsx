@@ -115,7 +115,6 @@ async function trackInitiateCheckout(planData: { planId: string; planName: strin
 export default function Upgrade() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
-  const [isAnnual, setIsAnnual] = useState(true);
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [cpfCnpj, setCpfCnpj] = useState("");
@@ -184,9 +183,9 @@ export default function Upgrade() {
 
   const planNameToId: Record<string, string> = {
     "Basic": "free",
-    "Start": "essential",
+    "Mensal": "essential",
     "Pro": "pro",
-    "ProMax": "pro",
+    "Anual": "pro",
     "Gratis": "free",
     "Iniciante": "free",
     "Plus": "essential",
@@ -279,7 +278,7 @@ export default function Upgrade() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           plan: pendingPlanId,
-          period: isAnnual ? "annual" : "monthly",
+          period: pendingPlanId === "pro" ? "annual" : "monthly",
           userId: user.id,
           customerEmail: user.email,
           customerName: user.name || user.email,
@@ -328,16 +327,16 @@ export default function Upgrade() {
     },
     {
       id: "essential",
-      name: "Start",
+      name: "Mensal",
       description: "Pra fechar mais servicos",
-      monthlyPrice: 67,
-      annualPrice: 57,
+      monthlyPrice: 97,
+      annualPrice: 97,
       icon: Crown,
       features: [
         "30 propostas por mes",
-        "Sua marca em todo orcamento",
-        "Cliente aprova em 1 clique",
-        "Historico completo de clientes",
+        "Ate 30 clientes novos por mes",
+        "20 itens no catalogo",
+        "Historico de 3 meses",
         "Parece uma empresa grande",
       ],
       highlighted: currentPlanId === "free",
@@ -346,21 +345,21 @@ export default function Upgrade() {
     },
     {
       id: "pro",
-      name: "ProMax",
+      name: "Anual",
       description: "Pra quem nao para de crescer",
-      monthlyPrice: 87,
-      annualPrice: 74,
+      monthlyPrice: 67,
+      annualPrice: 67,
       icon: Rocket,
       features: [
-        "Tudo do Start +",
+        "Tudo do Mensal +",
         "Propostas ilimitadas",
-        "Alerta WhatsApp quando aprovam",
-        "Suporte direto no WhatsApp",
-        "Relatorios de fechamento",
+        "Clientes ilimitados",
+        "Catalogo ilimitado",
+        "Historico completo",
       ],
       highlighted: currentPlanId === "free" || currentPlanId === "essential",
       badge: "Mais completo",
-      cta: "Quero ProMax",
+      cta: "Quero Anual",
     },
   ].map(plan => ({
     ...plan,
@@ -384,12 +383,12 @@ export default function Upgrade() {
 
     // 🎯 TRACKING: InitiateCheckout quando usuário clica no plano
     const selectedPlanData = plans.find(p => p.id === planId);
-    const planValue = isAnnual ? (selectedPlanData?.annualPrice || 0) : (selectedPlanData?.monthlyPrice || 0);
+    const planValue = selectedPlanData?.monthlyPrice || 0;
     trackInitiateCheckout({
       planId: planId,
       planName: selectedPlanData?.name || planId,
       value: planValue,
-      period: isAnnual ? 'annual' : 'monthly',
+      period: planId === "pro" ? 'annual' : 'monthly',
       userEmail: user.email,
       userName: user.name,
       userPhone: userPhone || undefined,
@@ -403,7 +402,7 @@ export default function Upgrade() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           plan: planId,
-          period: isAnnual ? "annual" : "monthly",
+          period: planId === "pro" ? "annual" : "monthly",
           userId: user.id,
           customerEmail: user.email,
           customerName: user.name || user.email,
@@ -484,38 +483,6 @@ export default function Upgrade() {
               : `Voce esta no ${user?.plan}. Veja o que esta perdendo.`}
           </p>
 
-          {/* Billing Toggle */}
-          <div className="inline-flex items-center p-1 bg-white rounded-full border border-neutral-200/80 shadow-sm">
-            <button
-              onClick={() => setIsAnnual(false)}
-              className={cn(
-                "px-5 py-2 rounded-full text-sm font-medium transition-all",
-                !isAnnual
-                  ? "bg-emerald-500 text-white shadow-sm"
-                  : "text-neutral-500 hover:text-neutral-900"
-              )}
-            >
-              Mensal
-            </button>
-            <button
-              onClick={() => setIsAnnual(true)}
-              className={cn(
-                "px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2",
-                isAnnual
-                  ? "bg-emerald-500 text-white shadow-sm"
-                  : "text-neutral-500 hover:text-neutral-900"
-              )}
-            >
-              Anual
-              <span className={cn(
-                "text-xs px-2 py-0.5 rounded-full font-semibold",
-                isAnnual ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-700"
-              )}>
-                -15%
-              </span>
-            </button>
-          </div>
-
         </div>
 
 
@@ -567,7 +534,7 @@ export default function Upgrade() {
               {/* Price */}
               <div className="text-center mb-6 pb-6 border-b border-neutral-100">
                 {(() => {
-                  const basePrice = isAnnual ? plan.annualPrice : plan.monthlyPrice;
+                  const basePrice = plan.monthlyPrice;
                   const finalPrice = couponDiscount && plan.monthlyPrice > 0
                     ? Math.round(basePrice * (1 - couponDiscount / 100))
                     : basePrice;
@@ -589,9 +556,9 @@ export default function Upgrade() {
                         </span>
                         {plan.monthlyPrice > 0 && <span className="text-neutral-500">/mês</span>}
                       </div>
-                      {isAnnual && plan.monthlyPrice > 0 && (
+                      {plan.id === "pro" && (
                         <p className="text-xs text-neutral-400 mt-1">
-                          Cobrado R$ {finalPrice * 12}/ano
+                          Cobrado R$ 804/ano
                         </p>
                       )}
                     </>

@@ -81,21 +81,21 @@ const PLAN_COLORS = {
 
 const PLAN_NAMES: Record<string, string> = {
   free: "Basic",
-  essential: "Start",
-  pro: "ProMax",
+  essential: "Mensal",
+  pro: "Anual",
 };
 
 const PLAN_PRICES_MONTHLY: Record<string, number> = {
   free: 0,
-  essential: 67,
-  pro: 87,
+  essential: 97,
+  pro: 67,
   admin: 0,
 };
 
 const PLAN_PRICES_ANNUAL: Record<string, number> = {
   free: 0,
-  essential: 684,
-  pro: 888,
+  essential: 0,
+  pro: 804,
   admin: 0,
 };
 

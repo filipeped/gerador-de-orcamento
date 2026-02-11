@@ -114,7 +114,7 @@ interface User {
   planStatus: string;
   company: string;
   isAdmin: boolean;
-  isInTrial: boolean; // true se estÃ¡ nos primeiros 7 dias (trial ProMax)
+  isInTrial: boolean; // true se esta nos primeiros 7 dias (trial)
   trialEndsAt: string | null; // data que o trial acaba
   phoneVerified: boolean;
 }
@@ -124,7 +124,7 @@ const TRIAL_DAYS = 7;
 
 // Verifica se estÃ¡ no perÃ­odo de trial (7 dias apÃ³s plan_started_at ou created_at)
 function checkIsInTrial(planStartedAt: string | null, createdAt: string | null, plan: string): { isInTrial: boolean; trialEndsAt: string | null } {
-  // SÃ³ aplica trial para plano free (Basic)
+  // SÃ³ aplica trial para plano free (Grátis)
   if (plan !== 'free') {
     return { isInTrial: false, trialEndsAt: null };
   }
@@ -202,9 +202,9 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
 
   // Mapear plano para nome amigÃ¡vel
   const planNames: Record<string, string> = {
-    free: "Basic",
-    essential: "Start",
-    pro: "ProMax",
+    free: "Grátis",
+    essential: "Mensal",
+    pro: "Anual",
     admin: "Admin",
   };
 
@@ -226,7 +226,7 @@ async function getUserData(sessionUser: SessionUser): Promise<User> {
     name,
     email: sessionUser.email || "",
     initials,
-    plan: planNames[userPlan] || "Basic",
+    plan: planNames[userPlan] || "Grátis",
     planStatus: profile?.plan_status || "active",
     company: profile?.company_name || "",
     isAdmin: profile?.is_admin || false,
@@ -312,13 +312,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
 
 
-          // Novos usuÃ¡rios: 7 dias trial (tudo liberado), depois Basic (2 propostas/mÃªs)
-          // Se quiser mais, paga Start ou ProMax
+          // Novos usuários: 7 dias trial (tudo liberado), depois Grátis (0 propostas/mês)
+          // Se quiser mais, paga Mensal ou Anual
           if (profile && profile.plan === 'free' && !profile.plan_started_at) {
             const { error: setupError } = await getSupabase()
               .from("profiles")
               .update({
-                plan: 'free', // Basic grÃ¡tis
+                plan: 'free', // Grátis
                 plan_status: 'active',
                 plan_started_at: new Date().toISOString(),
                 show_tour: true,
@@ -328,14 +328,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (!setupError) {
               profile.plan = 'free';
               profile.plan_status = 'active';
-              console.log("âœ… Plano Basic ativado para:", session.user.email);
+              console.log("Plano Grátis ativado para:", session.user.email);
             }
           }
 
           // Build user data from profile (avoiding extra query)
           const name = profile?.full_name || fullName;
           const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
-          const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax", admin: "Admin" };
+          const planNames: Record<string, string> = { free: "Grátis", essential: "Mensal", pro: "Anual", admin: "Admin" };
           const userPlan = profile?.is_admin ? "admin" : (profile?.plan || "free");
           const trialStatus = profile?.is_admin ? { isInTrial: false, trialEndsAt: null } : checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
@@ -344,7 +344,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             name,
             email: session.user.email || "",
             initials,
-            plan: planNames[userPlan] || "Basic",
+            plan: planNames[userPlan] || "Grátis",
             planStatus: profile?.plan_status || "active",
             company: profile?.company_name || "",
             isAdmin: profile?.is_admin || false,
@@ -361,7 +361,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             name: session.user.email?.split("@")[0] || "Usuario",
             email: session.user.email || "",
             initials: (session.user.email?.substring(0, 2) || "US").toUpperCase(),
-            plan: "Basic",
+            plan: "Grátis",
             planStatus: "active",
             company: "",
             isAdmin: false,
@@ -460,7 +460,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Build user data from profile directly
         const name = profile?.full_name || fullName;
         const initials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
-        const planNames: Record<string, string> = { free: "Basic", essential: "Start", pro: "ProMax", admin: "Admin" };
+        const planNames: Record<string, string> = { free: "Grátis", essential: "Mensal", pro: "Anual", admin: "Admin" };
         const userPlan = profile?.is_admin ? "admin" : (profile?.plan || "free");
         const trialStatus = profile?.is_admin ? { isInTrial: false, trialEndsAt: null } : checkIsInTrial(profile?.plan_started_at, profile?.created_at, userPlan);
 
@@ -470,7 +470,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           name,
           email: data.user.email || "",
           initials,
-          plan: planNames[userPlan] || "Basic",
+          plan: planNames[userPlan] || "Grátis",
           planStatus: profile?.plan_status || "active",
           company: profile?.company_name || "",
           isAdmin,

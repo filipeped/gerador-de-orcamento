@@ -287,7 +287,7 @@ export default function AdminCupons() {
                       <div className="flex gap-1">
                         {coupon.plans?.map((plan) => (
                           <Badge key={plan} variant="outline" className="text-xs">
-                            {plan === "essential" ? "Start" : plan === "pro" ? "ProMax" : plan}
+                            {plan === "essential" ? "Mensal" : plan === "pro" ? "Anual" : plan}
                           </Badge>
                         ))}
                       </div>
@@ -414,14 +414,14 @@ export default function AdminCupons() {
                       checked={formData.plans.includes("essential")}
                       onCheckedChange={() => togglePlan("essential")}
                     />
-                    <span className="text-sm">Start</span>
+                    <span className="text-sm">Mensal</span>
                   </label>
                   <label className="flex items-center gap-2">
                     <Checkbox
                       checked={formData.plans.includes("pro")}
                       onCheckedChange={() => togglePlan("pro")}
                     />
-                    <span className="text-sm">ProMax</span>
+                    <span className="text-sm">Anual</span>
                   </label>
                 </div>
               </div>

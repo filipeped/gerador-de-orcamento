@@ -68,8 +68,8 @@ const PLAN_COLORS: Record<string, string> = {
 
 const PLAN_NAMES: Record<string, string> = {
   free: "Basic",
-  essential: "Start",
-  pro: "ProMax",
+  essential: "Mensal",
+  pro: "Anual",
 };
 
 export default function AdminRelatorios() {
