@@ -462,12 +462,12 @@ export default function Upgrade() {
         </Link>
 
         {/* Header */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-6">
+        <div className="text-center mb-8 md:mb-12">
+          <div className="flex items-center justify-center mb-4 md:mb-6">
             <Logo size="lg" />
           </div>
 
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-4">
+          <h1 className="text-2xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 mb-3 md:mb-4">
             {currentPlanId === "free"
               ? <>Quanto voce perde <span className="text-emerald-600">sem proposta profissional</span>?</>
               : currentPlanId === "pro"
@@ -475,7 +475,7 @@ export default function Upgrade() {
               : "Desbloqueie todo seu potencial"}
           </h1>
 
-          <p className="text-lg text-neutral-500 mb-6 max-w-2xl mx-auto">
+          <p className="text-base md:text-lg text-neutral-500 mb-4 md:mb-6 max-w-2xl mx-auto">
             {currentPlanId === "free"
               ? "Jardineiro que manda orcamento no WhatsApp perde cliente pra quem manda proposta bonita."
               : currentPlanId === "pro"
@@ -486,14 +486,16 @@ export default function Upgrade() {
         </div>
 
 
-        {/* Plans Grid */}
-        <div className="grid md:grid-cols-3 gap-5 mb-12">
+        {/* Plans Grid - mobile: Anual primeiro via CSS order */}
+        <div className="grid md:grid-cols-3 gap-3 md:gap-5 mb-8 md:mb-12">
           {plans.map((plan) => (
             <div
               key={plan.id}
               className={cn(
-                "relative bg-white rounded-2xl p-6 md:p-8 transition-all duration-300 flex flex-col cursor-pointer",
+                "relative bg-white rounded-2xl p-5 md:p-8 transition-all duration-300 flex flex-col cursor-pointer",
                 "hover:-translate-y-1 hover:shadow-xl active:scale-[0.98]",
+                // Mobile: Anual primeiro, Mensal segundo, Grátis terceiro
+                plan.id === "pro" ? "order-first md:order-last" : plan.id === "free" ? "order-last md:order-first" : "order-2 md:order-2",
                 plan.current && plan.id !== "free"
                   ? "border-2 border-emerald-500 shadow-lg md:scale-[1.02] z-10 hover:shadow-emerald-200/50"
                   : plan.id === "pro" && plan.highlighted
@@ -532,19 +534,19 @@ export default function Upgrade() {
               )}
 
               {/* Plan header */}
-              <div className="text-center mb-6">
+              <div className="text-center mb-4 md:mb-6">
                 <div className={cn(
-                  "w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3",
+                  "w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center mx-auto mb-2 md:mb-3",
                   (plan.current && plan.id !== "free") || (plan.id === "pro" && plan.highlighted) ? "bg-emerald-50" : "bg-neutral-100"
                 )}>
-                  <plan.icon className={(plan.current && plan.id !== "free") || (plan.id === "pro" && plan.highlighted) ? "text-emerald-600" : "text-neutral-400"} size={24} />
+                  <plan.icon className={(plan.current && plan.id !== "free") || (plan.id === "pro" && plan.highlighted) ? "text-emerald-600" : "text-neutral-400"} size={20} />
                 </div>
                 <h3 className="text-lg font-semibold text-neutral-900 mb-1">{plan.name}</h3>
                 <p className="text-sm text-neutral-500">{plan.description}</p>
               </div>
 
               {/* Price */}
-              <div className="text-center mb-6 pb-6 border-b border-neutral-100">
+              <div className="text-center mb-4 md:mb-6 pb-4 md:pb-6 border-b border-neutral-100">
                 {(() => {
                   const basePrice = plan.monthlyPrice;
                   const finalPrice = couponDiscount && plan.monthlyPrice > 0
@@ -566,7 +568,7 @@ export default function Upgrade() {
                           </span>
                         )}
                         <span className={cn(
-                          "text-4xl font-semibold tracking-tight",
+                          "text-3xl md:text-4xl font-semibold tracking-tight",
                           hasDiscount ? "text-emerald-600" : "text-neutral-900"
                         )}>
                           {plan.monthlyPrice === 0 ? "Grátis" : `R$ ${finalPrice}`}
@@ -594,7 +596,7 @@ export default function Upgrade() {
               </div>
 
               {/* Features */}
-              <ul className="space-y-3 mb-8 flex-1">
+              <ul className="space-y-2 md:space-y-3 mb-5 md:mb-8 flex-1">
                 {plan.features.map((feature, index) => (
                   <li key={index} className="flex items-start gap-3 text-sm">
                     <div className={cn(
