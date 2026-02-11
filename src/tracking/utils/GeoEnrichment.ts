@@ -344,8 +344,8 @@ export class GeoEnrichment {
     const hash = async (value: string | undefined | null): Promise<string | undefined> => {
       if (!value || value.trim().length === 0) return undefined;
 
-      // ✅ CORREÇÃO META: Lowercase antes de hashear (exigência Meta para geo data)
-      const normalized = value.trim().toLowerCase();
+      // ✅ CORREÇÃO META: Lowercase + NFD antes de hashear (exigência Meta para geo data)
+      const normalized = value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
       // SHA256 Hashing
       const hashedValue = await this.hashSHA256(normalized);

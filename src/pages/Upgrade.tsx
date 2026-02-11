@@ -21,7 +21,7 @@ async function hashSHA256(value: string): Promise<string> {
   if (!value || typeof value !== 'string') return '';
   try {
     const encoder = new TextEncoder();
-    const data = encoder.encode(value.toLowerCase().trim());
+    const data = encoder.encode(value.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
     const hashBuffer = await crypto.subtle.digest('SHA-256', data);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
@@ -44,7 +44,9 @@ async function trackInitiateCheckout(planData: { planId: string; planName: strin
 
     // Hashear dados do usuário
     const hashedEmail = planData.userEmail ? await hashSHA256(planData.userEmail) : '';
-    const hashedPhone = planData.userPhone ? await hashSHA256(planData.userPhone.replace(/\D/g, '')) : '';
+    let phoneDigits = planData.userPhone ? planData.userPhone.replace(/\D/g, '') : '';
+    if (phoneDigits && (phoneDigits.length === 10 || phoneDigits.length === 11)) phoneDigits = '55' + phoneDigits;
+    const hashedPhone = phoneDigits.length >= 10 ? await hashSHA256(phoneDigits) : '';
 
     // Extrair primeiro e último nome
     let hashedFirstName = '';

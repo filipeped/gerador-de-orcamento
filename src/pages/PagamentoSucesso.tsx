@@ -17,7 +17,7 @@ async function hashSHA256(value: string): Promise<string> {
   if (!value || typeof value !== 'string') return '';
   try {
     const encoder = new TextEncoder();
-    const data = encoder.encode(value.toLowerCase().trim());
+    const data = encoder.encode(value.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
     const hashBuffer = await crypto.subtle.digest('SHA-256', data);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
@@ -59,7 +59,9 @@ async function trackPurchaseAndSubscribe(purchaseData: {
     const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
 
     const hashedEmail = purchaseData.userEmail ? await hashSHA256(purchaseData.userEmail) : '';
-    const hashedPhone = purchaseData.userPhone ? await hashSHA256(purchaseData.userPhone.replace(/\D/g, '')) : '';
+    let phoneDigits = purchaseData.userPhone ? purchaseData.userPhone.replace(/\D/g, '') : '';
+    if (phoneDigits && (phoneDigits.length === 10 || phoneDigits.length === 11)) phoneDigits = '55' + phoneDigits;
+    const hashedPhone = phoneDigits.length >= 10 ? await hashSHA256(phoneDigits) : '';
     const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
 
     // Extrair primeiro e último nome
