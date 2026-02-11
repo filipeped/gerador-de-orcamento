@@ -16,7 +16,7 @@ async function hashSHA256(value: string): Promise<string> {
   if (!value || typeof value !== 'string') return '';
   try {
     const encoder = new TextEncoder();
-    const data = encoder.encode(value.toLowerCase().trim());
+    const data = encoder.encode(value.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
     const hashBuffer = await crypto.subtle.digest('SHA-256', data);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
