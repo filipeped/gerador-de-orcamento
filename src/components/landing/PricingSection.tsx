@@ -15,6 +15,7 @@ export const PricingSection = memo(function PricingSection() {
       popular: false,
       badge: null as string | null,
       highlight: false,
+      paid: false,
       features: [
         "5 propostas no teste",
         "Cliente aprova pelo celular",
@@ -28,10 +29,11 @@ export const PricingSection = memo(function PricingSection() {
       originalPrice: null as string | null,
       period: "/mes",
       note: null as string | null,
-      cta: "Quero fechar mais servicos",
-      popular: true,
-      badge: "Mais Escolhido",
+      cta: "Assinar Mensal",
+      popular: false,
+      badge: null as string | null,
       highlight: false,
+      paid: true,
       features: [
         "Propostas que impressionam o cliente",
         "Sua marca em cada orcamento",
@@ -48,9 +50,10 @@ export const PricingSection = memo(function PricingSection() {
       period: "/mes",
       note: "Cobrado R$ 804/ano",
       cta: "Quero o melhor preco",
-      popular: false,
-      badge: "Melhor preco",
+      popular: true,
+      badge: "Mais Escolhido",
       highlight: true,
+      paid: true,
       features: [
         "Tudo do Mensal sem nenhum limite",
         "Propostas e clientes ilimitados",
@@ -83,12 +86,12 @@ export const PricingSection = memo(function PricingSection() {
           {plans.map((plan, index) => (
             <div
               key={index}
-              className={`relative bg-white rounded-2xl p-5 md:p-6 transition-all duration-300 flex flex-col ${
-                plan.popular
-                  ? "border-2 border-emerald-500 shadow-lg md:scale-[1.02]"
-                  : plan.highlight
-                    ? "border-2 border-emerald-400 shadow-md"
-                    : "border border-neutral-200"
+              className={`relative rounded-2xl p-5 md:p-6 transition-all duration-300 flex flex-col ${
+                plan.popular && plan.highlight
+                  ? "border-2 border-emerald-500 shadow-xl shadow-emerald-500/10 md:scale-[1.05] bg-gradient-to-b from-emerald-50/50 to-white z-10"
+                  : plan.popular
+                    ? "border-2 border-emerald-500 shadow-lg md:scale-[1.02] bg-white"
+                    : "border border-neutral-200 bg-white"
               }`}
             >
               {/* Popular Badge */}
@@ -139,7 +142,7 @@ export const PricingSection = memo(function PricingSection() {
               <Link
                 to="/cadastro"
                 className={`block w-full py-2.5 text-center rounded-full text-sm font-medium transition-colors mt-auto ${
-                  plan.popular || plan.highlight
+                  plan.paid
                     ? "bg-emerald-500 hover:bg-emerald-600 text-white"
                     : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900"
                 }`}

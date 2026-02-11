@@ -85,18 +85,28 @@ async function sendWhatsAppPromo(phone, message) {
   }
 }
 
-// 5 variações de mensagem VOLTA15 para evitar block do Meta
-function getVolta15Message(nome) {
+// 10 variações - trial expirou, promoção 15% OFF válida até amanhã
+function getPromoMessage(nome) {
   const msgs = [
-    `Oi ${nome}! Seu teste do JARDINEI acabou e consegui liberar 15% OFF pra voce, mas so vale ate hoje.\n\nUsa o cupom VOLTA15 aqui: jardinei.com/upgrade?cupom=VOLTA15\n\nDepois de hoje o desconto expira!`,
+    `Oi ${nome}! Seu teste gratis do JARDINEI acabou. Mas esse mes estamos com uma promocao de 15% OFF pra quem assinar.\n\nVale ate amanha: jardinei.com/upgrade?cupom=VOLTA15\n\nDepois de amanha volta pro preco normal.`,
 
-    `${nome}, tudo bem? Vi que seu teste terminou. Liberei um desconto de 15% pra voce mas ele expira hoje.\n\nAcessa agora: jardinei.com/upgrade?cupom=VOLTA15\n\nAmanha esse cupom nao funciona mais.`,
+    `${nome}, tudo bem? Seu teste terminou, mas tenho uma boa noticia. Estamos com 15% de desconto esse mes, so que vale ate amanha.\n\nAcessa aqui: jardinei.com/upgrade?cupom=VOLTA15\n\nSe quiser aproveitar, e so clicar.`,
 
-    `E ai ${nome}! Seu teste gratis terminou, mas hoje ainda da tempo de garantir 15% OFF.\n\nCupom: VOLTA15 (expira hoje)\n\nAcessa: jardinei.com/upgrade?cupom=VOLTA15\n\nSe nao usar hoje, perdi o desconto.`,
+    `E ai ${nome}! Seu periodo de teste acabou. A boa noticia e que esse mes temos uma promocao: 15% OFF em qualquer plano.\n\nMas so ate amanha: jardinei.com/upgrade?cupom=VOLTA15\n\nDepois disso o preco volta ao normal.`,
 
-    `Oi ${nome}, passando rapido porque seu desconto de 15% expira hoje.\n\nSeu teste acabou mas o link abaixo ja aplica o cupom automatico:\n\njardinei.com/upgrade?cupom=VOLTA15\n\nSo vale ate meia-noite!`,
+    `Oi ${nome}, seu teste acabou mas calhou de cair numa semana de promocao. 15% OFF pra assinar, valido ate amanha.\n\njardinei.com/upgrade?cupom=VOLTA15\n\nSe precisar de ajuda pra escolher o plano, me chama.`,
 
-    `${nome}! Consegui segurar um cupom de 15% pra voce, mas so consigo manter ate hoje.\n\nSeu teste acabou e esse e o melhor momento pra assinar:\n\njardinei.com/upgrade?cupom=VOLTA15\n\nAmanha volta pro preco normal.`,
+    `${nome}! Seu teste do JARDINEI encerrou. Mas olha so: esse mes liberamos 15% de desconto pra novos assinantes. Vale ate amanha.\n\nAproveita: jardinei.com/upgrade?cupom=VOLTA15\n\nDepois o cupom expira.`,
+
+    `Oi ${nome}, passando pra avisar que seu teste acabou. Mas voce pegou uma epoca boa: temos 15% OFF esse mes.\n\nO desconto vale ate amanha: jardinei.com/upgrade?cupom=VOLTA15\n\nAmanha ja era, volta pro preco cheio.`,
+
+    `${nome}, tudo certo? Seu acesso gratis terminou, mas essa semana estamos com uma oferta de 15% OFF. So vale ate amanha.\n\njardinei.com/upgrade?cupom=VOLTA15\n\nQualquer duvida estou por aqui.`,
+
+    `E ai ${nome}! Vi que seu teste encerrou. Estamos com promocao esse mes: 15% OFF em qualquer plano, mas acaba amanha.\n\nLink com desconto: jardinei.com/upgrade?cupom=VOLTA15\n\nBora continuar fechando servico?`,
+
+    `Oi ${nome}! Seu teste acabou, mas consegui incluir voce na promocao do mes. 15% de desconto, valido ate amanha.\n\njardinei.com/upgrade?cupom=VOLTA15\n\nE so escolher o plano e o desconto ja aplica.`,
+
+    `${nome}, seu teste gratis terminou. A boa e que pegou a promocao do mes: 15% OFF pra quem assinar ate amanha.\n\nAcessa: jardinei.com/upgrade?cupom=VOLTA15\n\nDepois de amanha o cupom para de funcionar.`,
   ];
   return msgs[Math.floor(Math.random() * msgs.length)];
 }
@@ -173,13 +183,13 @@ async function checkPlans(req, res) {
   }
 
   // Overdue há mais de 7 dias → volta pro Grátis
-  const fourteenDaysAgo = new Date(now);
-  fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 7);
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const { data: overdueUsers } = await supabase
     .from('profiles')
     .select('user_id, full_name, phone')
     .eq('plan_status', 'overdue')
-    .lt('plan_overdue_since', fourteenDaysAgo.toISOString());
+    .lt('plan_overdue_since', sevenDaysAgo.toISOString());
 
   for (const user of overdueUsers || []) {
     await supabase.from('profiles').update({
@@ -195,7 +205,7 @@ async function checkPlans(req, res) {
 
     if (user.phone) {
       const nome = user.full_name?.split(' ')[0] || 'Cliente';
-      const msg = getVolta15Message(nome);
+      const msg = getPromoMessage(nome);
       await sendWhatsAppPromo(user.phone, msg);
     }
     results.overdueDowngraded++;
@@ -243,99 +253,165 @@ Renove agora para continuar com:
     results.reminders++;
   }
 
-  // 🎁 CUPOM DE CONVERSÃO - Trial no 2º dia (faltando 1 dia para acabar os 3 dias)
-  // Objetivo: Converter usuários FREE em clientes pagantes
-  const twoDaysAgo = new Date(now);
-  twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
-  const threeDaysAgo = new Date(now);
-  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+  // 📧 SEQUÊNCIA DE 5 EMAILS - benefícios durante e após trial (sem WhatsApp)
+  const nurturingEmails = [
+    { day: 1, type: 'nurture_email_day1', subject: (n) => `${n}, uma dica pra fechar mais servicos`,
+      html: (n) => `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+        <h2 style="color:#16a34a;">Bem-vindo ao JARDINEI, ${n}!</h2>
+        <p>Sabia que voce pode criar uma proposta profissional em menos de 2 minutos?</p>
+        <p>O cliente recebe pelo celular, ve suas plantas com foto e aprova na hora. Sem app, sem complicacao.</p>
+        <div style="background:#f0fdf4;padding:16px;border-radius:12px;margin:20px 0;">
+          <p style="margin:0;font-weight:bold;color:#16a34a;">Dica: crie sua primeira proposta agora e veja como fica!</p>
+        </div>
+        <div style="text-align:center;margin:24px 0;">
+          <a href="https://www.jardinei.com/propostas/nova" style="background:#16a34a;color:white;padding:14px 32px;border-radius:25px;text-decoration:none;display:inline-block;font-weight:bold;">Criar Minha Primeira Proposta</a>
+        </div>
+        <p style="color:#999;font-size:12px;">Voce tem 3 dias pra testar tudo de graca.</p>
+      </div>` },
+    { day: 2, type: 'nurture_email_day2', subject: (n) => `${n}, seus clientes vao notar a diferenca`,
+      html: (n) => `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+        <h2 style="color:#16a34a;">Sua marca em cada proposta</h2>
+        <p>Oi ${n}!</p>
+        <p>A proposta sai com <strong>sua marca, seus precos</strong>, tudo personalizado. O cliente acha que voce tem uma empresa grande.</p>
+        <p>E o melhor: voce recebe uma <strong>notificacao quando o cliente abre</strong>. Assim sabe a hora certa de ligar.</p>
+        <div style="background:#f0fdf4;padding:16px;border-radius:12px;margin:20px 0;">
+          <p style="margin:0;font-weight:bold;color:#16a34a;">Jardineiros que enviam proposta profissional fecham ate 3x mais.</p>
+        </div>
+        <div style="text-align:center;margin:24px 0;">
+          <a href="https://www.jardinei.com/configuracoes" style="background:#16a34a;color:white;padding:14px 32px;border-radius:25px;text-decoration:none;display:inline-block;font-weight:bold;">Personalizar Minha Marca</a>
+        </div>
+        <p style="color:#999;font-size:12px;">Seu teste gratis acaba amanha. Aproveite!</p>
+      </div>` },
+    { day: 4, type: 'nurture_email_day4', subject: (n) => `${n}, voce viu como funciona. E agora?`,
+      html: (n) => `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+        <h2 style="color:#16a34a;">Seu teste acabou, ${n}. E agora?</h2>
+        <p>Voce ja viu como e enviar uma proposta profissional. O cliente recebe, abre no celular e aprova.</p>
+        <p>Sem o JARDINEI, volta a ser orcamento por texto no WhatsApp. O cliente compara e escolhe quem parece mais profissional.</p>
+        <div style="background:#f0fdf4;padding:16px;border-radius:12px;margin:20px 0;">
+          <p style="margin:0;font-weight:bold;color:#16a34a;">Plano Mensal: R$ 97/mes. Plano Anual: R$ 67/mes.</p>
+          <p style="margin:8px 0 0;color:#666;">1 servico aprovado ja paga o investimento do mes.</p>
+        </div>
+        <div style="text-align:center;margin:24px 0;">
+          <a href="https://www.jardinei.com/upgrade" style="background:#16a34a;color:white;padding:14px 32px;border-radius:25px;text-decoration:none;display:inline-block;font-weight:bold;">Ver Planos</a>
+        </div>
+      </div>` },
+    { day: 5, type: 'nurture_email_day5', subject: (n) => `${n}, ultima chance de garantir 15% OFF`,
+      html: (n) => `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+        <h2 style="color:#16a34a;">Ainda da tempo, ${n}</h2>
+        <p>Ontem te mandei uma promocao de 15% OFF no WhatsApp. Se voce nao viu, o cupom ainda ta valido.</p>
+        <div style="background:#f0fdf4;padding:20px;border-radius:12px;margin:20px 0;text-align:center;">
+          <p style="font-size:28px;font-weight:bold;color:#16a34a;margin:0;">15% OFF</p>
+          <p style="color:#666;margin:8px 0 0;">Cupom: <strong>VOLTA15</strong></p>
+        </div>
+        <p>O desconto ja esta aplicado no link abaixo:</p>
+        <div style="text-align:center;margin:24px 0;">
+          <a href="https://www.jardinei.com/upgrade?cupom=VOLTA15" style="background:#16a34a;color:white;padding:14px 32px;border-radius:25px;text-decoration:none;display:inline-block;font-weight:bold;">Aproveitar 15% OFF</a>
+        </div>
+        <p style="color:#999;font-size:12px;">Esse e o ultimo email sobre isso. Depois disso o cupom expira.</p>
+      </div>` },
+  ];
 
-  const { data: trialEnding } = await supabase
-    .from('profiles')
-    .select('user_id, full_name, phone, created_at')
-    .eq('plan', 'free')
-    .gte('created_at', new Date(threeDaysAgo.setHours(0,0,0,0)).toISOString())
-    .lte('created_at', new Date(twoDaysAgo.setHours(23,59,59,999)).toISOString());
+  for (const step of nurturingEmails) {
+    const daysAgo = new Date(now);
+    daysAgo.setDate(daysAgo.getDate() - step.day);
+    const dayBefore = new Date(now);
+    dayBefore.setDate(dayBefore.getDate() - (step.day + 1));
 
-  for (const user of trialEnding || []) {
-    // Verificar se já enviou cupom para este usuário
-    const { data: existingNotif } = await supabase
-      .from('notifications')
-      .select('id')
-      .eq('user_id', user.user_id)
-      .eq('type', 'trial_ending_coupon')
-      .single();
+    const { data: usersForStep } = await supabase
+      .from('profiles')
+      .select('user_id, full_name, created_at')
+      .eq('plan', 'free')
+      .gte('created_at', new Date(dayBefore.setHours(0,0,0,0)).toISOString())
+      .lte('created_at', new Date(daysAgo.setHours(23,59,59,999)).toISOString());
 
-    if (existingNotif) continue; // Já enviou
+    for (const user of usersForStep || []) {
+      const { data: existing } = await supabase
+        .from('notifications')
+        .select('id')
+        .eq('user_id', user.user_id)
+        .eq('type', step.type)
+        .single();
 
-    await supabase.from('notifications').insert({
-      user_id: user.user_id, type: 'trial_ending_coupon',
-      title: '🎁 Seu teste grátis está acabando!',
-      message: 'Falta 1 dia! Use FICA10 e ganhe 10% OFF para continuar.',
-      read: false,
-    });
+      if (existing) continue;
 
-    // 📱 Enviar WhatsApp com cupom
-    if (user.phone) {
       const nome = user.full_name?.split(' ')[0] || 'Cliente';
-      const msg = `🎁 *Oferta especial pra você!*
+      const { data: authUser } = await supabase.auth.admin.getUserById(user.user_id);
+      const email = authUser?.user?.email;
 
-Olá ${nome}!
+      if (email) {
+        await sendEmail(email, step.subject(nome), step.html(nome));
+      }
 
-Seu *teste grátis* do JARDINEI acaba *AMANHÃ*!
+      await supabase.from('notifications').insert({
+        user_id: user.user_id, type: step.type,
+        title: 'Dica do JARDINEI',
+        message: 'Confira uma dica para fechar mais servicos.',
+        read: false,
+      });
 
-Você já criou propostas profissionais e viu como funciona. Agora é hora de dar o próximo passo!
-
-🏷️ *10% de desconto* já aplicado no link:
-
-👉 jardinei.com/upgrade?cupom=FICA10
-
-Assine agora e continue fechando mais orçamentos!
-
-— JARDINEI`;
-      await sendWhatsApp(user.phone, msg);
+      results.nurturingEmails = (results.nurturingEmails || 0) + 1;
     }
-    results.trialCoupons = (results.trialCoupons || 0) + 1;
   }
 
-  // 🎁 CUPOM VOLTA15 - Trial acabou há 1 dia (4º dia desde cadastro)
-  // Para quem não converteu no FICA10
+  // 🎁 PROMOÇÃO 15% OFF - Única mensagem WhatsApp + email, no dia que o trial expira (3º dia)
+  // Uma única mensagem: WhatsApp promo + email, avisando que acabou + promoção até amanhã
+  const threeDaysAgo = new Date(now);
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
   const fourDaysAgo = new Date(now);
   fourDaysAgo.setDate(fourDaysAgo.getDate() - 4);
-  const fiveDaysAgo = new Date(now);
-  fiveDaysAgo.setDate(fiveDaysAgo.getDate() - 5);
 
-  const { data: trialExpired } = await supabase
+  const { data: trialJustExpired } = await supabase
     .from('profiles')
     .select('user_id, full_name, phone, created_at')
     .eq('plan', 'free')
-    .gte('created_at', new Date(fiveDaysAgo.setHours(0,0,0,0)).toISOString())
-    .lte('created_at', new Date(fourDaysAgo.setHours(23,59,59,999)).toISOString());
+    .gte('created_at', new Date(fourDaysAgo.setHours(0,0,0,0)).toISOString())
+    .lte('created_at', new Date(threeDaysAgo.setHours(23,59,59,999)).toISOString());
 
-  for (const user of trialExpired || []) {
-    // Verificar se já enviou este cupom
+  for (const user of trialJustExpired || []) {
     const { data: existingNotif } = await supabase
       .from('notifications')
       .select('id')
       .eq('user_id', user.user_id)
-      .eq('type', 'trial_expired_coupon')
+      .eq('type', 'trial_expired_promo')
       .single();
 
     if (existingNotif) continue;
 
+    const nome = user.full_name?.split(' ')[0] || 'Cliente';
+
     await supabase.from('notifications').insert({
-      user_id: user.user_id, type: 'trial_expired_coupon',
-      title: '🎁 Última chance: 15% OFF!',
-      message: 'Seu teste acabou, mas temos uma oferta especial pra você!',
+      user_id: user.user_id, type: 'trial_expired_promo',
+      title: 'Seu teste acabou - 15% OFF até amanhã',
+      message: 'Seu teste grátis acabou, mas temos uma promoção de 15% OFF válida até amanhã!',
       read: false,
     });
 
+    // 📱 WhatsApp promo (instância separada, 10 variações)
     if (user.phone) {
-      const nome = user.full_name?.split(' ')[0] || 'Cliente';
-      const msg = getVolta15Message(nome);
-      await sendWhatsAppPromo(user.phone, msg);
+      await sendWhatsAppPromo(user.phone, getPromoMessage(nome));
     }
-    results.trialExpiredCoupons = (results.trialExpiredCoupons || 0) + 1;
+
+    // 📧 Email com a mesma oferta
+    const { data: authUser } = await supabase.auth.admin.getUserById(user.user_id);
+    const email = authUser?.user?.email;
+    if (email) {
+      const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+        <h2 style="color:#16a34a;">Seu teste gratis acabou, ${nome}!</h2>
+        <p>Mas temos uma boa noticia: esse mes estamos com uma promocao especial.</p>
+        <div style="background:#f0fdf4;padding:20px;border-radius:12px;margin:20px 0;text-align:center;">
+          <p style="font-size:24px;font-weight:bold;color:#16a34a;margin:0;">15% OFF</p>
+          <p style="color:#666;margin:8px 0 0;">Valido ate amanha. Cupom: <strong>VOLTA15</strong></p>
+        </div>
+        <p>O desconto ja esta aplicado no link abaixo:</p>
+        <div style="text-align:center;margin:24px 0;">
+          <a href="https://www.jardinei.com/upgrade?cupom=VOLTA15" style="background:#16a34a;color:white;padding:14px 32px;border-radius:25px;text-decoration:none;display:inline-block;font-weight:bold;">Aproveitar 15% OFF</a>
+        </div>
+        <p style="color:#999;font-size:12px;">Depois de amanha o preco volta ao normal.</p>
+      </div>`;
+      await sendEmail(email, `${nome}, 15% OFF no JARDINEI - vale ate amanha`, html);
+    }
+
+    results.trialPromos = (results.trialPromos || 0) + 1;
   }
 
   return res.status(200).json({ success: true, job: 'check-plans', results });
