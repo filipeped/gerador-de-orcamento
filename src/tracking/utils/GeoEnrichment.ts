@@ -49,11 +49,11 @@ export interface CachedGeoData {
 }
 
 export class GeoEnrichment {
-  private static readonly CACHE_KEY = '__geo_enrichment_cache_ipgeo';
+  private static readonly CACHE_KEY = '__geo_enrichment_cache';
   private static readonly CACHE_TTL = 24 * 60 * 60 * 1000; // 24 horas em ms
   private static readonly API_TIMEOUT = 3000; // 3 segundos
   private static readonly API_BASE_URL = 'https://api.ipgeolocation.io/ipgeo';
-  private static readonly API_KEY = import.meta.env.VITE_IPGEOLOCATION_API_KEY || '';
+  private static readonly API_KEY = (import.meta.env.VITE_IPGEOLOCATION_API_KEY || '86ceb141b4964e02931f28ce31951e9f').trim();
   private static cachedData: CachedGeoData | null = null;
 
   /**
@@ -235,8 +235,8 @@ export class GeoEnrichment {
       this.cachedData = null;
       if (typeof localStorage !== 'undefined') {
         localStorage.removeItem(this.CACHE_KEY);
-        // Limpar cache expirado
-        localStorage.removeItem('__geo_enrichment_cache');
+        // Limpar cache legado
+        localStorage.removeItem('__geo_enrichment_cache_ipgeo');
       }
       console.log('🧹 GEO: Cache limpo manualmente');
     } catch (error) {
