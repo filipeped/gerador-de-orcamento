@@ -1596,7 +1596,7 @@ export default function Configuracoes() {
                       Trial: <span className="font-medium text-neutral-700">
                         {user?.trialEndsAt ? (
                           `${Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} dias restantes`
-                        ) : "7 dias"}
+                        ) : "3 dias"}
                       </span>
                     </p>
                   </div>

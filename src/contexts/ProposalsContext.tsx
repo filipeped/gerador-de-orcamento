@@ -28,12 +28,12 @@ const isUUID = (str: string): boolean => {
 // - essential (Mensal R$97): 30 propostas/mês, 3 meses histórico
 // - pro (Anual R$804/ano): Ilimitado
 //
-// TRIAL (7 dias):
+// TRIAL (3 dias):
 // - 5 propostas ENVIADAS (não criadas)
 // - Se cliente aprovar: +48h e encerra trial
 //
 // FLUXO:
-// 1. Novo usuário → Trial 7 dias (5 propostas enviadas)
+// 1. Novo usuário → Trial 3 dias (5 propostas enviadas)
 // 2. Trial acaba → Grátis (0 propostas, só visualiza histórico)
 // 3. Quer criar mais → Paga Mensal ou Anual
 export const PLAN_LIMITS = {
@@ -266,7 +266,7 @@ export function ProposalsProvider({ children }: { children: ReactNode }) {
     fetchUserPlan();
   }, [user?.id]);
 
-  // TRIAL: 7 dias com limite de 5 propostas ENVIADAS
+  // TRIAL: 3 dias com limite de 5 propostas ENVIADAS
   // Após trial: aplica limite do plano (0 para Grátis)
   const monthlyLimit = user?.isInTrial ? TRIAL_SENT_LIMIT : PLAN_LIMITS[userPlan].proposalsPerMonth;
 

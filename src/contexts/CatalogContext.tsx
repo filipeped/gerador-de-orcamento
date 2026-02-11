@@ -129,7 +129,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     return "free";
   }, [user?.plan, user?.isAdmin]);
 
-  // Se está no trial (7 dias), tem itens ilimitados
+  // Se está no trial (3 dias), tem itens ilimitados
   // Depois do trial, aplica o limite do plano
   const customItemsLimit = user?.isInTrial ? Infinity : CATALOG_LIMITS[userPlan].customItemsLimit;
   const canAddCustomItem = customItemsCount < customItemsLimit;

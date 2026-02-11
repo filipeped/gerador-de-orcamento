@@ -10,7 +10,7 @@ export const FAQSection = memo(function FAQSection() {
   const faqs = [
     {
       question: "Preciso pagar para comecar?",
-      answer: "Nao! Voce tem 7 dias com tudo liberado. Depois, o plano gratis permite 2 propostas por mes.",
+      answer: "Nao! Voce tem 3 dias com tudo liberado. Depois, faca upgrade para continuar criando propostas.",
     },
     {
       question: "Vale a pena pra quem ta comecando?",

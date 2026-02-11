@@ -219,19 +219,19 @@ Renove agora para continuar com:
     results.reminders++;
   }
 
-  // 🎁 CUPOM DE CONVERSÃO - Trial no 6º dia (faltando 1 dia para acabar os 7 dias)
+  // 🎁 CUPOM DE CONVERSÃO - Trial no 2º dia (faltando 1 dia para acabar os 3 dias)
   // Objetivo: Converter usuários FREE em clientes pagantes
-  const sixDaysAgo = new Date(now);
-  sixDaysAgo.setDate(sixDaysAgo.getDate() - 6);
-  const sevenDaysAgo = new Date(now);
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const twoDaysAgo = new Date(now);
+  twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+  const threeDaysAgo = new Date(now);
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
 
   const { data: trialEnding } = await supabase
     .from('profiles')
     .select('user_id, full_name, phone, created_at')
     .eq('plan', 'free')
-    .gte('created_at', new Date(sevenDaysAgo.setHours(0,0,0,0)).toISOString())
-    .lte('created_at', new Date(sixDaysAgo.setHours(23,59,59,999)).toISOString());
+    .gte('created_at', new Date(threeDaysAgo.setHours(0,0,0,0)).toISOString())
+    .lte('created_at', new Date(twoDaysAgo.setHours(23,59,59,999)).toISOString());
 
   for (const user of trialEnding || []) {
     // Verificar se já enviou cupom para este usuário
@@ -274,19 +274,19 @@ Assine agora e continue fechando mais orçamentos!
     results.trialCoupons = (results.trialCoupons || 0) + 1;
   }
 
-  // 🎁 CUPOM VOLTA15 - Trial acabou há 1 dia (8º dia desde cadastro)
+  // 🎁 CUPOM VOLTA15 - Trial acabou há 1 dia (4º dia desde cadastro)
   // Para quem não converteu no FICA10
-  const eightDaysAgo = new Date(now);
-  eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
-  const nineDaysAgo = new Date(now);
-  nineDaysAgo.setDate(nineDaysAgo.getDate() - 9);
+  const fourDaysAgo = new Date(now);
+  fourDaysAgo.setDate(fourDaysAgo.getDate() - 4);
+  const fiveDaysAgo = new Date(now);
+  fiveDaysAgo.setDate(fiveDaysAgo.getDate() - 5);
 
   const { data: trialExpired } = await supabase
     .from('profiles')
     .select('user_id, full_name, phone, created_at')
     .eq('plan', 'free')
-    .gte('created_at', new Date(nineDaysAgo.setHours(0,0,0,0)).toISOString())
-    .lte('created_at', new Date(eightDaysAgo.setHours(23,59,59,999)).toISOString());
+    .gte('created_at', new Date(fiveDaysAgo.setHours(0,0,0,0)).toISOString())
+    .lte('created_at', new Date(fourDaysAgo.setHours(23,59,59,999)).toISOString());
 
   for (const user of trialExpired || []) {
     // Verificar se já enviou este cupom

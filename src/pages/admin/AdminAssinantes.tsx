@@ -114,7 +114,9 @@ export default function AdminAssinantes() {
     }
 
     // Filtro de status
-    if (statusFilter !== "all") {
+    if (statusFilter === "paid") {
+      filtered = filtered.filter((u) => u.plan !== "free");
+    } else if (statusFilter !== "all") {
       filtered = filtered.filter((u) => u.plan_status === statusFilter);
     }
 
@@ -379,6 +381,7 @@ export default function AdminAssinantes() {
             >
               <option value="all">Status</option>
               <option value="active">Ativo</option>
+              <option value="paid">Já comprou</option>
               <option value="cancelled">Cancelado</option>
               <option value="expired">Expirado</option>
               <option value="overdue">Inadimplente</option>

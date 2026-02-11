@@ -33,7 +33,7 @@ export interface UserProfile {
 }
 
 // Calcular dias de trial restantes
-const TRIAL_DAYS = 7;
+const TRIAL_DAYS = 3;
 function getTrialInfo(planStartedAt: string | null, createdAt: string, plan: string): { daysLeft: number; isInTrial: boolean; label: string } {
   // Só aplica trial para plano free (Basic)
   if (plan !== 'free') {

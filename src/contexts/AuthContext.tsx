@@ -114,15 +114,15 @@ interface User {
   planStatus: string;
   company: string;
   isAdmin: boolean;
-  isInTrial: boolean; // true se esta nos primeiros 7 dias (trial)
+  isInTrial: boolean; // true se esta nos primeiros 3 dias (trial)
   trialEndsAt: string | null; // data que o trial acaba
   phoneVerified: boolean;
 }
 
 // DuraÃ§Ã£o do trial em dias
-const TRIAL_DAYS = 7;
+const TRIAL_DAYS = 3;
 
-// Verifica se estÃ¡ no perÃ­odo de trial (7 dias apÃ³s plan_started_at ou created_at)
+// Verifica se está no período de trial (3 dias após plan_started_at ou created_at)
 function checkIsInTrial(planStartedAt: string | null, createdAt: string | null, plan: string): { isInTrial: boolean; trialEndsAt: string | null } {
   // SÃ³ aplica trial para plano free (Grátis)
   if (plan !== 'free') {
@@ -312,7 +312,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
 
 
-          // Novos usuários: 7 dias trial (tudo liberado), depois Grátis (0 propostas/mês)
+          // Novos usuários: 3 dias trial (tudo liberado), depois Grátis (0 propostas/mês)
           // Se quiser mais, paga Mensal ou Anual
           if (profile && profile.plan === 'free' && !profile.plan_started_at) {
             const { error: setupError } = await getSupabase()

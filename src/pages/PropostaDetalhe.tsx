@@ -161,7 +161,7 @@ export default function PropostaDetalhe() {
   const handleDownloadPDF = async () => {
     setIsGeneratingPDF(true);
     try {
-      // Marca d'água só aparece no plano Grátis DEPOIS do trial (7 dias)
+      // Marca d'água só aparece no plano Grátis DEPOIS do trial (3 dias)
       // Durante o trial, PDF é limpo como nos planos pagos
       const showWatermark = user?.plan === "Grátis" && !user?.isInTrial;
       await generateProposalPDF(proposal, showWatermark);
