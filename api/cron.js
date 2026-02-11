@@ -25,6 +25,7 @@ const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
 
 // 📢 Instância separada para mensagens promocionais (cupons, ofertas)
 const EVOLUTION_PROMO_INSTANCE = process.env.EVOLUTION_PROMO_INSTANCE || 'Jardinei Promoção';
+const EVOLUTION_PROMO_API_KEY = process.env.EVOLUTION_PROMO_API_KEY || EVOLUTION_API_KEY;
 
 // ========== HELPERS ==========
 
@@ -68,14 +69,14 @@ async function sendWhatsApp(phone, message) {
 
 // 📢 WhatsApp promocional - instância separada, SEM kill switch
 async function sendWhatsAppPromo(phone, message) {
-  if (!EVOLUTION_API_KEY || !phone) return false;
+  if (!EVOLUTION_PROMO_API_KEY || !phone) return false;
   try {
     let phoneNumber = phone.replace(/\D/g, '');
     if (phoneNumber.length === 11) phoneNumber = '55' + phoneNumber;
     if (phoneNumber.length < 12) return false;
     const response = await fetch(`${EVOLUTION_URL}/message/sendText/${encodeURIComponent(EVOLUTION_PROMO_INSTANCE)}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': EVOLUTION_API_KEY },
+      headers: { 'Content-Type': 'application/json', 'apikey': EVOLUTION_PROMO_API_KEY },
       body: JSON.stringify({ number: phoneNumber, text: message }),
     });
     return response.ok;
