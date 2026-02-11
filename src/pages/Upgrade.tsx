@@ -494,23 +494,35 @@ export default function Upgrade() {
               className={cn(
                 "relative bg-white rounded-2xl p-6 md:p-8 transition-all duration-300 flex flex-col cursor-pointer",
                 "hover:-translate-y-1 hover:shadow-xl active:scale-[0.98]",
-                plan.current
+                plan.current && plan.id !== "free"
                   ? "border-2 border-emerald-500 shadow-lg md:scale-[1.02] z-10 hover:shadow-emerald-200/50"
-                  : plan.highlighted
-                  ? "border-2 border-emerald-500 shadow-xl md:scale-[1.02] z-10 hover:shadow-emerald-200/50"
+                  : plan.id === "pro" && plan.highlighted
+                  ? "border-2 border-emerald-500 shadow-xl shadow-emerald-500/10 md:scale-[1.05] z-10 hover:shadow-emerald-200/50 bg-gradient-to-b from-emerald-50/50 to-white"
                   : "border border-neutral-200/80 hover:border-emerald-300",
                 plan.isDowngrade && "opacity-50 hover:translate-y-0 hover:shadow-none cursor-not-allowed"
               )}
             >
+              {/* Selecionado - só no Anual */}
+              {plan.id === "pro" && !plan.current && (
+                <div className="absolute top-4 right-4">
+                  <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center shadow-sm">
+                    <Check size={14} className="text-white" strokeWidth={3} />
+                  </div>
+                </div>
+              )}
+
               {/* Badge */}
               {plan.current ? (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="inline-flex items-center gap-1.5 bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow">
+                  <span className={cn(
+                    "inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full shadow",
+                    plan.id === "free" ? "bg-neutral-400 text-white" : "bg-emerald-500 text-white"
+                  )}>
                     <Check size={12} />
                     Seu plano
                   </span>
                 </div>
-              ) : plan.highlighted && plan.badge && (
+              ) : plan.id === "pro" && plan.highlighted && plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="inline-flex items-center gap-1.5 bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow">
                     {plan.id === "pro" ? <Rocket size={12} /> : <Crown size={12} />}
@@ -523,9 +535,9 @@ export default function Upgrade() {
               <div className="text-center mb-6">
                 <div className={cn(
                   "w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3",
-                  plan.current || plan.highlighted ? "bg-emerald-50" : "bg-neutral-100"
+                  (plan.current && plan.id !== "free") || (plan.id === "pro" && plan.highlighted) ? "bg-emerald-50" : "bg-neutral-100"
                 )}>
-                  <plan.icon className={plan.current || plan.highlighted ? "text-emerald-600" : "text-neutral-400"} size={24} />
+                  <plan.icon className={(plan.current && plan.id !== "free") || (plan.id === "pro" && plan.highlighted) ? "text-emerald-600" : "text-neutral-400"} size={24} />
                 </div>
                 <h3 className="text-lg font-semibold text-neutral-900 mb-1">{plan.name}</h3>
                 <p className="text-sm text-neutral-500">{plan.description}</p>
@@ -587,9 +599,9 @@ export default function Upgrade() {
                   <li key={index} className="flex items-start gap-3 text-sm">
                     <div className={cn(
                       "w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5",
-                      plan.current || plan.highlighted ? "bg-emerald-50" : "bg-neutral-100"
+                      (plan.current && plan.id !== "free") || (plan.id === "pro" && plan.highlighted) ? "bg-emerald-50" : "bg-neutral-100"
                     )}>
-                      <Check className={plan.current || plan.highlighted ? "text-emerald-600" : "text-neutral-400"} size={12} />
+                      <Check className={(plan.current && plan.id !== "free") || (plan.id === "pro" && plan.highlighted) ? "text-emerald-600" : "text-neutral-400"} size={12} />
                     </div>
                     <span className="text-neutral-600">{feature}</span>
                   </li>
