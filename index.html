@@ -223,7 +223,7 @@
         try {
           // Usar Web Crypto API (disponível em navegadores modernos)
           const encoder = new TextEncoder();
-          const data = encoder.encode(value.trim().toLowerCase());
+          const data = encoder.encode(value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
           const hashBuffer = await crypto.subtle.digest('SHA-256', data);
           const hashArray = Array.from(new Uint8Array(hashBuffer));
           const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
@@ -410,11 +410,11 @@
             if (cachedProfile.full_name) {
               var parts = cachedProfile.full_name.trim().split(' ');
               if (parts[0]) {
-                cachedUserDataPlain.fn = parts[0].toLowerCase();
+                cachedUserDataPlain.fn = parts[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
                 cachedUserDataHashed.fn = await hashSHA256(parts[0].toLowerCase());
               }
               if (parts.length > 1) {
-                cachedUserDataPlain.ln = parts[parts.length - 1].toLowerCase();
+                cachedUserDataPlain.ln = parts[parts.length - 1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
                 cachedUserDataHashed.ln = await hashSHA256(parts[parts.length - 1].toLowerCase());
               }
             }
