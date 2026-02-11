@@ -94,6 +94,15 @@ export const PricingSection = memo(function PricingSection() {
                     : "border border-neutral-200 bg-white"
               }`}
             >
+              {/* Selecionado - só no Anual */}
+              {plan.highlight && (
+                <div className="absolute top-4 right-4">
+                  <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center shadow-sm">
+                    <Check className="text-white w-3.5 h-3.5" strokeWidth={3} />
+                  </div>
+                </div>
+              )}
+
               {/* Popular Badge */}
               {plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
