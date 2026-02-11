@@ -312,14 +312,14 @@ export default function Upgrade() {
     {
       id: "free",
       name: "Gratis",
-      description: "Seu teste acabou",
+      description: "Voce esta perdendo clientes",
       monthlyPrice: 0,
       annualPrice: 0,
       icon: Zap,
       features: [
-        "Sem criar propostas novas",
-        "Apenas visualizar historico",
-        "PDF com marca d'agua",
+        "Nao pode criar propostas novas",
+        "Historico limitado a 30 dias",
+        "Propostas com marca d'agua JARDINEI",
       ],
       highlighted: false,
       badge: null,

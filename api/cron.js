@@ -16,12 +16,15 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.FROM_EMAIL || 'JARDINEI <noreply@jardinei.com>';
-// 🚫 KILL SWITCH: Desativado temporariamente para evitar block no WhatsApp
+// 🚫 KILL SWITCH: WhatsApp transacional desativado (propostas, lembretes, etc.)
 const WHATSAPP_DISABLED = true;
 
 const EVOLUTION_URL = process.env.EVOLUTION_URL || 'https://digitalpaisagismo-evolution.cloudfy.live';
 const EVOLUTION_INSTANCE = process.env.EVOLUTION_INSTANCE || 'jardinei';
 const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY;
+
+// 📢 Instância separada para mensagens promocionais (cupons, ofertas)
+const EVOLUTION_PROMO_INSTANCE = process.env.EVOLUTION_PROMO_INSTANCE || 'Jardinei Promoção';
 
 // ========== HELPERS ==========
 
@@ -61,6 +64,40 @@ async function sendWhatsApp(phone, message) {
   } catch {
     return false;
   }
+}
+
+// 📢 WhatsApp promocional - instância separada, SEM kill switch
+async function sendWhatsAppPromo(phone, message) {
+  if (!EVOLUTION_API_KEY || !phone) return false;
+  try {
+    let phoneNumber = phone.replace(/\D/g, '');
+    if (phoneNumber.length === 11) phoneNumber = '55' + phoneNumber;
+    if (phoneNumber.length < 12) return false;
+    const response = await fetch(`${EVOLUTION_URL}/message/sendText/${encodeURIComponent(EVOLUTION_PROMO_INSTANCE)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': EVOLUTION_API_KEY },
+      body: JSON.stringify({ number: phoneNumber, text: message }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+// 5 variações de mensagem VOLTA15 para evitar block do Meta
+function getVolta15Message(nome) {
+  const msgs = [
+    `Oi ${nome}! Seu teste do JARDINEI acabou e consegui liberar 15% OFF pra voce, mas so vale ate hoje.\n\nUsa o cupom VOLTA15 aqui: jardinei.com/upgrade?cupom=VOLTA15\n\nDepois de hoje o desconto expira!`,
+
+    `${nome}, tudo bem? Vi que seu teste terminou. Liberei um desconto de 15% pra voce mas ele expira hoje.\n\nAcessa agora: jardinei.com/upgrade?cupom=VOLTA15\n\nAmanha esse cupom nao funciona mais.`,
+
+    `E ai ${nome}! Seu teste gratis terminou, mas hoje ainda da tempo de garantir 15% OFF.\n\nCupom: VOLTA15 (expira hoje)\n\nAcessa: jardinei.com/upgrade?cupom=VOLTA15\n\nSe nao usar hoje, perdi o desconto.`,
+
+    `Oi ${nome}, passando rapido porque seu desconto de 15% expira hoje.\n\nSeu teste acabou mas o link abaixo ja aplica o cupom automatico:\n\njardinei.com/upgrade?cupom=VOLTA15\n\nSo vale ate meia-noite!`,
+
+    `${nome}! Consegui segurar um cupom de 15% pra voce, mas so consigo manter ate hoje.\n\nSeu teste acabou e esse e o melhor momento pra assinar:\n\njardinei.com/upgrade?cupom=VOLTA15\n\nAmanha volta pro preco normal.`,
+  ];
+  return msgs[Math.floor(Math.random() * msgs.length)];
 }
 
 function formatCurrency(value) {
@@ -157,22 +194,8 @@ async function checkPlans(req, res) {
 
     if (user.phone) {
       const nome = user.full_name?.split(' ')[0] || 'Cliente';
-      const msg = `📋 *Seu plano foi alterado*
-
-Olá ${nome},
-
-Seu plano foi alterado para *Grátis* pois o pagamento não foi identificado.
-
-Você agora tem 5 propostas grátis por mês.
-
-🎁 *Oferta de retorno:* Clique no link abaixo e ganhe *15% OFF* para voltar!
-
-👉 jardinei.com/upgrade?cupom=VOLTA15
-
-O desconto já está aplicado, é só escolher o plano!
-
-— JARDINEI`;
-      await sendWhatsApp(user.phone, msg);
+      const msg = getVolta15Message(nome);
+      await sendWhatsAppPromo(user.phone, msg);
     }
     results.overdueDowngraded++;
   }
@@ -308,20 +331,8 @@ Assine agora e continue fechando mais orçamentos!
 
     if (user.phone) {
       const nome = user.full_name?.split(' ')[0] || 'Cliente';
-      const msg = `🎁 *Última chance!*
-
-Olá ${nome}!
-
-Seu teste grátis acabou, mas preparamos algo especial:
-
-🏷️ *15% de desconto* para você começar!
-
-👉 jardinei.com/upgrade?cupom=VOLTA15
-
-Não perca essa oportunidade de criar propostas profissionais!
-
-— JARDINEI`;
-      await sendWhatsApp(user.phone, msg);
+      const msg = getVolta15Message(nome);
+      await sendWhatsAppPromo(user.phone, msg);
     }
     results.trialExpiredCoupons = (results.trialExpiredCoupons || 0) + 1;
   }

@@ -79,20 +79,24 @@ export const PricingSection = memo(function PricingSection() {
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto items-stretch">
           {plans.map((plan, index) => (
             <div
               key={index}
-              className={`relative bg-white rounded-2xl p-5 md:p-6 transition-all duration-300 ${
+              className={`relative bg-white rounded-2xl p-5 md:p-6 transition-all duration-300 flex flex-col ${
                 plan.popular
                   ? "border-2 border-emerald-500 shadow-lg md:scale-[1.02]"
-                  : "border border-neutral-200"
+                  : plan.highlight
+                    ? "border-2 border-emerald-400 shadow-md"
+                    : "border border-neutral-200"
               }`}
             >
               {/* Popular Badge */}
               {plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="inline-flex items-center gap-1.5 bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-full">
+                  <span className={`inline-flex items-center gap-1.5 text-white text-xs font-medium px-3 py-1 rounded-full ${
+                    plan.highlight ? "bg-emerald-600" : "bg-emerald-500"
+                  }`}>
                     <Crown size={12} />
                     {plan.badge}
                   </span>
@@ -120,7 +124,7 @@ export const PricingSection = memo(function PricingSection() {
               </div>
 
               {/* Features */}
-              <ul className="space-y-2.5 mb-6">
+              <ul className="space-y-2.5 mb-6 flex-1">
                 {plan.features.map((feature, featureIndex) => (
                   <li key={featureIndex} className="flex items-start gap-2">
                     <div className="w-5 h-5 rounded-full bg-emerald-50 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -134,8 +138,8 @@ export const PricingSection = memo(function PricingSection() {
               {/* CTA */}
               <Link
                 to="/cadastro"
-                className={`block w-full py-2.5 text-center rounded-full text-sm font-medium transition-colors ${
-                  plan.popular
+                className={`block w-full py-2.5 text-center rounded-full text-sm font-medium transition-colors mt-auto ${
+                  plan.popular || plan.highlight
                     ? "bg-emerald-500 hover:bg-emerald-600 text-white"
                     : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900"
                 }`}

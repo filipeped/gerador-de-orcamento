@@ -15,12 +15,12 @@ export function CTASection() {
             {/* Content */}
             <div className="relative z-10">
               <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight mb-4">
-                Seu próximo cliente pode fechar hoje
+                Enquanto voce pensa, outro jardineiro ja fechou o servico
               </h2>
 
               <p className="text-emerald-100 text-lg mb-8 max-w-2xl mx-auto">
-                Proposta profissional, com fotos das plantas, sua logo, e aprovação pelo celular.
-                <strong className="text-white"> Em menos de 1 minuto.</strong>
+                Quem envia proposta profissional primeiro, leva o cliente.
+                <strong className="text-white"> Comece agora em menos de 1 minuto.</strong>
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
@@ -28,7 +28,7 @@ export function CTASection() {
                   to="/cadastro"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-emerald-600 font-medium rounded-full transition-colors hover:bg-emerald-50 shadow-lg"
                 >
-                  Criar Minha Primeira Proposta
+                  Testar Gratis Agora
                   <ArrowRight size={18} />
                 </Link>
               </div>

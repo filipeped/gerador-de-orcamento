@@ -9,28 +9,28 @@ import {
 export const FAQSection = memo(function FAQSection() {
   const faqs = [
     {
-      question: "Preciso pagar para comecar?",
-      answer: "Nao! Voce tem 3 dias com tudo liberado. Depois, faca upgrade para continuar criando propostas.",
+      question: "Funciona pra paisagismo ou so jardinagem?",
+      answer: "Funciona pra qualquer tipo de servico ao ar livre: jardinagem, paisagismo, poda, manutencao de jardim, limpeza de terreno, irrigacao e muito mais. Voce personaliza os servicos e valores do seu jeito.",
     },
     {
-      question: "Vale a pena pra quem ta comecando?",
-      answer: "Com certeza! Na verdade, e quando mais faz diferenca. Cliente ainda nao te conhece, entao a primeira impressao conta muito. Uma proposta bonita passa mais confianca que textao no WhatsApp.",
+      question: "Meu cliente precisa instalar algum app?",
+      answer: "Nao! Voce envia um link por WhatsApp e o cliente abre direto no celular. Ele ve a proposta completa e aprova com um clique. Sem app, sem cadastro, sem complicacao.",
     },
     {
-      question: "Como envio a proposta pro cliente?",
-      answer: "Voce gera um link e manda por WhatsApp. O cliente abre no celular sem instalar nada.",
+      question: "Posso colocar minha marca e meus precos?",
+      answer: "Sim. Sua logo, suas cores e seus precos aparecem na proposta. O cliente recebe um documento profissional que parece de uma empresa grande, mesmo que voce trabalhe sozinho.",
     },
     {
-      question: "Funciona no celular?",
-      answer: "Sim! Criado pra quem trabalha no campo. Crie e envie propostas de qualquer lugar.",
+      question: "E se eu nao gostar? Tem garantia?",
+      answer: "Voce tem 3 dias gratis pra testar tudo sem compromisso. Se assinar e nao gostar, devolvemos 100% do valor em ate 7 dias. Sem perguntas, sem burocracia.",
     },
     {
-      question: "Posso cancelar quando quiser?",
-      answer: "Sim, sem multa. Seu acesso continua ate o fim do periodo pago.",
+      question: "Quanto custa?",
+      answer: "Plano Mensal R$97/mes ou Anual R$67/mes (cobrado R$804/ano). Na pratica, um unico servico aprovado ja paga o investimento do mes inteiro.",
     },
     {
-      question: "Como funciona a aprovacao digital?",
-      answer: "O cliente aceita pelo celular com um clique. Voce recebe notificacao na hora.",
+      question: "Preciso de computador?",
+      answer: "Nao. Funciona no celular, tablet ou computador. Crie e envie propostas de qualquer lugar, ate no meio de um servico.",
     },
   ];
 

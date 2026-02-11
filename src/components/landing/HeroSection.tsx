@@ -11,13 +11,13 @@ export function HeroSection() {
           <div className="text-center lg:text-left">
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-neutral-900 leading-[1.1] mb-6">
-              Propostas que{" "}
-              <span className="text-emerald-600">fecham mais rápido</span>
+              Feche mais servicos com{" "}
+              <span className="text-emerald-600">propostas que impressionam</span>
             </h1>
 
             {/* Subheadline */}
             <p className="text-lg text-neutral-500 mb-8 max-w-xl mx-auto lg:mx-0">
-              Crie propostas profissionais em menos de 1 minuto. Cliente recebe pelo WhatsApp e aprova pelo celular.
+              Saia do orcamento por texto no WhatsApp. Envie propostas profissionais que o cliente aprova na hora.
             </p>
 
             {/* CTAs */}
@@ -26,7 +26,7 @@ export function HeroSection() {
                 to="/cadastro"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors shadow-lg shadow-emerald-500/20"
               >
-                Criar Minha Primeira Proposta
+                Testar Gratis por 3 Dias
                 <ArrowRight size={18} />
               </Link>
               <a
@@ -39,7 +39,7 @@ export function HeroSection() {
 
             {/* Trust */}
             <p className="text-xs text-neutral-400 mt-6">
-              ✓ Grátis pra testar • ✓ Sem cartão • ✓ Cancela quando quiser
+              Gratis pra testar -- Sem cartao -- Cancela quando quiser
             </p>
 
             {/* Social Proof */}

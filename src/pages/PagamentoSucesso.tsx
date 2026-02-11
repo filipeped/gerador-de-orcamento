@@ -299,30 +299,30 @@ export default function PagamentoSucesso() {
               <>
                 <li className="flex items-center gap-3 text-neutral-600">
                   <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                  Criar propostas ilimitadas
+                  Propostas ilimitadas com sua marca
                 </li>
                 <li className="flex items-center gap-3 text-neutral-600">
                   <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                  Remover marca JARDINEI das propostas
+                  Catalogo completo de plantas
                 </li>
                 <li className="flex items-center gap-3 text-neutral-600">
                   <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                  Receber alertas no WhatsApp
+                  Suporte prioritario no WhatsApp
                 </li>
               </>
             ) : (
               <>
                 <li className="flex items-center gap-3 text-neutral-600">
                   <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                  Criar até 30 propostas por mês
+                  Propostas profissionais com sua marca
                 </li>
                 <li className="flex items-center gap-3 text-neutral-600">
                   <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                  Adicionar sua logo nas propostas
+                  Saber quando o cliente abrir a proposta
                 </li>
                 <li className="flex items-center gap-3 text-neutral-600">
                   <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                  Ver quando cliente abriu a proposta
+                  Parecer uma empresa grande pro cliente
                 </li>
               </>
             )}

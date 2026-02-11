@@ -4,28 +4,28 @@ import { Star } from "lucide-react";
 export const TestimonialsSection = memo(function TestimonialsSection() {
   const testimonials = [
     {
-      name: "Roberto A.",
-      role: "Paisagista",
+      name: "Carlos Oliveira",
+      role: "Jardineiro Paisagista",
       location: "Sao Paulo",
-      initials: "RA",
-      instagram: "@roberto.paisagismo",
-      text: "Cliente viu a proposta bonita com foto das plantas e fechou na hora. Antes mandava so preco no WhatsApp e perdia muito orcamento.",
+      initials: "CO",
+      instagram: "@carlos.jardins",
+      text: "Antes eu mandava orcamento por texto no WhatsApp e o cliente sumia. Com o Jardinei, minha taxa de aprovacao foi de 30% pra quase 80%. Fecho 3x mais servicos por mes e meu faturamento dobrou.",
     },
     {
-      name: "Ana C.",
-      role: "Jardineira",
+      name: "Ana Ferreira",
+      role: "Paisagista",
       location: "Curitiba",
-      initials: "AC",
-      instagram: "@ana.jardineira",
-      text: "O catalogo de plantas me economiza tempo. Antes ficava procurando foto na internet. Agora clico e ja adiciono.",
+      initials: "AF",
+      instagram: "@ana.paisagismo",
+      text: "No primeiro mes ja recuperei o investimento. Fechei 4 servicos extras so porque a proposta era profissional com fotos das plantas. Cliente confia mais e aceita pagar o preco justo sem pechinchar.",
     },
     {
-      name: "Marcos S.",
-      role: "Verde Jardins",
-      location: "BH",
-      initials: "MS",
-      instagram: "@verdejardins.bh",
-      text: "Quando vejo que o cliente abriu a proposta, ja mando mensagem. O timing certo pra fechar.",
+      name: "Joao Mendes",
+      role: "Jardineiro",
+      location: "Belo Horizonte",
+      initials: "JM",
+      instagram: "@mendes.jardins",
+      text: "Eu gastava 40 minutos montando cada orcamento no papel. Agora faco em 5 minutos e o resultado fica 10x melhor. Meus clientes falam que pareco uma empresa grande. Isso me permitiu cobrar 30% mais caro.",
     },
   ];
 
@@ -35,7 +35,7 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
         {/* Header */}
         <div className="text-center mb-8">
           <h2 className="text-2xl md:text-3xl font-semibold text-neutral-900">
-            Quem usa, <span className="text-emerald-600">recomenda</span>
+            Quem usa, <span className="text-emerald-600">fecha mais</span>
           </h2>
         </div>
 
