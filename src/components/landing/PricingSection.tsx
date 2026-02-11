@@ -17,8 +17,8 @@ export const PricingSection = memo(function PricingSection() {
       highlight: false,
       paid: false,
       features: [
-        "5 propostas no teste",
-        "Cliente aprova pelo celular",
+        "5 propostas pra testar",
+        "Propostas com marca JARDINEI",
         "Sem cartao de credito",
       ],
     },
@@ -35,11 +35,11 @@ export const PricingSection = memo(function PricingSection() {
       highlight: false,
       paid: true,
       features: [
-        "Propostas que impressionam o cliente",
         "Sua marca em cada orcamento",
         "Cliente aprova pelo celular",
+        "Notificacao quando cliente abrir",
         "Parece uma empresa grande",
-        "Historico de todos os clientes",
+        "30 propostas por mes",
       ],
     },
     {
@@ -59,7 +59,7 @@ export const PricingSection = memo(function PricingSection() {
         "Propostas e clientes ilimitados",
         "Catalogo completo de plantas",
         "Suporte prioritario no WhatsApp",
-        "Economize R$ 360 por ano",
+        "Economize R$ 360 comparado ao Mensal",
       ],
     },
   ];

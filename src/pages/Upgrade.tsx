@@ -333,14 +333,14 @@ export default function Upgrade() {
       annualPrice: 97,
       icon: Crown,
       features: [
-        "Propostas que impressionam o cliente",
         "Sua marca em cada orcamento",
         "Cliente aprova pelo celular",
+        "Notificacao quando cliente abrir",
         "Parece uma empresa grande",
-        "Historico de todos os clientes",
+        "30 propostas por mes",
       ],
       highlighted: currentPlanId === "free",
-      badge: "Mais escolhido",
+      badge: null,
       cta: "Quero fechar mais servicos",
     },
     {
@@ -355,10 +355,10 @@ export default function Upgrade() {
         "Propostas e clientes ilimitados",
         "Catalogo completo de plantas",
         "Suporte prioritario no WhatsApp",
-        "Economize R$ 360 por ano",
+        "Economize R$ 360 comparado ao Mensal",
       ],
       highlighted: currentPlanId === "free" || currentPlanId === "essential",
-      badge: "Melhor preco",
+      badge: "Mais escolhido",
       cta: "Quero o melhor preco",
     },
   ].map(plan => ({
@@ -604,10 +604,10 @@ export default function Upgrade() {
                   "w-full py-3 rounded-full text-sm font-medium transition-all",
                   plan.current
                     ? "bg-neutral-100 text-neutral-400 cursor-default"
-                    : plan.highlighted
-                    ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20"
                     : plan.isDowngrade
                     ? "bg-neutral-100 text-neutral-400 cursor-not-allowed"
+                    : plan.isUpgrade
+                    ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20"
                     : "bg-neutral-100 hover:bg-neutral-200 text-neutral-900"
                 )}
               >
