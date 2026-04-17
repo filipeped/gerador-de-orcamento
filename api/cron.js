@@ -165,7 +165,22 @@ export default async function handler(req, res) {
 async function checkPlans(req, res) {
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
   const now = new Date();
-  const results = { plansExpired: 0, overdueDowngraded: 0, reminders: 0 };
+  const results = { plansExpired: 0, overdueDowngraded: 0, reminders: 0, overdueReconciled: 0 };
+
+  // Reconciliação: overdue com vencimento futuro → volta pra active
+  // (cobre webhook PAYMENT_CONFIRMED perdido ou renovação manual que esqueceu o status)
+  const { data: staleOverdue } = await supabase
+    .from('profiles')
+    .select('user_id')
+    .eq('plan_status', 'overdue')
+    .gt('plan_expires_at', now.toISOString());
+
+  for (const user of staleOverdue || []) {
+    await supabase.from('profiles').update({
+      plan_status: 'active', plan_overdue_since: null, updated_at: now.toISOString(),
+    }).eq('user_id', user.user_id);
+    results.overdueReconciled++;
+  }
 
   // Planos pagos expirados → muda para overdue (7 dias de carência)
   const { data: expiredPlans } = await supabase

@@ -469,6 +469,30 @@ Obrigado por confiar no JARDINEI! 💚
       if (userId) {
         const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+        // 🛡️ Guard: ignorar PAYMENT_OVERDUE se plano ainda está válido
+        // (Asaas às vezes dispara OVERDUE de cobrança antiga DEPOIS do PAYMENT_RECEIVED do novo ciclo)
+        if (event.event === 'PAYMENT_OVERDUE') {
+          const { data: currentProfile } = await supabase
+            .from('profiles')
+            .select('plan_expires_at, plan_status')
+            .eq('user_id', userId)
+            .single();
+
+          if (currentProfile?.plan_expires_at) {
+            const expiresAt = new Date(currentProfile.plan_expires_at);
+            if (expiresAt > new Date() && currentProfile.plan_status === 'active') {
+              console.log('⏭️ Ignorando PAYMENT_OVERDUE: plano ativo até', expiresAt.toISOString(), 'userId:', userId);
+              if (logId) {
+                await supabaseLog.from('webhook_logs').update({
+                  status: 'success',
+                  error_message: 'stale overdue ignored (plan still active)',
+                }).eq('id', logId);
+              }
+              return res.status(200).json({ received: true, ignored: 'stale overdue event' });
+            }
+          }
+        }
+
         const newStatus = event.event === 'PAYMENT_OVERDUE' ? 'overdue' : 'cancelled';
 
         // Se é overdue, salvar quando começou a atrasar
