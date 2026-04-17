@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Lock } from "lucide-react";
 
 export const CreateProposalMockup = memo(function CreateProposalMockup() {
   // Imagens reais do banco de dados Supabase (tabela plantas2)
@@ -22,9 +22,9 @@ export const CreateProposalMockup = memo(function CreateProposalMockup() {
             <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
           </div>
-          <div className="flex-1 mx-4 bg-white rounded-md px-3 py-1 text-[11px] text-neutral-500 flex items-center gap-1.5 border border-neutral-200">
-            <span className="text-emerald-500">🔒</span>
-            jardinei.com/propostas/nova
+          <div className="flex-1 mx-2 sm:mx-4 bg-white rounded-md px-2 sm:px-3 py-1 text-[10px] sm:text-[11px] text-neutral-500 flex items-center gap-1.5 border border-neutral-200 truncate">
+            <Lock size={10} className="text-emerald-500 flex-shrink-0" />
+            <span className="truncate">jardinei.com/propostas/nova</span>
           </div>
         </div>
 

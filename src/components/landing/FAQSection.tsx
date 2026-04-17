@@ -40,7 +40,7 @@ export const FAQSection = memo(function FAQSection() {
 
   return (
     <section id="duvidas" className="py-12 md:py-16 bg-white">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-5 sm:px-6">
         {/* Section Header */}
         <div className="text-center mb-8">
           <h2 className="text-2xl md:text-3xl font-semibold text-neutral-900">

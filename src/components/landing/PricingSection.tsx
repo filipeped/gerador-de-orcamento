@@ -65,8 +65,8 @@ export const PricingSection = memo(function PricingSection() {
   ];
 
   return (
-    <section id="precos" className="py-16 md:py-20 bg-neutral-50">
-      <div className="container mx-auto px-4">
+    <section id="precos" className="py-12 md:py-20 bg-neutral-50">
+      <div className="container mx-auto px-5 sm:px-6">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-8">
           <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-3">
@@ -90,7 +90,7 @@ export const PricingSection = memo(function PricingSection() {
           {plans.map((plan, index) => (
             <div
               key={index}
-              className={`relative rounded-2xl p-5 md:p-6 transition-all duration-300 flex flex-col ${
+              className={`relative rounded-2xl p-6 md:p-7 transition-all duration-300 flex flex-col ${
                 plan.popular && plan.highlight
                   ? "border-2 border-emerald-500 shadow-2xl shadow-emerald-500/20 md:scale-[1.05] bg-white z-10 hover:shadow-emerald-500/30"
                   : plan.popular

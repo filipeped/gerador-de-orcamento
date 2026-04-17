@@ -57,7 +57,7 @@ export default function LandingPage() {
 
         {/* VSL - Placeholder pro vídeo de vendas */}
         <section className="py-12 md:py-16 bg-white">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-5 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-6">
               <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-2">
                 Veja funcionando
@@ -75,7 +75,7 @@ export default function LandingPage() {
 
         {/* Seção Problema - dor concreta com matemática */}
         <section className="py-12 md:py-24 bg-neutral-50">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-5 sm:px-6">
             <div className="max-w-2xl mx-auto text-center">
               <p className="text-xs font-medium text-red-500 uppercase tracking-wider mb-3">
                 O verdadeiro problema
@@ -121,7 +121,7 @@ export default function LandingPage() {
 
         {/* Comparação WhatsApp amador × Jardinei profissional */}
         <section className="py-12 md:py-20 bg-white">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-5 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-12">
               <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-2">
                 A diferença na prática
@@ -142,7 +142,7 @@ export default function LandingPage() {
 
         {/* Tela de criar proposta */}
         <section className="py-12 md:py-20 bg-neutral-50">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-5 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-10">
               <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-2">
                 Do seu lado
@@ -161,7 +161,7 @@ export default function LandingPage() {
 
         {/* Dashboard - faturamento visível */}
         <section className="py-12 md:py-20 bg-white">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-5 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-10">
               <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-2">
                 Seu controle total
@@ -180,7 +180,7 @@ export default function LandingPage() {
 
         {/* Seção Resultado - feche/fature/cobre */}
         <section className="py-12 md:py-20 bg-gradient-to-b from-emerald-50/50 to-white">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-5 sm:px-6">
             <div className="max-w-3xl mx-auto text-center">
               <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-2">
                 O resultado final
@@ -242,7 +242,7 @@ export default function LandingPage() {
 
         {/* Bloco de garantia */}
         <section className="py-12 md:py-20 bg-white">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-5 sm:px-6">
             <div className="max-w-3xl mx-auto">
               <div className="relative bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-3xl p-8 md:p-12 text-center text-white overflow-hidden">
                 <div className="absolute inset-0 opacity-10">
@@ -274,7 +274,7 @@ export default function LandingPage() {
           {/* Glow verde sutil no fundo */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
 
-          <div className="container mx-auto px-4 relative">
+          <div className="container mx-auto px-5 sm:px-6 relative">
             <div className="max-w-2xl mx-auto text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-3">
                 Cada dia esperando
@@ -307,7 +307,7 @@ export default function LandingPage() {
 
         {/* CTA final */}
         <section className="py-12 md:py-24 bg-gradient-to-b from-white to-emerald-50/50">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-5 sm:px-6">
             <div className="max-w-2xl mx-auto text-center">
               <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-neutral-900 mb-4">
                 Empresas que usam proposta profissional fecham{" "}

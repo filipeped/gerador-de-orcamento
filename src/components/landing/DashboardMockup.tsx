@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Check, Clock, TrendingUp, DollarSign } from "lucide-react";
+import { Check, Clock, TrendingUp, DollarSign, Lock } from "lucide-react";
 
 export const DashboardMockup = memo(function DashboardMockup() {
   const propostas = [
@@ -27,45 +27,45 @@ export const DashboardMockup = memo(function DashboardMockup() {
             <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
           </div>
-          <div className="flex-1 mx-4 bg-white rounded-md px-3 py-1 text-[11px] text-neutral-500 flex items-center gap-1.5 border border-neutral-200">
-            <span className="text-emerald-500">🔒</span>
-            jardinei.com/propostas
+          <div className="flex-1 mx-2 sm:mx-4 bg-white rounded-md px-2 sm:px-3 py-1 text-[10px] sm:text-[11px] text-neutral-500 flex items-center gap-1.5 border border-neutral-200 truncate">
+            <Lock size={10} className="text-emerald-500 flex-shrink-0" />
+            <span className="truncate">jardinei.com/propostas</span>
           </div>
         </div>
 
         {/* App content */}
-        <div className="bg-neutral-50 p-4 md:p-6">
+        <div className="bg-neutral-50 p-3 md:p-6">
           {/* Stats row */}
-          <div className="grid grid-cols-3 gap-3 mb-5">
-            <div className="bg-white rounded-xl p-3 border border-neutral-200">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center">
-                  <TrendingUp size={14} className="text-emerald-600" />
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4 md:mb-5">
+            <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200">
+              <div className="flex items-center gap-1.5 mb-1">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                  <TrendingUp size={12} className="text-emerald-600" />
                 </div>
-                <p className="text-[10px] text-neutral-500 uppercase tracking-wider font-semibold">Aprovadas</p>
+                <p className="text-[9px] sm:text-[10px] text-neutral-500 uppercase tracking-wider font-semibold truncate">Aprovadas</p>
               </div>
-              <p className="text-xl md:text-2xl font-bold text-neutral-900">12</p>
-              <p className="text-[10px] text-emerald-600 font-medium">+4 essa semana</p>
+              <p className="text-lg sm:text-xl md:text-2xl font-bold text-neutral-900">12</p>
+              <p className="text-[9px] sm:text-[10px] text-emerald-600 font-medium truncate">+4 essa semana</p>
             </div>
-            <div className="bg-white rounded-xl p-3 border border-neutral-200">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-7 h-7 rounded-lg bg-amber-100 flex items-center justify-center">
-                  <Clock size={14} className="text-amber-600" />
+            <div className="bg-white rounded-xl p-2 sm:p-3 border border-neutral-200">
+              <div className="flex items-center gap-1.5 mb-1">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+                  <Clock size={12} className="text-amber-600" />
                 </div>
-                <p className="text-[10px] text-neutral-500 uppercase tracking-wider font-semibold">Pendentes</p>
+                <p className="text-[9px] sm:text-[10px] text-neutral-500 uppercase tracking-wider font-semibold truncate">Pendentes</p>
               </div>
-              <p className="text-xl md:text-2xl font-bold text-neutral-900">5</p>
-              <p className="text-[10px] text-neutral-400">aguardando retorno</p>
+              <p className="text-lg sm:text-xl md:text-2xl font-bold text-neutral-900">5</p>
+              <p className="text-[9px] sm:text-[10px] text-neutral-400 truncate">aguardando</p>
             </div>
-            <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl p-3 text-white">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
-                  <DollarSign size={14} />
+            <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl p-2 sm:p-3 text-white">
+              <div className="flex items-center gap-1.5 mb-1">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-white/20 flex items-center justify-center flex-shrink-0">
+                  <DollarSign size={12} />
                 </div>
-                <p className="text-[10px] uppercase tracking-wider font-semibold opacity-90">Faturamento</p>
+                <p className="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold opacity-90 truncate">Faturou</p>
               </div>
-              <p className="text-xl md:text-2xl font-bold">R$ 24.5k</p>
-              <p className="text-[10px] opacity-90 font-medium">esse mês</p>
+              <p className="text-lg sm:text-xl md:text-2xl font-bold">R$ 24.5k</p>
+              <p className="text-[9px] sm:text-[10px] opacity-90 font-medium">esse mês</p>
             </div>
           </div>
 
@@ -80,19 +80,22 @@ export const DashboardMockup = memo(function DashboardMockup() {
                 const s = statusMap[p.status as keyof typeof statusMap];
                 const Icon = s.icon;
                 return (
-                  <div key={i} className="px-4 py-3 flex items-center gap-3 hover:bg-neutral-50 transition-colors">
-                    <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-xs font-bold text-emerald-700 flex-shrink-0">
+                  <div key={i} className="px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-3 hover:bg-neutral-50 transition-colors">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-100 flex items-center justify-center text-[10px] sm:text-xs font-bold text-emerald-700 flex-shrink-0">
                       {p.client.split(" ").map(n => n[0]).join("").substring(0, 2)}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-neutral-900 truncate">{p.client}</p>
                       <p className="text-[10px] text-neutral-500">{p.time}</p>
                     </div>
-                    <div className={`flex items-center gap-1 ${s.bg} ${s.text} ${s.border} border rounded-full px-2 py-0.5`}>
+                    <div className={`hidden sm:flex items-center gap-1 ${s.bg} ${s.text} ${s.border} border rounded-full px-2 py-0.5`}>
                       <Icon size={10} strokeWidth={2.5} />
                       <span className="text-[9px] font-semibold">{s.label}</span>
                     </div>
-                    <p className="text-sm font-bold text-neutral-900 min-w-[70px] text-right">{p.value}</p>
+                    <div className={`sm:hidden flex items-center justify-center ${s.bg} ${s.text} ${s.border} border rounded-full w-5 h-5 flex-shrink-0`}>
+                      <Icon size={10} strokeWidth={2.5} />
+                    </div>
+                    <p className="text-xs sm:text-sm font-bold text-neutral-900 min-w-[55px] sm:min-w-[70px] text-right">{p.value}</p>
                   </div>
                 );
               })}

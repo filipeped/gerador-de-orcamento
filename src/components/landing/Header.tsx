@@ -43,7 +43,7 @@ export function Header() {
         isScrolled && "shadow-lg"
       )}
     >
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-5 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex-shrink-0">

@@ -34,7 +34,7 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
 
   return (
     <section id="depoimentos" className="py-12 md:py-16 bg-neutral-50">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-5 sm:px-6">
         {/* Header */}
         <div className="text-center mb-8">
           <h2 className="text-2xl md:text-3xl font-semibold text-neutral-900">
@@ -47,7 +47,7 @@ export const TestimonialsSection = memo(function TestimonialsSection() {
           {testimonials.map((testimonial, index) => (
             <div
               key={index}
-              className="bg-white rounded-2xl p-5 md:p-6 border border-neutral-200 hover:border-emerald-200 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
+              className="bg-white rounded-2xl p-6 md:p-7 border border-neutral-200 hover:border-emerald-200 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
             >
               {/* Stars */}
               <div className="flex gap-0.5 mb-3">

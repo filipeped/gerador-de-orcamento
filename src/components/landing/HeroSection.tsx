@@ -8,39 +8,39 @@ export function HeroSection() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_70%_40%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.05)_1px,transparent_0)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)] pointer-events-none" />
 
-      <div className="container mx-auto px-4 relative">
+      <div className="container mx-auto px-5 sm:px-6 relative">
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-20 items-center">
           {/* Text Content */}
           <div className="text-center lg:text-left">
             {/* Eyebrow */}
-            <div className="inline-flex items-center gap-1.5 bg-white border border-emerald-200 text-emerald-700 text-[10px] md:text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full mb-4 shadow-sm">
+            <div className="inline-flex items-center gap-1.5 bg-white border border-emerald-200 text-emerald-700 text-[10px] md:text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6 shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Paisagismo e floricultura
             </div>
 
             {/* Headline — curta, punch-first */}
-            <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[4rem] font-medium tracking-[-0.035em] text-neutral-900 leading-[1.05] mb-4 text-balance">
+            <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[4rem] font-medium tracking-[-0.035em] text-neutral-900 leading-[1.1] mb-5 text-balance">
               Feche <span className="text-emerald-600">2x mais</span> orçamentos.{" "}
               <span className="text-neutral-500 font-normal">Em 3 minutos.</span>
             </h1>
 
             {/* Subheadline — curta */}
-            <p className="text-base md:text-lg text-neutral-600 mb-6 max-w-md mx-auto lg:mx-0 leading-relaxed">
+            <p className="text-base md:text-lg text-neutral-600 mb-8 max-w-md mx-auto lg:mx-0 leading-relaxed">
               Proposta profissional com sua marca. Cliente aprova pelo celular. Sem pechincha.
             </p>
 
             {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-2.5 justify-center lg:justify-start">
+            <div className="flex flex-col sm:flex-row gap-3 items-center sm:items-start justify-center lg:justify-start">
               <Link
                 to="/checkout?plan=pro"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full transition-all shadow-lg shadow-emerald-500/20 hover:shadow-xl hover:shadow-emerald-500/30 hover:-translate-y-0.5 text-sm md:text-base"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full transition-all shadow-lg shadow-emerald-500/20 hover:shadow-xl hover:shadow-emerald-500/30 hover:-translate-y-0.5 text-sm md:text-base"
               >
                 Quero Começar Agora
                 <ArrowRight size={18} />
               </Link>
               <a
                 href="#precos"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 border border-neutral-200 hover:bg-neutral-100 text-neutral-700 font-medium rounded-full transition-colors text-sm md:text-base"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 border border-neutral-200 hover:bg-neutral-100 text-neutral-700 font-medium rounded-full transition-colors text-sm md:text-base"
               >
                 Ver preços
               </a>

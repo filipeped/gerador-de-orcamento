@@ -7,7 +7,7 @@ export function Footer() {
     <footer className="bg-neutral-900 text-white">
       {/* Final CTA */}
       <div className="bg-emerald-600 py-8">
-        <div className="container mx-auto px-4 text-center">
+        <div className="container mx-auto px-5 sm:px-6 text-center">
           <p className="text-lg md:text-xl font-semibold text-white mb-2">
             Empresas de paisagismo que usam proposta profissional fecham o dobro.
           </p>
@@ -24,7 +24,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-10 md:py-12">
+      <div className="container mx-auto px-5 sm:px-6 py-10 md:py-12">
         {/* Top */}
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-8 mb-8">
           {/* Brand */}
