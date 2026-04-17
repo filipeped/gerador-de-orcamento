@@ -3,78 +3,70 @@ import { ArrowRight, Check, Leaf } from "lucide-react";
 
 export function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-center pt-20 pb-16 bg-neutral-50 overflow-hidden">
+    <section className="relative pt-24 pb-10 md:pt-28 md:pb-16 lg:min-h-screen lg:flex lg:items-center bg-neutral-50 overflow-hidden">
       {/* Textura: dot grid + radial glow verde sutil */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_70%_40%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.05)_1px,transparent_0)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)] pointer-events-none" />
 
       <div className="container mx-auto px-4 relative">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-20 items-center">
           {/* Text Content */}
           <div className="text-center lg:text-left">
-            {/* Eyebrow (call-out do target) */}
-            <div className="inline-flex items-center gap-2 bg-white border border-emerald-200 text-emerald-700 text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full mb-5 shadow-sm">
+            {/* Eyebrow */}
+            <div className="inline-flex items-center gap-1.5 bg-white border border-emerald-200 text-emerald-700 text-[10px] md:text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full mb-4 shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Pra donos de paisagismo e floricultura
+              Paisagismo e floricultura
             </div>
 
-            {/* Headline */}
-            <h1 className="text-[2.75rem] sm:text-5xl lg:text-[4.25rem] font-medium tracking-[-0.035em] text-neutral-900 leading-[1.05] mb-6 text-balance">
-              Pare de perder 8 de cada 10 orçamentos.{" "}
-              <span className="text-emerald-600">Feche o dobro</span> com uma proposta que o cliente não consegue ignorar.
+            {/* Headline — curta, punch-first */}
+            <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[4rem] font-medium tracking-[-0.035em] text-neutral-900 leading-[1.05] mb-4 text-balance">
+              Feche <span className="text-emerald-600">2x mais</span> orçamentos.{" "}
+              <span className="text-neutral-500 font-normal">Em 3 minutos.</span>
             </h1>
 
-            {/* Subheadline */}
-            <p className="text-lg text-neutral-600 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              Em <strong className="text-neutral-900">3 minutos</strong> você manda um link pro WhatsApp do cliente. Ele abre, vê sua marca, as fotos das plantas, o preço justificado — e aprova com 1 toque. <strong className="text-neutral-900">Sem voltar pra pechinchar.</strong>
+            {/* Subheadline — curta */}
+            <p className="text-base md:text-lg text-neutral-600 mb-6 max-w-md mx-auto lg:mx-0 leading-relaxed">
+              Proposta profissional com sua marca. Cliente aprova pelo celular. Sem pechincha.
             </p>
 
             {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+            <div className="flex flex-col sm:flex-row gap-2.5 justify-center lg:justify-start">
               <Link
                 to="/checkout?plan=pro"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full transition-all shadow-lg shadow-emerald-500/20 hover:shadow-xl hover:shadow-emerald-500/30 hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full transition-all shadow-lg shadow-emerald-500/20 hover:shadow-xl hover:shadow-emerald-500/30 hover:-translate-y-0.5 text-sm md:text-base"
               >
-                Quero Minha Primeira Proposta Hoje
+                Quero Começar Agora
                 <ArrowRight size={18} />
               </Link>
               <a
                 href="#precos"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-neutral-200 hover:bg-neutral-100 text-neutral-700 font-medium rounded-full transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 border border-neutral-200 hover:bg-neutral-100 text-neutral-700 font-medium rounded-full transition-colors text-sm md:text-base"
               >
                 Ver preços
               </a>
             </div>
 
-            {/* Preço + ROI */}
-            <p className="text-sm font-medium text-neutral-600 mt-5">
-              R$97/mês · <span className="text-emerald-600">1 serviço a mais por mês já paga 10x</span>
-            </p>
-
-            {/* Trust */}
-            <p className="text-xs text-neutral-500 mt-2">
-              Garantia 7 dias · Devolvemos 100% no Pix · Cancele quando quiser
+            {/* Trust compacto */}
+            <p className="text-xs text-neutral-500 mt-4">
+              R$97/mês · Garantia 7 dias · Cancele quando quiser
             </p>
 
             {/* Social Proof */}
-            <div className="mt-8 flex items-center justify-center lg:justify-start gap-6">
-              <div className="flex items-center gap-2.5">
-                <div className="flex -space-x-2">
-                  <div className="w-9 h-9 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold">R</div>
-                  <div className="w-9 h-9 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center text-white text-xs font-bold">M</div>
-                  <div className="w-9 h-9 rounded-full bg-emerald-700 border-2 border-white flex items-center justify-center text-white text-xs font-bold">A</div>
-                </div>
-                <div className="text-left">
-                  <p className="text-sm font-semibold text-neutral-900">500+ empresas</p>
-                  <p className="text-xs text-neutral-500">já faturaram <strong className="text-emerald-600">+R$2M</strong> em propostas Jardinei</p>
-                </div>
+            <div className="mt-6 flex items-center justify-center lg:justify-start gap-2.5">
+              <div className="flex -space-x-2">
+                <div className="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-[10px] font-bold">R</div>
+                <div className="w-8 h-8 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center text-white text-[10px] font-bold">M</div>
+                <div className="w-8 h-8 rounded-full bg-emerald-700 border-2 border-white flex items-center justify-center text-white text-[10px] font-bold">A</div>
+              </div>
+              <div className="text-left">
+                <p className="text-xs md:text-sm font-semibold text-neutral-900">500+ empresas · <span className="text-emerald-600">+R$2M em propostas</span></p>
               </div>
             </div>
           </div>
 
           {/* Visual - iPhone Mockup */}
-          <div className="relative animate-float-up scale-[0.85] sm:scale-100 origin-top">
-            <div className="relative mx-auto w-[280px] sm:w-[300px] lg:w-[340px]">
+          <div className="relative animate-float-up scale-[0.75] sm:scale-90 lg:scale-100 origin-top">
+            <div className="relative mx-auto w-[260px] sm:w-[300px] lg:w-[340px]">
 
 
               {/* iPhone Frame */}

@@ -74,7 +74,7 @@ export default function LandingPage() {
         <SocialProof />
 
         {/* Seção Problema - dor concreta com matemática */}
-        <section className="py-16 md:py-24 bg-neutral-50">
+        <section className="py-12 md:py-24 bg-neutral-50">
           <div className="container mx-auto px-4">
             <div className="max-w-2xl mx-auto text-center">
               <p className="text-xs font-medium text-red-500 uppercase tracking-wider mb-3">
@@ -120,7 +120,7 @@ export default function LandingPage() {
         </section>
 
         {/* Comparação WhatsApp amador × Jardinei profissional */}
-        <section className="py-16 md:py-20 bg-white">
+        <section className="py-12 md:py-20 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-2xl mx-auto text-center mb-12">
               <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-2">
@@ -141,7 +141,7 @@ export default function LandingPage() {
         </section>
 
         {/* Tela de criar proposta */}
-        <section className="py-16 md:py-20 bg-neutral-50">
+        <section className="py-12 md:py-20 bg-neutral-50">
           <div className="container mx-auto px-4">
             <div className="max-w-2xl mx-auto text-center mb-10">
               <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-2">
@@ -160,7 +160,7 @@ export default function LandingPage() {
         </section>
 
         {/* Dashboard - faturamento visível */}
-        <section className="py-16 md:py-20 bg-white">
+        <section className="py-12 md:py-20 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-2xl mx-auto text-center mb-10">
               <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-2">
@@ -179,7 +179,7 @@ export default function LandingPage() {
         </section>
 
         {/* Seção Resultado - feche/fature/cobre */}
-        <section className="py-16 md:py-20 bg-gradient-to-b from-emerald-50/50 to-white">
+        <section className="py-12 md:py-20 bg-gradient-to-b from-emerald-50/50 to-white">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
               <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-2">
@@ -241,7 +241,7 @@ export default function LandingPage() {
         </Suspense>
 
         {/* Bloco de garantia */}
-        <section className="py-16 md:py-20 bg-white">
+        <section className="py-12 md:py-20 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto">
               <div className="relative bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-3xl p-8 md:p-12 text-center text-white overflow-hidden">
@@ -270,7 +270,7 @@ export default function LandingPage() {
         </section>
 
         {/* Urgência temporal - custo da inação (empurrão após ver preço + garantia) */}
-        <section className="py-14 md:py-20 bg-neutral-900 relative overflow-hidden">
+        <section className="py-12 md:py-20 bg-neutral-900 relative overflow-hidden">
           {/* Glow verde sutil no fundo */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
 
@@ -306,7 +306,7 @@ export default function LandingPage() {
         </Suspense>
 
         {/* CTA final */}
-        <section className="py-16 md:py-24 bg-gradient-to-b from-white to-emerald-50/50">
+        <section className="py-12 md:py-24 bg-gradient-to-b from-white to-emerald-50/50">
           <div className="container mx-auto px-4">
             <div className="max-w-2xl mx-auto text-center">
               <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-neutral-900 mb-4">
