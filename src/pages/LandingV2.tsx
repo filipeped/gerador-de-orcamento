@@ -97,13 +97,14 @@ function Nav() {
 }
 
 // =============================================================================
-// HERO — editorial, personality, brackets signature
+// HERO — dramatic, editorial, personality
 // =============================================================================
 function Hero() {
   return (
     <section className="relative pt-32 md:pt-36 pb-12 md:pb-16 overflow-hidden">
-      {/* Backdrop glow */}
+      {/* Backdrop: soft green glow */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_50%_30%,rgba(16,185,129,0.12),transparent)] pointer-events-none" />
+      {/* Grid texture */}
       <div
         className="absolute inset-0 opacity-[0.35] pointer-events-none"
         style={{
@@ -114,17 +115,24 @@ function Hero() {
       />
 
       <div className="relative max-w-5xl mx-auto px-5 sm:px-6">
-        {/* Editorial label */}
+        {/* Pill indicator */}
         <div className="flex justify-center mb-8">
-          <EditorialLabel capitulo="00" titulo="O MANIFESTO" />
+          <div className="inline-flex items-center gap-2 bg-white border border-neutral-200 rounded-full pl-1.5 pr-3 py-1 shadow-sm">
+            <span className="inline-flex items-center gap-1 bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+              Novo
+            </span>
+            <span className="text-xs text-neutral-700 font-medium">
+              Pra paisagistas que cansaram do WhatsApp
+            </span>
+          </div>
         </div>
 
-        {/* Main headline — brackets signature + large editorial */}
-        <h1 className="relative text-center font-display font-semibold tracking-[-0.045em] leading-[0.95] text-neutral-950 mb-8">
+        {/* Main headline — huge, editorial */}
+        <h1 className="relative text-center font-semibold tracking-[-0.045em] leading-[0.95] text-neutral-950 mb-6">
           <span className="block text-[2.75rem] sm:text-6xl md:text-7xl lg:text-[6rem]">
-            <span className="text-emerald-500 font-normal mr-1.5 md:mr-3">[</span>
             Feche <span className="relative inline-block">
               <span className="relative z-10">o dobro</span>
+              {/* Underline drawn */}
               <svg
                 className="absolute -bottom-1 md:-bottom-2 left-0 w-full h-2.5 md:h-4 text-emerald-500"
                 viewBox="0 0 300 16"
@@ -139,20 +147,19 @@ function Hero() {
                   strokeLinecap="round"
                 />
               </svg>
-            </span>
-            <span className="text-emerald-500 font-normal ml-1.5 md:ml-3">]</span>
+            </span>.
           </span>
-          <span className="block mt-2 text-[2.25rem] sm:text-5xl md:text-6xl lg:text-[5rem] text-neutral-500 font-normal italic">
+          <span className="block mt-2 text-[2.25rem] sm:text-5xl md:text-6xl lg:text-[5rem] text-neutral-400 font-normal">
             Em 3 minutos.
           </span>
         </h1>
 
         {/* Sub */}
         <p className="text-center text-base md:text-xl text-neutral-600 max-w-2xl mx-auto leading-relaxed mb-10">
-          500+ empresas de paisagismo e floricultura trocaram orçamento bagunçado no zap por <strong className="text-neutral-950 font-semibold">proposta profissional que fecha no mesmo dia</strong>.
+          500+ empresas de paisagismo e floricultura trocaram orçamento bagunçado no zap por <strong className="text-neutral-900 font-semibold">proposta profissional que fecha no mesmo dia</strong>.
         </p>
 
-        {/* CTA */}
+        {/* CTA cluster */}
         <div className="flex flex-col items-center gap-4 mb-14">
           <Link
             to={CTA_URL}
@@ -182,11 +189,27 @@ function Hero() {
           </div>
         </div>
 
-        {/* VSL — hero visual (limpo, sem floating badges redundantes) */}
+        {/* VSL — hero visual */}
         <div className="relative max-w-3xl mx-auto group">
+          {/* Floating badges */}
+          <div className="absolute -left-2 md:-left-8 top-8 z-10 hidden sm:block rotate-[-6deg]">
+            <div className="bg-white border border-neutral-200 rounded-xl p-3 shadow-xl">
+              <p className="text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Taxa fechamento</p>
+              <p className="text-2xl font-bold text-emerald-600 tabular-nums">45%</p>
+            </div>
+          </div>
+          <div className="absolute -right-2 md:-right-8 bottom-12 z-10 hidden sm:block rotate-[4deg]">
+            <div className="bg-neutral-950 text-white rounded-xl p-3 shadow-xl">
+              <p className="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Faturamento médio</p>
+              <p className="text-2xl font-bold text-emerald-400 tabular-nums">+R$11k</p>
+            </div>
+          </div>
+
+          {/* Glow ring */}
           <div className="absolute -inset-6 bg-gradient-to-r from-emerald-500/20 via-emerald-400/30 to-emerald-500/20 blur-3xl opacity-60 group-hover:opacity-80 transition-opacity" />
 
           <div className="relative aspect-video rounded-3xl overflow-hidden border border-neutral-200 shadow-2xl bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 cursor-pointer">
+            {/* Animated emerald ring pulse */}
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="relative">
                 <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-75" />
@@ -194,12 +217,6 @@ function Hero() {
                   <Play size={32} className="text-white ml-1.5" fill="white" />
                 </div>
               </div>
-            </div>
-
-            {/* Annotation — 1 only, contextual */}
-            <div className="absolute top-4 left-4 flex items-center gap-1.5 bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-lg">
-              <Check size={10} strokeWidth={3} />
-              Aprovada em 2h
             </div>
 
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
@@ -213,7 +230,7 @@ function Hero() {
         </div>
 
         {/* Scroll hint */}
-        <div className="mt-12 flex flex-col items-center gap-2 text-neutral-500">
+        <div className="mt-12 flex flex-col items-center gap-2 text-neutral-400">
           <p className="text-[10px] uppercase tracking-[0.2em] font-semibold">Veja o quanto tá perdendo</p>
           <ArrowDown size={16} className="animate-bounce" />
         </div>
@@ -223,58 +240,34 @@ function Hero() {
 }
 
 // =============================================================================
-// EDITORIAL LABEL — assinatura visual repetida (CAPÍTULO XX · TÍTULO)
-// =============================================================================
-function EditorialLabel({ capitulo, titulo, variant = "light" }: { capitulo: string; titulo: string; variant?: "light" | "dark" | "danger" }) {
-  const colors = {
-    light: "text-emerald-600",
-    dark: "text-emerald-400",
-    danger: "text-red-500",
-  };
-  return (
-    <div className={`inline-flex items-center gap-3 ${colors[variant]}`}>
-      <div className="w-8 h-px bg-current" />
-      <span className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.25em]">
-        Capítulo {capitulo} · {titulo}
-      </span>
-      <div className="w-8 h-px bg-current" />
-    </div>
-  );
-}
-
-// =============================================================================
-// TRUST BAR — marquee contínuo, editorial
+// TRUST BAR — Logos/stats after hero
 // =============================================================================
 function TrustBar() {
-  const items = [
-    { value: "+R$ 2M", label: "em propostas aprovadas" },
-    { value: "45%", label: "taxa de fechamento", highlight: true },
-    { value: "500+", label: "empresas ativas" },
-    { value: "800+", label: "plantas no catálogo" },
-    { value: "3 min", label: "pra montar proposta" },
-    { value: "4.9/5", label: "avaliação média" },
-    { value: "R$ 67/mês", label: "no plano Anual", highlight: true },
-  ];
-  const loop = [...items, ...items]; // duplicar pra loop suave
-
   return (
-    <section className="py-8 md:py-10 border-y border-neutral-200 bg-neutral-50/60 overflow-hidden">
-      {/* fade lateral */}
-      <div className="absolute left-0 w-24 md:w-40 h-full bg-gradient-to-r from-neutral-50 to-transparent z-10 pointer-events-none" />
-      <div className="relative flex items-center">
-        <div className="flex items-center shrink-0 gap-6 md:gap-10 animate-marquee whitespace-nowrap">
-          {loop.map((it, i) => (
-            <div key={i} className="flex items-center gap-3 shrink-0">
-              <p className={`text-xl md:text-2xl font-bold tabular-nums tracking-tight ${it.highlight ? "text-emerald-600" : "text-neutral-950"}`}>
-                {it.value}
-              </p>
-              <p className="text-xs md:text-sm text-neutral-500">{it.label}</p>
-              <span className="text-neutral-300 text-xl">—</span>
-            </div>
-          ))}
+    <section className="py-10 md:py-14 border-y border-neutral-200 bg-neutral-50/60">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6">
+        <p className="text-center text-[10px] md:text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500 mb-6">
+          Resultado real com 500+ empresas
+        </p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-4 items-center">
+          <TrustStat value="+R$2M" label="em propostas aprovadas" />
+          <TrustStat value="45%" label="taxa de fechamento" highlight />
+          <TrustStat value="3 min" label="pra montar proposta" />
+          <TrustStat value="4.9/5" label="avaliação média" />
         </div>
       </div>
     </section>
+  );
+}
+
+function TrustStat({ value, label, highlight = false }: { value: string; label: string; highlight?: boolean }) {
+  return (
+    <div className="text-center">
+      <p className={`text-3xl md:text-4xl font-bold tabular-nums tracking-tight ${highlight ? "text-emerald-600" : "text-neutral-950"}`}>
+        {value}
+      </p>
+      <p className="text-xs md:text-sm text-neutral-500 mt-0.5">{label}</p>
+    </div>
   );
 }
 
@@ -288,19 +281,19 @@ function PainMath() {
         <div className="grid md:grid-cols-[1fr,1.2fr] gap-10 md:gap-16 items-center">
           {/* Left: Big number statement */}
           <div>
-            <div className="mb-6">
-              <EditorialLabel capitulo="01" titulo="O Problema" variant="danger" />
-            </div>
-            <h2 className="font-display font-semibold tracking-[-0.04em] leading-[0.95] mb-6">
+            <p className="text-[11px] font-semibold text-red-500 uppercase tracking-[0.2em] mb-4">
+              → O que o WhatsApp te custa
+            </p>
+            <h2 className="font-semibold tracking-[-0.04em] leading-[0.95] mb-6">
               <span className="block text-3xl md:text-5xl text-neutral-950">Você perde</span>
               <span className="block text-[4rem] md:text-[7rem] text-red-500 tabular-nums leading-[0.9] my-2">
                 R$14k
               </span>
               <span className="block text-3xl md:text-5xl text-neutral-950">por mês.</span>
-              <span className="block text-3xl md:text-5xl text-neutral-500 font-normal italic mt-1">Toda semana.</span>
+              <span className="block text-3xl md:text-5xl text-neutral-400 font-normal mt-1">Toda semana.</span>
             </h2>
             <p className="text-base md:text-lg text-neutral-600 leading-relaxed max-w-md">
-              E não é culpa do seu trabalho. É culpa do <strong className="text-neutral-950">jeito que você apresenta o preço</strong>.
+              E não é culpa do seu trabalho. É culpa do <strong className="text-neutral-900">jeito que você apresenta o preço</strong>.
             </p>
           </div>
 
@@ -360,16 +353,13 @@ function Transformation() {
       <div className="relative max-w-6xl mx-auto px-5 sm:px-6">
         {/* Section header */}
         <div className="max-w-2xl mx-auto text-center mb-12 md:mb-16">
-          <div className="flex justify-center mb-5">
-            <EditorialLabel capitulo="02" titulo="A Diferença" variant="dark" />
-          </div>
-          <h2 className="font-display font-semibold tracking-[-0.035em] leading-[1.05] text-4xl md:text-6xl mb-4">
+          <p className="text-[11px] font-semibold text-emerald-400 uppercase tracking-[0.2em] mb-4">
+            Mesmo jardim. Mesmo preço.
+          </p>
+          <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-4xl md:text-6xl mb-4">
             O que muda quando{" "}
             <span className="text-emerald-400">o cliente abre o link?</span>
           </h2>
-          <p className="text-neutral-400 text-sm md:text-base italic">
-            Mesmo jardim. Mesmo preço. Resposta totalmente diferente.
-          </p>
         </div>
 
         {/* Asymmetric comparison */}
@@ -518,10 +508,10 @@ function Plan() {
     <section className="py-20 md:py-32 bg-white relative overflow-hidden">
       <div className="max-w-4xl mx-auto px-5 sm:px-6">
         <div className="text-center mb-14 md:mb-20">
-          <div className="flex justify-center mb-5">
-            <EditorialLabel capitulo="03" titulo="Seu Plano" />
-          </div>
-          <h2 className="font-display font-semibold tracking-[-0.035em] leading-[1.05] text-4xl md:text-6xl text-neutral-950">
+          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-4">
+            → Em 3 movimentos
+          </p>
+          <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-4xl md:text-6xl text-neutral-950">
             Do <span className="line-through text-neutral-400 decoration-red-400 decoration-4">WhatsApp bagunçado</span>
             <br />
             pro <span className="text-emerald-600">fechamento na hora</span>.
@@ -608,10 +598,10 @@ function Proof() {
     <section className="py-20 md:py-32 bg-gradient-to-b from-white to-neutral-50">
       <div className="max-w-6xl mx-auto px-5 sm:px-6">
         <div className="max-w-2xl mb-12 md:mb-16">
-          <div className="mb-5">
-            <EditorialLabel capitulo="04" titulo="Quem Usa Fatura" />
-          </div>
-          <h2 className="font-display font-semibold tracking-[-0.035em] leading-[1.05] text-4xl md:text-6xl text-neutral-950">
+          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-4">
+            Dinheiro real, gente real
+          </p>
+          <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-4xl md:text-6xl text-neutral-950">
             O que os paisagistas <br className="hidden md:block" /><span className="text-emerald-600 italic">estão fazendo</span> com Jardinei.
           </h2>
         </div>
@@ -662,10 +652,10 @@ function Offer() {
     <section id="precos" className="py-20 md:py-32 bg-neutral-50">
       <div className="max-w-5xl mx-auto px-5 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-12 md:mb-14">
-          <div className="flex justify-center mb-5">
-            <EditorialLabel capitulo="05" titulo="A Oferta" />
-          </div>
-          <h2 className="font-display font-semibold tracking-[-0.035em] leading-[1.05] text-4xl md:text-6xl text-neutral-950 mb-5">
+          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-4">
+            Um almoço por semana
+          </p>
+          <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-4xl md:text-6xl text-neutral-950 mb-5">
             Paga-se com <span className="text-emerald-600">1 serviço</span>. <br />
             Fecha muito mais.
           </h2>
@@ -833,10 +823,10 @@ function FAQ() {
     <section className="py-20 md:py-28 bg-white">
       <div className="max-w-3xl mx-auto px-5 sm:px-6">
         <div className="mb-12 md:mb-14">
-          <div className="mb-5">
-            <EditorialLabel capitulo="06" titulo="Dúvidas" />
-          </div>
-          <h2 className="font-display font-semibold tracking-[-0.035em] leading-[1.05] text-3xl md:text-5xl text-neutral-950">
+          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-4">
+            Ainda em dúvida?
+          </p>
+          <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-3xl md:text-5xl text-neutral-950">
             As perguntas que <br className="hidden sm:block" /><span className="text-emerald-600 italic">todo mundo faz</span>.
           </h2>
         </div>
@@ -895,10 +885,8 @@ function FinalCTA() {
           Enquanto você pensa
         </div>
 
-        <h2 className="font-display font-semibold tracking-[-0.04em] leading-[0.95] text-4xl md:text-7xl mb-8">
-          <span className="text-emerald-500 font-normal mr-1.5 md:mr-3">[</span>
+        <h2 className="font-semibold tracking-[-0.04em] leading-[0.95] text-4xl md:text-7xl mb-8">
           Cada dia parado
-          <span className="text-emerald-500 font-normal ml-1.5 md:ml-3">]</span>
           <br />
           <span className="text-red-400 tabular-nums">= R$ 1.800</span>{" "}
           <span className="text-white font-normal italic">no bolso</span>
