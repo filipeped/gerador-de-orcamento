@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Check, ArrowRight } from "lucide-react";
+import { Check, X } from "lucide-react";
 
 export const WhatsAppComparisonMockup = memo(function WhatsAppComparisonMockup() {
   return (
@@ -69,8 +69,9 @@ me avisa ai`}
           </div>
 
           {/* Status bar */}
-          <div className="bg-red-50 border-t border-red-200 px-3 py-2 text-center">
-            <p className="text-[11px] text-red-600 font-semibold">❌ Cliente sumiu · Serviço perdido</p>
+          <div className="bg-red-50 border-t border-red-200 px-3 py-2 flex items-center justify-center gap-1.5">
+            <X size={12} className="text-red-600" strokeWidth={3} />
+            <p className="text-[11px] text-red-600 font-semibold">Cliente sumiu · Serviço perdido</p>
           </div>
         </div>
       </div>
@@ -155,8 +156,9 @@ me avisa ai`}
           </div>
 
           {/* Status bar */}
-          <div className="bg-emerald-50 border-t border-emerald-200 px-3 py-2 text-center">
-            <p className="text-[11px] text-emerald-700 font-semibold">✅ Cliente aprovou · Serviço fechado</p>
+          <div className="bg-emerald-50 border-t border-emerald-200 px-3 py-2 flex items-center justify-center gap-1.5">
+            <Check size={12} className="text-emerald-700" strokeWidth={3} />
+            <p className="text-[11px] text-emerald-700 font-semibold">Cliente aprovou · Serviço fechado em 2h</p>
           </div>
         </div>
       </div>

@@ -9,16 +9,16 @@ export function Footer() {
       <div className="bg-emerald-600 py-8">
         <div className="container mx-auto px-4 text-center">
           <p className="text-lg md:text-xl font-semibold text-white mb-2">
-            Ainda mandando orcamento por texto no WhatsApp?
+            Empresas de paisagismo que usam proposta profissional fecham o dobro.
           </p>
           <p className="text-emerald-100 text-sm mb-4">
-            Comece hoje com garantia de 7 dias
+            Voce esta pronto pra virar a excecao?
           </p>
           <Link
             to="/checkout?plan=pro"
             className="inline-flex items-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-full hover:bg-emerald-50 transition-colors"
           >
-            Quero Comecar Agora
+            Acessar o Jardinei Agora
             <ArrowRight size={18} />
           </Link>
         </div>
@@ -31,7 +31,7 @@ export function Footer() {
           <div className="max-w-xs">
             <Logo variant="white" size="md" className="mb-3" />
             <p className="text-neutral-400 text-sm">
-              Propostas profissionais para jardinagem e paisagismo.
+              Propostas profissionais para paisagismo e floricultura.
             </p>
           </div>
 

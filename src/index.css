@@ -341,7 +341,7 @@ html, body {
 }
 
 .animate-marquee-infinite {
-  animation: marquee-infinite 8s linear infinite;
+  animation: marquee-infinite 30s linear infinite;
 }
 
 /* Float up animation - clean e elegante */

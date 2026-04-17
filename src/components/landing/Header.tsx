@@ -73,7 +73,7 @@ export function Header() {
             </Link>
             <Link
               to="/checkout?plan=pro"
-              className="text-sm font-medium text-white bg-emerald-500 hover:bg-emerald-600 px-4 py-2 rounded-full transition-colors shadow-lg shadow-emerald-500/30 animate-pulse hover:animate-none"
+              className="text-sm font-semibold text-white bg-emerald-500 hover:bg-emerald-600 px-4 py-2 rounded-full transition-all shadow-[0_0_0_0_rgba(16,185,129,0.4)] hover:shadow-[0_0_0_6px_rgba(16,185,129,0.15)] duration-300"
             >
               Assinar
             </Link>

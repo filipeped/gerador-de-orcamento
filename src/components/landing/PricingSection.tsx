@@ -6,7 +6,7 @@ export const PricingSection = memo(function PricingSection() {
   const plans = [
     {
       name: "Gratis",
-      description: "Pra conhecer a plataforma",
+      description: "Pra conhecer o Jardinei",
       price: "R$ 0",
       originalPrice: null as string | null,
       period: "",
@@ -69,16 +69,20 @@ export const PricingSection = memo(function PricingSection() {
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight text-neutral-900 mb-3">
-            1 orcamento aprovado{" "}
-            <span className="text-emerald-600">paga o ano inteiro</span>
+          <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-3">
+            Invista em você mesmo
+          </p>
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium tracking-tight text-neutral-900 mb-4 leading-tight">
+            R$97/mês é o preço de um almoço por semana.{" "}
+            <span className="text-emerald-600">Um serviço a mais paga 20x.</span>
           </h2>
-          <p className="text-neutral-500">
-            Cliente confia mais em quem se apresenta bem
+          <p className="text-neutral-600 max-w-xl mx-auto text-base md:text-lg leading-relaxed">
+            Recusar é literalmente <strong className="text-neutral-900">pagar pra perder dinheiro</strong>. Cada mês que você não usa o Jardinei são serviços que vão pro bolso do concorrente.
           </p>
-          <p className="text-xs text-neutral-400 mt-2 bg-emerald-50 inline-block px-3 py-1.5 rounded-full">
-            💡 1 servico de R$1.500 = paga <strong className="text-emerald-600">o ano inteiro</strong> do plano Anual
-          </p>
+          <div className="inline-flex items-center gap-2 mt-5 bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm font-medium px-4 py-2 rounded-full">
+            <Check size={14} />
+            1 serviço de R$1.500 paga o plano Anual <strong>inteiro</strong>
+          </div>
         </div>
 
         {/* Pricing Cards */}
@@ -88,10 +92,10 @@ export const PricingSection = memo(function PricingSection() {
               key={index}
               className={`relative rounded-2xl p-5 md:p-6 transition-all duration-300 flex flex-col ${
                 plan.popular && plan.highlight
-                  ? "border-2 border-emerald-500 shadow-xl shadow-emerald-500/10 md:scale-[1.05] bg-gradient-to-b from-emerald-50/50 to-white z-10"
+                  ? "border-2 border-emerald-500 shadow-2xl shadow-emerald-500/20 md:scale-[1.05] bg-white z-10 hover:shadow-emerald-500/30"
                   : plan.popular
                     ? "border-2 border-emerald-500 shadow-lg md:scale-[1.02] bg-white"
-                    : "border border-neutral-200 bg-white"
+                    : "border border-neutral-200 bg-white hover:border-neutral-300 hover:shadow-sm"
               }`}
             >
               {/* Selecionado - só no Anual */}

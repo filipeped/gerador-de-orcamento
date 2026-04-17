@@ -3,56 +3,70 @@ import { ArrowRight, Check, Leaf } from "lucide-react";
 
 export function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-center pt-20 pb-16 bg-neutral-50">
+    <section className="relative min-h-screen flex items-center pt-20 pb-16 bg-neutral-50 overflow-hidden">
+      {/* Textura: dot grid + radial glow verde sutil */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_70%_40%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.05)_1px,transparent_0)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)] pointer-events-none" />
 
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-4 relative">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Text Content */}
           <div className="text-center lg:text-left">
+            {/* Eyebrow (call-out do target) */}
+            <div className="inline-flex items-center gap-2 bg-white border border-emerald-200 text-emerald-700 text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full mb-5 shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Pra donos de paisagismo e floricultura
+            </div>
+
             {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-neutral-900 leading-[1.1] mb-6">
-              Feche mais servicos com{" "}
-              <span className="text-emerald-600">propostas que impressionam</span>
+            <h1 className="text-[2.75rem] sm:text-5xl lg:text-[4.25rem] font-medium tracking-[-0.035em] text-neutral-900 leading-[1.05] mb-6 text-balance">
+              Pare de perder 8 de cada 10 orçamentos.{" "}
+              <span className="text-emerald-600">Feche o dobro</span> com uma proposta que o cliente não consegue ignorar.
             </h1>
 
             {/* Subheadline */}
-            <p className="text-lg text-neutral-500 mb-8 max-w-xl mx-auto lg:mx-0">
-              Saia do orcamento por texto no WhatsApp. Envie propostas profissionais que o cliente aprova na hora.
+            <p className="text-lg text-neutral-600 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Em <strong className="text-neutral-900">3 minutos</strong> você manda um link pro WhatsApp do cliente. Ele abre, vê sua marca, as fotos das plantas, o preço justificado — e aprova com 1 toque. <strong className="text-neutral-900">Sem voltar pra pechinchar.</strong>
             </p>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
               <Link
                 to="/checkout?plan=pro"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors shadow-lg shadow-emerald-500/20"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full transition-all shadow-lg shadow-emerald-500/20 hover:shadow-xl hover:shadow-emerald-500/30 hover:-translate-y-0.5"
               >
-                Quero Comecar Agora
+                Quero Minha Primeira Proposta Hoje
                 <ArrowRight size={18} />
               </Link>
               <a
                 href="#precos"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-neutral-200 hover:bg-neutral-100 text-neutral-700 font-medium rounded-full transition-colors"
               >
-                Ver precos
+                Ver preços
               </a>
             </div>
 
+            {/* Preço + ROI */}
+            <p className="text-sm font-medium text-neutral-600 mt-5">
+              R$97/mês · <span className="text-emerald-600">1 serviço a mais por mês já paga 10x</span>
+            </p>
+
             {/* Trust */}
-            <p className="text-xs text-neutral-400 mt-6">
-              Garantia 7 dias -- Devolvemos 100% -- Cancele quando quiser
+            <p className="text-xs text-neutral-500 mt-2">
+              Garantia 7 dias · Devolvemos 100% no Pix · Cancele quando quiser
             </p>
 
             {/* Social Proof */}
             <div className="mt-8 flex items-center justify-center lg:justify-start gap-6">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <div className="flex -space-x-2">
-                  <div className="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold">R</div>
-                  <div className="w-8 h-8 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center text-white text-xs font-bold">M</div>
-                  <div className="w-8 h-8 rounded-full bg-emerald-700 border-2 border-white flex items-center justify-center text-white text-xs font-bold">A</div>
+                  <div className="w-9 h-9 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold">R</div>
+                  <div className="w-9 h-9 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center text-white text-xs font-bold">M</div>
+                  <div className="w-9 h-9 rounded-full bg-emerald-700 border-2 border-white flex items-center justify-center text-white text-xs font-bold">A</div>
                 </div>
                 <div className="text-left">
-                  <p className="text-sm font-semibold text-neutral-900">500+ jardineiros</p>
-                  <p className="text-xs text-neutral-500">já usam o Jardinei</p>
+                  <p className="text-sm font-semibold text-neutral-900">500+ empresas</p>
+                  <p className="text-xs text-neutral-500">já faturaram <strong className="text-emerald-600">+R$2M</strong> em propostas Jardinei</p>
                 </div>
               </div>
             </div>
