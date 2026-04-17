@@ -155,9 +155,13 @@ export const PricingSection = memo(function PricingSection() {
                 </div>
               )}
 
-              {/* CTA */}
+              {/* CTA - Planos pagos vão pro checkout, grátis vai pro cadastro */}
               <Link
-                to="/cadastro"
+                to={
+                  plan.paid
+                    ? `/checkout?plan=${plan.name === "Anual" ? "pro" : "essential"}`
+                    : "/cadastro"
+                }
                 className={`block w-full py-2.5 text-center rounded-full text-sm font-medium transition-colors mt-auto ${
                   plan.paid
                     ? "bg-emerald-500 hover:bg-emerald-600 text-white"

@@ -15,7 +15,7 @@ export function Footer() {
             Comece hoje com garantia de 7 dias
           </p>
           <Link
-            to="/cadastro"
+            to="/checkout?plan=pro"
             className="inline-flex items-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-full hover:bg-emerald-50 transition-colors"
           >
             Quero Comecar Agora

@@ -162,7 +162,7 @@ export default function LandingPage() {
                 Comece hoje e tenha sua primeira proposta profissional ainda essa semana.
               </p>
               <Link
-                to="/cadastro"
+                to="/checkout?plan=pro"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full transition-all shadow-xl shadow-emerald-500/25 text-base md:text-lg"
               >
                 Quero Começar Agora

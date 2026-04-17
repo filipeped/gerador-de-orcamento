@@ -72,7 +72,7 @@ export function Header() {
               Entrar
             </Link>
             <Link
-              to="/cadastro"
+              to="/checkout?plan=pro"
               className="text-sm font-medium text-white bg-emerald-500 hover:bg-emerald-600 px-4 py-2 rounded-full transition-colors shadow-lg shadow-emerald-500/30 animate-pulse hover:animate-none"
             >
               Assinar
@@ -128,7 +128,7 @@ export function Header() {
                 Entrar
               </Link>
               <Link
-                to="/cadastro"
+                to="/checkout?plan=pro"
                 className="block w-full text-center py-3 text-white font-medium bg-emerald-500 hover:bg-emerald-600 rounded-full transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
