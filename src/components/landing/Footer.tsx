@@ -80,7 +80,7 @@ export function Footer() {
                 </li>
                 <li>
                   <a
-                    href="https://wa.me/5547988303482"
+                    href="https://wa.me/5551992185607"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-neutral-400 hover:text-white text-sm transition-colors"
