@@ -26,7 +26,7 @@ export function HeroSection() {
                 to="/cadastro"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors shadow-lg shadow-emerald-500/20"
               >
-                Testar Gratis por 3 Dias
+                Quero Comecar Agora
                 <ArrowRight size={18} />
               </Link>
               <a
@@ -39,7 +39,7 @@ export function HeroSection() {
 
             {/* Trust */}
             <p className="text-xs text-neutral-400 mt-6">
-              Gratis pra testar -- Sem cartao -- Cancela quando quiser
+              Garantia 7 dias -- Devolvemos 100% -- Cancele quando quiser
             </p>
 
             {/* Social Proof */}

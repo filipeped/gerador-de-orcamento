@@ -15,6 +15,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 // Lazy load all pages for code splitting
 const LandingPage = lazy(() => import("./pages/LandingPage"));
+const Acesso = lazy(() => import("./pages/Acesso"));
 const Login = lazy(() => import("./pages/Login"));
 const Cadastro = lazy(() => import("./pages/Cadastro"));
 const Catalogo = lazy(() => import("./pages/Catalogo"));
@@ -118,6 +119,7 @@ const App = () => (
                   <Suspense fallback={<PageLoader />}>
                     <Routes>
                       <Route path="/" element={<LandingPage />} />
+                      <Route path="/acesso" element={<Acesso />} />
                       <Route path="/login" element={<Login />} />
                       <Route path="/cadastro" element={<Cadastro />} />
                       <Route path="/esqueci-senha" element={<EsqueciSenha />} />

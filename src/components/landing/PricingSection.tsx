@@ -6,20 +6,20 @@ export const PricingSection = memo(function PricingSection() {
   const plans = [
     {
       name: "Gratis",
-      description: "Teste por 3 dias",
+      description: "Pra conhecer a plataforma",
       price: "R$ 0",
       originalPrice: null as string | null,
       period: "",
       note: null as string | null,
-      cta: "Comecar Gratis",
+      cta: "Criar Conta",
       popular: false,
       badge: null as string | null,
       highlight: false,
       paid: false,
       features: [
-        "5 propostas pra testar",
+        "5 propostas pra conhecer",
         "Propostas com marca JARDINEI",
-        "Sem cartao de credito",
+        "Sem compromisso",
       ],
     },
     {
@@ -146,6 +146,14 @@ export const PricingSection = memo(function PricingSection() {
                   </li>
                 ))}
               </ul>
+
+              {/* Selo garantia só nos planos pagos */}
+              {plan.paid && (
+                <div className="flex items-center justify-center gap-1.5 mb-3 text-xs text-emerald-700 bg-emerald-50 rounded-full py-2 px-3">
+                  <ShieldCheck size={14} />
+                  <span className="font-medium">Garantia 7 dias · Devolvemos 100%</span>
+                </div>
+              )}
 
               {/* CTA */}
               <Link

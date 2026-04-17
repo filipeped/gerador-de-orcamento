@@ -22,7 +22,7 @@ export const FAQSection = memo(function FAQSection() {
     },
     {
       question: "E se eu nao gostar? Tem garantia?",
-      answer: "Voce tem 3 dias gratis pra testar tudo sem compromisso. Se assinar e nao gostar, devolvemos 100% do valor em ate 7 dias. Sem perguntas, sem burocracia.",
+      answer: "Voce tem 7 dias de garantia incondicional. Se assinar e nao gostar, devolvemos 100% do valor no Pix. Sem perguntas, sem burocracia, sem ligacao chata.",
     },
     {
       question: "Quanto custa?",

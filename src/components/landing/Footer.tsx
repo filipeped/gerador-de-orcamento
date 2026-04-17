@@ -12,13 +12,13 @@ export function Footer() {
             Ainda mandando orcamento por texto no WhatsApp?
           </p>
           <p className="text-emerald-100 text-sm mb-4">
-            Teste gratis e veja a diferenca
+            Comece hoje com garantia de 7 dias
           </p>
           <Link
             to="/cadastro"
             className="inline-flex items-center gap-2 bg-white text-emerald-600 font-semibold px-6 py-3 rounded-full hover:bg-emerald-50 transition-colors"
           >
-            Criar Proposta Gratis
+            Quero Comecar Agora
             <ArrowRight size={18} />
           </Link>
         </div>

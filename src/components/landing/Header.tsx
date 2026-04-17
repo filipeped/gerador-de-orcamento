@@ -75,7 +75,7 @@ export function Header() {
               to="/cadastro"
               className="text-sm font-medium text-white bg-emerald-500 hover:bg-emerald-600 px-4 py-2 rounded-full transition-colors shadow-lg shadow-emerald-500/30 animate-pulse hover:animate-none"
             >
-              Testar Gratis
+              Assinar
             </Link>
           </div>
 
@@ -132,7 +132,7 @@ export function Header() {
                 className="block w-full text-center py-3 text-white font-medium bg-emerald-500 hover:bg-emerald-600 rounded-full transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Testar Gratis
+                Assinar
               </Link>
             </div>
           </nav>
