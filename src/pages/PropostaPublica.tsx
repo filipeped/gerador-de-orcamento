@@ -236,6 +236,19 @@ export default function PropostaPublica() {
     }
   }, [proposal?.id, proposal?.status, markAsViewed]);
 
+  useEffect(() => {
+    if (!proposal) return;
+    const previousTitle = document.title;
+    const numero = proposal.shortId?.split('/')[0] || proposal.id.slice(-6).toUpperCase();
+    const clienteNome = proposal.client.name?.replace(/[\r\n]+/g, ' ').trim();
+    document.title = clienteNome
+      ? `Orçamento ${numero} - ${clienteNome}`
+      : `Orçamento ${numero}`;
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [proposal?.id, proposal?.shortId, proposal?.client.name]);
+
   // Loading
   if (isLoading) {
     return (
