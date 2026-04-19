@@ -249,16 +249,6 @@ export default function PropostaPublica() {
     };
   }, [proposal?.id, proposal?.shortId, proposal?.client.name]);
 
-  const hasAutoPrinted = useRef(false);
-  useEffect(() => {
-    if (!proposal || hasAutoPrinted.current) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('print') !== '1') return;
-    hasAutoPrinted.current = true;
-    const timer = setTimeout(() => window.print(), 600);
-    return () => clearTimeout(timer);
-  }, [proposal?.id]);
-
   // Loading
   if (isLoading) {
     return (
