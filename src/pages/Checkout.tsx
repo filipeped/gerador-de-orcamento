@@ -552,75 +552,69 @@ export default function Checkout() {
         <div className="max-w-5xl mx-auto grid md:grid-cols-[1fr,400px] gap-8 items-start">
           {/* Formulário */}
           <div className="order-2 md:order-1">
-            <div className="bg-white rounded-2xl border border-neutral-200 p-6 md:p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-6 md:p-8 animate-card-in">
               <div className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-3">
-                <Sparkles size={11} />
+                <Sparkles className="w-3 h-3" />
                 Passo 1 de 3 · Leva 1 minuto
               </div>
-              <h1 className="text-2xl md:text-3xl font-semibold text-neutral-900 mb-2 tracking-tight">
+              <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-neutral-900 mb-2">
                 Cria sua conta e <span className="text-emerald-600">começa hoje</span>
               </h1>
-              <p className="text-neutral-500 mb-6 text-sm">
+              <p className="text-sm text-neutral-500 mb-8">
                 Acesso liberado na hora depois do pagamento. Primeira proposta em 3 minutos.
               </p>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Nome */}
-                <div>
-                  <Label htmlFor="name" className="text-sm font-medium text-neutral-700 mb-1.5 block">
-                    Nome completo
-                  </Label>
+                <div className="space-y-1.5">
+                  <label htmlFor="name" className="text-xs font-medium text-neutral-500">Nome completo</label>
                   <div className="relative">
-                    <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <Input
                       id="name"
                       type="text"
                       placeholder="João da Silva"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className={`pl-9 ${isNameValid ? "pr-9 border-emerald-300" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${isNameValid ? "pr-10 border-emerald-300" : ""} ${errors.name ? "border-red-500" : ""}`}
                       autoComplete="name"
                       disabled={isLoading}
                     />
                     {isNameValid && (
-                      <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500" strokeWidth={3} />
+                      <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
                     )}
                   </div>
-                  {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                  {errors.name && <p className="text-xs text-red-500">{errors.name}</p>}
                 </div>
 
                 {/* Email */}
-                <div>
-                  <Label htmlFor="email" className="text-sm font-medium text-neutral-700 mb-1.5 block">
-                    E-mail
-                  </Label>
+                <div className="space-y-1.5">
+                  <label htmlFor="email" className="text-xs font-medium text-neutral-500">E-mail</label>
                   <div className="relative">
-                    <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <Input
                       id="email"
                       type="email"
                       placeholder="voce@exemplo.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className={`pl-9 ${isEmailValid ? "pr-9 border-emerald-300" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${isEmailValid ? "pr-10 border-emerald-300" : ""} ${errors.email ? "border-red-500" : ""}`}
                       autoComplete="email"
                       disabled={isLoading}
                     />
                     {isEmailValid && (
-                      <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500" strokeWidth={3} />
+                      <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
                     )}
                   </div>
-                  {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+                  {errors.email && <p className="text-xs text-red-500">{errors.email}</p>}
                 </div>
 
                 {/* Telefone + CPF/CNPJ lado a lado */}
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="phone" className="text-sm font-medium text-neutral-700 mb-1.5 block">
-                      Telefone / WhatsApp
-                    </Label>
+                  <div className="space-y-1.5">
+                    <label htmlFor="phone" className="text-xs font-medium text-neutral-500">Telefone / WhatsApp</label>
                     <div className="relative">
-                      <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                       <Input
                         id="phone"
                         type="tel"
@@ -628,22 +622,22 @@ export default function Checkout() {
                         placeholder="(11) 99999-9999"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: formatPhone(e.target.value) })}
-                        className={`pl-9 ${isPhoneValid ? "pr-9 border-emerald-300" : ""}`}
+                        className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${isPhoneValid ? "pr-10 border-emerald-300" : ""} ${errors.phone ? "border-red-500" : ""}`}
                         autoComplete="tel"
                         disabled={isLoading}
                       />
                       {isPhoneValid && (
-                        <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500" strokeWidth={3} />
+                        <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
                       )}
                     </div>
-                    {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
+                    {errors.phone && <p className="text-xs text-red-500">{errors.phone}</p>}
                   </div>
 
-                  <div>
-                    <Label htmlFor="cpfCnpj" className="text-sm font-medium text-neutral-700 mb-1.5 flex items-center justify-between">
-                      <span>CPF ou CNPJ</span>
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between items-center">
+                      <label htmlFor="cpfCnpj" className="text-xs font-medium text-neutral-500">CPF ou CNPJ</label>
                       {cpfCnpjType !== "none" && (
-                        <span className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                        <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
                           isCpfCnpjValid
                             ? "bg-emerald-100 text-emerald-700"
                             : "bg-neutral-100 text-neutral-500"
@@ -651,9 +645,9 @@ export default function Checkout() {
                           {cpfCnpjType === "cpf" ? "CPF" : "CNPJ"}
                         </span>
                       )}
-                    </Label>
+                    </div>
                     <div className="relative">
-                      <FileText size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                      <FileText className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                       <Input
                         id="cpfCnpj"
                         type="text"
@@ -661,31 +655,29 @@ export default function Checkout() {
                         placeholder={cpfCnpjType === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00"}
                         value={formData.cpfCnpj}
                         onChange={(e) => setFormData({ ...formData, cpfCnpj: formatCpfCnpj(e.target.value) })}
-                        className={`pl-9 ${isCpfCnpjValid ? "pr-9 border-emerald-300" : ""}`}
+                        className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${isCpfCnpjValid ? "pr-10 border-emerald-300" : ""} ${errors.cpfCnpj ? "border-red-500" : ""}`}
                         disabled={isLoading}
                       />
                       {isCpfCnpjValid && (
-                        <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 animate-in fade-in zoom-in duration-200" strokeWidth={3} />
+                        <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4 animate-in fade-in zoom-in duration-200" strokeWidth={3} />
                       )}
                     </div>
-                    {errors.cpfCnpj && <p className="text-xs text-red-500 mt-1">{errors.cpfCnpj}</p>}
+                    {errors.cpfCnpj && <p className="text-xs text-red-500">{errors.cpfCnpj}</p>}
                   </div>
                 </div>
 
                 {/* Senha */}
-                <div>
-                  <Label htmlFor="password" className="text-sm font-medium text-neutral-700 mb-1.5 block">
-                    Senha (mínimo 8 caracteres)
-                  </Label>
+                <div className="space-y-1.5">
+                  <label htmlFor="password" className="text-xs font-medium text-neutral-500">Senha (mínimo 8 caracteres)</label>
                   <div className="relative">
-                    <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="Sua senha"
+                      placeholder="********"
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      className="pl-9 pr-10"
+                      className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-base ${errors.password ? "border-red-500" : ""}`}
                       autoComplete="new-password"
                       disabled={isLoading}
                     />
@@ -694,7 +686,7 @@ export default function Checkout() {
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
                     >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                   {formData.password.length > 0 && (
@@ -724,11 +716,11 @@ export default function Checkout() {
                       </span>
                     </div>
                   )}
-                  {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password}</p>}
+                  {errors.password && <p className="text-xs text-red-500">{errors.password}</p>}
                 </div>
 
                 {/* Termos */}
-                <div className="flex items-start gap-2 pt-2">
+                <div className="flex items-start gap-2 pt-1">
                   <Checkbox
                     id="acceptTerms"
                     checked={formData.acceptTerms}
@@ -736,39 +728,37 @@ export default function Checkout() {
                       setFormData({ ...formData, acceptTerms: checked === true })
                     }
                     disabled={isLoading}
+                    className="mt-0.5"
                   />
-                  <label htmlFor="acceptTerms" className="text-xs text-neutral-600 leading-relaxed cursor-pointer">
+                  <label htmlFor="acceptTerms" className="text-xs text-neutral-500 leading-relaxed cursor-pointer">
                     Concordo com os{" "}
-                    <Link to="/termos" target="_blank" className="text-emerald-600 hover:underline">
+                    <Link to="/termos" target="_blank" className="text-primary font-medium hover:text-primary/80">
                       Termos de Uso
                     </Link>{" "}
                     e{" "}
-                    <Link to="/privacidade" target="_blank" className="text-emerald-600 hover:underline">
+                    <Link to="/privacidade" target="_blank" className="text-primary font-medium hover:text-primary/80">
                       Política de Privacidade
                     </Link>
                     . Sei que tenho garantia de 7 dias com reembolso total.
                   </label>
                 </div>
-                {errors.acceptTerms && <p className="text-xs text-red-500 -mt-2">{errors.acceptTerms}</p>}
+                {errors.acceptTerms && <p className="text-xs text-red-500">{errors.acceptTerms}</p>}
 
                 {/* Botão */}
-                <Button
+                <button
                   type="submit"
                   disabled={!isFormValid || isLoading}
-                  className="w-full h-14 text-base font-bold bg-emerald-500 hover:bg-emerald-600 text-white rounded-full shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all mt-4 disabled:opacity-50 disabled:hover:translate-y-0"
+                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="mr-2 animate-spin" size={18} />
+                      <Loader2 className="mr-2 w-4 h-4 animate-spin" />
                       {loadingStep || "Processando..."}
                     </>
                   ) : (
-                    <>
-                      Pagar {plan.price}{plan.priceNote} e começar
-                      <ArrowRight className="ml-2" size={18} />
-                    </>
+                    <>Pagar {plan.price}{plan.priceNote} e começar</>
                   )}
-                </Button>
+                </button>
 
                 {/* Acesso imediato + formas de pagamento — tudo em 1 bloco */}
                 <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-3.5 mt-2">
@@ -808,9 +798,9 @@ export default function Checkout() {
                 </div>
 
                 {/* Link pra login */}
-                <p className="text-center text-xs text-neutral-500 pt-2 border-t border-neutral-100 mt-2 pt-3">
+                <p className="text-center text-xs text-neutral-500 pt-4 border-t border-neutral-100">
                   Já tem conta?{" "}
-                  <Link to="/login" className="text-emerald-600 hover:underline font-semibold">
+                  <Link to="/login" className="text-primary font-medium hover:text-primary/80">
                     Entrar
                   </Link>
                 </p>
@@ -821,10 +811,10 @@ export default function Checkout() {
           {/* Resumo do pedido */}
           <div className="order-1 md:order-2">
             <div className="md:sticky md:top-4 space-y-3">
-              <div className={`rounded-2xl p-6 md:p-7 border-2 ${
+              <div className={`rounded-2xl p-6 md:p-7 border shadow-sm ${
                 plan.key === "pro"
-                  ? "border-emerald-500 bg-gradient-to-b from-emerald-50/60 to-white shadow-lg shadow-emerald-500/10"
-                  : "border-neutral-200 bg-white"
+                  ? "border-emerald-500 bg-gradient-to-b from-emerald-50/60 to-white"
+                  : "border-neutral-200/80 bg-white"
               }`}>
                 {plan.badge && (
                   <div className="flex items-center gap-1.5 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 w-fit shadow-sm">
@@ -897,7 +887,7 @@ export default function Checkout() {
               </div>
 
               {/* Social proof card (desktop only) */}
-              <div className="hidden md:block bg-white rounded-2xl border border-neutral-200 p-5">
+              <div className="hidden md:block bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5">
                 {/* Estrelas */}
                 <div className="flex items-center gap-0.5 mb-3">
                   {[...Array(5)].map((_, i) => (
