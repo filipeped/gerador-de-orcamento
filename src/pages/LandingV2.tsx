@@ -45,6 +45,7 @@ export default function LandingV2() {
         <Hero />
         <Transformation />
         <Plan />
+        <ClienteVe />
         <Proof />
         <Offer />
         <FAQ />
@@ -587,6 +588,113 @@ function Plan() {
             <ArrowRight size={15} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
+      </div>
+    </section>
+  );
+}
+
+// =============================================================================
+// CLIENTE VE v3 — Mostra o documento de orcamento bonito (sem tabs, so a proposta)
+// =============================================================================
+function ClienteVe() {
+  return (
+    <section className="py-20 md:py-28 bg-jd-surface">
+      <div className="max-w-4xl mx-auto px-5 sm:px-6">
+        <Reveal direction="up" className="mb-14 md:mb-20 max-w-xl">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
+            É isso que o cliente vê
+          </p>
+          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+            Um documento <em className="italic text-jd-accent font-normal">bonito</em> no WhatsApp dele.
+          </h2>
+          <p className="mt-6 text-base md:text-lg text-jd-muted leading-relaxed max-w-lg">
+            Ele clica no link que você mandou, abre no celular e vê isso. Sem app, sem cadastro, sem fricção.
+          </p>
+        </Reveal>
+
+        {/* Documento / Proposta — mockup */}
+        <Reveal direction="scale" delay={0.1} className="max-w-md mx-auto">
+          <div className="bg-white rounded-xl overflow-hidden border border-jd-border shadow-jd-lift">
+            {/* Top accent bar */}
+            <div className="h-1 bg-jd-accent" />
+
+            {/* Cabeçalho */}
+            <div className="px-5 pt-5 pb-4">
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-10 h-10 rounded-md bg-jd-accent flex items-center justify-center flex-shrink-0">
+                    <Leaf size={18} className="text-white" strokeWidth={2.2} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-jd-ink leading-tight truncate">Carlos Paisagismo</p>
+                    <p className="text-[10px] text-jd-muted leading-tight mt-0.5">CNPJ 45.892.103/0001-20</p>
+                  </div>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <p className="text-[9px] uppercase tracking-wider text-jd-muted font-medium">Proposta</p>
+                  <p className="text-sm font-medium text-jd-ink tabular-nums">#0042</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 py-3 border-y border-jd-border">
+                <div>
+                  <p className="text-[9px] uppercase tracking-wider text-jd-muted font-medium mb-0.5">Cliente</p>
+                  <p className="text-xs font-medium text-jd-ink leading-tight">Rafaela Santos</p>
+                  <p className="text-[10px] text-jd-muted mt-0.5">(11) 98444-2210</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[9px] uppercase tracking-wider text-jd-muted font-medium mb-0.5">Emitida</p>
+                  <p className="text-xs font-medium text-jd-ink">12 abr 2026</p>
+                  <p className="text-[10px] text-jd-muted mt-0.5">Válida até 19 abr</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Itens */}
+            <div className="px-5 pb-4">
+              <p className="text-[9px] uppercase tracking-wider text-jd-muted font-medium mb-2.5">Itens</p>
+              <div className="space-y-3">
+                {[
+                  { name: "Implantação de Jardim", sci: "Preparo do solo, plantio e irrigação", qty: "Serviço completo", price: "R$ 1.800" },
+                  { name: "Grama Esmeralda", sci: "Zoysia japonica", qty: "50 m² · incluso plantio", price: "R$ 750" },
+                  { name: "Guaimbé", sci: "Philodendron bipinnatifidum", qty: "4 mudas adultas · 1,2 m", price: "R$ 320" },
+                ].map((it, i) => (
+                  <div key={i} className="flex items-start justify-between gap-3 pb-3 border-b border-jd-border last:border-0 last:pb-0">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-jd-ink leading-tight">{it.name}</p>
+                      <p className="text-[10px] italic text-jd-muted mt-0.5 leading-tight font-display">{it.sci}</p>
+                      <p className="text-[10px] text-jd-muted mt-0.5 leading-tight">{it.qty}</p>
+                    </div>
+                    <p className="text-xs font-medium tabular-nums text-jd-ink flex-shrink-0 pt-0.5">{it.price}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Total */}
+            <div className="px-5 py-4 bg-jd-bg border-t-2 border-jd-ink flex items-center justify-between">
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-jd-muted font-medium">Valor total</p>
+                <p className="text-[9px] text-jd-muted mt-0.5">50% entrada · 50% entrega</p>
+              </div>
+              <p className="font-display text-2xl font-medium tabular-nums text-jd-ink">R$ 2.870</p>
+            </div>
+
+            {/* Rodapé */}
+            <div className="px-5 py-3 border-t border-jd-border">
+              <div className="flex items-center justify-center gap-1.5">
+                <div className="w-1.5 h-1.5 rounded-full bg-jd-accent" />
+                <p className="text-[10px] text-jd-muted">
+                  Dúvidas? Chame Carlos no WhatsApp <span className="font-medium text-jd-ink">(11) 98765-4321</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <p className="text-center text-xs text-jd-muted mt-6 italic font-display">
+            O link abre assim no celular do cliente.
+          </p>
+        </Reveal>
       </div>
     </section>
   );
