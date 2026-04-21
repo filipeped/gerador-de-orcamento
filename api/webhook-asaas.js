@@ -270,16 +270,19 @@ export default async function handler(req, res) {
       let userId = payment.externalReference;
 
       // ⚠️ FALLBACK CRÍTICO: Se Asaas não retornou externalReference,
-      // tenta achar o usuário pelo customer_id do Asaas
+      // tenta achar o usuário pelo customer_id do Asaas.
+      // Asaas reusa o customer por CPF/email, então pode haver N profiles
+      // apontando pro mesmo customer_id. Pega o mais recente (updated_at DESC).
       if (!userId && payment.customer) {
         console.warn('⚠️ externalReference vazio, tentando fallback via customer_id:', payment.customer);
-        const { data: profileByCustomer } = await supabase
+        const { data: profiles } = await supabase
           .from('profiles')
-          .select('user_id')
+          .select('user_id, updated_at')
           .eq('asaas_customer_id', payment.customer)
-          .single();
-        if (profileByCustomer?.user_id) {
-          userId = profileByCustomer.user_id;
+          .order('updated_at', { ascending: false })
+          .limit(1);
+        if (profiles && profiles.length > 0) {
+          userId = profiles[0].user_id;
           console.log('✅ Fallback OK: userId recuperado via customer_id:', userId);
         }
       }
