@@ -90,17 +90,10 @@ function Nav() {
           </Link>
           <Link
             to={CTA_URL}
-            className="hidden md:inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-neutral-950 hover:bg-neutral-800 rounded-full transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-neutral-950 hover:bg-neutral-800 rounded-full transition-all"
           >
             Começar agora
             <ArrowRight size={14} strokeWidth={2.5} />
-          </Link>
-          {/* Mobile: so o link "Entrar" discreto (CTAs principais ficam no corpo da pagina) */}
-          <Link
-            to="/login"
-            className="md:hidden px-3 py-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900"
-          >
-            Entrar
           </Link>
         </div>
       </div>
