@@ -208,7 +208,7 @@ function TrustBar() {
   ];
 
   return (
-    <section className="py-10 md:py-14 bg-gradient-to-b from-neutral-50/40 to-transparent">
+    <section className="py-10 md:py-14 bg-gradient-to-b from-neutral-50/30 via-white to-white">
       <div className="max-w-5xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="flex flex-col items-center gap-2.5 mb-6">
           <div className="flex items-center -space-x-2">
@@ -454,7 +454,7 @@ function ForWho() {
         <div className="grid md:grid-cols-[1.3fr,1fr] gap-5 md:gap-6">
           {/* Fits — card dominante */}
           <motion.div
-            className="relative bg-white rounded-2xl overflow-hidden border border-emerald-500/30"
+            className="relative bg-white rounded-2xl overflow-hidden border border-emerald-400/30 shadow-[0_12px_40px_-16px_rgba(16,185,129,0.12)]"
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -493,7 +493,7 @@ function ForWho() {
 
           {/* Not fits — satélite menor, sóbrio */}
           <motion.div
-            className="relative bg-neutral-100/80 rounded-2xl p-6 md:p-7"
+            className="relative bg-neutral-50/60 border border-neutral-200/40 rounded-2xl p-6 md:p-7"
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -682,7 +682,7 @@ function ProductPreview() {
 
         {/* Mockup */}
         <Reveal direction="scale" delay={0.1} className="relative max-w-4xl mx-auto">
-          <div className="relative bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="relative bg-white border border-neutral-200/60 rounded-2xl shadow-[0_12px_40px_-16px_rgba(0,0,0,0.08)] overflow-hidden">
             {/* Browser chrome */}
             <div className="bg-neutral-100 border-b border-neutral-200 px-4 py-2.5 flex items-center gap-2">
               <div className="flex gap-1.5">
@@ -1115,7 +1115,7 @@ function Offer() {
         <div className="grid md:grid-cols-2 gap-5 max-w-3xl mx-auto">
           {/* Mensal — simple */}
           <motion.div
-            className="relative bg-white rounded-2xl p-6 md:p-7 flex flex-col shadow-[0_4px_24px_-8px_rgba(0,0,0,0.08)]"
+            className="relative bg-white border border-neutral-200/50 rounded-2xl p-6 md:p-7 flex flex-col shadow-[0_12px_40px_-16px_rgba(0,0,0,0.06)]"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
