@@ -39,15 +39,12 @@ export default function LandingV2() {
   }, [isAuthenticated, isLoading, navigate]);
 
   return (
-    <div className="min-h-screen w-full bg-white text-neutral-950 overflow-x-hidden antialiased selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-screen w-full bg-jd-bg text-jd-ink font-body overflow-x-hidden antialiased selection:bg-jd-accent selection:text-white">
       <Nav />
       <main>
         <Hero />
-        <TrustBar />
         <Transformation />
-        <ForWho />
         <Plan />
-        <ProductPreview />
         <Proof />
         <Offer />
         <FAQ />
@@ -59,7 +56,7 @@ export default function LandingV2() {
 }
 
 // =============================================================================
-// NAV — ultra minimal, only logo + 1 CTA
+// NAV v3 — editorial, serifada, terra/natureza
 // =============================================================================
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -71,27 +68,27 @@ function Nav() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "bg-white/70 backdrop-blur-xl border-b border-neutral-200/40 py-2"
-          : "bg-transparent py-3"
+          ? "bg-[hsl(40,33%,96%)]/80 backdrop-blur-xl border-b border-jd-border py-3"
+          : "bg-transparent py-4"
       }`}
     >
       <div className="max-w-5xl mx-auto px-5 sm:px-6 flex items-center justify-between">
         <Link to="/v2" aria-label="Jardinei">
           <Logo />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 md:gap-2">
           <Link
             to={CTA_URL}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-neutral-950 hover:bg-neutral-800 rounded-full transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-jd-accent text-white hover:opacity-90 rounded-full transition-opacity"
           >
-            Começar agora
-            <ArrowRight size={14} strokeWidth={2.5} />
+            Começar
+            <ArrowRight size={13} strokeWidth={2} />
           </Link>
           <Link
             to="/login"
-            className="inline-flex px-3 py-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
+            className="inline-flex px-3 py-1.5 text-sm font-medium text-jd-muted hover:text-jd-ink transition-colors"
           >
             Entrar
           </Link>
@@ -102,93 +99,76 @@ function Nav() {
 }
 
 // =============================================================================
-// HERO — dramatic, editorial, personality
+// HERO v3 — editorial, serifado, silencioso
 // =============================================================================
 function Hero() {
   return (
-    <section className="relative pt-24 md:pt-28 pb-10 md:pb-14 overflow-hidden">
-      {/* Backdrop: soft green glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_50%_30%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
-
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-6">
-        {/* Context pill */}
-        <motion.div
-          className="flex justify-center mb-6"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="inline-flex items-center gap-2 bg-white border border-neutral-200 rounded-full px-3 py-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span className="text-[11px] text-neutral-700 font-medium">
-              Para paisagistas, jardineiros e floriculturas
-            </span>
-          </div>
-        </motion.div>
-
-        {/* Main headline */}
-        <motion.h1
-          className="text-center font-semibold tracking-[-0.035em] leading-[1.05] text-neutral-950 mb-5 text-4xl sm:text-5xl md:text-6xl lg:text-7xl max-w-4xl mx-auto"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        >
-          Envie uma proposta profissional de paisagismo em <span className="text-emerald-600">menos de 3 minutos</span>.
-        </motion.h1>
-
-        {/* Sub */}
+    <section className="relative pt-28 md:pt-36 pb-12 md:pb-16">
+      <div className="relative max-w-3xl mx-auto px-5 sm:px-6 text-center">
+        {/* Kicker sobrio */}
         <motion.p
-          className="text-center text-sm md:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed mb-8"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="text-[11px] font-medium uppercase tracking-[0.28em] text-jd-muted mb-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5 }}
         >
-          Escolhe da lista de <strong className="text-neutral-900 font-semibold">800+ plantas</strong>, põe o preço, manda o <strong className="text-neutral-900 font-semibold">link ou o PDF</strong> pelo WhatsApp. Em 3 minutos o cliente tá olhando a proposta no celular dele.
+          Para paisagistas · jardineiros · floriculturas
         </motion.p>
 
-        {/* Vídeo VSL (VTurb) dentro do iPhone realista */}
-        <motion.div
-          className="relative mx-auto mb-10 md:mb-12 mt-2"
-          initial={{ opacity: 0, scale: 0.95, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        {/* Headline serifada — o ponto alto */}
+        <motion.h1
+          className="font-display text-jd-ink mb-6 text-[40px] sm:text-5xl md:text-6xl lg:text-[72px] leading-[1.04] tracking-[-0.02em] font-medium"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         >
-          <VTurbPlayer />
+          Uma proposta bonita vale mais que <em className="text-jd-accent font-normal italic">qualquer orçamento</em> no WhatsApp.
+        </motion.h1>
+
+        {/* Sub, curto */}
+        <motion.p
+          className="text-base md:text-lg text-jd-muted max-w-xl mx-auto leading-relaxed mb-10"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.25 }}
+        >
+          Escolhe da lista de 800 plantas, põe o preço, manda o link pelo WhatsApp. Em 3 minutos o cliente tá olhando no celular.
+        </motion.p>
+
+        {/* Um CTA so, sem stack de bullets */}
+        <motion.div
+          className="mb-3"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+        >
+          <Link
+            to={CTA_URL}
+            className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-jd-accent hover:opacity-90 text-white font-medium rounded-full transition-opacity text-[15px]"
+          >
+            Começar agora
+            <ArrowRight size={15} strokeWidth={2} />
+          </Link>
         </motion.div>
 
-        {/* CTA cluster — abaixo do vídeo */}
-        <motion.div
-          className="flex flex-col items-center gap-3 mb-10"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        {/* Micro-copy discreta, uma linha so */}
+        <motion.p
+          className="text-xs text-jd-muted"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.55 }}
         >
-          <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
-            <Link
-              to={CTA_URL}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-950 hover:bg-neutral-800 text-white font-semibold rounded-full transition-colors text-base shadow-md"
-            >
-              <span>Começar agora</span>
-              <ArrowRight size={16} strokeWidth={2.5} />
-            </Link>
-          </motion.div>
+          R$97/mês · 7 dias de garantia · cancele quando quiser
+        </motion.p>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-neutral-500">
-            <div className="flex items-center gap-1">
-              <Check size={12} className="text-emerald-600" strokeWidth={3} />
-              <span>R$97/mês</span>
-            </div>
-            <span className="text-neutral-300 hidden sm:inline">·</span>
-            <div className="flex items-center gap-1">
-              <Check size={12} className="text-emerald-600" strokeWidth={3} />
-              <span>Garantia de 7 dias</span>
-            </div>
-            <span className="text-neutral-300 hidden sm:inline">·</span>
-            <div className="flex items-center gap-1">
-              <Check size={12} className="text-emerald-600" strokeWidth={3} />
-              <span>Cancele quando quiser</span>
-            </div>
-          </div>
+        {/* Video / mockup — mais baixo na pagina, respira */}
+        <motion.div
+          className="mt-14 md:mt-20"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <VTurbPlayer />
         </motion.div>
       </div>
     </section>

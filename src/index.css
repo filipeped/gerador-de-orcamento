@@ -1,8 +1,54 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ============================================================
+   JARDINEI v3 — Design System: Terra/Natureza
+   Unica fonte de verdade pra cor, tipografia, espaco, sombra.
+   ============================================================ */
+@layer base {
+  :root {
+    /* Paleta terra/natureza (substituindo emerald saturado) */
+    --jd-bg: 40 33% 96%;          /* creme papel, bg principal */
+    --jd-surface: 0 0% 100%;       /* branco puro pra cards */
+    --jd-ink: 120 12% 11%;         /* verde-preto, texto principal */
+    --jd-muted: 110 8% 45%;        /* verde-cinza, texto secundario */
+    --jd-border: 40 20% 88%;       /* bege claro pra bordas */
+    --jd-accent: 102 55% 22%;      /* verde musgo escuro */
+    --jd-accent-soft: 95 30% 86%;  /* verde claro pra badges */
+    --jd-warm: 32 35% 50%;         /* caramelo pra destaques raros */
+  }
+}
+
+@layer utilities {
+  /* Tipografia do sistema v3 */
+  .font-display {
+    font-family: 'Fraunces', 'Georgia', serif;
+    font-optical-sizing: auto;
+    font-variation-settings: 'opsz' 72;
+  }
+  .font-body {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  /* Cores semanticas do sistema v3 */
+  .bg-jd-bg { background-color: hsl(var(--jd-bg)); }
+  .bg-jd-surface { background-color: hsl(var(--jd-surface)); }
+  .bg-jd-accent { background-color: hsl(var(--jd-accent)); }
+  .bg-jd-accent-soft { background-color: hsl(var(--jd-accent-soft)); }
+  .text-jd-ink { color: hsl(var(--jd-ink)); }
+  .text-jd-muted { color: hsl(var(--jd-muted)); }
+  .text-jd-accent { color: hsl(var(--jd-accent)); }
+  .text-jd-warm { color: hsl(var(--jd-warm)); }
+  .border-jd-border { border-color: hsl(var(--jd-border)); }
+  .border-jd-accent { border-color: hsl(var(--jd-accent)); }
+
+  /* Sombras do sistema v3 — so 2 tokens */
+  .shadow-jd-flat { box-shadow: 0 1px 0 0 hsl(var(--jd-border) / 0.5); }
+  .shadow-jd-lift { box-shadow: 0 12px 32px -16px hsl(120 15% 15% / 0.12), 0 2px 6px -2px hsl(120 15% 15% / 0.04); }
+}
 
 /* Prevent horizontal scroll only */
 html, body {
