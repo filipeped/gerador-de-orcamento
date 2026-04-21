@@ -82,7 +82,8 @@ function generateEventId(paymentId) {
 
 // Enviar evento Purchase para Facebook CAPI
 // Usa event_id determinístico baseado no payment.id para deduplicação com PagamentoSucesso.tsx
-async function sendPurchaseToFacebook(userData, paymentData, clientIP) {
+// browserData: fbp, fbc, clientIP, userAgent capturados no checkout (tabela checkout_tracking)
+async function sendPurchaseToFacebook(userData, paymentData, browserData = {}) {
   try {
     const eventId = generateEventId(paymentData.paymentId);
 
@@ -102,7 +103,7 @@ async function sendPurchaseToFacebook(userData, paymentData, clientIP) {
     const hashedFirstName = hashSHA256(firstName);
     const hashedLastName = hashSHA256(lastName);
 
-    // Preparar user_data
+    // Preparar user_data - inclui fbp/fbc/IP/UA do browser (checkout_tracking)
     const capiUserData = {
       external_id: hashSHA256(userData.user_id),
       ...(hashedEmail && { em: hashedEmail }),
@@ -110,7 +111,10 @@ async function sendPurchaseToFacebook(userData, paymentData, clientIP) {
       ...(hashedFirstName && { fn: hashedFirstName }),
       ...(hashedLastName && { ln: hashedLastName }),
       country: hashSHA256('br'), // Brasil
-      ...(clientIP && { client_ip_address: clientIP }),
+      ...(browserData.fbp && { fbp: browserData.fbp }),
+      ...(browserData.fbc && { fbc: browserData.fbc }),
+      ...(browserData.clientIP && { client_ip_address: browserData.clientIP }),
+      ...(browserData.userAgent && { client_user_agent: browserData.userAgent }),
     };
 
     // Preparar custom_data
@@ -132,7 +136,7 @@ async function sendPurchaseToFacebook(userData, paymentData, clientIP) {
         event_id: eventId,
         user_data: capiUserData,
         custom_data: customData,
-        event_source_url: 'https://www.jardinei.com/upgrade',
+        event_source_url: browserData.sourceUrl || 'https://www.jardinei.com/upgrade',
         action_source: 'website'
       }],
       pixel_id: PIXEL_ID
@@ -142,7 +146,11 @@ async function sendPurchaseToFacebook(userData, paymentData, clientIP) {
       eventId,
       value: paymentData.value,
       plan: paymentData.plan,
-      email: hashedEmail.substring(0, 16) + '...'
+      email: hashedEmail.substring(0, 16) + '...',
+      hasFbp: !!browserData.fbp,
+      hasFbc: !!browserData.fbc,
+      hasRealIp: !!browserData.clientIP,
+      hasUserAgent: !!browserData.userAgent,
     });
 
     // Enviar para CAPI com retry
@@ -496,13 +504,68 @@ Obrigado por confiar no JARDINEI! 💚
           paymentId: payment.id,
         };
 
-        // Extrair IP do cliente para Facebook CAPI
-        const clientIP = (req.headers['x-forwarded-for'] || '').split(',')[0].trim()
-          || req.headers['x-real-ip']
-          || (req.connection && req.connection.remoteAddress)
-          || '';
+        // 🎯 Buscar dados do browser salvos no checkout (fbp, fbc, IP, UA)
+        // Prioridade: payment_id > subscription_id > ultimo do user_id
+        let browserData = {};
+        try {
+          let trackingRow = null;
 
-        fbSuccess = await sendPurchaseToFacebook(fbUserData, fbPaymentData, clientIP);
+          // 1. Tenta por payment_id (mais preciso)
+          const { data: byPayment } = await supabase
+            .from('checkout_tracking')
+            .select('fbp, fbc, client_ip, user_agent, event_source_url')
+            .eq('asaas_payment_id', payment.id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          trackingRow = byPayment;
+
+          // 2. Fallback: subscription_id (payment_id nem sempre bate em recorrencias)
+          if (!trackingRow && payment.subscription) {
+            const { data: bySub } = await supabase
+              .from('checkout_tracking')
+              .select('fbp, fbc, client_ip, user_agent, event_source_url')
+              .eq('asaas_subscription_id', payment.subscription)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle();
+            trackingRow = bySub;
+          }
+
+          // 3. Ultimo recurso: ultimo checkout do usuario
+          if (!trackingRow) {
+            const { data: byUser } = await supabase
+              .from('checkout_tracking')
+              .select('fbp, fbc, client_ip, user_agent, event_source_url')
+              .eq('user_id', userId)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle();
+            trackingRow = byUser;
+          }
+
+          if (trackingRow) {
+            browserData = {
+              fbp: trackingRow.fbp || null,
+              fbc: trackingRow.fbc || null,
+              clientIP: trackingRow.client_ip || null,
+              userAgent: trackingRow.user_agent || null,
+              sourceUrl: trackingRow.event_source_url || null,
+            };
+            console.log('📥 checkout_tracking encontrado:', {
+              hasFbp: !!browserData.fbp,
+              hasFbc: !!browserData.fbc,
+              hasIp: !!browserData.clientIP,
+              hasUa: !!browserData.userAgent,
+            });
+          } else {
+            console.warn('⚠️ checkout_tracking nao encontrado para payment:', payment.id);
+          }
+        } catch (trackErr) {
+          console.warn('⚠️ Falha ao buscar checkout_tracking:', trackErr);
+        }
+
+        fbSuccess = await sendPurchaseToFacebook(fbUserData, fbPaymentData, browserData);
         console.log('🎯 Facebook Purchase (primeira compra):', fbSuccess ? 'enviado com sucesso' : 'falhou');
       } else {
         console.log('⏭️ Facebook Purchase ignorado - é renovação, não primeira compra');

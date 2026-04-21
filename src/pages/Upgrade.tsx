@@ -272,6 +272,11 @@ export default function Upgrade() {
         .eq("user_id", user.id);
       if (error) throw error;
 
+      // 🎯 Capturar dados de tracking do browser para enriquecer o Purchase do webhook
+      const fbp = await CookieManager.getFbpWithPixelWait();
+      const fbc = CookieManager.getFbcWithFallback();
+      const clientIP = await IPDetector.getClientIPForCAPI();
+
       // Now proceed with payment
       const response = await fetch("/api/create-payment", {
         method: "POST",
@@ -285,6 +290,13 @@ export default function Upgrade() {
           cpfCnpj: cpfCnpj,
           couponCode: couponDiscount ? couponCode : undefined,
           discountPercent: couponDiscount || undefined,
+          trackingData: {
+            fbp: fbp || undefined,
+            fbc: fbc || undefined,
+            clientIP: clientIP || undefined,
+            userAgent: navigator.userAgent,
+            sourceUrl: window.location.href,
+          },
         }),
       });
       const data = await response.json();
@@ -397,6 +409,11 @@ export default function Upgrade() {
     });
 
     try {
+      // 🎯 Capturar dados de tracking do browser para enriquecer o Purchase do webhook
+      const fbp = await CookieManager.getFbpWithPixelWait();
+      const fbc = CookieManager.getFbcWithFallback();
+      const clientIP = await IPDetector.getClientIPForCAPI();
+
       const response = await fetch("/api/create-payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -408,6 +425,13 @@ export default function Upgrade() {
           customerName: user.name || user.email,
           couponCode: couponDiscount ? couponCode : undefined,
           discountPercent: couponDiscount || undefined,
+          trackingData: {
+            fbp: fbp || undefined,
+            fbc: fbc || undefined,
+            clientIP: clientIP || undefined,
+            userAgent: navigator.userAgent,
+            sourceUrl: window.location.href,
+          },
         }),
       });
       const data = await response.json();

@@ -45,9 +45,15 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { plan, period, userId, customerEmail, customerName, cpfCnpj: cpfCnpjFromBody, couponCode, discountPercent } = req.body;
+    const { plan, period, userId, customerEmail, customerName, cpfCnpj: cpfCnpjFromBody, couponCode, discountPercent, trackingData } = req.body;
 
     console.log('Criando pagamento:', { plan, period, userId, customerEmail, cpfCnpjFromBody, couponCode });
+
+    // IP real do cliente (vem do Vercel como x-forwarded-for) — fallback se trackingData.clientIP falhar
+    const resolvedClientIP = trackingData?.clientIP
+      || (req.headers['x-forwarded-for'] || '').split(',')[0].trim()
+      || req.headers['x-real-ip']
+      || null;
 
     if (!plan || !period || !userId) {
       return res.status(400).json({ error: 'Missing required fields: plan, period, userId' });
@@ -299,6 +305,33 @@ export default async function handler(req, res) {
     });
 
     console.log('Callback URL atualizado com payment_id:', paymentId);
+
+    // 🎯 Salvar dados de tracking do browser pro webhook-asaas.js usar no Purchase CAPI
+    // Esses dados (fbp, fbc, IP, UA) sao cruciais pra atribuicao de anuncio — sem eles
+    // o webhook nao tem como relacionar a compra com o clique no ad.
+    if (trackingData || resolvedClientIP) {
+      try {
+        await supabase.from('checkout_tracking').insert({
+          user_id: userId,
+          asaas_subscription_id: subscriptionData.id,
+          asaas_payment_id: paymentId,
+          fbp: trackingData?.fbp || null,
+          fbc: trackingData?.fbc || null,
+          client_ip: resolvedClientIP,
+          user_agent: trackingData?.userAgent || req.headers['user-agent'] || null,
+          event_source_url: trackingData?.sourceUrl || null,
+        });
+        console.log('✅ checkout_tracking salvo:', {
+          subscriptionId: subscriptionData.id,
+          paymentId,
+          hasFbp: !!trackingData?.fbp,
+          hasFbc: !!trackingData?.fbc,
+          hasIp: !!resolvedClientIP,
+        });
+      } catch (trackErr) {
+        console.warn('⚠️ Falha ao salvar checkout_tracking (nao bloqueia pagamento):', trackErr);
+      }
+    }
 
     return res.status(200).json({
       success: true,
