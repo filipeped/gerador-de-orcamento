@@ -629,7 +629,20 @@ export default function Checkout() {
                 Acesso liberado na hora depois do pagamento. Primeira proposta em 3 minutos.
               </p>
 
-              <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
+              <form
+                onSubmit={handleSubmit}
+                className="space-y-4 md:space-y-5"
+                onFocus={(e) => {
+                  // Mobile: centraliza campo ativo pra teclado nao cobrir.
+                  // Delay 300ms deixa o teclado terminar de subir antes de scrollar.
+                  const target = e.target;
+                  if (window.innerWidth < 768 && (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) {
+                    setTimeout(() => {
+                      target.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }, 300);
+                  }
+                }}
+              >
                 {/* Nome */}
                 <div className="space-y-1">
                   <label htmlFor="name" className="text-sm font-medium text-jd-ink">Nome completo</label>
@@ -647,6 +660,7 @@ export default function Checkout() {
                       autoCapitalize="words"
                       autoCorrect="off"
                       spellCheck={false}
+                      enterKeyHint="next"
                       aria-invalid={touched.name && !!errors.name}
                       aria-describedby={touched.name && errors.name ? "name-error" : undefined}
                       disabled={isLoading}
@@ -678,6 +692,7 @@ export default function Checkout() {
                       autoComplete="email"
                       autoCapitalize="none"
                       autoCorrect="off"
+                      enterKeyHint="next"
                       spellCheck={false}
                       aria-invalid={(touched.email && !!errors.email) || emailAlreadyExists}
                       aria-describedby={(touched.email && errors.email) || emailAlreadyExists ? "email-error" : undefined}
@@ -739,6 +754,7 @@ export default function Checkout() {
                         onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
                         className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-jd-border ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jd-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isPhoneValid ? "pr-10 border-jd-accent/40" : ""} ${touched.phone && errors.phone ? "border-red-500" : ""}`}
                         autoComplete="tel-national"
+                        enterKeyHint="next"
                         aria-invalid={touched.phone && !!errors.phone}
                         aria-describedby={touched.phone && errors.phone ? "phone-error" : undefined}
                         disabled={isLoading}
@@ -782,6 +798,8 @@ export default function Checkout() {
                         onAccept={(value) => setFormData({ ...formData, cpfCnpj: value as string })}
                         onBlur={() => setTouched((t) => ({ ...t, cpfCnpj: true }))}
                         className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-jd-border ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jd-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isCpfCnpjValid ? "pr-10 border-jd-accent/40" : ""} ${touched.cpfCnpj && errors.cpfCnpj ? "border-red-500" : ""}`}
+                        // @ts-ignore — enterKeyHint propaga pro input interno
+                        enterKeyHint="next"
                         autoComplete="off"
                         aria-invalid={touched.cpfCnpj && !!errors.cpfCnpj}
                         aria-describedby={touched.cpfCnpj && errors.cpfCnpj ? "cpf-error" : undefined}
@@ -811,6 +829,7 @@ export default function Checkout() {
                       autoComplete="new-password"
                       autoCapitalize="none"
                       autoCorrect="off"
+                      enterKeyHint="done"
                       spellCheck={false}
                       aria-invalid={touched.password && !!errors.password}
                       aria-describedby={touched.password && errors.password ? "password-error" : undefined}
