@@ -1435,57 +1435,56 @@ function VTurbPlayer() {
     document.head.appendChild(s);
   }, []);
 
+  // Celular com proporcao 9:16 padrao. Vídeo usa object-contain pra NAO cortar
+  // conteudo — se o video tiver ratio diferente, aparecem faixas pretas (OK).
+  // Botoes laterais em % da altura → sempre proporcionais ao tamanho do celular.
   return (
-    <div className="relative mx-auto max-w-[280px] md:max-w-[360px] lg:max-w-[400px]">
-      {/* Sombras múltiplas — efeito de flutuação realista */}
+    <div className="relative mx-auto w-full max-w-[300px] md:max-w-[340px] lg:max-w-[380px]">
+      {/* Sombra ambiente embaixo */}
       <div
-        className="absolute left-1/2 -translate-x-1/2 bottom-[-28px] w-[88%] h-12 bg-black/25 blur-2xl rounded-[50%] pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute left-1/2 -translate-x-1/2 bottom-[-14px] w-[72%] h-6 bg-black/15 blur-xl rounded-[50%] pointer-events-none"
+        className="absolute left-1/2 -translate-x-1/2 bottom-[-20px] w-[80%] h-8 bg-black/20 blur-2xl rounded-[50%] pointer-events-none"
         aria-hidden="true"
       />
 
-      {/* Moldura externa (titanium gradient) */}
+      {/* Moldura externa (titanium) */}
       <div
         className="relative"
         style={{
           background: "linear-gradient(135deg, #3d3d3f 0%, #1a1a1c 25%, #0a0a0c 50%, #1a1a1c 75%, #3d3d3f 100%)",
           padding: "3px",
-          borderRadius: "48px",
+          borderRadius: "44px",
           boxShadow:
-            "0 30px 60px -20px rgba(0,0,0,0.5), 0 18px 36px -12px rgba(0,0,0,0.3), 0 0 0 0.5px rgba(255,255,255,0.08) inset",
+            "0 24px 50px -18px rgba(0,0,0,0.4), 0 14px 28px -10px rgba(0,0,0,0.25), 0 0 0 0.5px rgba(255,255,255,0.08) inset",
         }}
       >
-        {/* Body interno (bezel preto) */}
+        {/* Bezel preto */}
         <div
           className="relative bg-neutral-950"
           style={{
-            padding: "8px",
-            borderRadius: "45px",
+            padding: "7px",
+            borderRadius: "41px",
           }}
         >
           {/* Reflexo de vidro na borda superior */}
           <div
-            className="absolute inset-x-12 top-[3px] h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none"
+            className="absolute inset-x-10 top-[3px] h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none"
             aria-hidden="true"
           />
 
-          {/* Tela — proporção 9:16 match exato do VSL vertical */}
+          {/* Tela — 9:16, encaixa o video sem cortar */}
           <div
             className="relative overflow-hidden bg-black"
             style={{
-              borderRadius: "38px",
+              borderRadius: "34px",
               aspectRatio: "9 / 16",
             }}
           >
-            {/* Vídeo VSL — cover pra preencher toda a tela sem faixas pretas */}
+            {/* Vídeo VSL — object-contain: encaixa inteiro, sem cortar */}
             <style>{`
               #${VTURB_PLAYER_ID}, #${VTURB_PLAYER_ID} video, #${VTURB_PLAYER_ID} .smartplayer-video {
                 width: 100% !important;
                 height: 100% !important;
-                object-fit: cover !important;
+                object-fit: contain !important;
                 background: #000;
               }
             `}</style>
@@ -1498,38 +1497,54 @@ function VTurbPlayer() {
             </div>
 
             {/* Home indicator */}
-            <div className="absolute bottom-[6px] left-1/2 -translate-x-1/2 z-30 w-[100px] h-[4px] rounded-full bg-white/70 pointer-events-none" aria-hidden="true" />
+            <div className="absolute bottom-[6px] left-1/2 -translate-x-1/2 z-30 w-[30%] h-[3px] rounded-full bg-white/70 pointer-events-none" aria-hidden="true" />
           </div>
         </div>
 
-        {/* Botões laterais — titanium */}
+        {/* Botoes laterais — posicao e altura em % pra escalar com o celular */}
+        {/* Power (direita) */}
         <div
-          className="absolute top-[110px] -right-[2.5px] w-[3px] h-[72px] rounded-r-sm pointer-events-none"
+          className="absolute right-[-2px] rounded-r-sm pointer-events-none"
           style={{
+            top: "22%",
+            width: "3px",
+            height: "12%",
             background: "linear-gradient(to right, #2a2a2c, #4a4a4d)",
             boxShadow: "inset -0.5px 0 0 rgba(255,255,255,0.1)",
           }}
           aria-hidden="true"
         />
+        {/* Mute (esquerda, curto) */}
         <div
-          className="absolute top-[80px] -left-[2.5px] w-[3px] h-[24px] rounded-l-sm pointer-events-none"
+          className="absolute left-[-2px] rounded-l-sm pointer-events-none"
           style={{
+            top: "16%",
+            width: "3px",
+            height: "4%",
             background: "linear-gradient(to left, #2a2a2c, #4a4a4d)",
             boxShadow: "inset 0.5px 0 0 rgba(255,255,255,0.1)",
           }}
           aria-hidden="true"
         />
+        {/* Volume + */}
         <div
-          className="absolute top-[115px] -left-[2.5px] w-[3px] h-[40px] rounded-l-sm pointer-events-none"
+          className="absolute left-[-2px] rounded-l-sm pointer-events-none"
           style={{
+            top: "22%",
+            width: "3px",
+            height: "7%",
             background: "linear-gradient(to left, #2a2a2c, #4a4a4d)",
             boxShadow: "inset 0.5px 0 0 rgba(255,255,255,0.1)",
           }}
           aria-hidden="true"
         />
+        {/* Volume - */}
         <div
-          className="absolute top-[165px] -left-[2.5px] w-[3px] h-[40px] rounded-l-sm pointer-events-none"
+          className="absolute left-[-2px] rounded-l-sm pointer-events-none"
           style={{
+            top: "31%",
+            width: "3px",
+            height: "7%",
             background: "linear-gradient(to left, #2a2a2c, #4a4a4d)",
             boxShadow: "inset 0.5px 0 0 rgba(255,255,255,0.1)",
           }}
