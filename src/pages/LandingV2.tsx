@@ -84,7 +84,7 @@ function Nav() {
         <div className="flex items-center gap-2">
           <Link
             to="/login"
-            className="hidden sm:inline-flex px-3 py-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
+            className="inline-flex px-3 py-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
           >
             Entrar
           </Link>
