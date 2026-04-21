@@ -1,3 +1,5 @@
+import type { MetaCustomData, MetaTrackOptions } from "@/types/meta";
+
 // BrowserPixelProvider - Gerenciamento do pixel do Facebook no navegador
 export class BrowserPixelProvider {
   private static pixelId = "888149620416465";
@@ -42,7 +44,12 @@ export class BrowserPixelProvider {
 
   // Disparar evento via pixel
   // userData: dados hasheados do usuário para Advanced Matching (fn, ln, em, ph, etc.)
-  static trackEvent(eventName: string, customData: any, options?: any, userData?: Record<string, string>): boolean {
+  static trackEvent(
+    eventName: string,
+    customData: MetaCustomData,
+    options?: MetaTrackOptions,
+    userData?: Record<string, string>
+  ): boolean {
     if (!this.isPixelLoaded()) {
       console.warn('⚠️ Pixel do Facebook não carregado');
       return false;

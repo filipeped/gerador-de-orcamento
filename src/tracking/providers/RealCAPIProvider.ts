@@ -1,3 +1,9 @@
+import type {
+  MetaCAPIPayload,
+  MetaCustomData,
+  MetaUserData,
+} from "@/types/meta";
+
 // RealCAPIProvider - Gerenciamento do envio de eventos via CAPI
 export class RealCAPIProvider {
   private static readonly CAPI_URL = "https://cap.jardinei.com/api/events";
@@ -8,7 +14,7 @@ export class RealCAPIProvider {
   private static readonly RETRY_DELAYS = [1000, 2000, 4000]; // Backoff exponencial
 
   // Queue de eventos pendentes para retry
-  private static _pendingQueue: Array<{ eventData: any; attempts: number }> = [];
+  private static _pendingQueue: Array<{ eventData: MetaCAPIPayload; attempts: number }> = [];
   private static _isProcessingQueue = false;
 
   // Eventos que devem ir pro CAPI (dual tracking completo)
@@ -23,7 +29,7 @@ export class RealCAPIProvider {
   ];
 
   // Enviar evento via CAPI com retry automático
-  static async sendEvent(eventData: any): Promise<boolean> {
+  static async sendEvent(eventData: MetaCAPIPayload): Promise<boolean> {
     const eventName = eventData?.data?.[0]?.event_name;
     const eventId = eventData?.data?.[0]?.event_id;
 
@@ -60,7 +66,7 @@ export class RealCAPIProvider {
   }
 
   // Envio com retry automático
-  private static async _sendWithRetry(eventData: any, attempt: number): Promise<boolean> {
+  private static async _sendWithRetry(eventData: MetaCAPIPayload, attempt: number): Promise<boolean> {
     const eventName = eventData?.data?.[0]?.event_name;
     const eventId = eventData?.data?.[0]?.event_id;
 
@@ -111,7 +117,7 @@ export class RealCAPIProvider {
   }
 
   // Adicionar evento à queue de retry
-  private static _addToQueue(eventData: any): void {
+  private static _addToQueue(eventData: MetaCAPIPayload): void {
     // Limite de 50 eventos na queue para evitar memory leak
     if (this._pendingQueue.length >= 50) {
       this._pendingQueue.shift(); // Remove o mais antigo
@@ -162,7 +168,12 @@ export class RealCAPIProvider {
   }
 
   // Preparar payload do CAPI - APENAS PARÂMETROS OFICIAIS DA META
-  static prepareCAPIPayload(eventName: string, eventId: string, userData: any, customData: any): any {
+  static prepareCAPIPayload(
+    eventName: string,
+    eventId: string,
+    userData: MetaUserData,
+    customData: MetaCustomData
+  ): MetaCAPIPayload {
     // URL dinâmico - usa produção se não for jardinei.com
     const currentUrl = window.location.href;
     const eventSourceUrl = currentUrl.includes('jardinei.com')
