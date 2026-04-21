@@ -411,8 +411,8 @@ export default function Cadastro() {
             console.warn('⚠️ Tracking falhou, mas continuando:', e);
           }
           await new Promise(r => setTimeout(r, 300));
-          toast.success("Conta criada com sucesso! Bem-vindo!");
-          navigate("/propostas");
+          toast.success("Conta criada! Escolha seu plano pra começar.");
+          navigate("/upgrade");
           setIsLoading(false);
           return;
         }
@@ -440,8 +440,8 @@ export default function Cadastro() {
           console.warn('⚠️ Tracking falhou, mas continuando:', e);
         }
         await new Promise(r => setTimeout(r, 300));
-        toast.success("Conta criada com sucesso! Bem-vindo!");
-        navigate("/propostas");
+        toast.success("Conta criada! Escolha seu plano pra começar.");
+        navigate("/upgrade");
       }
     } else {
       toast.error(result.error || "Erro ao criar conta. Tente novamente.");

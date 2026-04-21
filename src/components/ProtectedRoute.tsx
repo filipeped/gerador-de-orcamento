@@ -105,6 +105,15 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // Rotas de pagamento: pular onboarding/verificacao pra nao travar o fluxo de
+  // cliente recem-cadastrado que precisa pagar ANTES de ter acesso ao produto.
+  // O OnboardingWizard vai aparecer normalmente quando ele entrar em /propostas
+  // pela primeira vez apos pagamento.
+  const isPaymentRoute = location.pathname === "/upgrade" || location.pathname === "/pagamento-sucesso";
+  if (isPaymentRoute) {
+    return <>{children}</>;
+  }
+
   // ============================================
   // VERIFICACAO DE WHATSAPP
   // Para usuários Google: obrigatório (allowSkip=false)
