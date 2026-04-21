@@ -111,14 +111,14 @@ function Hero() {
           Para paisagistas · jardineiros · floriculturas
         </p>
 
-        {/* Headline editorial — sem motion */}
+        {/* Headline direto ao benefício — promessa clara */}
         <h1 className="font-display text-jd-ink mb-6 text-[40px] sm:text-5xl md:text-6xl lg:text-[72px] leading-[1.04] tracking-[-0.02em] font-medium">
-          A mesma planta. O mesmo preço. <em className="text-jd-accent font-normal italic">Mas dessa vez o cliente fecha.</em>
+          Feche mais orçamentos com propostas <em className="text-jd-accent font-normal italic">profissionais em 3 minutos.</em>
         </h1>
 
-        {/* Sub, reescrita mais fluida */}
+        {/* Sub alinhada com o anúncio — direto no fluxo */}
         <p className="text-base md:text-lg text-jd-muted max-w-xl mx-auto leading-relaxed mb-10">
-          Escolhe a planta, põe o preço, manda o link. Em 3 minutos o cliente abre uma proposta profissional no WhatsApp dele.
+          Escolhe as plantas, põe o valor, manda o link pelo WhatsApp. O cliente abre no celular, vê tudo organizado e aprova com 1 clique.
         </p>
 
         {/* Um CTA so, sem stack de bullets */}
@@ -228,13 +228,13 @@ function Transformation() {
         {/* Section header — editorial, silencioso */}
         <Reveal direction="up" className="max-w-2xl mb-14 md:mb-20">
           <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
-            Como chega faz diferença
+            O mesmo orçamento. Dois resultados.
           </p>
           <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
-            Mesmo preço. <em className="italic text-jd-muted font-normal">Outra percepção.</em>
+            Um perdeu o cliente. <em className="italic text-jd-accent font-normal">O outro fechou em 2 horas.</em>
           </h2>
           <p className="mt-6 text-base md:text-lg text-jd-muted leading-relaxed max-w-lg">
-            A Rafaela pediu orçamento pro jardim dela. Recebeu duas respostas. Veja qual ela mostrou pro marido.
+            A Rafaela pediu orçamento pro jardim dela. Recebeu duas respostas. Veja qual ela aprovou.
           </p>
         </Reveal>
 
@@ -598,7 +598,7 @@ function Plan() {
             Em 3 passos
           </p>
           <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
-            Escolhe, manda, <em className="italic text-jd-accent font-normal">cliente aprova.</em>
+            Escolhe as plantas, manda o link, <em className="italic text-jd-accent font-normal">cliente aprova.</em>
           </h2>
         </Reveal>
 
@@ -663,10 +663,10 @@ function ClienteVe() {
             É isso que o cliente vê
           </p>
           <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
-            Um documento profissional, <em className="italic text-jd-accent font-normal">não uma mensagem.</em>
+            Abre no celular. Vê tudo organizado. <em className="italic text-jd-accent font-normal">Aprova com 1 clique.</em>
           </h2>
           <p className="mt-6 text-base md:text-lg text-jd-muted leading-relaxed max-w-lg">
-            Ele clica no link que você mandou, abre no celular e vê isso. Sem app, sem cadastro, sem fricção.
+            Sem app, sem cadastro, sem fricção. Seu cliente recebe o link no WhatsApp e fecha o serviço direto do celular.
           </p>
         </Reveal>
 
@@ -1154,7 +1154,7 @@ function Proof() {
             Gente como você
           </p>
           <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
-            O que muda quando a proposta <em className="italic text-jd-accent font-normal">chega bonita.</em>
+            Quem usa Jardinei <em className="italic text-jd-accent font-normal">fecha mais.</em>
           </h2>
         </Reveal>
 
@@ -1432,13 +1432,13 @@ function FinalCTA() {
       <div className="relative max-w-2xl mx-auto px-5 sm:px-6 text-center">
         <Reveal direction="up">
           <h2 className="font-display text-jd-ink text-[36px] md:text-[56px] leading-[1.03] tracking-[-0.02em] font-medium mb-6">
-            Sua próxima proposta pode fechar <em className="italic text-jd-accent font-normal">em 2 horas.</em>
+            Pare de perder cliente por causa do orçamento. <em className="italic text-jd-accent font-normal">Comece hoje.</em>
           </h2>
         </Reveal>
 
         <Reveal direction="up" delay={0.15}>
           <p className="text-jd-muted text-base md:text-lg mb-10 max-w-lg mx-auto leading-relaxed">
-            Igual à da Rafaela. Assina, monta a primeira, manda pelo WhatsApp. Se não servir em 7 dias, devolvemos no Pix.
+            Assina, monta a primeira proposta em 3 minutos, manda pelo WhatsApp. Se não servir em 7 dias, devolvemos 100% no Pix.
           </p>
         </Reveal>
 
