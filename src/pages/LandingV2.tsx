@@ -231,23 +231,23 @@ function TrustStat({ value, label, highlight = false }: { value: string; label: 
 // =============================================================================
 function Transformation() {
   return (
-    <section id="como-funciona" className="py-20 md:py-28 bg-jd-surface relative scroll-mt-20">
-      <div className="relative max-w-3xl mx-auto px-5 sm:px-6">
-        {/* Section header — editorial, silencioso */}
-        <Reveal direction="up" className="max-w-2xl mb-14 md:mb-20">
-          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
+    <section id="como-funciona" className="py-14 md:py-24 bg-jd-surface relative scroll-mt-20">
+      <div className="relative max-w-2xl mx-auto px-6 sm:px-8">
+        {/* Header centralizado — padrao Hero */}
+        <Reveal direction="up" className="mb-12 md:mb-16 text-center">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-4">
             O mesmo orçamento. Dois resultados.
           </p>
-          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+          <h2 className="font-display text-jd-ink text-[28px] md:text-[40px] leading-[1.1] tracking-[-0.015em] font-medium">
             Um perdeu o cliente. <em className="italic text-jd-accent font-normal">O outro fechou em 2 horas.</em>
           </h2>
-          <p className="mt-6 text-base md:text-lg text-jd-muted leading-relaxed max-w-lg">
+          <p className="mt-5 text-[15px] md:text-base text-jd-muted leading-relaxed max-w-md mx-auto">
             A Rafaela pediu orçamento pro jardim dela. Recebeu duas respostas. Veja qual ela aprovou.
           </p>
         </Reveal>
 
-        {/* Comparison — dramatic split, altura igualada */}
-        <div className="grid md:grid-cols-2 gap-4 md:gap-5 items-stretch">
+        {/* Comparison — empilhado pra respirar. Cards centralizados. */}
+        <div className="space-y-10 md:space-y-14">
           {/* BEFORE — WhatsApp caótico */}
           <motion.div
             className="relative flex flex-col"
@@ -441,9 +441,9 @@ function Transformation() {
           </motion.div>
         </div>
 
-        {/* Bottom — reflexao editorial */}
-        <Reveal direction="up" delay={0.3} className="mt-14 md:mt-20 max-w-xl">
-          <p className="font-display text-xl md:text-2xl text-jd-ink leading-[1.4] italic font-normal">
+        {/* Bottom — reflexao editorial centralizada */}
+        <Reveal direction="up" delay={0.3} className="mt-12 md:mt-16 text-center">
+          <p className="font-display text-lg md:text-xl text-jd-ink leading-[1.45] italic font-normal max-w-md mx-auto">
             Mesmo preço. Mesmo serviço. <span className="not-italic font-medium">O que mudou foi só como chegou.</span>
           </p>
         </Reveal>
@@ -599,59 +599,55 @@ function Plan() {
   ];
 
   return (
-    <section className="py-20 md:py-28 bg-jd-bg relative">
-      <div className="max-w-3xl mx-auto px-5 sm:px-6">
-        <Reveal direction="up" className="mb-16 md:mb-20 max-w-xl">
-          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
+    <section className="py-14 md:py-24 bg-jd-bg relative">
+      <div className="max-w-2xl mx-auto px-6 sm:px-8">
+        {/* Header centralizado — padrao */}
+        <Reveal direction="up" className="mb-12 md:mb-16 text-center">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-4">
             Em 3 passos
           </p>
-          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+          <h2 className="font-display text-jd-ink text-[28px] md:text-[40px] leading-[1.1] tracking-[-0.015em] font-medium">
             Escolhe as plantas, manda o link, <em className="italic text-jd-accent font-normal">cliente aprova.</em>
           </h2>
         </Reveal>
 
-        {/* Passos — editorial, numero gigante serifado, sem cards */}
-        <div className="space-y-14 md:space-y-20">
+        {/* Passos — stack vertical centralizado */}
+        <div className="space-y-10 md:space-y-14">
           {steps.map((s, i) => (
             <motion.div
               key={s.n}
-              className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-10 items-baseline"
-              initial={{ opacity: 0, y: 24 }}
+              className="text-center"
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.5, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
             >
-              {/* Numero gigante serifado */}
-              <div className="font-display text-[72px] md:text-[120px] leading-none text-jd-accent/20 tabular-nums font-medium">
+              <div className="font-display text-[56px] md:text-[80px] leading-none text-jd-accent/25 tabular-nums font-medium mb-3">
                 {s.n}
               </div>
-
-              {/* Conteudo */}
-              <div className="md:pt-4">
-                <p className="text-[11px] font-medium text-jd-muted uppercase tracking-[0.22em] mb-2">
-                  {s.time}
-                </p>
-                <h3 className="font-display text-2xl md:text-3xl text-jd-ink leading-tight tracking-[-0.01em] font-medium mb-3">
-                  {s.title}
-                </h3>
-                <p className="text-base text-jd-muted leading-relaxed max-w-md">
-                  {s.desc}
-                </p>
-              </div>
+              <p className="text-[11px] font-medium text-jd-muted uppercase tracking-[0.22em] mb-2">
+                {s.time}
+              </p>
+              <h3 className="font-display text-xl md:text-2xl text-jd-ink leading-tight tracking-[-0.01em] font-medium mb-3">
+                {s.title}
+              </h3>
+              <p className="text-[15px] md:text-base text-jd-muted leading-relaxed max-w-md mx-auto">
+                {s.desc}
+              </p>
             </motion.div>
           ))}
         </div>
 
-        {/* CTA discreto, editorial */}
-        <div className="mt-16 md:mt-20 pt-10 border-t border-jd-border">
+        {/* CTA centralizado */}
+        <div className="mt-12 md:mt-16 text-center">
           <Link
             to={CTA_URL}
-            className="inline-flex items-center gap-2 text-jd-accent hover:text-jd-ink transition-colors text-base font-medium group"
+            className="inline-flex items-center gap-2 text-jd-accent hover:text-jd-ink transition-colors text-sm font-medium group"
           >
             <span className="border-b border-jd-accent/40 group-hover:border-jd-ink pb-0.5">
               Começar pelo passo 01
             </span>
-            <ArrowRight size={15} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
+            <ArrowRight size={14} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
       </div>
@@ -664,16 +660,16 @@ function Plan() {
 // =============================================================================
 function ClienteVe() {
   return (
-    <section className="py-20 md:py-28 bg-jd-surface">
-      <div className="max-w-2xl mx-auto px-5 sm:px-6">
-        <Reveal direction="up" className="mb-14 md:mb-20 max-w-xl">
-          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
+    <section className="py-14 md:py-24 bg-jd-surface">
+      <div className="max-w-2xl mx-auto px-6 sm:px-8">
+        <Reveal direction="up" className="mb-12 md:mb-16 text-center">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-4">
             É isso que o cliente vê
           </p>
-          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+          <h2 className="font-display text-jd-ink text-[28px] md:text-[40px] leading-[1.1] tracking-[-0.015em] font-medium">
             Abre no celular. Vê tudo organizado. <em className="italic text-jd-accent font-normal">Aprova com 1 clique.</em>
           </h2>
-          <p className="mt-6 text-base md:text-lg text-jd-muted leading-relaxed max-w-lg">
+          <p className="mt-5 text-[15px] md:text-base text-jd-muted leading-relaxed max-w-md mx-auto">
             Sem app, sem cadastro, sem fricção. Seu cliente recebe o link no WhatsApp e fecha o serviço direto do celular.
           </p>
         </Reveal>
@@ -1155,18 +1151,18 @@ function Proof() {
   ];
 
   return (
-    <section className="py-20 md:py-28 bg-jd-surface">
-      <div className="max-w-3xl mx-auto px-5 sm:px-6">
-        <Reveal direction="up" className="mb-14 md:mb-20 max-w-xl">
-          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
+    <section className="py-14 md:py-24 bg-jd-surface">
+      <div className="max-w-2xl mx-auto px-6 sm:px-8">
+        <Reveal direction="up" className="mb-12 md:mb-16 text-center">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-4">
             Gente como você
           </p>
-          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+          <h2 className="font-display text-jd-ink text-[28px] md:text-[40px] leading-[1.1] tracking-[-0.015em] font-medium">
             Quem usa Jardinei <em className="italic text-jd-accent font-normal">fecha mais.</em>
           </h2>
         </Reveal>
 
-        <div className="grid md:grid-cols-2 gap-8 md:gap-10">
+        <div className="space-y-12 md:space-y-16">
           {testimonials.map((t, i) => (
             <motion.figure
               key={i}
@@ -1217,16 +1213,16 @@ function Proof() {
 // =============================================================================
 function Offer() {
   return (
-    <section id="precos" className="py-20 md:py-28 bg-jd-bg">
-      <div className="max-w-3xl mx-auto px-5 sm:px-6">
-        <Reveal direction="up" className="mb-14 md:mb-20 max-w-xl">
-          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
+    <section id="precos" className="py-14 md:py-24 bg-jd-bg">
+      <div className="max-w-2xl mx-auto px-6 sm:px-8">
+        <Reveal direction="up" className="mb-12 md:mb-16 text-center">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-4">
             O preço
           </p>
-          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium mb-5">
+          <h2 className="font-display text-jd-ink text-[28px] md:text-[40px] leading-[1.1] tracking-[-0.015em] font-medium mb-4">
             Um serviço fechado paga <em className="italic text-jd-accent font-normal">o ano inteiro.</em>
           </h2>
-          <p className="text-base text-jd-muted leading-relaxed max-w-md">
+          <p className="text-[15px] md:text-base text-jd-muted leading-relaxed max-w-md mx-auto">
             Sem fidelidade. 7 dias de garantia. Cancele quando quiser.
           </p>
         </Reveal>
@@ -1379,13 +1375,13 @@ function FAQ() {
   ];
 
   return (
-    <section className="py-20 md:py-28 bg-jd-surface">
-      <div className="max-w-2xl mx-auto px-5 sm:px-6">
-        <Reveal direction="up" className="mb-14 md:mb-18">
-          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
+    <section className="py-14 md:py-24 bg-jd-surface">
+      <div className="max-w-2xl mx-auto px-6 sm:px-8">
+        <Reveal direction="up" className="mb-12 md:mb-16 text-center">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-4">
             Ainda em dúvida?
           </p>
-          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+          <h2 className="font-display text-jd-ink text-[28px] md:text-[40px] leading-[1.1] tracking-[-0.015em] font-medium">
             As perguntas que <em className="italic text-jd-accent font-normal">todo mundo faz.</em>
           </h2>
         </Reveal>
@@ -1436,16 +1432,16 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 // =============================================================================
 function FinalCTA() {
   return (
-    <section className="py-24 md:py-36 bg-jd-bg relative">
-      <div className="relative max-w-2xl mx-auto px-5 sm:px-6 text-center">
+    <section className="py-16 md:py-28 bg-jd-bg relative">
+      <div className="relative max-w-2xl mx-auto px-6 sm:px-8 text-center">
         <Reveal direction="up">
-          <h2 className="font-display text-jd-ink text-[36px] md:text-[56px] leading-[1.03] tracking-[-0.02em] font-medium mb-6">
+          <h2 className="font-display text-jd-ink text-[30px] md:text-[48px] leading-[1.08] tracking-[-0.02em] font-medium mb-5">
             Pare de perder cliente por causa do orçamento. <em className="italic text-jd-accent font-normal">Comece hoje.</em>
           </h2>
         </Reveal>
 
         <Reveal direction="up" delay={0.15}>
-          <p className="text-jd-muted text-base md:text-lg mb-10 max-w-lg mx-auto leading-relaxed">
+          <p className="text-jd-muted text-[15px] md:text-base mb-8 max-w-md mx-auto leading-relaxed">
             Assina, monta a primeira proposta em 3 minutos, manda pelo WhatsApp. Se não servir em 7 dias, devolvemos 100% no Pix.
           </p>
         </Reveal>
@@ -1453,7 +1449,7 @@ function FinalCTA() {
         <Reveal direction="up" delay={0.3}>
           <Link
             to={CTA_URL}
-            className="inline-flex items-center gap-2.5 px-7 py-4 bg-jd-accent hover:opacity-90 text-white font-medium rounded-full transition-opacity text-[15px]"
+            className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-jd-accent hover:opacity-90 text-white font-medium rounded-full transition-opacity text-[15px]"
           >
             Começar agora
             <ArrowRight size={15} strokeWidth={2} />
@@ -1474,7 +1470,7 @@ function FinalCTA() {
 function Footer() {
   return (
     <footer className="py-10 md:py-12 bg-jd-bg border-t border-jd-border">
-      <div className="max-w-4xl mx-auto px-5 sm:px-6">
+      <div className="max-w-2xl mx-auto px-6 sm:px-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-5">
           <div className="flex items-center gap-3">
             <Logo />
