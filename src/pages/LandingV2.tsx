@@ -11,6 +11,12 @@ import {
   Leaf,
   FileText,
   Sparkles,
+  TrendingUp,
+  Target,
+  Clock,
+  Star,
+  Send,
+  ShieldCheck,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/contexts/AuthContext";
@@ -286,20 +292,25 @@ function TrustBar() {
             +500 paisagistas já usam
           </p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-y-4 gap-x-4 items-center">
-          <TrustStat value="+R$2M" label="em propostas aprovadas" />
-          <TrustStat value="45%" label="taxa de fechamento" highlight />
-          <TrustStat value="3 min" label="pra montar proposta" />
-          <TrustStat value="4.9/5" label="avaliação média" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 items-stretch">
+          <TrustStat value="+R$2M" label="em propostas aprovadas" Icon={TrendingUp} iconColor="text-emerald-500" />
+          <TrustStat value="45%" label="taxa de fechamento" highlight Icon={Target} iconColor="text-emerald-500" />
+          <TrustStat value="3 min" label="pra montar proposta" Icon={Clock} iconColor="text-sky-500" />
+          <TrustStat value="4.9/5" label="avaliação média" Icon={Star} iconColor="text-amber-400" />
         </div>
       </div>
     </section>
   );
 }
 
-function TrustStat({ value, label, highlight = false }: { value: string; label: string; highlight?: boolean }) {
+function TrustStat({ value, label, highlight = false, Icon, iconColor }: { value: string; label: string; highlight?: boolean; Icon?: React.ComponentType<{ className?: string }>; iconColor?: string }) {
   return (
-    <div className="text-center">
+    <div className="group flex flex-col items-center text-center bg-white border border-neutral-200/60 rounded-xl p-3 md:p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+      {Icon && (
+        <div className={`mb-1.5 ${iconColor || "text-neutral-400"} group-hover:scale-110 transition-transform`}>
+          <Icon className="w-4 h-4 md:w-5 md:h-5" />
+        </div>
+      )}
       <p className={`text-2xl md:text-3xl font-bold tabular-nums tracking-tight ${highlight ? "text-emerald-600" : "text-neutral-950"}`}>
         {value}
       </p>
@@ -336,16 +347,38 @@ function PainMath() {
 
           {/* Right: Receipt visual */}
           <div className="relative">
-            <div className="relative bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
-              <div className="bg-neutral-900 text-white px-4 py-2.5 flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-wider">Seu mês, lado a lado</p>
+            <div className="relative bg-white border border-neutral-200/60 rounded-2xl shadow-md overflow-hidden">
+              <div className="bg-gradient-to-r from-neutral-900 to-neutral-800 text-white px-4 py-3 flex items-center justify-between">
+                <p className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                  <Sparkles size={11} className="text-emerald-400" />
+                  Seu mês, lado a lado
+                </p>
                 <p className="text-[10px] text-neutral-400">Este mês</p>
               </div>
-              <div className="p-4 md:p-5 divide-y divide-neutral-100">
-                <ReceiptRow label="Orçamentos enviados" value="10" />
-                <ReceiptRow label="Fechados hoje, no WhatsApp" sub="~15% dos casos" value="2" muted />
-                <ReceiptRow label="Fechados com Jardinei" sub="~45% de média dos clientes" value="5" emerald />
-                <div className="pt-3 pb-1 flex items-start justify-between gap-4">
+              <div className="p-4 md:p-5 space-y-3">
+                <ReceiptRow label="Orçamentos enviados" value="10" Icon={Send} iconBg="bg-neutral-100" iconColor="text-neutral-500" />
+                <ReceiptRow label="Fechados no WhatsApp" sub="~15% dos casos" value="2" Icon={X} iconBg="bg-red-50" iconColor="text-red-500" muted />
+                <ReceiptRow label="Fechados com Jardinei" sub="~45% de média dos clientes" value="5" Icon={Check} iconBg="bg-emerald-50" iconColor="text-emerald-600" emerald />
+
+                {/* Mini comparison bars */}
+                <div className="pt-2 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-semibold text-neutral-500 w-16">WhatsApp</span>
+                    <div className="flex-1 bg-neutral-100 rounded-full h-1.5 overflow-hidden">
+                      <div className="bg-red-400 h-full rounded-full" style={{ width: "15%" }} />
+                    </div>
+                    <span className="text-[10px] font-bold text-neutral-500 tabular-nums w-8 text-right">15%</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-semibold text-emerald-700 w-16">Jardinei</span>
+                    <div className="flex-1 bg-neutral-100 rounded-full h-1.5 overflow-hidden">
+                      <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 h-full rounded-full" style={{ width: "45%" }} />
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-600 tabular-nums w-8 text-right">45%</span>
+                  </div>
+                </div>
+
+                <div className="pt-3 mt-2 border-t border-neutral-100 flex items-start justify-between gap-4">
                   <div>
                     <p className="text-sm font-bold text-neutral-950">Serviços a mais</p>
                     <p className="text-[11px] text-neutral-500 mt-0.5">+3 fechamentos · R$ 4.800 ticket médio</p>
@@ -353,9 +386,10 @@ function PainMath() {
                   <span className="text-xl md:text-2xl font-bold text-emerald-600 tabular-nums">+R$14.4k</span>
                 </div>
               </div>
-              <div className="bg-emerald-50 px-4 py-2.5 border-t border-emerald-100 text-center">
+              <div className="bg-emerald-50 px-4 py-2.5 border-t border-emerald-100 flex items-center justify-center gap-1.5">
+                <TrendingUp size={11} className="text-emerald-700" strokeWidth={2.5} />
                 <p className="text-[11px] font-semibold text-emerald-700">
-                  ↑ Todo mês. No ano: <span className="tabular-nums">+R$ 172.800</span>
+                  Todo mês. No ano: <span className="tabular-nums">+R$ 172.800</span>
                 </p>
               </div>
             </div>
@@ -366,14 +400,21 @@ function PainMath() {
   );
 }
 
-function ReceiptRow({ label, sub, value, muted = false, emerald = false }: { label: string; sub?: string; value: string; muted?: boolean; emerald?: boolean }) {
+function ReceiptRow({ label, sub, value, muted = false, emerald = false, Icon, iconBg, iconColor }: { label: string; sub?: string; value: string; muted?: boolean; emerald?: boolean; Icon?: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>; iconBg?: string; iconColor?: string }) {
   return (
-    <div className="py-3.5 flex items-start justify-between gap-4">
-      <div>
-        <p className={`text-sm ${muted ? "text-neutral-500" : "text-neutral-800"}`}>{label}</p>
-        {sub && <p className="text-[11px] text-neutral-400 mt-0.5">{sub}</p>}
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        {Icon && (
+          <div className={`w-7 h-7 rounded-lg ${iconBg || "bg-neutral-100"} flex items-center justify-center flex-shrink-0`}>
+            <Icon size={13} className={iconColor || "text-neutral-500"} strokeWidth={2.5} />
+          </div>
+        )}
+        <div className="min-w-0">
+          <p className={`text-sm ${muted ? "text-neutral-500" : "text-neutral-800"}`}>{label}</p>
+          {sub && <p className="text-[11px] text-neutral-400 mt-0.5">{sub}</p>}
+        </div>
       </div>
-      <span className={`text-xl font-bold tabular-nums ${emerald ? "text-emerald-600" : muted ? "text-neutral-500" : "text-neutral-950"}`}>{value}</span>
+      <span className={`text-xl font-bold tabular-nums flex-shrink-0 ${emerald ? "text-emerald-600" : muted ? "text-neutral-500" : "text-neutral-950"}`}>{value}</span>
     </div>
   );
 }
@@ -1032,13 +1073,32 @@ function Proof() {
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-4">
+        <div className="grid md:grid-cols-3 gap-4 md:gap-5">
           {testimonials.map((t, i) => (
             <div
               key={i}
-              className="group relative bg-white border border-neutral-200 rounded-2xl p-5 md:p-6 hover:border-emerald-300 hover:shadow-md transition-all"
+              className="group relative bg-white border border-neutral-200/60 rounded-2xl p-6 md:p-7 shadow-sm hover:border-emerald-300/60 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 overflow-hidden"
             >
-              <p className="text-xl md:text-2xl font-bold tracking-tight text-emerald-600 mb-3 leading-[1.15]">
+              {/* Aspas decorativas */}
+              <div className="absolute top-3 right-4 text-6xl font-serif text-emerald-100 leading-none select-none pointer-events-none" aria-hidden="true">
+                "
+              </div>
+
+              {/* Verificado badge */}
+              <div className="absolute top-4 right-4 inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-700 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded">
+                <ShieldCheck size={9} strokeWidth={2.5} />
+                Verificado
+              </div>
+
+              {/* 5 estrelas */}
+              <div className="flex items-center gap-0.5 mb-3 mt-1">
+                {[...Array(5)].map((_, s) => (
+                  <Star key={s} size={12} className="text-amber-400 fill-amber-400" />
+                ))}
+              </div>
+
+              {/* Pull quote com gradient */}
+              <p className="text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-emerald-600 to-emerald-500 bg-clip-text text-transparent mb-3 leading-[1.15]">
                 {t.pullquote}
               </p>
 
@@ -1047,7 +1107,7 @@ function Proof() {
               </p>
 
               <div className="flex items-center gap-2.5 pt-4 border-t border-neutral-100">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white text-xs font-semibold">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white text-xs font-semibold ring-2 ring-emerald-100 ring-offset-2">
                   {t.initials}
                 </div>
                 <div>
@@ -1083,9 +1143,9 @@ function Offer() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4 max-w-3xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-5 max-w-3xl mx-auto">
           {/* Mensal — simple */}
-          <div className="relative bg-white border border-neutral-200 rounded-2xl p-5 md:p-6 flex flex-col shadow-sm">
+          <div className="relative bg-white border border-neutral-200/60 rounded-2xl p-6 md:p-7 flex flex-col shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
             <div className="mb-5">
               <p className="text-xs font-semibold text-neutral-500 uppercase tracking-[0.15em] mb-1">Mensal</p>
               <p className="text-[11px] text-neutral-500">Sem fidelidade, cancele quando quiser</p>
@@ -1093,7 +1153,7 @@ function Offer() {
 
             <div className="flex items-baseline gap-1 mb-5">
               <span className="text-xs text-neutral-500">R$</span>
-              <span className="text-4xl md:text-5xl font-bold tabular-nums tracking-tight">97</span>
+              <span className="text-4xl md:text-5xl font-bold tabular-nums tracking-tight text-neutral-900">97</span>
               <span className="text-sm text-neutral-500">/mês</span>
             </div>
 
@@ -1120,19 +1180,18 @@ function Offer() {
             </Link>
           </div>
 
-          {/* Anual — destaque */}
-          <div className="relative">
-            <div className="absolute -inset-px rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 opacity-80" />
-
-            <div className="relative bg-white rounded-2xl p-5 md:p-6 flex flex-col">
+          {/* Anual — destaque premium */}
+          <div className="relative ring-2 ring-emerald-500/30 ring-offset-2 ring-offset-neutral-50 rounded-2xl shadow-xl shadow-emerald-500/10 hover:shadow-2xl hover:shadow-emerald-500/20 hover:-translate-y-1 transition-all duration-300">
+            <div className="relative bg-gradient-to-br from-emerald-50/50 via-white to-white rounded-2xl p-6 md:p-7 flex flex-col">
               {/* Badge */}
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <div className="inline-flex items-center gap-1 bg-neutral-900 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                <div className="inline-flex items-center gap-1 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg shadow-emerald-500/40">
+                  <Sparkles size={11} className="animate-pulse" />
                   Mais escolhido
                 </div>
               </div>
 
-              <div className="mb-5">
+              <div className="mb-5 mt-1">
                 <p className="text-xs font-bold text-emerald-600 uppercase tracking-[0.15em] mb-1">Anual</p>
                 <p className="text-[11px] text-neutral-500">Economia de R$ 360 vs mensal</p>
               </div>
@@ -1140,7 +1199,7 @@ function Offer() {
               <div className="mb-5">
                 <div className="flex items-baseline gap-1 mb-0.5">
                   <span className="text-xs text-neutral-500">R$</span>
-                  <span className="text-4xl md:text-5xl font-bold tabular-nums tracking-tight">67</span>
+                  <span className="text-4xl md:text-5xl font-bold tabular-nums tracking-tight bg-gradient-to-br from-emerald-600 to-emerald-700 bg-clip-text text-transparent">67</span>
                   <span className="text-sm text-neutral-500">/mês</span>
                 </div>
                 <p className="text-[11px] text-neutral-500">
@@ -1157,7 +1216,7 @@ function Offer() {
                   "1 serviço de R$1.500 paga o ano",
                 ].map((f, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm text-neutral-700">
-                    <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
                       <Check size={10} className="text-white" strokeWidth={3} />
                     </div>
                     {f}
@@ -1167,7 +1226,7 @@ function Offer() {
 
               <Link
                 to="/checkout?plan=pro"
-                className="group block w-full py-3 text-center rounded-full text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition-all shadow-sm hover:shadow-md"
+                className="group block w-full py-3 text-center rounded-full text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition-all shadow-md shadow-emerald-500/30 hover:shadow-lg hover:shadow-emerald-500/40"
               >
                 <span className="inline-flex items-center gap-1.5">
                   Quero o Anual
