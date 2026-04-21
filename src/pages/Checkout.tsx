@@ -86,6 +86,98 @@ function formatCpfCnpj(value: string): string {
     .replace(/(\d{4})(\d{1,2})$/, "$1-$2");
 }
 
+// Validação real de CPF com dígitos verificadores
+function isValidCPF(cpf: string): boolean {
+  const digits = cpf.replace(/\D/g, "");
+  if (digits.length !== 11) return false;
+  if (/^(\d)\1+$/.test(digits)) return false; // 111.111.111-11 etc
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += parseInt(digits[i]) * (10 - i);
+  let d1 = 11 - (sum % 11);
+  if (d1 >= 10) d1 = 0;
+  if (d1 !== parseInt(digits[9])) return false;
+  sum = 0;
+  for (let i = 0; i < 10; i++) sum += parseInt(digits[i]) * (11 - i);
+  let d2 = 11 - (sum % 11);
+  if (d2 >= 10) d2 = 0;
+  return d2 === parseInt(digits[10]);
+}
+
+// Validação real de CNPJ com dígitos verificadores
+function isValidCNPJ(cnpj: string): boolean {
+  const digits = cnpj.replace(/\D/g, "");
+  if (digits.length !== 14) return false;
+  if (/^(\d)\1+$/.test(digits)) return false;
+  const calc = (base: string, weights: number[]) => {
+    let sum = 0;
+    for (let i = 0; i < weights.length; i++) sum += parseInt(base[i]) * weights[i];
+    const r = sum % 11;
+    return r < 2 ? 0 : 11 - r;
+  };
+  const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  const w2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  const d1 = calc(digits.slice(0, 12), w1);
+  if (d1 !== parseInt(digits[12])) return false;
+  const d2 = calc(digits.slice(0, 13), w2);
+  return d2 === parseInt(digits[13]);
+}
+
+function isValidCpfOrCnpj(value: string): boolean {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 11) return isValidCPF(digits);
+  if (digits.length === 14) return isValidCNPJ(digits);
+  return false;
+}
+
+// Fetch com retry + timeout (robustez no pagamento)
+async function fetchWithRetry(
+  url: string,
+  options: RequestInit & { timeoutMs?: number } = {},
+  maxAttempts = 3
+): Promise<Response> {
+  const { timeoutMs = 30000, ...rest } = options;
+  let lastError: Error = new Error("Falha desconhecida");
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...rest, signal: controller.signal });
+      clearTimeout(timer);
+      // Retry em 5xx ou network error — 4xx é erro de validação, não retry
+      if (res.status >= 500 && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 800 * attempt));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      clearTimeout(timer);
+      lastError = err as Error;
+      if (attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 800 * attempt));
+      }
+    }
+  }
+  throw lastError;
+}
+
+// Mapeia erros conhecidos do Asaas / backend para mensagens amigáveis
+function humanizeError(raw: string | undefined): string {
+  if (!raw) return "Algo deu errado. Tente novamente em alguns segundos.";
+  const msg = raw.toLowerCase();
+  if (msg.includes("cpf") || msg.includes("cnpj")) {
+    return "CPF ou CNPJ inválido. Confere os números e tenta de novo.";
+  }
+  if (msg.includes("email")) return "E-mail inválido ou já cadastrado. Tenta entrar ou usar outro.";
+  if (msg.includes("senha") || msg.includes("password")) return "Senha fraca. Use pelo menos 8 caracteres.";
+  if (msg.includes("network") || msg.includes("failed to fetch") || msg.includes("aborted")) {
+    return "Sem conexão. Verifica sua internet e tenta de novo.";
+  }
+  if (msg.includes("timeout")) return "Conexão lenta. Tenta de novo em alguns segundos.";
+  return raw;
+}
+
+const DRAFT_KEY = "jardinei_checkout_draft";
+
 export default function Checkout() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -99,17 +191,41 @@ export default function Checkout() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState<string>("");
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    cpfCnpj: "",
-    password: "",
-    acceptTerms: false,
+  const [formData, setFormData] = useState(() => {
+    // Auto-recover rascunho do localStorage (form crash / refresh)
+    if (typeof window !== "undefined") {
+      try {
+        const draft = localStorage.getItem(DRAFT_KEY);
+        if (draft) {
+          const parsed = JSON.parse(draft);
+          return { ...parsed, password: "", acceptTerms: false }; // nunca persiste senha/termos
+        }
+      } catch { /* ignore */ }
+    }
+    return {
+      name: "",
+      email: "",
+      phone: "",
+      cpfCnpj: "",
+      password: "",
+      acceptTerms: false,
+    };
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const hasTracked = useRef(false);
+  const submitLockRef = useRef(false); // previne double-submit
+
+  // Auto-save rascunho (sem senha) sempre que muda
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const { password, acceptTerms, ...safe } = formData;
+      if (safe.name || safe.email || safe.phone || safe.cpfCnpj) {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(safe));
+      }
+    } catch { /* ignore */ }
+  }, [formData.name, formData.email, formData.phone, formData.cpfCnpj]);
 
   // Tracking PageView + InitiateCheckout
   useEffect(() => {
@@ -135,11 +251,16 @@ export default function Checkout() {
   }, [isAuthenticated, user, navigate, plan.key]);
 
   // Validações em tempo real
-  const isNameValid = formData.name.trim().split(/\s+/).length >= 2;
-  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim());
+  const isNameValid = formData.name.trim().split(/\s+/).length >= 2 && formData.name.trim().length >= 5;
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim());
   const isPhoneValid = formData.phone.replace(/\D/g, "").length >= 10;
-  const isCpfCnpjValid = [11, 14].includes(formData.cpfCnpj.replace(/\D/g, "").length);
+  const isCpfCnpjValid = isValidCpfOrCnpj(formData.cpfCnpj); // ✅ validação real com dígitos verificadores
   const isPasswordValid = formData.password.length >= 8;
+
+  // Auto-detect CPF vs CNPJ pra UI dinâmica
+  const cpfCnpjDigitCount = formData.cpfCnpj.replace(/\D/g, "").length;
+  const cpfCnpjType: "cpf" | "cnpj" | "none" =
+    cpfCnpjDigitCount === 0 ? "none" : cpfCnpjDigitCount > 11 ? "cnpj" : "cpf";
 
   // Força da senha: 0 (vazia) → 1 (fraca) → 2 (boa) → 3 (forte)
   const passwordStrength = (() => {
@@ -158,34 +279,50 @@ export default function Checkout() {
   function validateForm(): boolean {
     const newErrors: Record<string, string> = {};
 
-    if (formData.name.trim().split(/\s+/).length < 2) {
-      newErrors.name = "Informe nome e sobrenome";
+    if (!isNameValid) {
+      newErrors.name = "Informe seu nome e sobrenome";
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      newErrors.email = "E-mail inválido";
+    if (!isEmailValid) {
+      newErrors.email = "E-mail inválido — verifica se tá certo";
     }
-    if (formData.phone.replace(/\D/g, "").length < 10) {
-      newErrors.phone = "Telefone inválido";
+    if (!isPhoneValid) {
+      newErrors.phone = "Telefone inválido (com DDD)";
     }
-    const cpfCnpjDigits = formData.cpfCnpj.replace(/\D/g, "");
-    if (cpfCnpjDigits.length !== 11 && cpfCnpjDigits.length !== 14) {
-      newErrors.cpfCnpj = "CPF (11 dígitos) ou CNPJ (14 dígitos) inválido";
+    const digits = formData.cpfCnpj.replace(/\D/g, "");
+    if (digits.length === 0) {
+      newErrors.cpfCnpj = "Informe seu CPF ou CNPJ";
+    } else if (digits.length !== 11 && digits.length !== 14) {
+      newErrors.cpfCnpj = "CPF tem 11 dígitos, CNPJ tem 14";
+    } else if (!isCpfCnpjValid) {
+      newErrors.cpfCnpj = digits.length === 11 ? "CPF inválido — confere os números" : "CNPJ inválido — confere os números";
     }
-    if (formData.password.length < 8) {
-      newErrors.password = "Mínimo 8 caracteres";
+    if (!isPasswordValid) {
+      newErrors.password = "Senha precisa ter no mínimo 8 caracteres";
     }
     if (!formData.acceptTerms) {
-      newErrors.acceptTerms = "Aceite os termos para continuar";
+      newErrors.acceptTerms = "Aceite os termos pra continuar";
     }
 
     setErrors(newErrors);
+
+    // Auto-scroll pro primeiro erro
+    if (Object.keys(newErrors).length > 0) {
+      const firstErrorId = Object.keys(newErrors)[0];
+      setTimeout(() => {
+        document.getElementById(firstErrorId)?.focus();
+        document.getElementById(firstErrorId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 50);
+    }
+
     return Object.keys(newErrors).length === 0;
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitLockRef.current) return; // previne double-click
     if (!validateForm()) return;
 
+    submitLockRef.current = true;
     setIsLoading(true);
     try {
       const email = formData.email.trim().toLowerCase();
@@ -204,37 +341,38 @@ export default function Checkout() {
       let userId: string | null = null;
 
       if (registerResult.success) {
-        // Se precisa de confirmação de email, chama endpoint que auto-confirma
         if (registerResult.needsConfirmation) {
           try {
-            await fetch("/api/verify-phone", {
+            await fetchWithRetry("/api/verify-phone", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ action: "confirm-user", email, phone: phoneDigits }),
-            });
+              timeoutMs: 15000,
+            }, 2);
           } catch (err) {
             console.warn("Erro ao auto-confirmar, tentando login:", err);
           }
         }
-        // Login automático pra pegar user_id
         const loginResult = await login(email, formData.password);
         if (!loginResult.success) {
-          toast.error("Conta criada mas erro ao entrar. Tente fazer login manualmente.");
+          toast.error("Conta criada, mas erro ao entrar. Tenta fazer login manualmente.");
+          submitLockRef.current = false;
           navigate("/login");
           return;
         }
       } else if (registerResult.error?.toLowerCase().includes("já") || registerResult.error?.toLowerCase().includes("exist")) {
-        // Email já cadastrado → tenta login com a senha informada
         const loginResult = await login(email, formData.password);
         if (!loginResult.success) {
           setErrors({
-            email: "Este e-mail já tem conta. Entre com sua senha atual ou use outro e-mail.",
+            email: "Este e-mail já tem conta. Use a senha correta ou outro e-mail.",
           });
+          submitLockRef.current = false;
           setIsLoading(false);
           return;
         }
       } else {
-        toast.error(registerResult.error || "Erro ao criar conta");
+        toast.error(humanizeError(registerResult.error));
+        submitLockRef.current = false;
         setIsLoading(false);
         return;
       }
@@ -246,14 +384,15 @@ export default function Checkout() {
       userId = session?.user?.id || null;
 
       if (!userId) {
-        toast.error("Erro ao autenticar. Tente fazer login.");
+        toast.error("Sessão não iniciou. Tenta fazer login.");
+        submitLockRef.current = false;
         navigate("/login");
         return;
       }
 
       // 3. Salvar CPF/CNPJ e telefone no profile
       setLoadingStep("Preparando pagamento...");
-      await supabase
+      const { error: profileError } = await supabase
         .from("profiles")
         .upsert(
           {
@@ -265,47 +404,104 @@ export default function Checkout() {
           },
           { onConflict: "user_id" }
         );
+      if (profileError) {
+        console.error("Erro ao salvar profile:", profileError);
+        // Não aborta — fluxo continua, mas loga
+      }
 
-      // 4. Criar pagamento no Asaas
-      setLoadingStep("Redirecionando para o pagamento...");
-      const paymentResponse = await fetch("/api/create-payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          plan: plan.key,
-          period: plan.period,
-          userId,
-          customerEmail: email,
-          customerName: formData.name.trim(),
-          cpfCnpj: cpfCnpjDigits,
-        }),
-      });
-
-      const paymentData = await paymentResponse.json();
-
-      if (!paymentResponse.ok || !paymentData.success) {
-        const msg = paymentData.error || paymentData.message || "Erro ao gerar pagamento";
-        toast.error(msg);
+      // 4. Criar pagamento no Asaas com retry + timeout
+      setLoadingStep("Gerando link de pagamento...");
+      let paymentResponse: Response;
+      try {
+        paymentResponse = await fetchWithRetry("/api/create-payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            plan: plan.key,
+            period: plan.period,
+            userId,
+            customerEmail: email,
+            customerName: formData.name.trim(),
+            cpfCnpj: cpfCnpjDigits,
+          }),
+          timeoutMs: 30000,
+        }, 3);
+      } catch (netErr) {
+        console.error("Erro de rede no create-payment:", netErr);
+        toast.error("Conexão instável. Verifica sua internet e tenta de novo.");
+        submitLockRef.current = false;
         setIsLoading(false);
         return;
       }
 
-      // 5. Redirecionar pro Asaas
+      let paymentData: any;
+      try {
+        paymentData = await paymentResponse.json();
+      } catch (parseErr) {
+        console.error("Resposta inválida do create-payment:", parseErr);
+        toast.error("Resposta inesperada do servidor. Tenta de novo em alguns segundos.");
+        submitLockRef.current = false;
+        setIsLoading(false);
+        return;
+      }
+
+      if (!paymentResponse.ok || !paymentData.success) {
+        const msg = paymentData?.error || paymentData?.message || "Erro ao gerar pagamento";
+        console.error("Falha create-payment:", { status: paymentResponse.status, data: paymentData });
+        toast.error(humanizeError(msg));
+        submitLockRef.current = false;
+        setIsLoading(false);
+        return;
+      }
+
+      // 5. Limpar rascunho local e redirecionar pro Asaas
+      setLoadingStep("Redirecionando para o pagamento...");
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+
       if (paymentData.paymentUrl) {
         window.location.href = paymentData.paymentUrl;
       } else {
-        toast.error("Pagamento gerado mas sem link. Entre em contato com o suporte.");
+        toast.error("Pagamento gerado mas sem link. Entra em contato no WhatsApp.");
+        submitLockRef.current = false;
         setIsLoading(false);
       }
     } catch (error) {
       console.error("Erro no checkout:", error);
-      toast.error("Erro inesperado. Tente novamente.");
+      toast.error(humanizeError((error as Error)?.message));
+      submitLockRef.current = false;
       setIsLoading(false);
     }
   }
 
   return (
     <div className="min-h-screen bg-neutral-50">
+      {/* Loading overlay — fullscreen com steps */}
+      {isLoading && (
+        <div className="fixed inset-0 z-[100] bg-white/95 backdrop-blur-sm flex items-center justify-center p-5">
+          <div className="max-w-sm w-full text-center">
+            <div className="relative inline-flex mb-5">
+              <div className="w-16 h-16 rounded-full border-4 border-emerald-100" />
+              <div className="absolute inset-0 w-16 h-16 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin" />
+            </div>
+            <h3 className="text-xl font-bold text-neutral-900 mb-1.5">
+              {loadingStep || "Processando..."}
+            </h3>
+            <p className="text-sm text-neutral-500 mb-6">
+              Um minutinho, tá quase lá.
+            </p>
+            <div className="space-y-2 text-left bg-neutral-50 rounded-xl p-4">
+              <LoadingStep label="Criando sua conta" done={!!loadingStep && loadingStep !== "Criando sua conta..."} active={loadingStep === "Criando sua conta..."} />
+              <LoadingStep label="Preparando pagamento" done={loadingStep === "Gerando link de pagamento..." || loadingStep === "Redirecionando para o pagamento..."} active={loadingStep === "Preparando pagamento..."} />
+              <LoadingStep label="Gerando link" done={loadingStep === "Redirecionando para o pagamento..."} active={loadingStep === "Gerando link de pagamento..."} />
+              <LoadingStep label="Indo pro pagamento" done={false} active={loadingStep === "Redirecionando para o pagamento..."} />
+            </div>
+            <p className="text-[11px] text-neutral-400 mt-4">
+              Não feche essa página.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Header com trust bar */}
       <header className="bg-white border-b border-neutral-200">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
@@ -428,6 +624,7 @@ export default function Checkout() {
                       <Input
                         id="phone"
                         type="tel"
+                        inputMode="numeric"
                         placeholder="(11) 99999-9999"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: formatPhone(e.target.value) })}
@@ -443,22 +640,32 @@ export default function Checkout() {
                   </div>
 
                   <div>
-                    <Label htmlFor="cpfCnpj" className="text-sm font-medium text-neutral-700 mb-1.5 block">
-                      CPF ou CNPJ
+                    <Label htmlFor="cpfCnpj" className="text-sm font-medium text-neutral-700 mb-1.5 flex items-center justify-between">
+                      <span>CPF ou CNPJ</span>
+                      {cpfCnpjType !== "none" && (
+                        <span className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                          isCpfCnpjValid
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-neutral-100 text-neutral-500"
+                        }`}>
+                          {cpfCnpjType === "cpf" ? "CPF" : "CNPJ"}
+                        </span>
+                      )}
                     </Label>
                     <div className="relative">
                       <FileText size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
                       <Input
                         id="cpfCnpj"
                         type="text"
-                        placeholder="000.000.000-00"
+                        inputMode="numeric"
+                        placeholder={cpfCnpjType === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00"}
                         value={formData.cpfCnpj}
                         onChange={(e) => setFormData({ ...formData, cpfCnpj: formatCpfCnpj(e.target.value) })}
                         className={`pl-9 ${isCpfCnpjValid ? "pr-9 border-emerald-300" : ""}`}
                         disabled={isLoading}
                       />
                       {isCpfCnpjValid && (
-                        <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500" strokeWidth={3} />
+                        <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 animate-in fade-in zoom-in duration-200" strokeWidth={3} />
                       )}
                     </div>
                     {errors.cpfCnpj && <p className="text-xs text-red-500 mt-1">{errors.cpfCnpj}</p>}
@@ -686,11 +893,13 @@ export default function Checkout() {
 
               {/* Social proof card (desktop only) */}
               <div className="hidden md:block bg-white rounded-2xl border border-neutral-200 p-5">
-                <div className="flex items-center gap-2 mb-2">
+                <div className="flex items-center gap-2 mb-3">
                   <div className="flex -space-x-1.5">
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 border border-white" />
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 border border-white" />
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 border border-white" />
+                    <img src="https://marketplace.canva.com/EADje7AKby0/2/0/800w/canva-folhas-verde-e-creme-paisagismo-logotipo-3BoEgrONMdg.jpg" alt="Paisagismo" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRy_F_9thkfmWCaNLQnVA9_oX-ttrWkgTH_Cw&s" alt="Jardinagem" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
+                    <img src="https://s3-sa-east-1.amazonaws.com/projetos-artes/fullsize%2F2012%2F07%2F10%2F11%2FWDL-Logo-16519_36625_050940821_2027567765.jpg" alt="Paisagismo Profissional" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS76qt1T8WxZe0ClGPjdGijUx1_A6ioIfYZg&s" alt="Floricultura" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
+                    <img src="https://psddesign.com.br/wp-content/uploads/2024/01/12856-logo-flowers-floricultura.webp" alt="Logo Flowers Floricultura" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
                   </div>
                   <p className="text-xs font-semibold text-neutral-700">+500 paisagistas já assinaram</p>
                 </div>
@@ -703,6 +912,27 @@ export default function Checkout() {
           </div>
         </div>
       </main>
+    </div>
+  );
+}
+
+function LoadingStep({ label, done, active }: { label: string; done: boolean; active: boolean }) {
+  return (
+    <div className="flex items-center gap-2.5 text-sm">
+      <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${
+        done ? "bg-emerald-500" : active ? "bg-emerald-100" : "bg-neutral-200"
+      }`}>
+        {done ? (
+          <Check size={12} className="text-white" strokeWidth={3} />
+        ) : active ? (
+          <Loader2 size={12} className="text-emerald-600 animate-spin" />
+        ) : (
+          <div className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
+        )}
+      </div>
+      <span className={`${done ? "text-neutral-900 font-medium" : active ? "text-emerald-700 font-medium" : "text-neutral-400"}`}>
+        {label}
+      </span>
     </div>
   );
 }
