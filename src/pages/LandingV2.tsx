@@ -1439,9 +1439,150 @@ function VTurbPlayer() {
   }, []);
 
   return (
-    <div className="relative rounded-2xl overflow-hidden shadow-lg border border-neutral-200 bg-neutral-900 aspect-[9/16]">
-      {/* @ts-ignore -- custom element do VTurb */}
-      <vturb-smartplayer id={VTURB_PLAYER_ID} style={{ display: "block", margin: "0 auto", width: "100%", height: "100%" }} />
+    <div className="relative mx-auto" style={{ maxWidth: "320px" }}>
+      {/* Sombras múltiplas — efeito de flutuação realista */}
+      <div
+        className="absolute left-1/2 -translate-x-1/2 bottom-[-28px] w-[88%] h-12 bg-black/25 blur-2xl rounded-[50%] pointer-events-none"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute left-1/2 -translate-x-1/2 bottom-[-14px] w-[72%] h-6 bg-black/15 blur-xl rounded-[50%] pointer-events-none"
+        aria-hidden="true"
+      />
+
+      {/* Moldura externa (titanium gradient) */}
+      <div
+        className="relative"
+        style={{
+          background: "linear-gradient(135deg, #3d3d3f 0%, #1a1a1c 25%, #0a0a0c 50%, #1a1a1c 75%, #3d3d3f 100%)",
+          padding: "3px",
+          borderRadius: "48px",
+          boxShadow:
+            "0 30px 60px -20px rgba(0,0,0,0.5), 0 18px 36px -12px rgba(0,0,0,0.3), 0 0 0 0.5px rgba(255,255,255,0.08) inset",
+        }}
+      >
+        {/* Body interno (bezel preto) */}
+        <div
+          className="relative bg-neutral-950"
+          style={{
+            padding: "8px",
+            borderRadius: "45px",
+          }}
+        >
+          {/* Reflexo de vidro na borda superior */}
+          <div
+            className="absolute inset-x-12 top-[3px] h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none"
+            aria-hidden="true"
+          />
+
+          {/* Tela — proporção iPhone 15 Pro (9:19.5) */}
+          <div
+            className="relative overflow-hidden bg-black"
+            style={{
+              borderRadius: "38px",
+              aspectRatio: "9 / 19.5",
+            }}
+          >
+            {/* Status bar (hora + sinal + wifi + bateria) */}
+            <div className="absolute top-0 inset-x-0 z-30 flex items-center justify-between px-6 pt-[12px] pb-1 text-white text-[11px] font-semibold pointer-events-none select-none">
+              <span className="tabular-nums tracking-tight">9:41</span>
+              <div className="flex items-center gap-[5px]">
+                <svg width="14" height="9" viewBox="0 0 14 9" fill="none" aria-hidden="true">
+                  <rect x="0" y="6" width="2" height="3" rx="0.5" fill="currentColor" />
+                  <rect x="4" y="4" width="2" height="5" rx="0.5" fill="currentColor" />
+                  <rect x="8" y="2" width="2" height="7" rx="0.5" fill="currentColor" />
+                  <rect x="12" y="0" width="2" height="9" rx="0.5" fill="currentColor" />
+                </svg>
+                <svg width="14" height="10" viewBox="0 0 16 11" fill="none" aria-hidden="true">
+                  <path d="M8 10.5a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z" fill="currentColor" />
+                  <path d="M3.5 6.5a6.5 6.5 0 019 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+                  <path d="M1 4a10 10 0 0114 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+                </svg>
+                <div className="flex items-center gap-[1px]">
+                  <div className="relative w-[22px] h-[10px] border border-white/60 rounded-[2.5px] flex items-center p-[1px]">
+                    <div className="h-full w-[70%] bg-white rounded-[1px]" />
+                  </div>
+                  <div className="w-[1px] h-[4px] bg-white/60 rounded-r-sm" />
+                </div>
+              </div>
+            </div>
+
+            {/* Dynamic Island */}
+            <div
+              className="absolute top-[10px] left-1/2 -translate-x-1/2 z-20 bg-black pointer-events-none"
+              style={{
+                width: "104px",
+                height: "30px",
+                borderRadius: "999px",
+                boxShadow: "0 0 0 0.5px rgba(255,255,255,0.05)",
+              }}
+              aria-hidden="true"
+            >
+              {/* Câmera (lente dupla) */}
+              <div className="absolute top-1/2 right-[7px] -translate-y-1/2 w-[11px] h-[11px] rounded-full bg-neutral-900 border border-neutral-700/60">
+                <div className="absolute inset-[2px] rounded-full bg-black" />
+                <div className="absolute top-[2px] right-[2px] w-[2px] h-[2px] rounded-full bg-white/25" />
+              </div>
+              {/* Sensor de proximidade */}
+              <div className="absolute top-1/2 left-[9px] -translate-y-1/2 w-[5px] h-[5px] rounded-full bg-neutral-800/90" />
+            </div>
+
+            {/* Vídeo VSL — object-contain pro 9:16 não cortar */}
+            <style>{`
+              #${VTURB_PLAYER_ID}, #${VTURB_PLAYER_ID} video, #${VTURB_PLAYER_ID} .smartplayer-video {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: contain !important;
+                background: #000;
+              }
+            `}</style>
+            <div className="absolute inset-0 z-10">
+              {/* @ts-ignore -- custom element do VTurb */}
+              <vturb-smartplayer
+                id={VTURB_PLAYER_ID}
+                style={{ display: "block", width: "100%", height: "100%" }}
+              />
+            </div>
+
+            {/* Home indicator */}
+            <div className="absolute bottom-[6px] left-1/2 -translate-x-1/2 z-30 w-[110px] h-[4px] rounded-full bg-white/90 pointer-events-none" aria-hidden="true" />
+          </div>
+        </div>
+
+        {/* Botões laterais — titanium */}
+        <div
+          className="absolute top-[110px] -right-[2.5px] w-[3px] h-[72px] rounded-r-sm pointer-events-none"
+          style={{
+            background: "linear-gradient(to right, #2a2a2c, #4a4a4d)",
+            boxShadow: "inset -0.5px 0 0 rgba(255,255,255,0.1)",
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute top-[80px] -left-[2.5px] w-[3px] h-[24px] rounded-l-sm pointer-events-none"
+          style={{
+            background: "linear-gradient(to left, #2a2a2c, #4a4a4d)",
+            boxShadow: "inset 0.5px 0 0 rgba(255,255,255,0.1)",
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute top-[115px] -left-[2.5px] w-[3px] h-[40px] rounded-l-sm pointer-events-none"
+          style={{
+            background: "linear-gradient(to left, #2a2a2c, #4a4a4d)",
+            boxShadow: "inset 0.5px 0 0 rgba(255,255,255,0.1)",
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute top-[165px] -left-[2.5px] w-[3px] h-[40px] rounded-l-sm pointer-events-none"
+          style={{
+            background: "linear-gradient(to left, #2a2a2c, #4a4a4d)",
+            boxShadow: "inset 0.5px 0 0 rgba(255,255,255,0.1)",
+          }}
+          aria-hidden="true"
+        />
+      </div>
     </div>
   );
 }

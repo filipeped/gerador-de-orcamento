@@ -13,7 +13,9 @@ const ASAAS_URL = 'https://api.asaas.com/v3';
 
 // Preços dos planos (produção) - SINCRONIZADO COM UPGRADE.TSX
 const PLANS = {
-  essential_monthly: { value: 97, name: 'JARDINEI Mensal', cycle: 'MONTHLY' },
+  // 🧪 TESTE TEMPORARIO: R$5 no mensal pra validar fluxo completo (pagamento, email, CAPI)
+  // TODO: REVERTER pra 97 apos teste
+  essential_monthly: { value: 5, name: 'JARDINEI Mensal', cycle: 'MONTHLY' },
   pro_annual: { value: 804, name: 'JARDINEI Anual', cycle: 'YEARLY' }, // R$67/mês x 12
 };
 
