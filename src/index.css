@@ -50,19 +50,17 @@
   .shadow-jd-lift { box-shadow: 0 12px 32px -16px hsl(120 15% 15% / 0.12), 0 2px 6px -2px hsl(120 15% 15% / 0.04); }
 }
 
-/* Prevent horizontal scroll only + scroll suave global */
+/* Scroll suave global (anchors, etc) */
 html {
   scroll-behavior: smooth;
 }
-html, body {
+/* Horizontal overflow apenas no body — html precisa scrollar livre */
+body {
   overflow-x: hidden;
   width: 100%;
   background-color: hsl(210 20% 98%);
   -webkit-tap-highlight-color: transparent;
-  /* Momentum scroll suave no iOS */
   -webkit-overflow-scrolling: touch;
-  /* Evita bounce excessivo no iOS/Safari */
-  overscroll-behavior-y: contain;
 }
 
 /* Campo ativo sempre visivel no mobile quando teclado abre.

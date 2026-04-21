@@ -26,12 +26,10 @@ export default function LandingV2() {
   const hasTracked = useRef(false);
 
   useEffect(() => {
-    // Forca scroll pro topo ao carregar — sem isso o browser restaura
-    // o scroll da sessao anterior e o Hero fica 'flutuando' no meio
+    // Desliga scroll restoration do browser — evita Hero 'flutuando' no meio
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
-    window.scrollTo(0, 0);
 
     if (!hasTracked.current) {
       hasTracked.current = true;
