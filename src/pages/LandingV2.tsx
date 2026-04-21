@@ -1170,10 +1170,10 @@ function Proof() {
             >
               {/* Aspas serif decorativa */}
               <div
-                className="font-display text-jd-accent/25 text-[100px] leading-none mb-[-20px] ml-[-8px] select-none pointer-events-none"
+                className="font-display text-jd-accent/25 text-[120px] leading-none mb-[-40px] ml-[-6px] select-none pointer-events-none italic"
                 aria-hidden="true"
               >
-                "
+                &ldquo;
               </div>
 
               {/* Headline editorial do testemunho */}
@@ -1471,7 +1471,7 @@ function Footer() {
           <div className="flex items-center gap-3">
             <Logo />
             <span className="hidden md:inline text-xs text-jd-muted">·</span>
-            <p className="hidden md:block text-xs text-jd-muted italic font-display">Propostas que fazem jardineiro parecer empresa grande</p>
+            <p className="text-xs text-jd-muted italic font-display text-center md:text-left">Propostas que fazem jardineiro parecer empresa grande</p>
           </div>
           <div className="flex items-center gap-5 text-xs text-jd-muted">
             <Link to="/termos" className="hover:text-jd-ink transition-colors">Termos</Link>
