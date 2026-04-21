@@ -567,15 +567,15 @@ function Plan() {
           </h2>
         </Reveal>
 
-        {/* Timeline */}
+        {/* Timeline — linha desce primeiro, cards aparecem em cascata em sincronia */}
         <div className="relative">
-          {/* Vertical line — cresce de cima pra baixo */}
+          {/* Vertical line — cresce de cima pra baixo, um pouco mais lenta */}
           <motion.div
             className="absolute left-[22px] top-5 bottom-5 w-px bg-gradient-to-b from-emerald-500 via-emerald-400 to-emerald-200 origin-top"
             initial={{ scaleY: 0 }}
             whileInView={{ scaleY: 1 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
           />
 
           <div className="space-y-5 md:space-y-8">
@@ -583,19 +583,27 @@ function Plan() {
               <motion.div
                 key={s.n}
                 className="relative flex gap-4 md:gap-6 items-start group"
-                initial={{ opacity: 0, x: 12 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5, delay: 0.2 + i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                transition={{
+                  duration: 0.55,
+                  delay: 0.3 + i * 0.35, // cascata — cada card ~350ms apos o anterior
+                  ease: [0.22, 1, 0.36, 1]
+                }}
               >
                 {/* Number badge */}
                 <div className="flex-shrink-0 relative">
                   <motion.div
                     className="w-11 h-11 rounded-xl bg-neutral-900 group-hover:bg-emerald-500 transition-colors flex items-center justify-center text-white font-bold text-xs shadow-md"
-                    initial={{ scale: 0.8, opacity: 0 }}
+                    initial={{ scale: 0, opacity: 0 }}
                     whileInView={{ scale: 1, opacity: 1 }}
                     viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: 0.4, delay: 0.25 + i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{
+                      duration: 0.5,
+                      delay: 0.35 + i * 0.35, // badge aparece logo depois do card
+                      ease: [0.34, 1.56, 0.64, 1] // spring-like bounce
+                    }}
                   >
                     {s.n}
                   </motion.div>
