@@ -578,21 +578,21 @@ export default function Checkout() {
         <div className="max-w-5xl mx-auto grid md:grid-cols-[1fr,400px] gap-8 items-start">
           {/* Formulário */}
           <div className="order-2 md:order-1">
-            <div className="bg-jd-surface rounded-xl border border-jd-border p-6 md:p-8 animate-card-in">
-              <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.22em] mb-4">
+            <div className="bg-jd-surface rounded-xl border border-jd-border p-5 md:p-8 animate-card-in">
+              <p className="text-xs font-semibold text-jd-accent uppercase tracking-[0.18em] mb-3">
                 Passo 1 de 3 · leva 1 minuto
               </p>
-              <h1 className="font-display text-3xl md:text-4xl text-jd-ink tracking-[-0.015em] leading-[1.1] font-medium mb-3">
+              <h1 className="font-display text-[26px] md:text-4xl text-jd-ink tracking-[-0.015em] leading-[1.1] font-medium mb-2">
                 Cria sua conta e <em className="italic text-jd-accent font-normal">começa hoje.</em>
               </h1>
-              <p className="text-base text-jd-muted mb-8 leading-relaxed">
+              <p className="text-[15px] md:text-base text-jd-muted mb-6 md:mb-8 leading-relaxed">
                 Acesso liberado na hora depois do pagamento. Primeira proposta em 3 minutos.
               </p>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
                 {/* Nome */}
-                <div className="space-y-1.5">
-                  <label htmlFor="name" className="text-xs font-medium text-jd-muted">Nome completo</label>
+                <div className="space-y-1">
+                  <label htmlFor="name" className="text-sm font-medium text-jd-ink">Nome completo</label>
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4" />
                     <Input
@@ -619,8 +619,8 @@ export default function Checkout() {
                 </div>
 
                 {/* Email */}
-                <div className="space-y-1.5">
-                  <label htmlFor="email" className="text-xs font-medium text-jd-muted">E-mail</label>
+                <div className="space-y-1">
+                  <label htmlFor="email" className="text-sm font-medium text-jd-ink">E-mail</label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4" />
                     <Input
@@ -681,8 +681,8 @@ export default function Checkout() {
 
                 {/* Telefone + CPF/CNPJ lado a lado */}
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="phone" className="text-xs font-medium text-jd-muted">Telefone / WhatsApp</label>
+                  <div className="space-y-1">
+                    <label htmlFor="phone" className="text-sm font-medium text-jd-ink">Telefone / WhatsApp</label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4" />
                       <IMaskInput
@@ -710,9 +710,9 @@ export default function Checkout() {
                     {touched.phone && errors.phone && <p id="phone-error" role="alert" className="text-xs text-red-500">{errors.phone}</p>}
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     <div className="flex justify-between items-center">
-                      <label htmlFor="cpfCnpj" className="text-xs font-medium text-jd-muted">CPF ou CNPJ</label>
+                      <label htmlFor="cpfCnpj" className="text-sm font-medium text-jd-ink">CPF ou CNPJ</label>
                       {cpfCnpjType !== "none" && (
                         <span className={`text-[9px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded ${
                           isCpfCnpjValid
@@ -752,8 +752,8 @@ export default function Checkout() {
                 </div>
 
                 {/* Senha */}
-                <div className="space-y-1.5">
-                  <label htmlFor="password" className="text-xs font-medium text-jd-muted">Senha (mínimo 8 caracteres)</label>
+                <div className="space-y-1">
+                  <label htmlFor="password" className="text-sm font-medium text-jd-ink">Senha (mínimo 8 caracteres)</label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4" />
                     <Input
@@ -823,7 +823,7 @@ export default function Checkout() {
                     disabled={isLoading}
                     className="mt-0.5"
                   />
-                  <label htmlFor="acceptTerms" className="text-xs text-jd-muted leading-relaxed cursor-pointer">
+                  <label htmlFor="acceptTerms" className="text-[13px] text-jd-muted leading-relaxed cursor-pointer">
                     Concordo com os{" "}
                     <Link to="/termos" target="_blank" className="text-primary font-medium hover:text-primary/80">
                       Termos de Uso
