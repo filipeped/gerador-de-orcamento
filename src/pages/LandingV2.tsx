@@ -1057,105 +1057,98 @@ function Offer() {
           </p>
         </Reveal>
 
-        <div className="grid md:grid-cols-2 gap-5 md:gap-6">
-          {/* Mensal — discreto */}
+        {/* Planos — layout editorial sem cards, separados por linha */}
+        <div className="divide-y divide-jd-border border-y border-jd-border">
+          {/* Mensal */}
           <motion.div
-            className="relative bg-jd-surface border border-jd-border rounded-xl p-6 md:p-7 flex flex-col"
-            initial={{ opacity: 0, y: 24 }}
+            className="grid md:grid-cols-[1fr_auto] gap-6 md:gap-10 py-10 md:py-14 items-start"
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="mb-6">
-              <p className="text-[11px] font-medium text-jd-muted uppercase tracking-[0.22em] mb-1.5">Mensal</p>
-              <p className="text-xs text-jd-muted">Sem fidelidade</p>
-            </div>
+            <div>
+              <div className="flex items-baseline gap-4 mb-4">
+                <p className="text-[11px] font-medium text-jd-muted uppercase tracking-[0.22em]">Mensal</p>
+                <span className="text-xs text-jd-muted">sem fidelidade</span>
+              </div>
 
-            <div className="mb-6 pb-6 border-b border-jd-border">
-              <div className="flex items-baseline gap-1">
+              <div className="flex items-baseline gap-1.5 mb-6">
                 <span className="text-sm text-jd-muted">R$</span>
                 <span className="font-display text-5xl md:text-6xl tabular-nums tracking-[-0.02em] text-jd-ink font-medium">97</span>
-                <span className="text-sm text-jd-muted">/mês</span>
+                <span className="text-base text-jd-muted">/mês</span>
               </div>
-            </div>
 
-            <ul className="space-y-3 mb-8 flex-1">
-              {[
-                "Propostas ilimitadas",
-                "Sua marca em cada orçamento",
-                "Catálogo com 800+ plantas",
-                "Cliente aprova pelo celular",
-                "Notificação quando abrir",
-              ].map((f, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-[15px] text-jd-ink">
-                  <Check size={14} className="text-jd-accent flex-shrink-0 mt-1" strokeWidth={2} />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
+              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[15px] text-jd-ink max-w-xl">
+                {[
+                  "Propostas ilimitadas",
+                  "Sua marca no orçamento",
+                  "800+ plantas no catálogo",
+                  "Aprova pelo celular",
+                  "Notificação quando abrir",
+                ].map((f, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <Check size={13} className="text-jd-accent flex-shrink-0 mt-1.5" strokeWidth={2} />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <Link
               to="/checkout?plan=essential"
-              className="block w-full py-3 text-center rounded-full text-sm font-medium bg-jd-ink hover:opacity-80 text-white transition-opacity"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium bg-jd-ink hover:opacity-80 text-white transition-opacity whitespace-nowrap self-end"
             >
               Assinar Mensal
+              <ArrowRight size={13} strokeWidth={2} />
             </Link>
           </motion.div>
 
-          {/* Anual — destaque editorial */}
+          {/* Anual — destaque pela tipografia, nao por caixa */}
           <motion.div
-            className="relative bg-jd-surface border border-jd-accent/40 rounded-xl p-6 md:p-7 flex flex-col shadow-jd-lift"
-            initial={{ opacity: 0, y: 24 }}
+            className="grid md:grid-cols-[1fr_auto] gap-6 md:gap-10 py-10 md:py-14 items-start"
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* Badge sobria, serifada */}
-            <div className="absolute -top-3 left-6">
-              <span className="inline-flex items-center bg-jd-accent text-white text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full font-medium">
-                Mais escolhido
-              </span>
-            </div>
-
-            <div className="mb-6">
-              <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.22em] mb-1.5">Anual</p>
-              <p className="text-xs text-jd-muted">Economia de R$ 360</p>
-            </div>
-
-            <div className="mb-6 pb-6 border-b border-jd-border">
-              <div className="flex items-baseline gap-1 mb-1">
-                <span className="text-sm text-jd-muted">R$</span>
-                <span className="font-display text-5xl md:text-6xl tabular-nums tracking-[-0.02em] text-jd-accent font-medium">67</span>
-                <span className="text-sm text-jd-muted">/mês</span>
+            <div>
+              <div className="flex items-baseline gap-4 mb-4">
+                <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.22em]">Anual</p>
+                <span className="text-xs text-jd-accent italic font-display">mais escolhido</span>
               </div>
-              <p className="text-[11px] text-jd-muted">
-                R$ 804/ano · <span className="line-through">R$ 1.164</span>
-              </p>
-            </div>
 
-            <ul className="space-y-3 mb-8 flex-1">
-              {[
-                "Tudo do Mensal",
-                "Acesso completo por 12 meses",
-                "3 meses grátis vs Mensal",
-                "Suporte prioritário no WhatsApp",
-                "1 serviço de R$1.500 paga o ano",
-              ].map((f, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-[15px] text-jd-ink">
-                  <Check size={14} className="text-jd-accent flex-shrink-0 mt-1" strokeWidth={2} />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
+              <div className="flex items-baseline gap-1.5 mb-1">
+                <span className="text-sm text-jd-muted">R$</span>
+                <span className="font-display text-[64px] md:text-[80px] tabular-nums tracking-[-0.025em] text-jd-accent font-medium leading-none">67</span>
+                <span className="text-base text-jd-muted">/mês</span>
+              </div>
+              <p className="text-xs text-jd-muted mb-6 pl-6">
+                R$ 804/ano · <span className="line-through">R$ 1.164</span> · economia de R$ 360
+              </p>
+
+              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[15px] text-jd-ink max-w-xl">
+                {[
+                  "Tudo do Mensal",
+                  "12 meses de acesso",
+                  "3 meses grátis",
+                  "Suporte prioritário WhatsApp",
+                  "1 serviço paga o ano",
+                ].map((f, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <Check size={13} className="text-jd-accent flex-shrink-0 mt-1.5" strokeWidth={2} />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <Link
               to="/checkout?plan=pro"
-              className="group block w-full py-3 text-center rounded-full text-sm font-medium bg-jd-accent hover:opacity-90 text-white transition-opacity"
+              className="group inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium bg-jd-accent hover:opacity-90 text-white transition-opacity whitespace-nowrap self-end"
             >
-              <span className="inline-flex items-center gap-1.5">
-                Assinar Anual
-                <ArrowRight size={13} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5" />
-              </span>
+              Assinar Anual
+              <ArrowRight size={13} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
           </motion.div>
         </div>
