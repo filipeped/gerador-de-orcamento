@@ -244,12 +244,75 @@ export default function Checkout() {
     }
   }, [plan.key, plan.name]);
 
-  // Se já estiver logado, redireciona pro upgrade com o plano selecionado
+  // Se usuario ja esta LOGADO: puxa dados do profile e tenta pagar DIRETO
+  // (sem mandar pro /upgrade). Se falta CPF, so preenche o form.
   useEffect(() => {
-    if (isAuthenticated && user) {
-      navigate(`/upgrade?plan=${plan.key}&autopay=1`);
-    }
-  }, [isAuthenticated, user, navigate, plan.key]);
+    if (!isAuthenticated || !user?.id) return;
+
+    let cancelled = false;
+    (async () => {
+      setIsLoading(true);
+      setLoadingStep("Preparando pagamento...");
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name, phone, cnpj")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (cancelled) return;
+
+      const nameFromProfile = profile?.full_name || user.name || "";
+      const phoneFromProfile = profile?.phone || "";
+      const cpfFromProfile = profile?.cnpj || "";
+
+      // Pre-preenche o form com o que tiver
+      setFormData((f) => ({
+        ...f,
+        name: nameFromProfile,
+        email: user.email || "",
+        phone: phoneFromProfile ? formatPhone(phoneFromProfile) : f.phone,
+        cpfCnpj: cpfFromProfile ? formatCpfCnpj(cpfFromProfile) : f.cpfCnpj,
+      }));
+
+      // Se tem CPF → pagamento direto (AUTOPAY)
+      if (cpfFromProfile && isValidCpfOrCnpj(cpfFromProfile)) {
+        setLoadingStep("Gerando link de pagamento...");
+        try {
+          const res = await fetchWithRetry("/api/create-payment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              plan: plan.key,
+              period: plan.period,
+              userId: user.id,
+              customerEmail: user.email,
+              customerName: nameFromProfile,
+              cpfCnpj: cpfFromProfile,
+            }),
+            timeoutMs: 30000,
+          }, 3);
+          const data = await res.json();
+          if (cancelled) return;
+          if (res.ok && data.success && data.paymentUrl) {
+            setLoadingStep("Redirecionando para o pagamento...");
+            try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+            window.location.href = data.paymentUrl;
+            return;
+          }
+          toast.error(humanizeError(data?.error || "Erro ao gerar pagamento"));
+        } catch (e) {
+          if (!cancelled) toast.error("Sem conexao. Tenta de novo.");
+        }
+      }
+
+      // Sem CPF ou falhou autopay — mostra form (ja pre-preenchido)
+      setIsLoading(false);
+      setLoadingStep("");
+    })();
+
+    return () => { cancelled = true; };
+  }, [isAuthenticated, user?.id, plan.key, plan.period]);
 
   // Validações em tempo real
   const isNameValid = formData.name.trim().split(/\s+/).length >= 2 && formData.name.trim().length >= 5;
