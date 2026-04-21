@@ -54,103 +54,6 @@ export default function LandingV2() {
       </main>
       <Footer />
       <StickyMobileCTA />
-      <ExitIntentModal />
-    </div>
-  );
-}
-
-// =============================================================================
-// EXIT INTENT MODAL — desktop only, triggers on mouse leaving viewport top
-// =============================================================================
-function ExitIntentModal() {
-  const [open, setOpen] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (sessionStorage.getItem("exit_intent_shown") === "1") {
-      setDismissed(true);
-      return;
-    }
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
-    if (isMobile) return;
-
-    const onMouseLeave = (e: MouseEvent) => {
-      if (e.clientY <= 0 && !dismissed) {
-        setOpen(true);
-        setDismissed(true);
-        sessionStorage.setItem("exit_intent_shown", "1");
-      }
-    };
-    document.addEventListener("mouseleave", onMouseLeave);
-    return () => document.removeEventListener("mouseleave", onMouseLeave);
-  }, [dismissed]);
-
-  if (!open) return null;
-
-  return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-5 bg-neutral-950/70 backdrop-blur-sm"
-      onClick={() => setOpen(false)}
-    >
-      <div
-        className="relative bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          onClick={() => setOpen(false)}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-neutral-500 transition-colors z-10"
-          aria-label="Fechar"
-        >
-          <X size={16} strokeWidth={2.5} />
-        </button>
-
-        <div className="bg-gradient-to-br from-emerald-500 to-emerald-700 px-7 pt-8 pb-6 text-white">
-          <div className="inline-flex items-center gap-1.5 bg-white/20 text-white text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-1 rounded-full mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-            Espera!
-          </div>
-          <h3 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2">
-            Antes de ir embora...
-          </h3>
-          <p className="text-sm text-emerald-50 leading-relaxed">
-            Seu concorrente acabou de mandar proposta bonita pro cliente que você perdeu no zap. Bora virar o jogo?
-          </p>
-        </div>
-
-        <div className="p-7">
-          <ul className="space-y-2.5 mb-6">
-            {[
-              "7 dias de garantia total — zero risco",
-              "R$97/mês (paga com 1 serviço fechado)",
-              "Cancele quando quiser, sem multa",
-            ].map((f, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-neutral-700">
-                <Check size={16} strokeWidth={3} className="text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span>{f}</span>
-              </li>
-            ))}
-          </ul>
-
-          <Link
-            to={CTA_URL}
-            onClick={() => setOpen(false)}
-            className="group block w-full py-3.5 text-center rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-lg shadow-emerald-500/30 transition-all"
-          >
-            <span className="inline-flex items-center gap-2">
-              Quero começar agora
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-
-          <button
-            onClick={() => setOpen(false)}
-            className="mt-3 w-full text-center text-xs text-neutral-500 hover:text-neutral-700 transition-colors"
-          >
-            Não, prefiro continuar perdendo cliente
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
@@ -179,8 +82,8 @@ function StickyMobileCTA() {
         className="flex items-center justify-between gap-2 w-full pl-5 pr-2 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-full shadow-lg shadow-emerald-500/30 transition-all"
       >
         <span className="flex flex-col items-start leading-tight">
-          <span className="text-sm">Começar por R$97/mês</span>
-          <span className="text-[10px] font-normal opacity-90">Garantia 7 dias · Cancele quando quiser</span>
+          <span className="text-sm">Quero ver por dentro</span>
+          <span className="text-[10px] font-normal opacity-90">R$97/mês · Garantia 7 dias</span>
         </span>
         <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
           <ArrowRight size={16} strokeWidth={2.5} />
@@ -252,7 +155,7 @@ function Hero() {
               Novo
             </span>
             <span className="text-[11px] text-neutral-700 font-medium">
-              Pra paisagistas que cansaram do zap
+              O novo jeito de mandar orçamento
             </span>
           </div>
         </div>
@@ -260,8 +163,8 @@ function Hero() {
         {/* Main headline */}
         <h1 className="relative text-center font-semibold tracking-[-0.04em] leading-[1] text-neutral-950 mb-5">
           <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl">
-            Feche <span className="relative inline-block">
-              <span className="relative z-10">o triplo</span>
+            Orçamento pronto <span className="relative inline-block">
+              <span className="relative z-10">em 3 cliques</span>
               {/* Underline drawn */}
               <svg
                 className="absolute -bottom-1 md:-bottom-2 left-0 w-full h-2.5 md:h-4 text-emerald-500"
@@ -280,13 +183,13 @@ function Hero() {
             </span>.
           </span>
           <span className="block mt-1 text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-neutral-400 font-normal">
-            Em 3 minutos.
+            Cliente aprova no celular.
           </span>
         </h1>
 
         {/* Sub */}
         <p className="text-center text-sm md:text-lg text-neutral-600 max-w-xl mx-auto leading-relaxed mb-8">
-          500+ paisagistas trocaram orçamento no zap por <strong className="text-neutral-900 font-semibold">proposta profissional que fecha no mesmo dia</strong>.
+          Escolhe as plantas, coloca o valor e manda o link. O cliente abre no celular, vê tudo organizado e <strong className="text-neutral-900 font-semibold">aprova com 1 clique</strong>.
         </p>
 
         {/* CTA cluster */}
@@ -295,7 +198,7 @@ function Hero() {
             to={CTA_URL}
             className="group relative inline-flex items-center gap-2.5 pl-6 pr-2 py-2 bg-neutral-950 hover:bg-emerald-500 text-white font-semibold rounded-full transition-all duration-300 shadow-[0_8px_28px_-8px_rgba(0,0,0,0.3)] hover:shadow-[0_12px_36px_-8px_rgba(16,185,129,0.5)] hover:-translate-y-0.5 text-base"
           >
-            <span>Quero começar agora</span>
+            <span>Quero ver por dentro</span>
             <div className="w-10 h-10 rounded-full bg-emerald-500 group-hover:bg-white flex items-center justify-center transition-colors">
               <ArrowRight size={16} strokeWidth={2.5} className="text-white group-hover:text-emerald-500 transition-colors" />
             </div>
@@ -365,7 +268,7 @@ function Hero() {
 
         {/* Scroll hint — desktop only */}
         <div className="hidden md:flex mt-10 flex-col items-center gap-2 text-neutral-400">
-          <p className="text-[10px] uppercase tracking-[0.2em] font-semibold">Veja o quanto tá perdendo</p>
+          <p className="text-[10px] uppercase tracking-[0.2em] font-semibold">Veja você mesmo</p>
           <ArrowDown size={16} className="animate-bounce" />
         </div>
       </div>
@@ -403,7 +306,7 @@ function TrustBar() {
             </div>
           </div>
           <p className="text-center text-[10px] md:text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">
-            Paisagistas que já fecham mais
+            +500 paisagistas já usam
           </p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-y-4 gap-x-4 items-center">
@@ -438,19 +341,19 @@ function PainMath() {
         <div className="grid md:grid-cols-[1fr,1.2fr] gap-8 md:gap-14 items-center">
           {/* Left: Big number statement */}
           <div>
-            <p className="text-[11px] font-semibold text-red-500 uppercase tracking-[0.2em] mb-3">
-              → O que o WhatsApp te custa
+            <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
+              → A diferença no fim do mês
             </p>
             <h2 className="font-semibold tracking-[-0.04em] leading-[1] mb-5">
-              <span className="block text-2xl md:text-4xl text-neutral-950">Você perde</span>
-              <span className="block text-[3.5rem] md:text-[6rem] text-red-500 tabular-nums leading-[0.95] my-1.5">
-                R$14k
+              <span className="block text-2xl md:text-4xl text-neutral-950">Até</span>
+              <span className="block text-[3.5rem] md:text-[6rem] text-emerald-600 tabular-nums leading-[0.95] my-1.5">
+                +R$14k
               </span>
               <span className="block text-2xl md:text-4xl text-neutral-950">por mês.</span>
-              <span className="block text-2xl md:text-4xl text-neutral-400 font-normal">Sem parar.</span>
+              <span className="block text-2xl md:text-4xl text-neutral-400 font-normal">Mesmos orçamentos.</span>
             </h2>
             <p className="text-sm md:text-base text-neutral-600 leading-relaxed max-w-md">
-              E não é culpa do seu trabalho. É culpa do <strong className="text-neutral-900">jeito que você apresenta o preço</strong>.
+              Não é mais trabalho, não é mais cliente. É o <strong className="text-neutral-900">mesmo orçamento com um jeito que o cliente confia</strong>.
             </p>
           </div>
 
@@ -458,24 +361,24 @@ function PainMath() {
           <div className="relative">
             <div className="relative bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
               <div className="bg-neutral-900 text-white px-4 py-2.5 flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-wider">Extrato do prejuízo</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider">Seu mês, lado a lado</p>
                 <p className="text-[10px] text-neutral-400">Este mês</p>
               </div>
               <div className="p-4 md:p-5 divide-y divide-neutral-100">
                 <ReceiptRow label="Orçamentos enviados" value="10" />
-                <ReceiptRow label="Fechados no WhatsApp" sub="~15% dos casos" value="2" muted />
-                <ReceiptRow label="Fechariam com Jardinei" sub="~45% taxa de fechamento" value="5" emerald />
+                <ReceiptRow label="Fechados hoje, no WhatsApp" sub="~15% dos casos" value="2" muted />
+                <ReceiptRow label="Fechados com Jardinei" sub="~45% de média dos clientes" value="5" emerald />
                 <div className="pt-3 pb-1 flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm font-bold text-neutral-950">Serviços perdidos</p>
-                    <p className="text-[11px] text-neutral-500 mt-0.5">3 × R$ 4.800 ticket médio</p>
+                    <p className="text-sm font-bold text-neutral-950">Serviços a mais</p>
+                    <p className="text-[11px] text-neutral-500 mt-0.5">+3 fechamentos · R$ 4.800 ticket médio</p>
                   </div>
-                  <span className="text-xl md:text-2xl font-bold text-red-500 tabular-nums">-R$14.4k</span>
+                  <span className="text-xl md:text-2xl font-bold text-emerald-600 tabular-nums">+R$14.4k</span>
                 </div>
               </div>
-              <div className="bg-red-50 px-4 py-2.5 border-t border-red-100 text-center">
-                <p className="text-[11px] font-semibold text-red-700">
-                  ↑ Isso é todo mês. Ano inteiro: <span className="tabular-nums">R$ 172.800</span>
+              <div className="bg-emerald-50 px-4 py-2.5 border-t border-emerald-100 text-center">
+                <p className="text-[11px] font-semibold text-emerald-700">
+                  ↑ Todo mês. No ano: <span className="tabular-nums">+R$ 172.800</span>
                 </p>
               </div>
             </div>
@@ -508,11 +411,11 @@ function Transformation() {
         {/* Section header */}
         <div className="max-w-2xl mx-auto text-center mb-10 md:mb-14">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
-            Mesmo jardim. Mesmo preço.
+            Mesmo orçamento. Jeito diferente.
           </p>
           <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-3xl md:text-5xl text-neutral-950 mb-3">
-            O que muda quando{" "}
-            <span className="text-emerald-600">o cliente abre o link?</span>
+            O que o cliente recebe{" "}
+            <span className="text-emerald-600">no celular dele.</span>
           </h2>
         </div>
 
@@ -641,16 +544,16 @@ function Bubble({ from, text, time }: { from: "me" | "client"; text: string; tim
 function ForWho() {
   const fits = [
     "Você faz jardim, paisagismo, floricultura ou manutenção verde",
-    "Você perde orçamento no WhatsApp por falta de jeito profissional",
-    "Você quer cobrar mais caro sem precisar baixar o preço",
-    "Você tá cansado de cliente sumir depois do orçamento",
-    "Você quer parar de digitar preço no zap toda hora",
+    "Você quer que o cliente enxergue seu trabalho como profissional",
+    "Você quer cobrar o preço justo sem precisar dar desconto",
+    "Você quer parar de digitar e re-digitar orçamento no zap",
+    "Você quer saber quanto mandou, quanto fechou e quanto faturou",
   ];
   const notFits = [
-    "Você não quer se profissionalizar e acha que tá bom do jeito que tá",
-    "Você acha que áudio de 3 minutos resolve um orçamento de R$5 mil",
-    "Você já fecha 80%+ do que manda (aí sim, parabéns)",
-    "Você não atende clientes — só revende produto no balcão",
+    "Você já fecha 80%+ dos orçamentos que manda",
+    "Você só vende no balcão — não manda orçamento pra cliente",
+    "Você não mexe com plantas, jardim ou paisagismo",
+    "Você não quer mudar nada no jeito que trabalha hoje",
   ];
 
   return (
@@ -737,12 +640,12 @@ function Plan() {
       <div className="max-w-3xl mx-auto px-5 sm:px-6">
         <div className="text-center mb-10 md:mb-14">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
-            → Em 3 movimentos
+            → Em 3 passos
           </p>
           <h2 className="font-semibold tracking-[-0.035em] leading-[1.1] text-3xl md:text-5xl text-neutral-950">
-            Do <span className="line-through text-neutral-400 decoration-red-400 decoration-[3px]">WhatsApp bagunçado</span>
+            Escolhe, manda,
             <br />
-            pro <span className="text-emerald-600">fechamento na hora</span>.
+            <span className="text-emerald-600">cliente aprova</span>.
           </h2>
         </div>
 
@@ -785,7 +688,7 @@ function Plan() {
             to={CTA_URL}
             className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full text-sm transition-all shadow-sm hover:shadow-md"
           >
-            Quero entrar no passo 01
+            Começar pelo passo 01
             <ArrowRight size={14} />
           </Link>
         </div>
@@ -1145,10 +1048,10 @@ function Proof() {
       <div className="max-w-5xl mx-auto px-5 sm:px-6">
         <div className="max-w-2xl mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
-            Dinheiro real, gente real
+            Gente como você
           </p>
           <h2 className="font-semibold tracking-[-0.035em] leading-[1.1] text-3xl md:text-4xl text-neutral-950">
-            O que os paisagistas <span className="text-emerald-600 italic">estão fazendo</span> com Jardinei.
+            O que os paisagistas <span className="text-emerald-600 italic">falam</span> depois que começaram.
           </h2>
         </div>
 
@@ -1192,14 +1095,14 @@ function Offer() {
       <div className="max-w-4xl mx-auto px-5 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
-            Um almoço por semana
+            O preço
           </p>
           <h2 className="font-semibold tracking-[-0.035em] leading-[1.1] text-3xl md:text-5xl text-neutral-950 mb-4">
-            Paga-se com <span className="text-emerald-600">1 serviço</span>. <br />
-            Fecha muito mais.
+            <span className="text-emerald-600">1 serviço fechado</span> paga <br />
+            o ano inteiro.
           </h2>
           <p className="text-sm md:text-base text-neutral-600 leading-relaxed">
-            R$97/mês é o preço de um almoço por semana. Recusar é pagar pra perder dinheiro.
+            R$97/mês é menos que um almoço por semana. E você testa 7 dias — se não servir, devolvemos.
           </p>
         </div>
 
@@ -1346,7 +1249,7 @@ function FAQ() {
     },
     {
       q: "Funciona junto com o WhatsApp? Não quero parar de usar.",
-      a: "Funciona em cima dele. Você monta a proposta no Jardinei e manda o LINK pelo WhatsApp. O cliente clica, vê proposta bonita, aprova. Zap continua sendo seu canal — só que agora com arma pesada.",
+      a: "Funciona em cima dele. Você monta a proposta no Jardinei e manda o LINK pelo WhatsApp. O cliente clica, vê proposta bonita, aprova. O zap continua sendo seu canal — só que agora sua proposta chega bonita e organizada.",
     },
     {
       q: "Posso importar meu catálogo de plantas ou tenho que cadastrar tudo?",
@@ -1431,29 +1334,26 @@ function FinalCTA() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
 
       <div className="relative max-w-3xl mx-auto px-5 sm:px-6 text-center">
-        <div className="inline-flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1.5 rounded-full mb-6">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-          Enquanto você pensa
+        <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1.5 rounded-full mb-6">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          Veja você mesmo
         </div>
 
         <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-3xl md:text-5xl text-neutral-950 mb-5">
-          Cada semana parada
+          Sua próxima proposta
           <br />
-          <span className="text-red-500 tabular-nums">= R$ 3.600</span>{" "}
-          <span className="text-neutral-500 font-normal italic">no bolso</span>
-          <br />
-          <span className="text-neutral-400 font-normal italic">do concorrente</span>.
+          sai em <span className="text-emerald-600">3 minutos</span>.
         </h2>
 
         <p className="text-neutral-600 text-sm md:text-base mb-8 max-w-lg mx-auto leading-relaxed">
-          Começa hoje. Em <strong className="text-neutral-900">7 dias</strong> sua primeira proposta Jardinei já fechou.
+          Assina, monta a primeira proposta e manda pro cliente. Em <strong className="text-neutral-900">7 dias</strong> você já sabe se faz diferença — se não fizer, devolvemos o dinheiro.
         </p>
 
         <Link
           to={CTA_URL}
           className="group relative inline-flex items-center gap-2.5 pl-6 pr-2 py-2.5 bg-neutral-900 hover:bg-emerald-500 text-white font-bold rounded-full transition-all shadow-sm hover:shadow-md text-base md:text-lg"
         >
-          <span>Começar agora</span>
+          <span>Quero ver por dentro</span>
           <div className="w-10 h-10 rounded-full bg-emerald-500 group-hover:bg-white flex items-center justify-center transition-colors">
             <ArrowRight size={16} strokeWidth={2.5} className="text-white group-hover:text-emerald-500 transition-colors" />
           </div>
