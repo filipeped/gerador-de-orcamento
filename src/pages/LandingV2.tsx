@@ -292,25 +292,20 @@ function TrustBar() {
             +500 paisagistas já usam
           </p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 items-stretch">
-          <TrustStat value="+R$2M" label="em propostas aprovadas" Icon={TrendingUp} iconColor="text-emerald-500" />
-          <TrustStat value="45%" label="taxa de fechamento" highlight Icon={Target} iconColor="text-emerald-500" />
-          <TrustStat value="3 min" label="pra montar proposta" Icon={Clock} iconColor="text-sky-500" />
-          <TrustStat value="4.9/5" label="avaliação média" Icon={Star} iconColor="text-amber-400" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-y-4 gap-x-4 items-center">
+          <TrustStat value="+R$2M" label="em propostas aprovadas" />
+          <TrustStat value="45%" label="taxa de fechamento" highlight />
+          <TrustStat value="3 min" label="pra montar proposta" />
+          <TrustStat value="4.9/5" label="avaliação média" />
         </div>
       </div>
     </section>
   );
 }
 
-function TrustStat({ value, label, highlight = false, Icon, iconColor }: { value: string; label: string; highlight?: boolean; Icon?: React.ComponentType<{ className?: string }>; iconColor?: string }) {
+function TrustStat({ value, label, highlight = false }: { value: string; label: string; highlight?: boolean }) {
   return (
-    <div className="group flex flex-col items-center text-center bg-white border border-neutral-200/60 rounded-xl p-3 md:p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
-      {Icon && (
-        <div className={`mb-1.5 ${iconColor || "text-neutral-400"} group-hover:scale-110 transition-transform`}>
-          <Icon className="w-4 h-4 md:w-5 md:h-5" />
-        </div>
-      )}
+    <div className="text-center">
       <p className={`text-2xl md:text-3xl font-bold tabular-nums tracking-tight ${highlight ? "text-emerald-600" : "text-neutral-950"}`}>
         {value}
       </p>
