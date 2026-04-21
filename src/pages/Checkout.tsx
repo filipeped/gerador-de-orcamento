@@ -49,7 +49,8 @@ const PLAN_CONFIG = {
     key: "essential",
     period: "monthly",
     name: "Mensal",
-    price: "R$ 97",
+    // 🧪 TESTE TEMPORARIO: R$5 pra validar fluxo. TODO: reverter pra R$97
+    price: "R$ 5",
     priceNote: "/mês",
     totalNote: "Cancele quando quiser",
     features: [
@@ -233,7 +234,7 @@ export default function Checkout() {
       hasTracked.current = true;
       trackPageView();
       // InitiateCheckout com dados do plano selecionado
-      const planValue = plan.key === "pro" ? 804 : 97;
+      const planValue = plan.key === "pro" ? 804 : 5; // 🧪 TESTE: mensal R$5
       trackInitiateCheckout({
         planId: plan.key,
         planName: plan.name,
