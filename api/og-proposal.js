@@ -13,6 +13,17 @@ if (!supabaseUrl || !supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
+// Escapar caracteres HTML para evitar XSS em meta tags
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export default async function handler(req, res) {
   const { id } = req.query;
 
@@ -21,54 +32,64 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Buscar proposta pelo shortId ou id
-    let proposal;
+    // O id pode vir como "B1CMGO" (short_id) ou "UUID"
+    // Se tiver barra (ex: B1CMGO/lucas), pega só a parte antes da barra
+    const cleanId = id.split('/')[0];
 
-    // Primeiro tenta buscar por shortId
-    const { data: proposalByShortId, error: error1 } = await supabase
+    // Buscar proposta pelo shortId primeiro
+    const { data: proposalByShortId } = await supabase
       .from('proposals')
       .select('*')
-      .eq('short_id', id)
+      .eq('short_id', cleanId)
       .single();
 
-    if (proposalByShortId) {
-      proposal = proposalByShortId;
-    } else {
-      // Se não encontrar, tenta por id (UUID)
-      const { data: proposalById, error: error2 } = await supabase
+    let proposal = proposalByShortId;
+
+    // Se não encontrou por short_id, tenta por UUID
+    if (!proposal) {
+      const { data: proposalById } = await supabase
         .from('proposals')
         .select('*')
-        .eq('id', id)
+        .eq('id', cleanId)
         .single();
-
       proposal = proposalById;
     }
 
     if (!proposal) {
-      console.error('Proposta não encontrada:', { id, error: error1 });
+      console.error('Proposta não encontrada:', cleanId);
       return res.status(404).send('Proposta não encontrada');
     }
 
-    // Buscar perfil separadamente
+    // Buscar perfil do JARDINEIRO (dono da proposta) com mais dados
     const { data: profile } = await supabase
       .from('profiles')
-      .select('company_name, logo_url')
+      .select('company_name, full_name, logo_url, bio')
       .eq('user_id', proposal.user_id)
       .single();
 
-    const companyName = proposal.company_name || profile?.company_name || 'Orçamento';
-    const clientName = proposal.client_name || 'Cliente';
+    // 🎯 DADOS DA EMPRESA DO JARDINEIRO (nunca do Jardinei SaaS)
+    const companyName = escapeHtml(
+      proposal.company_name || profile?.company_name || profile?.full_name || 'Orçamento'
+    );
+    const clientName = escapeHtml(proposal.client_name || 'Cliente');
+    const bio = escapeHtml(profile?.bio || '');
     const total = proposal.total || 0;
-    const logoUrl = proposal.company_logo || profile?.logo_url || 'https://verproposta.online/icons/icon-512x512.png';
+    // Logo: preferência pelo logo do jardineiro; se ele nao tem, usa placeholder neutro (NUNCA logo do Jardinei SaaS)
+    const logoUrl = proposal.company_logo ||
+                    profile?.logo_url ||
+                    'https://verproposta.online/icons/icon-512x512.png';
 
     const formattedTotal = new Intl.NumberFormat('pt-BR', {
       style: 'currency',
       currency: 'BRL'
     }).format(total);
 
-    const title = `${companyName} - Orçamento para ${clientName}`;
-    const description = `Orçamento no valor de ${formattedTotal}. Clique para visualizar os detalhes.`;
-    const url = `https://verproposta.online/p/${id}`;
+    // Título e descrição: 100% focados na empresa do jardineiro
+    const title = `${companyName} — Orçamento para ${clientName}`;
+    const description = bio
+      ? `${bio} · Orçamento de ${formattedTotal}`
+      : `Orçamento no valor de ${formattedTotal}. Clique para ver os detalhes.`;
+    const url = `https://verproposta.online/p/${escapeHtml(id)}`;
 
     const html = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -78,12 +99,16 @@ export default async function handler(req, res) {
   <title>${title}</title>
   <meta name="description" content="${description}">
 
-  <!-- Open Graph / Facebook -->
+  <!-- Open Graph / Facebook / WhatsApp -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${logoUrl}">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="800">
+  <meta property="og:site_name" content="${companyName}">
+  <meta property="og:locale" content="pt_BR">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary">
@@ -92,7 +117,7 @@ export default async function handler(req, res) {
   <meta name="twitter:description" content="${description}">
   <meta name="twitter:image" content="${logoUrl}">
 
-  <!-- Redirect para a página real -->
+  <!-- Redirect para a página real (humanos que caem aqui por algum motivo) -->
   <meta http-equiv="refresh" content="0;url=${url}">
   <script>window.location.href = "${url}";</script>
 </head>
