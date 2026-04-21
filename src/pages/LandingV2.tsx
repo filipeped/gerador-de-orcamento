@@ -192,7 +192,26 @@ function Hero() {
           Escolhe as plantas, coloca o valor e manda o link. O cliente abre no celular, vê tudo organizado e <strong className="text-neutral-900 font-semibold">aprova com 1 clique</strong>.
         </p>
 
-        {/* CTA cluster */}
+        {/* Vídeo VSL (VTurb) */}
+        <div className="relative max-w-md mx-auto mb-8">
+          {/* Floating badges — mobile + desktop */}
+          <div className="absolute -left-1 md:-left-12 top-4 md:top-8 z-10 rotate-[-5deg]">
+            <div className="bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 md:px-3 md:py-2 shadow-sm">
+              <p className="text-[9px] md:text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Fechamento</p>
+              <p className="text-lg md:text-xl font-bold text-emerald-600 tabular-nums leading-none">45%</p>
+            </div>
+          </div>
+          <div className="absolute -right-1 md:-right-12 bottom-8 md:bottom-12 z-10 rotate-[4deg]">
+            <div className="bg-neutral-900 text-white rounded-lg px-2.5 py-1.5 md:px-3 md:py-2 shadow-sm">
+              <p className="text-[9px] md:text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Faturamento</p>
+              <p className="text-lg md:text-xl font-bold text-emerald-400 tabular-nums leading-none">+R$11k</p>
+            </div>
+          </div>
+
+          <VTurbPlayer />
+        </div>
+
+        {/* CTA cluster — agora abaixo do video */}
         <div className="flex flex-col items-center gap-3 mb-10">
           <Link
             to={CTA_URL}
@@ -220,25 +239,6 @@ function Hero() {
               <span>Cancele quando quiser</span>
             </div>
           </div>
-        </div>
-
-        {/* Vídeo VSL (VTurb) */}
-        <div className="relative max-w-md mx-auto">
-          {/* Floating badges — mobile + desktop */}
-          <div className="absolute -left-1 md:-left-12 top-4 md:top-8 z-10 rotate-[-5deg]">
-            <div className="bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 md:px-3 md:py-2 shadow-sm">
-              <p className="text-[9px] md:text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Fechamento</p>
-              <p className="text-lg md:text-xl font-bold text-emerald-600 tabular-nums leading-none">45%</p>
-            </div>
-          </div>
-          <div className="absolute -right-1 md:-right-12 bottom-8 md:bottom-12 z-10 rotate-[4deg]">
-            <div className="bg-neutral-900 text-white rounded-lg px-2.5 py-1.5 md:px-3 md:py-2 shadow-sm">
-              <p className="text-[9px] md:text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Faturamento</p>
-              <p className="text-lg md:text-xl font-bold text-emerald-400 tabular-nums leading-none">+R$11k</p>
-            </div>
-          </div>
-
-          <VTurbPlayer />
         </div>
 
         {/* Scroll hint — desktop only */}
