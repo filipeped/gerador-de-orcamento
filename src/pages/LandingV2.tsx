@@ -222,48 +222,23 @@ function Hero() {
           </div>
         </div>
 
-        {/* Visual preview — hero */}
-        <div className="relative max-w-2xl mx-auto group">
+        {/* Vídeo VSL (VTurb) */}
+        <div className="relative max-w-md mx-auto">
           {/* Floating badges — mobile + desktop */}
-          <div className="absolute -left-1 md:-left-6 top-4 md:top-6 z-10 rotate-[-5deg]">
+          <div className="absolute -left-1 md:-left-12 top-4 md:top-8 z-10 rotate-[-5deg]">
             <div className="bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 md:px-3 md:py-2 shadow-sm">
               <p className="text-[9px] md:text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Fechamento</p>
               <p className="text-lg md:text-xl font-bold text-emerald-600 tabular-nums leading-none">45%</p>
             </div>
           </div>
-          <div className="absolute -right-1 md:-right-6 bottom-8 md:bottom-10 z-10 rotate-[4deg]">
+          <div className="absolute -right-1 md:-right-12 bottom-8 md:bottom-12 z-10 rotate-[4deg]">
             <div className="bg-neutral-900 text-white rounded-lg px-2.5 py-1.5 md:px-3 md:py-2 shadow-sm">
               <p className="text-[9px] md:text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Faturamento</p>
               <p className="text-lg md:text-xl font-bold text-emerald-400 tabular-nums leading-none">+R$11k</p>
             </div>
           </div>
 
-          <a
-            href="#como-funciona"
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById("como-funciona")?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
-            className="relative aspect-video rounded-2xl overflow-hidden border border-neutral-200 shadow-md bg-gradient-to-br from-neutral-900 to-neutral-800 cursor-pointer block"
-            aria-label="Ver como funciona"
-          >
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="relative">
-                <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-60" />
-                <div className="relative w-14 h-14 md:w-16 md:h-16 rounded-full bg-emerald-500 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                  <ArrowDown size={22} className="text-white" strokeWidth={2.5} />
-                </div>
-              </div>
-            </div>
-
-            <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
-              <div>
-                <p className="text-white font-semibold text-xs md:text-sm">Veja como funciona</p>
-                <p className="text-neutral-400 text-[11px] mt-0.5">Antes e depois · 1 rolagem</p>
-              </div>
-              <div className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Preview</div>
-            </div>
-          </a>
+          <VTurbPlayer />
         </div>
 
         {/* Scroll hint — desktop only */}
@@ -1407,5 +1382,38 @@ function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+// =============================================================================
+// VTURB VSL PLAYER — video do criativo principal
+// =============================================================================
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace JSX {
+    interface IntrinsicElements {
+      "vturb-smartplayer": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { id?: string };
+    }
+  }
+}
+
+const VTURB_PLAYER_ID = "vid-69de916188720c90802c96fc";
+const VTURB_SCRIPT_SRC = "https://scripts.converteai.net/ec2ef009-462a-408f-8a77-4f9e59fe2b68/players/69de916188720c90802c96fc/v4/player.js";
+
+function VTurbPlayer() {
+  useEffect(() => {
+    // Evita carregar o script mais de uma vez
+    if (document.querySelector(`script[src="${VTURB_SCRIPT_SRC}"]`)) return;
+    const s = document.createElement("script");
+    s.src = VTURB_SCRIPT_SRC;
+    s.async = true;
+    document.head.appendChild(s);
+  }, []);
+
+  return (
+    <div className="relative rounded-2xl overflow-hidden shadow-lg border border-neutral-200 bg-neutral-900 aspect-[9/16]">
+      {/* @ts-ignore -- custom element do VTurb */}
+      <vturb-smartplayer id={VTURB_PLAYER_ID} style={{ display: "block", margin: "0 auto", width: "100%", height: "100%" }} />
+    </div>
   );
 }
