@@ -277,12 +277,14 @@ function Transformation() {
               <span className="flex-1 h-px bg-jd-border" />
               <span className="text-[10px] font-medium text-jd-muted italic">perdeu</span>
             </div>
-            <div className="relative bg-[#e5ddd5] rounded-xl overflow-hidden border border-jd-border flex-1 flex flex-col">
-              <div className="bg-[#075e54] text-white px-4 py-3 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-neutral-300 flex items-center justify-center text-neutral-600 text-xs font-bold">RS</div>
+            {/* Card WhatsApp — leve, alinhado com paleta terra/natureza */}
+            <div className="relative bg-[#ede8db] rounded-xl overflow-hidden border border-jd-border flex-1 flex flex-col">
+              {/* Header — verde musgo da paleta, nao mais verde WhatsApp saturado */}
+              <div className="bg-jd-accent/90 text-white px-4 py-3 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white text-xs font-medium">RS</div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-semibold leading-tight">Rafaela Santos</p>
-                  <p className="text-[10px] text-white/60">online há 3 dias</p>
+                  <p className="text-[13px] font-medium leading-tight">Rafaela Santos</p>
+                  <p className="text-[10px] text-white/70">online há 3 dias</p>
                 </div>
               </div>
               <div className="p-3 space-y-2 flex-1">
@@ -304,8 +306,9 @@ function Transformation() {
                   </motion.div>
                 ))}
               </div>
-              <div className="bg-neutral-800 text-white px-4 py-3">
-                <p className="text-[11px] leading-relaxed italic font-display">
+              {/* Footer — creme papel com texto italic suave (sem preto solido) */}
+              <div className="bg-jd-bg px-4 py-3 border-t border-jd-border">
+                <p className="text-[11px] text-jd-muted leading-relaxed italic font-display">
                   "Ela não respondeu mais."
                 </p>
               </div>
