@@ -1437,8 +1437,8 @@ declare global {
   }
 }
 
-const VTURB_PLAYER_ID = "vid-69de916188720c90802c96fc";
-const VTURB_SCRIPT_SRC = "https://scripts.converteai.net/ec2ef009-462a-408f-8a77-4f9e59fe2b68/players/69de916188720c90802c96fc/v4/player.js";
+const VTURB_PLAYER_ID = "vid-69e706f3af7645fdd1de8428";
+const VTURB_SCRIPT_SRC = "https://scripts.converteai.net/ec2ef009-462a-408f-8a77-4f9e59fe2b68/players/69e706f3af7645fdd1de8428/v4/player.js";
 
 function VTurbPlayer() {
   useEffect(() => {
