@@ -164,17 +164,22 @@ export default function Login() {
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-8 animate-card-in">
-          <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-8">
-            Entrar na sua conta
-          </h2>
+        <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-6 md:p-8 animate-card-in">
+          <div className="text-center mb-7">
+            <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
+              Bem-vindo de volta
+            </h2>
+            <p className="text-sm text-neutral-500 mt-1.5">
+              Entre com WhatsApp ou e-mail
+            </p>
+          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {/* WhatsApp ou Email */}
             <div className="space-y-1.5">
-              <label htmlFor="email" className="text-xs font-medium text-neutral-500">WhatsApp ou E-mail</label>
+              <label htmlFor="email" className="text-xs font-medium text-neutral-600">WhatsApp ou E-mail</label>
               <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4 pointer-events-none" />
                 <Input
                   id="email"
                   type="text"
@@ -184,7 +189,7 @@ export default function Login() {
                     setEmail(e.target.value);
                     if (errors.email) setErrors({ ...errors, email: undefined });
                   }}
-                  className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${errors.email ? "border-red-500" : ""}`}
+                  className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${errors.email ? "border-red-500" : ""}`}
                   disabled={isLoading}
                 />
               </div>
@@ -196,16 +201,16 @@ export default function Login() {
             {/* Password */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label htmlFor="password" className="text-xs font-medium text-neutral-500">Senha</label>
+                <label htmlFor="password" className="text-xs font-medium text-neutral-600">Senha</label>
                 <Link
                   to="/esqueci-senha"
-                  className="text-xs text-emerald-600 hover:text-emerald-700 font-medium"
+                  className="text-xs text-emerald-700 hover:text-emerald-800 font-medium"
                 >
                   Esqueci minha senha
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4 pointer-events-none" />
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -215,13 +220,14 @@ export default function Login() {
                     setPassword(e.target.value);
                     if (errors.password) setErrors({ ...errors, password: undefined });
                   }}
-                  className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-base ${errors.password ? "border-red-500" : ""}`}
+                  className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${errors.password ? "border-red-500" : ""}`}
                   disabled={isLoading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -231,15 +237,15 @@ export default function Login() {
               )}
             </div>
 
-            {/* Submit Button */}
+            {/* Submit Button — alinhado com CTA da landing */}
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
+              className="w-full py-3 mt-2 bg-neutral-950 hover:bg-neutral-800 active:scale-[0.99] disabled:bg-neutral-300 text-white rounded-full text-sm font-semibold transition-colors flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   Entrando...
                 </>
               ) : (
@@ -248,19 +254,21 @@ export default function Login() {
             </button>
           </form>
 
-          {/* Sign up link */}
-          <p className="text-center text-xs text-neutral-500 mt-6">
-            Nao tem conta?{" "}
-            <Link to="/checkout?plan=pro" className="text-primary font-medium hover:text-primary/80">
-              Quero assinar
-            </Link>
-          </p>
+          {/* Divider + sign up link */}
+          <div className="mt-6 pt-6 border-t border-neutral-100 text-center">
+            <p className="text-sm text-neutral-500">
+              Não tem conta?{" "}
+              <Link to="/checkout?plan=pro" className="text-emerald-700 font-semibold hover:text-emerald-800">
+                Assinar agora
+              </Link>
+            </p>
+          </div>
         </div>
 
         {/* Back to home */}
         <p className="text-center text-xs text-neutral-400 mt-6">
-          <Link to="/" className="hover:text-neutral-600">
-            Voltar para o site
+          <Link to="/" className="hover:text-neutral-600 transition-colors">
+            ← Voltar para o site
           </Link>
         </p>
       </div>
