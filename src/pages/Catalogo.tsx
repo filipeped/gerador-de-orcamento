@@ -2,7 +2,6 @@ import { useState, useRef, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useCatalog } from "@/contexts/CatalogContext";
-import { trackPageView, trackViewContent } from "@/services/metaPixel";
 import {
   Search,
   Plus,
@@ -51,13 +50,6 @@ export default function Catalogo() {
   const [catalogFilter, setCatalogFilter] = useState<"Plantas" | "Serviços e Materiais">("Plantas");
   const [selectedPlantCategory, setSelectedPlantCategory] = useState<string>("Todas");
   const [currentPage, setCurrentPage] = useState(1);
-
-  // Tracking: PageView + ViewContent
-  useEffect(() => {
-    trackPageView();
-    const timer = setTimeout(() => trackViewContent(), 2000);
-    return () => clearTimeout(timer);
-  }, []);
 
   // Debounce search input (300ms)
   useEffect(() => {

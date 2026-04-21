@@ -1,8 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useProposals } from "@/contexts/ProposalsContext";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { trackPageView, trackViewContent } from "@/services/metaPixel";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -51,13 +50,6 @@ export default function PropostaDetalhe() {
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
-
-  // Tracking: PageView + ViewContent
-  useEffect(() => {
-    trackPageView();
-    const timer = setTimeout(() => trackViewContent(), 2000);
-    return () => clearTimeout(timer);
-  }, []);
 
   const proposal = getProposal(id || "");
 

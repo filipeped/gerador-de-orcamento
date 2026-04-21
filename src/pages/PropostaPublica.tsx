@@ -14,7 +14,6 @@ import {
   QrCode,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { trackPageView, trackViewContent } from "@/services/metaPixel";
 
 interface ProposalStyle {
   showLogo: boolean;
@@ -73,65 +72,11 @@ export default function PropostaPublica() {
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [style, setStyle] = useState<ProposalStyle>(defaultStyle);
   const [profileData, setProfileData] = useState<ProfileData>(defaultProfile);
-  const hasTrackedPageViewInitial = useRef(false);
-  const hasTrackedPageViewWithData = useRef(false);
-  const hasTrackedViewContent = useRef(false);
 
   // Payment state
   const [isCreatingPayment, setIsCreatingPayment] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [showPaymentOption, setShowPaymentOption] = useState(false);
-
-  // 🎯 Tracking: PageView inicial (fallback se proposta demorar)
-  useEffect(() => {
-    if (!hasTrackedPageViewInitial.current) {
-      hasTrackedPageViewInitial.current = true;
-
-      // Aguarda 3s - se proposta não carregar, dispara PageView sem dados
-      const timer = setTimeout(() => {
-        if (!hasTrackedPageViewWithData.current) {
-          trackPageView().then((success) => {
-            console.log('📄 PropostaPublica: PageView tracked (sem dados - timeout):', success);
-          });
-        }
-      }, 3000);
-
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
-  // 🎯 Tracking: PageView + ViewContent após proposta carregar (com dados do cliente!)
-  useEffect(() => {
-    if (proposal && !isLoading) {
-      // PageView com dados do cliente (cancela o fallback)
-      if (!hasTrackedPageViewWithData.current) {
-        hasTrackedPageViewWithData.current = true;
-        trackPageView({
-          name: proposal.client.name,
-          email: proposal.client.email || undefined,
-          phone: proposal.client.phone || undefined
-        }).then((success) => {
-          console.log('📄 PropostaPublica: PageView tracked (com dados do cliente):', success);
-        });
-      }
-
-      // ViewContent com dados do cliente (após 1s)
-      if (!hasTrackedViewContent.current) {
-        hasTrackedViewContent.current = true;
-        const timer = setTimeout(() => {
-          trackViewContent({
-            name: proposal.client.name,
-            email: proposal.client.email || undefined,
-            phone: proposal.client.phone || undefined
-          }).then((success) => {
-            console.log('👁️ PropostaPublica: ViewContent tracked (com dados do cliente):', success);
-          });
-        }, 1000);
-
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [proposal, isLoading]);
 
   // Load style settings and profile data from Supabase based on proposal owner
   const fetchProposalStyleAndProfile = async (proposalId: string) => {
