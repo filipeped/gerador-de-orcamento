@@ -383,7 +383,7 @@ export default function Checkout() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (submitLockRef.current) return; // previne double-click
+    if (submitLockRef.current) return;
     if (!validateForm()) return;
 
     submitLockRef.current = true;
@@ -393,142 +393,83 @@ export default function Checkout() {
       const phoneDigits = formData.phone.replace(/\D/g, "");
       const cpfCnpjDigits = formData.cpfCnpj.replace(/\D/g, "");
 
-      // 1. Criar conta no Supabase (se email já existe, tenta login)
-      setLoadingStep("Criando sua conta...");
-      const registerResult = await register(
-        formData.name.trim(),
-        email,
-        formData.password,
-        phoneDigits
-      );
-
-      let userId: string | null = null;
-
-      if (registerResult.success) {
-        if (registerResult.needsConfirmation) {
-          try {
-            await fetchWithRetry("/api/verify-phone", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "confirm-user", email, phone: phoneDigits }),
-              timeoutMs: 15000,
-            }, 2);
-          } catch (err) {
-            console.warn("Erro ao auto-confirmar, tentando login:", err);
-          }
-        }
-        const loginResult = await login(email, formData.password);
-        if (!loginResult.success) {
-          toast.error("Conta criada, mas erro ao entrar. Tenta fazer login manualmente.");
-          submitLockRef.current = false;
-          navigate("/login");
-          return;
-        }
-      } else if (registerResult.error?.toLowerCase().includes("já") || registerResult.error?.toLowerCase().includes("exist")) {
-        const loginResult = await login(email, formData.password);
-        if (!loginResult.success) {
-          setErrors({
-            email: "Este e-mail já tem conta. Use a senha correta ou outro e-mail.",
-          });
-          submitLockRef.current = false;
-          setIsLoading(false);
-          return;
-        }
-      } else {
-        toast.error(humanizeError(registerResult.error));
-        submitLockRef.current = false;
-        setIsLoading(false);
-        return;
-      }
-
-      // 2. Pegar o user_id da sessão
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      userId = session?.user?.id || null;
-
-      if (!userId) {
-        toast.error("Sessão não iniciou. Tenta fazer login.");
-        submitLockRef.current = false;
-        navigate("/login");
-        return;
-      }
-
-      // 3. Salvar CPF/CNPJ e telefone no profile
-      setLoadingStep("Preparando pagamento...");
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .upsert(
-          {
-            user_id: userId,
-            full_name: formData.name.trim(),
-            phone: phoneDigits,
-            cnpj: cpfCnpjDigits,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "user_id" }
-        );
-      if (profileError) {
-        console.error("Erro ao salvar profile:", profileError);
-        // Não aborta — fluxo continua, mas loga
-      }
-
-      // 4. Criar pagamento no Asaas com retry + timeout
-      setLoadingStep("Gerando link de pagamento...");
-      let paymentResponse: Response;
+      // Captura dados de tracking do browser (fbp/fbc/IP/UA) pra CAPI
+      let trackingData: any = {
+        userAgent: navigator.userAgent,
+        sourceUrl: window.location.href,
+      };
       try {
-        paymentResponse = await fetchWithRetry("/api/create-payment", {
+        const [fbpMod, cmMod, ipMod] = await Promise.all([
+          import("@/tracking/utils/CookieManager").then((m) => m.CookieManager.getFbpWithPixelWait()),
+          import("@/tracking/utils/CookieManager").then((m) => m.CookieManager.getFbcWithFallback()),
+          import("@/tracking/utils/IPDetector").then((m) => m.IPDetector.getClientIPForCAPI()),
+        ]);
+        trackingData.fbp = fbpMod || undefined;
+        trackingData.fbc = cmMod || undefined;
+        trackingData.clientIP = ipMod || undefined;
+      } catch (e) {
+        console.warn("tracking data capture failed:", e);
+      }
+
+      // Cria conta + pagamento num unico endpoint — SEM login automatico.
+      // Cliente so acessa apos pagar e fazer login manualmente em /login.
+      setLoadingStep("Criando sua conta...");
+      let resp: Response;
+      try {
+        resp = await fetchWithRetry("/api/register-and-pay", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            name: formData.name.trim(),
+            email,
+            phone: phoneDigits,
+            cpfCnpj: cpfCnpjDigits,
+            password: formData.password,
             plan: plan.key,
             period: plan.period,
-            userId,
-            customerEmail: email,
-            customerName: formData.name.trim(),
-            cpfCnpj: cpfCnpjDigits,
+            trackingData,
           }),
           timeoutMs: 30000,
         }, 3);
       } catch (netErr) {
-        console.error("Erro de rede no create-payment:", netErr);
-        toast.error("Conexão instável. Verifica sua internet e tenta de novo.");
+        console.error("Erro de rede:", netErr);
+        toast.error("Conexao instavel. Verifica sua internet e tenta de novo.");
         submitLockRef.current = false;
         setIsLoading(false);
         return;
       }
 
-      let paymentData: any;
+      let data: any;
       try {
-        paymentData = await paymentResponse.json();
-      } catch (parseErr) {
-        console.error("Resposta inválida do create-payment:", parseErr);
-        toast.error("Resposta inesperada do servidor. Tenta de novo em alguns segundos.");
+        data = await resp.json();
+      } catch {
+        toast.error("Resposta inesperada do servidor.");
         submitLockRef.current = false;
         setIsLoading(false);
         return;
       }
 
-      if (!paymentResponse.ok || !paymentData.success) {
-        const msg = paymentData?.error || paymentData?.message || "Erro ao gerar pagamento";
-        console.error("Falha create-payment:", { status: paymentResponse.status, data: paymentData });
+      if (resp.status === 409 || data.alreadyExists) {
+        setErrors({
+          email: "Este e-mail ja tem cadastro. Faca login pra assinar.",
+        });
+        setTimeout(() => navigate("/login"), 2000);
+        submitLockRef.current = false;
+        setIsLoading(false);
+        return;
+      }
+
+      if (!resp.ok || !data.success || !data.paymentUrl) {
+        const msg = data?.error || "Erro ao processar cadastro";
         toast.error(humanizeError(msg));
         submitLockRef.current = false;
         setIsLoading(false);
         return;
       }
 
-      // 5. Limpar rascunho local e redirecionar pro Asaas
       setLoadingStep("Redirecionando para o pagamento...");
       try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
-
-      if (paymentData.paymentUrl) {
-        window.location.href = paymentData.paymentUrl;
-      } else {
-        toast.error("Pagamento gerado mas sem link. Entra em contato no WhatsApp.");
-        submitLockRef.current = false;
-        setIsLoading(false);
-      }
+      window.location.href = data.paymentUrl;
     } catch (error) {
       console.error("Erro no checkout:", error);
       toast.error(humanizeError((error as Error)?.message));

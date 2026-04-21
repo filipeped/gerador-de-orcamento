@@ -194,7 +194,12 @@ export default function PagamentoSucesso() {
 
   // Polling do status do plano — garante que webhook processou antes de liberar UI
   useEffect(() => {
-    if (!user?.id) return;
+    // Sem user logado (cadastrou via /checkout sem login automatico): assume ativo
+    // e mostra mensagem pra fazer login — nao tem como consultar sem auth.
+    if (!user?.id) {
+      setPlanActivated(true);
+      return;
+    }
 
     let cancelled = false;
     let attempts = 0;
@@ -394,14 +399,35 @@ export default function PagamentoSucesso() {
           </ul>
         </div>
 
-        {/* CTA */}
-        <Link
-          to="/propostas"
-          className="inline-flex items-center justify-center gap-2 w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors"
-        >
-          Criar minha primeira proposta
-          <ArrowRight size={20} />
-        </Link>
+        {/* CTA — se logado, vai direto pro app. Se nao, manda pro login */}
+        {user ? (
+          <Link
+            to="/propostas"
+            className="inline-flex items-center justify-center gap-2 w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors"
+          >
+            Criar minha primeira proposta
+            <ArrowRight size={20} />
+          </Link>
+        ) : (
+          <>
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4 text-left">
+              <p className="text-sm font-semibold text-emerald-900 mb-1">
+                📧 Enviamos um email pra você
+              </p>
+              <p className="text-xs text-emerald-800 leading-snug">
+                Confere sua caixa (e spam). Pra acessar a plataforma, faça login
+                com o email e senha que você cadastrou.
+              </p>
+            </div>
+            <Link
+              to="/login"
+              className="inline-flex items-center justify-center gap-2 w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-full transition-colors"
+            >
+              Fazer login
+              <ArrowRight size={20} />
+            </Link>
+          </>
+        )}
 
         <p className="text-sm text-neutral-400 mt-4">
           Qualquer dúvida, fale com a gente no WhatsApp

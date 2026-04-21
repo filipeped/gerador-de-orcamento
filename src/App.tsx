@@ -144,7 +144,8 @@ const App = () => (
                       <Route path="/agenda" element={<ProtectedRoute><Agenda /></ProtectedRoute>} />
                       <Route path="/configuracoes" element={<ProtectedRoute><Configuracoes /></ProtectedRoute>} />
                       <Route path="/upgrade" element={<ProtectedRoute><Upgrade /></ProtectedRoute>} />
-                      <Route path="/pagamento-sucesso" element={<ProtectedRoute><PagamentoSucesso /></ProtectedRoute>} />
+                      {/* /pagamento-sucesso e PUBLICO pra receber cliente que pagou mas ainda nao logou */}
+                      <Route path="/pagamento-sucesso" element={<PagamentoSucesso />} />
 
                       {/* Admin Routes */}
                       <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />

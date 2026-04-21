@@ -44,9 +44,12 @@ const EMAIL_TEMPLATES = {
             <p style="margin: 8px 0 0;"><strong>Valor:</strong> R$ ${data.amount.toFixed(2).replace('.', ',')}</p>
           </div>
           <p>Agora você tem acesso a todos os recursos do plano ${data.planName}!</p>
+          <p style="background: #fff; border-left: 4px solid #16a34a; padding: 12px 14px; margin: 16px 0; border-radius: 6px; font-size: 14px;">
+            <strong>Pra acessar:</strong> faça login em <a href="https://www.jardinei.com/login" style="color: #16a34a;">jardinei.com/login</a> com o e-mail e senha que você cadastrou.
+          </p>
         </div>
         <div style="text-align: center; margin-top: 30px;">
-          <a href="https://www.jardinei.com/dashboard" style="background: #16a34a; color: white; padding: 12px 24px; border-radius: 25px; text-decoration: none; font-weight: bold;">Acessar Dashboard</a>
+          <a href="https://www.jardinei.com/login" style="background: #16a34a; color: white; padding: 12px 24px; border-radius: 25px; text-decoration: none; font-weight: bold;">Fazer Login</a>
         </div>
         <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e5e5; text-align: center; color: #999; font-size: 12px;">
           <p>© ${new Date().getFullYear()} JARDINEI - Todos os direitos reservados</p>
