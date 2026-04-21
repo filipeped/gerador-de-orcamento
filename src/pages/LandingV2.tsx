@@ -71,9 +71,9 @@ function Nav() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-white/95 border-b border-neutral-200/60 py-2"
+          ? "bg-white/70 backdrop-blur-xl border-b border-neutral-200/40 py-2"
           : "bg-transparent py-3"
       }`}
     >
@@ -910,7 +910,7 @@ function MockProposta() {
   return (
     <div className="bg-neutral-100/60 p-5 md:p-8">
       {/* Documento com aparência de papel */}
-      <div className="max-w-md mx-auto bg-white rounded-lg shadow-[0_8px_30px_-10px_rgba(0,0,0,0.15)] overflow-hidden border border-neutral-200">
+      <div className="max-w-md mx-auto bg-white rounded-lg shadow-[0_4px_16px_-6px_rgba(0,0,0,0.08)] overflow-hidden border border-neutral-200">
         {/* Top accent bar */}
         <div className="h-1 bg-emerald-600" />
 
@@ -1046,7 +1046,7 @@ function Proof() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="group relative bg-white border border-neutral-200/60 rounded-2xl p-6 md:p-7 shadow-sm hover:border-emerald-300/60 hover:shadow-lg hover:shadow-emerald-500/10 transition-colors duration-300 overflow-hidden"
+              className="group relative bg-white border border-neutral-200/50 rounded-2xl p-6 md:p-7 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:border-emerald-300/60 hover:shadow-[0_20px_48px_-16px_rgba(16,185,129,0.15),0_6px_16px_-6px_rgba(0,0,0,0.06)] transition-all duration-300 overflow-hidden"
             >
               {/* Aspas decorativas */}
               <div className="absolute top-3 right-4 text-6xl font-serif text-emerald-100 leading-none select-none pointer-events-none" aria-hidden="true">
@@ -1156,9 +1156,9 @@ function Offer() {
             </Link>
           </motion.div>
 
-          {/* Anual — destaque sóbrio */}
+          {/* Anual — destaque sutil com glow */}
           <motion.div
-            className="relative bg-white rounded-2xl border-2 border-emerald-500 shadow-md"
+            className="relative bg-white rounded-2xl border border-emerald-400/50 shadow-[0_12px_40px_-16px_rgba(16,185,129,0.25),0_4px_12px_-4px_rgba(0,0,0,0.05)]"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
