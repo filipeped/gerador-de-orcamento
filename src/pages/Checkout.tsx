@@ -500,74 +500,74 @@ export default function Checkout() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-jd-bg font-body text-jd-ink">
       {/* Loading overlay — fullscreen com steps */}
       {isLoading && (
-        <div className="fixed inset-0 z-[100] bg-white/95 backdrop-blur-sm flex items-center justify-center p-5">
+        <div className="fixed inset-0 z-[100] bg-jd-bg/95 backdrop-blur-sm flex items-center justify-center p-5">
           <div className="max-w-sm w-full text-center">
             <div className="relative inline-flex mb-5">
-              <div className="w-16 h-16 rounded-full border-4 border-emerald-100" />
-              <div className="absolute inset-0 w-16 h-16 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin" />
+              <div className="w-16 h-16 rounded-full border-[3px] border-jd-accent/15" />
+              <div className="absolute inset-0 w-16 h-16 rounded-full border-[3px] border-jd-accent border-t-transparent animate-spin" />
             </div>
-            <h3 className="text-xl font-bold text-neutral-900 mb-1.5">
+            <h3 className="font-display text-2xl text-jd-ink mb-2 font-medium tracking-tight">
               {loadingStep || "Processando..."}
             </h3>
-            <p className="text-sm text-neutral-500 mb-6">
+            <p className="text-sm text-jd-muted mb-6 italic font-display">
               Um minutinho, tá quase lá.
             </p>
-            <div className="space-y-2 text-left bg-neutral-50 rounded-xl p-4">
+            <div className="space-y-2.5 text-left bg-jd-surface border border-jd-border rounded-xl p-4">
               <LoadingStep label="Criando sua conta" done={!!loadingStep && loadingStep !== "Criando sua conta..."} active={loadingStep === "Criando sua conta..."} />
               <LoadingStep label="Preparando pagamento" done={loadingStep === "Gerando link de pagamento..." || loadingStep === "Redirecionando para o pagamento..."} active={loadingStep === "Preparando pagamento..."} />
               <LoadingStep label="Gerando link" done={loadingStep === "Redirecionando para o pagamento..."} active={loadingStep === "Gerando link de pagamento..."} />
               <LoadingStep label="Indo pro pagamento" done={false} active={loadingStep === "Redirecionando para o pagamento..."} />
             </div>
-            <p className="text-[11px] text-neutral-400 mt-4">
+            <p className="text-[11px] text-jd-muted mt-4">
               Não feche essa página.
             </p>
           </div>
         </div>
       )}
 
-      {/* Header com trust bar */}
-      <header className="bg-white border-b border-neutral-200">
+      {/* Header com trust bar — paleta terra/natureza */}
+      <header className="bg-jd-surface border-b border-jd-border">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link to="/">
             <Logo />
           </Link>
-          <div className="hidden md:flex items-center gap-5 text-xs text-neutral-600">
+          <div className="hidden md:flex items-center gap-5 text-xs text-jd-muted">
             <div className="flex items-center gap-1.5">
-              <Lock size={14} className="text-emerald-500" />
+              <Lock size={13} className="text-jd-accent" strokeWidth={1.5} />
               <span>Conexão segura SSL</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <ShieldCheck size={14} className="text-emerald-500" />
+              <ShieldCheck size={13} className="text-jd-accent" strokeWidth={1.5} />
               <span>Garantia de 7 dias</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Users size={14} className="text-emerald-500" />
+              <Users size={13} className="text-jd-accent" strokeWidth={1.5} />
               <span>+500 paisagistas já usam</span>
             </div>
           </div>
-          <div className="md:hidden flex items-center gap-1.5 text-xs text-neutral-600">
-            <Lock size={14} className="text-emerald-500" />
+          <div className="md:hidden flex items-center gap-1.5 text-xs text-jd-muted">
+            <Lock size={13} className="text-jd-accent" strokeWidth={1.5} />
             <span>Checkout seguro</span>
           </div>
         </div>
-        {/* Barra de progresso */}
-        <div className="bg-emerald-50 border-t border-emerald-100">
-          <div className="container mx-auto px-4 py-2 flex items-center justify-center gap-2 text-xs font-medium text-emerald-800">
-            <div className="flex items-center gap-1.5">
-              <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">1</div>
+        {/* Barra de progresso sóbria */}
+        <div className="bg-jd-bg border-t border-jd-border">
+          <div className="container mx-auto px-4 py-2.5 flex items-center justify-center gap-2 text-xs font-medium">
+            <div className="flex items-center gap-1.5 text-jd-ink">
+              <div className="w-5 h-5 rounded-full bg-jd-accent text-white flex items-center justify-center text-[10px] font-medium">1</div>
               <span>Seus dados</span>
             </div>
-            <div className="w-6 h-px bg-emerald-300" />
-            <div className="flex items-center gap-1.5 text-emerald-500/70">
-              <div className="w-5 h-5 rounded-full bg-white border border-emerald-300 flex items-center justify-center text-[10px] font-bold">2</div>
+            <div className="w-6 h-px bg-jd-border" />
+            <div className="flex items-center gap-1.5 text-jd-muted">
+              <div className="w-5 h-5 rounded-full bg-jd-surface border border-jd-border flex items-center justify-center text-[10px] font-medium">2</div>
               <span>Pagamento</span>
             </div>
-            <div className="w-6 h-px bg-emerald-200" />
-            <div className="flex items-center gap-1.5 text-emerald-500/50">
-              <div className="w-5 h-5 rounded-full bg-white border border-emerald-200 flex items-center justify-center text-[10px] font-bold">3</div>
+            <div className="w-6 h-px bg-jd-border" />
+            <div className="flex items-center gap-1.5 text-jd-muted/70">
+              <div className="w-5 h-5 rounded-full bg-jd-surface border border-jd-border flex items-center justify-center text-[10px] font-medium">3</div>
               <span>Acesso</span>
             </div>
           </div>
@@ -578,24 +578,23 @@ export default function Checkout() {
         <div className="max-w-5xl mx-auto grid md:grid-cols-[1fr,400px] gap-8 items-start">
           {/* Formulário */}
           <div className="order-2 md:order-1">
-            <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-6 md:p-8 animate-card-in">
-              <div className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-3">
-                <Sparkles className="w-3 h-3" />
-                Passo 1 de 3 · Leva 1 minuto
-              </div>
-              <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-neutral-900 mb-2">
-                Cria sua conta e <span className="text-emerald-600">começa hoje</span>
+            <div className="bg-jd-surface rounded-xl border border-jd-border p-6 md:p-8 animate-card-in">
+              <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.22em] mb-4">
+                Passo 1 de 3 · leva 1 minuto
+              </p>
+              <h1 className="font-display text-3xl md:text-4xl text-jd-ink tracking-[-0.015em] leading-[1.1] font-medium mb-3">
+                Cria sua conta e <em className="italic text-jd-accent font-normal">começa hoje.</em>
               </h1>
-              <p className="text-sm text-neutral-500 mb-8">
+              <p className="text-base text-jd-muted mb-8 leading-relaxed">
                 Acesso liberado na hora depois do pagamento. Primeira proposta em 3 minutos.
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Nome */}
                 <div className="space-y-1.5">
-                  <label htmlFor="name" className="text-xs font-medium text-neutral-500">Nome completo</label>
+                  <label htmlFor="name" className="text-xs font-medium text-jd-muted">Nome completo</label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4" />
                     <Input
                       id="name"
                       type="text"
@@ -603,7 +602,7 @@ export default function Checkout() {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       onBlur={() => setTouched((t) => ({ ...t, name: true }))}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isNameValid ? "pr-10 border-emerald-300" : ""} ${touched.name && errors.name ? "border-red-500" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${isNameValid ? "pr-10 border-jd-accent/40" : ""} ${touched.name && errors.name ? "border-red-500" : ""}`}
                       autoComplete="name"
                       autoCapitalize="words"
                       autoCorrect="off"
@@ -613,7 +612,7 @@ export default function Checkout() {
                       disabled={isLoading}
                     />
                     {isNameValid && (
-                      <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
+                      <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-jd-accent w-4 h-4" strokeWidth={2} />
                     )}
                   </div>
                   {touched.name && errors.name && <p id="name-error" role="alert" className="text-xs text-red-500">{errors.name}</p>}
@@ -621,9 +620,9 @@ export default function Checkout() {
 
                 {/* Email */}
                 <div className="space-y-1.5">
-                  <label htmlFor="email" className="text-xs font-medium text-neutral-500">E-mail</label>
+                  <label htmlFor="email" className="text-xs font-medium text-jd-muted">E-mail</label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4" />
                     <Input
                       id="email"
                       type="email"
@@ -635,7 +634,7 @@ export default function Checkout() {
                         if (emailAlreadyExists) setEmailAlreadyExists(false);
                       }}
                       onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isEmailValid && !emailAlreadyExists ? "pr-10 border-emerald-300" : ""} ${(touched.email && errors.email) || emailAlreadyExists ? "border-red-500" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${isEmailValid && !emailAlreadyExists ? "pr-10 border-jd-accent/40" : ""} ${(touched.email && errors.email) || emailAlreadyExists ? "border-red-500" : ""}`}
                       autoComplete="email"
                       autoCapitalize="none"
                       autoCorrect="off"
@@ -645,7 +644,7 @@ export default function Checkout() {
                       disabled={isLoading}
                     />
                     {isEmailValid && (
-                      <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
+                      <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-jd-accent w-4 h-4" strokeWidth={2} />
                     )}
                   </div>
                   {emailAlreadyExists ? (
@@ -683,9 +682,9 @@ export default function Checkout() {
                 {/* Telefone + CPF/CNPJ lado a lado */}
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="phone" className="text-xs font-medium text-neutral-500">Telefone / WhatsApp</label>
+                    <label htmlFor="phone" className="text-xs font-medium text-jd-muted">Telefone / WhatsApp</label>
                     <div className="relative">
-                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4" />
                       <IMaskInput
                         id="phone"
                         mask={[
@@ -698,14 +697,14 @@ export default function Checkout() {
                         value={formData.phone}
                         onAccept={(value) => setFormData({ ...formData, phone: value as string })}
                         onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-neutral-200 ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isPhoneValid ? "pr-10 border-emerald-300" : ""} ${touched.phone && errors.phone ? "border-red-500" : ""}`}
+                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-jd-border ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jd-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isPhoneValid ? "pr-10 border-jd-accent/40" : ""} ${touched.phone && errors.phone ? "border-red-500" : ""}`}
                         autoComplete="tel-national"
                         aria-invalid={touched.phone && !!errors.phone}
                         aria-describedby={touched.phone && errors.phone ? "phone-error" : undefined}
                         disabled={isLoading}
                       />
                       {isPhoneValid && (
-                        <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
+                        <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-jd-accent w-4 h-4" strokeWidth={2} />
                       )}
                     </div>
                     {touched.phone && errors.phone && <p id="phone-error" role="alert" className="text-xs text-red-500">{errors.phone}</p>}
@@ -713,19 +712,19 @@ export default function Checkout() {
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between items-center">
-                      <label htmlFor="cpfCnpj" className="text-xs font-medium text-neutral-500">CPF ou CNPJ</label>
+                      <label htmlFor="cpfCnpj" className="text-xs font-medium text-jd-muted">CPF ou CNPJ</label>
                       {cpfCnpjType !== "none" && (
-                        <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                        <span className={`text-[9px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded ${
                           isCpfCnpjValid
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-neutral-100 text-neutral-500"
+                            ? "bg-jd-accent/10 text-jd-accent"
+                            : "bg-jd-bg text-jd-muted"
                         }`}>
                           {cpfCnpjType === "cpf" ? "CPF" : "CNPJ"}
                         </span>
                       )}
                     </div>
                     <div className="relative">
-                      <FileText className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                      <FileText className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4" />
                       <IMaskInput
                         id="cpfCnpj"
                         mask={[
@@ -738,14 +737,14 @@ export default function Checkout() {
                         value={formData.cpfCnpj}
                         onAccept={(value) => setFormData({ ...formData, cpfCnpj: value as string })}
                         onBlur={() => setTouched((t) => ({ ...t, cpfCnpj: true }))}
-                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-neutral-200 ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isCpfCnpjValid ? "pr-10 border-emerald-300" : ""} ${touched.cpfCnpj && errors.cpfCnpj ? "border-red-500" : ""}`}
+                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-jd-border ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jd-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isCpfCnpjValid ? "pr-10 border-jd-accent/40" : ""} ${touched.cpfCnpj && errors.cpfCnpj ? "border-red-500" : ""}`}
                         autoComplete="off"
                         aria-invalid={touched.cpfCnpj && !!errors.cpfCnpj}
                         aria-describedby={touched.cpfCnpj && errors.cpfCnpj ? "cpf-error" : undefined}
                         disabled={isLoading}
                       />
                       {isCpfCnpjValid && (
-                        <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4 animate-in fade-in zoom-in duration-200" strokeWidth={3} />
+                        <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-jd-accent w-4 h-4 animate-in fade-in zoom-in duration-200" strokeWidth={2} />
                       )}
                     </div>
                     {touched.cpfCnpj && errors.cpfCnpj && <p id="cpf-error" role="alert" className="text-xs text-red-500">{errors.cpfCnpj}</p>}
@@ -754,9 +753,9 @@ export default function Checkout() {
 
                 {/* Senha */}
                 <div className="space-y-1.5">
-                  <label htmlFor="password" className="text-xs font-medium text-neutral-500">Senha (mínimo 8 caracteres)</label>
+                  <label htmlFor="password" className="text-xs font-medium text-jd-muted">Senha (mínimo 8 caracteres)</label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4" />
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
@@ -764,7 +763,7 @@ export default function Checkout() {
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       onBlur={() => setTouched((t) => ({ ...t, password: true }))}
-                      className={`pl-10 pr-12 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${touched.password && errors.password ? "border-red-500" : ""}`}
+                      className={`pl-10 pr-12 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${touched.password && errors.password ? "border-red-500" : ""}`}
                       autoComplete="new-password"
                       autoCapitalize="none"
                       autoCorrect="off"
@@ -778,7 +777,7 @@ export default function Checkout() {
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                       aria-pressed={showPassword}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 text-neutral-400 hover:text-neutral-700 rounded-lg transition-colors"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 text-jd-muted hover:text-jd-ink rounded-lg transition-colors"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -795,16 +794,16 @@ export default function Checkout() {
                                   ? "bg-red-400"
                                   : passwordStrength === 2
                                   ? "bg-amber-400"
-                                  : "bg-emerald-500"
-                                : "bg-neutral-200"
+                                  : "bg-jd-accent"
+                                : "bg-jd-border"
                             }`}
                           />
                         ))}
                       </div>
-                      <span className={`text-[10px] font-semibold uppercase tracking-wider ${
+                      <span className={`text-[10px] font-medium uppercase tracking-wider ${
                         passwordStrength === 1 ? "text-red-500" :
                         passwordStrength === 2 ? "text-amber-600" :
-                        passwordStrength === 3 ? "text-emerald-600" : "text-neutral-400"
+                        passwordStrength === 3 ? "text-jd-accent" : "text-jd-muted"
                       }`}>
                         {passwordStrength === 1 ? "Fraca" : passwordStrength === 2 ? "Boa" : passwordStrength === 3 ? "Forte" : ""}
                       </span>
@@ -824,7 +823,7 @@ export default function Checkout() {
                     disabled={isLoading}
                     className="mt-0.5"
                   />
-                  <label htmlFor="acceptTerms" className="text-xs text-neutral-500 leading-relaxed cursor-pointer">
+                  <label htmlFor="acceptTerms" className="text-xs text-jd-muted leading-relaxed cursor-pointer">
                     Concordo com os{" "}
                     <Link to="/termos" target="_blank" className="text-primary font-medium hover:text-primary/80">
                       Termos de Uso
@@ -839,11 +838,11 @@ export default function Checkout() {
                 {errors.acceptTerms && <p className="text-xs text-red-500">{errors.acceptTerms}</p>}
 
                 {/* Botão — sticky em mobile pra nunca sumir atrás do teclado */}
-                <div className="sticky bottom-0 -mx-6 md:mx-0 md:static px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:p-0 bg-white md:bg-transparent border-t md:border-0 border-neutral-100 z-10">
+                <div className="sticky bottom-0 -mx-6 md:mx-0 md:static px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:p-0 bg-jd-surface md:bg-transparent border-t md:border-0 border-jd-border z-10">
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full py-3.5 bg-neutral-950 hover:bg-neutral-800 active:scale-[0.99] disabled:bg-neutral-300 text-white rounded-full text-sm font-semibold transition-colors flex items-center justify-center gap-2 shadow-md"
+                    className="w-full py-3.5 bg-jd-accent hover:opacity-90 active:scale-[0.99] disabled:bg-jd-muted disabled:opacity-50 text-white rounded-full text-sm font-medium transition-opacity flex items-center justify-center gap-2"
                   >
                     {isLoading ? (
                       <>
@@ -856,47 +855,47 @@ export default function Checkout() {
                   </button>
                 </div>
 
-                {/* Acesso imediato + formas de pagamento — tudo em 1 bloco */}
-                <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-3.5 mt-2">
+                {/* Acesso imediato + formas de pagamento */}
+                <div className="bg-jd-bg border border-jd-border rounded-xl p-3.5 mt-2">
                   <div className="flex items-center gap-2 mb-3">
-                    <Zap size={14} className="text-emerald-500 flex-shrink-0" strokeWidth={2.5} />
-                    <p className="text-xs font-semibold text-neutral-800">Acesso liberado na hora do pagamento</p>
+                    <Zap size={13} className="text-jd-accent flex-shrink-0" strokeWidth={1.5} />
+                    <p className="text-xs font-medium text-jd-ink">Acesso liberado na hora do pagamento</p>
                   </div>
 
                   <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                    <div className="flex items-center gap-1 bg-white border border-neutral-200 rounded-md px-2 py-1">
+                    <div className="flex items-center gap-1 bg-jd-surface border border-jd-border rounded-md px-2 py-1">
                       <svg viewBox="0 0 24 24" className="w-3 h-3" aria-label="Pix"><path fill="#4BB8A9" d="M5.3 18.7L1.9 15.4a4 4 0 0 1 0-5.7l3.4-3.3a4 4 0 0 1 2.8-1.2h2.5L6.4 10.3a2 2 0 0 0 0 2.9l4.1 4.1H7.9a4 4 0 0 1-2.6-1zm11.3-10.5a4 4 0 0 1 2.6 1.1l3.4 3.3a4 4 0 0 1 0 5.7l-3.4 3.3a4 4 0 0 1-2.8 1.1H14l4.2-4a2 2 0 0 0 0-3L14 11h2.6zM12 3l3.3 3.3a2 2 0 0 1-2.9 0L12 5.8l-.3.5a2 2 0 0 1-2.9 0L12 3zm0 18l3.3-3.3a2 2 0 0 0-2.9 0L12 18.2l-.3-.5a2 2 0 0 0-2.9 0L12 21z"/></svg>
-                      <span className="text-[10px] font-bold text-neutral-700">Pix</span>
+                      <span className="text-[10px] font-medium text-jd-ink">Pix</span>
                     </div>
-                    <div className="flex items-center bg-white border border-neutral-200 rounded-md px-2 py-1">
+                    <div className="flex items-center bg-jd-surface border border-jd-border rounded-md px-2 py-1">
                       <span className="text-[10px] font-black italic text-[#1A1F71] tracking-tight">VISA</span>
                     </div>
-                    <div className="flex items-center bg-white border border-neutral-200 rounded-md px-1.5 py-1">
+                    <div className="flex items-center bg-jd-surface border border-jd-border rounded-md px-1.5 py-1">
                       <svg viewBox="0 0 32 20" className="h-3" aria-label="Mastercard">
                         <circle cx="12" cy="10" r="7" fill="#EB001B"/>
                         <circle cx="20" cy="10" r="7" fill="#F79E1B"/>
                         <path d="M16 4.5a7 7 0 0 0 0 11 7 7 0 0 0 0-11z" fill="#FF5F00"/>
                       </svg>
                     </div>
-                    <div className="flex items-center bg-white border border-neutral-200 rounded-md px-2 py-1">
-                      <span className="text-[10px] font-bold text-neutral-900">elo</span>
+                    <div className="flex items-center bg-jd-surface border border-jd-border rounded-md px-2 py-1">
+                      <span className="text-[10px] font-medium text-jd-ink">elo</span>
                     </div>
-                    <div className="flex items-center gap-1 bg-white border border-neutral-200 rounded-md px-2 py-1">
-                      <FileText size={11} className="text-neutral-700" />
-                      <span className="text-[10px] font-semibold text-neutral-700">Boleto</span>
+                    <div className="flex items-center gap-1 bg-jd-surface border border-jd-border rounded-md px-2 py-1">
+                      <FileText size={11} className="text-jd-ink" />
+                      <span className="text-[10px] font-medium text-jd-ink">Boleto</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-1.5 text-[10px] text-neutral-500 mt-3 pt-3 border-t border-neutral-200">
-                    <Lock size={10} className="text-emerald-500" />
+                  <div className="flex items-center justify-center gap-1.5 text-[10px] text-jd-muted mt-3 pt-3 border-t border-jd-border">
+                    <Lock size={10} className="text-jd-accent" />
                     <span>Pagamento 100% seguro</span>
                   </div>
                 </div>
 
                 {/* Link pra login */}
-                <p className="text-center text-xs text-neutral-500 pt-4 border-t border-neutral-100">
+                <p className="text-center text-xs text-jd-muted pt-4 border-t border-jd-border">
                   Já tem conta?{" "}
-                  <Link to="/login" className="text-primary font-medium hover:text-primary/80">
+                  <Link to="/login" className="text-jd-accent font-medium hover:text-jd-ink transition-colors">
                     Entrar
                   </Link>
                 </p>
@@ -907,159 +906,151 @@ export default function Checkout() {
           {/* Resumo do pedido */}
           <div className="order-1 md:order-2">
             {/* Mobile: resumo compacto colapsável */}
-            <details className="md:hidden bg-white rounded-xl border border-neutral-200 mb-4 overflow-hidden group">
+            <details className="md:hidden bg-jd-surface rounded-xl border border-jd-border mb-4 overflow-hidden group">
               <summary className="px-4 py-3 flex items-center justify-between cursor-pointer list-none">
                 <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-sm font-medium text-jd-ink truncate">Jardinei {plan.name}</span>
                   {plan.key === "pro" && (
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
-                      <Crown size={10} className="text-white" />
-                    </span>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-jd-accent italic font-display">destacado</span>
                   )}
-                  <span className="text-sm font-semibold text-neutral-900 truncate">Jardinei {plan.name}</span>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="text-sm font-bold text-neutral-900 tabular-nums">{plan.price}<span className="text-xs text-neutral-500 font-normal">{plan.priceNote}</span></span>
-                  <ChevronDown size={16} className="text-neutral-500 transition-transform group-open:rotate-180" />
+                  <span className="font-display text-base font-medium text-jd-ink tabular-nums">{plan.price}<span className="text-xs text-jd-muted font-body ml-0.5">{plan.priceNote}</span></span>
+                  <ChevronDown size={15} className="text-jd-muted transition-transform group-open:rotate-180" />
                 </div>
               </summary>
-              <div className="px-4 pb-4 pt-0 border-t border-neutral-100">
+              <div className="px-4 pb-4 pt-0 border-t border-jd-border">
                 {plan.key === "pro" && (
                   <div className="flex items-center justify-between py-2 text-xs">
-                    <span className="text-neutral-500">Total hoje</span>
-                    <span className="font-bold text-neutral-900 tabular-nums">R$ 804,00</span>
+                    <span className="text-jd-muted">Total hoje</span>
+                    <span className="font-medium text-jd-ink tabular-nums">R$ 804,00</span>
                   </div>
                 )}
-                <p className="text-xs text-emerald-700 font-semibold mb-2.5">{plan.totalNote}</p>
-                <ul className="space-y-1.5 mb-3">
+                <p className="text-xs text-jd-accent italic font-display mb-3">{plan.totalNote}</p>
+                <ul className="space-y-2 mb-3">
                   {plan.features.map((f, i) => (
-                    <li key={i} className="flex items-start gap-2 text-xs text-neutral-700">
-                      <Check size={12} className="text-emerald-600 flex-shrink-0 mt-0.5" strokeWidth={3} />
+                    <li key={i} className="flex items-start gap-2 text-xs text-jd-ink">
+                      <Check size={12} className="text-jd-accent flex-shrink-0 mt-0.5" strokeWidth={2} />
                       {f}
                     </li>
                   ))}
                 </ul>
-                <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5">
-                  <ShieldCheck size={14} className="text-emerald-600 flex-shrink-0" />
-                  <span className="text-[11px] text-emerald-800">Garantia de 7 dias — 100% devolvido no Pix</span>
+                <div className="flex items-start gap-2 pt-3 border-t border-jd-border">
+                  <ShieldCheck size={13} className="text-jd-accent flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+                  <span className="text-[11px] text-jd-muted leading-relaxed">Garantia de 7 dias — 100% devolvido no Pix</span>
                 </div>
                 <Link
                   to={`/checkout?plan=${plan.key === "pro" ? "essential" : "pro"}`}
-                  className="block text-center text-xs text-neutral-500 hover:text-emerald-700 underline mt-3"
+                  className="block text-center text-xs text-jd-muted hover:text-jd-accent transition-colors mt-3"
                 >
-                  Mudar para plano {plan.key === "pro" ? "Mensal" : "Anual"}
+                  Mudar para plano {plan.key === "pro" ? "Mensal" : "Anual"} →
                 </Link>
               </div>
             </details>
 
             {/* Desktop: resumo completo */}
             <div className="hidden md:block md:sticky md:top-4 space-y-3">
-              <div className={`rounded-2xl p-6 md:p-7 border shadow-sm ${
+              <div className={`rounded-xl p-6 md:p-7 border ${
                 plan.key === "pro"
-                  ? "border-emerald-500 bg-gradient-to-b from-emerald-50/60 to-white"
-                  : "border-neutral-200/80 bg-white"
+                  ? "border-jd-accent/40 bg-jd-surface shadow-jd-lift"
+                  : "border-jd-border bg-jd-surface"
               }`}>
                 {plan.badge && (
-                  <div className="flex items-center gap-1.5 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 w-fit shadow-sm">
-                    <Crown size={12} />
+                  <div className="inline-flex items-center gap-1.5 bg-jd-accent text-white text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full mb-4 font-medium">
                     {plan.badge}
                   </div>
                 )}
 
-                <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-1">
+                <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.22em] mb-1.5">
                   Seu plano
                 </p>
-                <h2 className="text-2xl font-bold text-neutral-900 mb-4">Jardinei {plan.name}</h2>
+                <h2 className="font-display text-2xl md:text-3xl font-medium text-jd-ink mb-5 tracking-tight">Jardinei {plan.name}</h2>
 
                 {/* Breakdown de preço */}
-                <div className="bg-white/70 rounded-xl border border-neutral-200 p-4 mb-5">
+                <div className="border border-jd-border rounded-lg p-4 mb-5">
                   <div className="flex items-baseline gap-1 mb-1">
-                    <span className="text-4xl font-bold text-neutral-900 tabular-nums">{plan.price}</span>
-                    <span className="text-base text-neutral-500">{plan.priceNote}</span>
+                    <span className="font-display text-4xl font-medium text-jd-ink tabular-nums tracking-[-0.02em]">{plan.price}</span>
+                    <span className="text-base text-jd-muted">{plan.priceNote}</span>
                   </div>
                   {plan.key === "pro" && (
-                    <div className="flex items-center justify-between border-t border-neutral-100 pt-2.5 mt-2.5">
-                      <span className="text-xs text-neutral-500">Total cobrado hoje</span>
-                      <span className="text-sm font-bold text-neutral-900 tabular-nums">R$ 804,00</span>
+                    <div className="flex items-center justify-between border-t border-jd-border pt-2.5 mt-2.5">
+                      <span className="text-xs text-jd-muted">Total cobrado hoje</span>
+                      <span className="text-sm font-medium text-jd-ink tabular-nums">R$ 804,00</span>
                     </div>
                   )}
-                  <p className="text-xs text-emerald-700 font-semibold mt-2 flex items-center gap-1">
-                    {plan.key === "pro" && <Sparkles size={11} />}
+                  <p className="text-xs text-jd-accent font-medium mt-2 italic font-display">
                     {plan.totalNote}
                   </p>
                 </div>
 
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2.5">
+                <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-jd-muted mb-3">
                   O que tá incluído
                 </p>
-                <ul className="space-y-2 mb-5">
+                <ul className="space-y-2.5 mb-5">
                   {plan.features.map((f, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-neutral-700">
-                      <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <Check size={10} className="text-white" strokeWidth={3} />
-                      </div>
-                      {f}
+                    <li key={i} className="flex items-start gap-2.5 text-sm text-jd-ink">
+                      <Check size={14} className="text-jd-accent flex-shrink-0 mt-0.5" strokeWidth={2} />
+                      <span>{f}</span>
                     </li>
                   ))}
                 </ul>
 
-                {/* Selo garantia */}
-                <div className="bg-white rounded-xl border-2 border-emerald-200 p-4 flex items-start gap-3">
-                  <div className="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center">
-                    <ShieldCheck className="text-white" size={20} />
-                  </div>
+                {/* Selo garantia — editorial sem card duplo */}
+                <div className="border-t border-jd-border pt-4 flex items-start gap-3">
+                  <ShieldCheck className="text-jd-accent flex-shrink-0 mt-0.5" size={18} strokeWidth={1.5} />
                   <div>
-                    <p className="text-sm font-bold text-neutral-900 mb-0.5">
+                    <p className="text-sm font-medium text-jd-ink mb-0.5">
                       Garantia de 7 dias
                     </p>
-                    <p className="text-xs text-neutral-600 leading-relaxed">
-                      Não gostou? Devolvemos 100% no Pix em 24h. Zero pergunta.
+                    <p className="text-xs text-jd-muted leading-relaxed">
+                      Não gostou? Devolvemos 100% no Pix em 24h.
                     </p>
                   </div>
                 </div>
 
                 {/* Trocar plano */}
-                <div className="mt-4 text-center">
+                <div className="mt-5 pt-4 border-t border-jd-border text-center">
                   <Link
                     to={`/checkout?plan=${plan.key === "pro" ? "essential" : "pro"}`}
-                    className="text-xs text-neutral-500 hover:text-emerald-600 underline"
+                    className="text-xs text-jd-muted hover:text-jd-accent transition-colors"
                   >
-                    Mudar para plano {plan.key === "pro" ? "Mensal" : "Anual"}
+                    Mudar para plano {plan.key === "pro" ? "Mensal" : "Anual"} →
                   </Link>
                 </div>
               </div>
 
-              {/* Social proof card (desktop only) */}
-              <div className="hidden md:block bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5">
+              {/* Social proof — editorial, sem card */}
+              <div className="hidden md:block bg-jd-surface border border-jd-border rounded-xl p-5">
                 {/* Estrelas */}
                 <div className="flex items-center gap-0.5 mb-3">
                   {[...Array(5)].map((_, i) => (
-                    <svg key={i} viewBox="0 0 24 24" className="w-4 h-4" fill="#fbbf24">
+                    <svg key={i} viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="currentColor" style={{ color: 'hsl(var(--jd-accent))' }}>
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                     </svg>
                   ))}
-                  <span className="text-[11px] text-neutral-500 ml-1.5">4.9/5</span>
+                  <span className="text-[11px] text-jd-muted ml-1.5">4.9/5</span>
                 </div>
 
-                {/* Depoimento em destaque */}
-                <p className="text-sm text-neutral-800 leading-relaxed font-medium mb-4">
+                {/* Depoimento em destaque — serif */}
+                <blockquote className="font-display text-[15px] text-jd-ink leading-relaxed mb-4">
                   "Fechei 11 projetos mês passado usando o Jardinei. Melhor investimento que fiz."
-                </p>
+                </blockquote>
 
                 {/* Autor */}
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-jd-accent/10 border border-jd-accent/20 text-jd-accent flex items-center justify-center font-display text-xs font-medium flex-shrink-0">
                     JM
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-neutral-900 leading-tight">João Mendes</p>
-                    <p className="text-[10px] text-neutral-500">Floricultura · Belo Horizonte</p>
+                    <p className="text-xs font-medium text-jd-ink leading-tight">João Mendes</p>
+                    <p className="text-[10px] text-jd-muted mt-0.5">Floricultura · Belo Horizonte</p>
                   </div>
                 </div>
 
                 {/* Rodapé */}
-                <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-center gap-1.5">
-                  <Users size={11} className="text-neutral-400" />
-                  <p className="text-[10px] font-semibold text-neutral-500">+500 paisagistas já assinaram</p>
+                <div className="mt-4 pt-3 border-t border-jd-border flex items-center justify-center gap-1.5">
+                  <Users size={11} className="text-jd-muted" strokeWidth={1.5} />
+                  <p className="text-[10px] font-medium text-jd-muted">+500 paisagistas já assinaram</p>
                 </div>
               </div>
             </div>
@@ -1074,17 +1065,17 @@ function LoadingStep({ label, done, active }: { label: string; done: boolean; ac
   return (
     <div className="flex items-center gap-2.5 text-sm">
       <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${
-        done ? "bg-emerald-500" : active ? "bg-emerald-100" : "bg-neutral-200"
+        done ? "bg-jd-accent" : active ? "bg-jd-accent/10 border border-jd-accent/30" : "bg-jd-border"
       }`}>
         {done ? (
-          <Check size={12} className="text-white" strokeWidth={3} />
+          <Check size={12} className="text-white" strokeWidth={2} />
         ) : active ? (
-          <Loader2 size={12} className="text-emerald-600 animate-spin" />
+          <Loader2 size={12} className="text-jd-accent animate-spin" />
         ) : (
-          <div className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
+          <div className="w-1.5 h-1.5 rounded-full bg-jd-muted" />
         )}
       </div>
-      <span className={`${done ? "text-neutral-900 font-medium" : active ? "text-emerald-700 font-medium" : "text-neutral-400"}`}>
+      <span className={`${done ? "text-jd-ink font-medium" : active ? "text-jd-accent font-medium" : "text-jd-muted"}`}>
         {label}
       </span>
     </div>

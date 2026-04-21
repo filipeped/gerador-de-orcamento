@@ -277,11 +277,16 @@ function Transformation() {
               <span className="flex-1 h-px bg-jd-border" />
               <span className="text-[10px] font-medium text-jd-muted italic">perdeu</span>
             </div>
-            {/* Card WhatsApp — leve, alinhado com paleta terra/natureza */}
-            <div className="relative bg-[#ede8db] rounded-xl overflow-hidden border border-jd-border flex-1 flex flex-col">
-              {/* Header — verde musgo da paleta, nao mais verde WhatsApp saturado */}
+            {/* Card WhatsApp — wallpaper com pattern + paleta alinhada */}
+            <div className="relative bg-[#e5ddd5] rounded-xl overflow-hidden border border-jd-border flex-1 flex flex-col"
+              style={{
+                backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><g fill='%23d9cfbe' fill-opacity='0.35'><circle cx='10' cy='10' r='1.5'/><circle cx='40' cy='25' r='1'/><circle cx='25' cy='45' r='1.2'/><circle cx='50' cy='5' r='0.8'/><circle cx='5' cy='35' r='1'/><path d='M30 15 l-2 -2 l2 -2 l2 2 z'/><path d='M55 50 l-1.5 -1.5 l1.5 -1.5 l1.5 1.5 z'/><path d='M15 55 l-1 -1 l1 -1 l1 1 z'/></g></svg>\")",
+                backgroundSize: "60px 60px",
+              }}
+            >
+              {/* Header — verde musgo da paleta, cabeçalho WhatsApp */}
               <div className="bg-jd-accent/90 text-white px-4 py-3 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white text-xs font-medium">RS</div>
+                <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-white text-[11px] font-medium tracking-wider">RS</div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-medium leading-tight">Rafaela Santos</p>
                   <p className="text-[10px] text-white/70">online há 3 dias</p>
