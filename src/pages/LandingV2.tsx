@@ -50,7 +50,6 @@ export default function LandingV2() {
         <Hero />
         <Transformation />
         <Plan />
-        <ClienteVe />
         <Proof />
         <Offer />
         <FAQ />
