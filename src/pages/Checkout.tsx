@@ -194,24 +194,25 @@ export default function Checkout() {
   const [loadingStep, setLoadingStep] = useState<string>("");
 
   const [formData, setFormData] = useState(() => {
-    // Auto-recover rascunho do localStorage (form crash / refresh)
-    if (typeof window !== "undefined") {
-      try {
-        const draft = localStorage.getItem(DRAFT_KEY);
-        if (draft) {
-          const parsed = JSON.parse(draft);
-          return { ...parsed, password: "", acceptTerms: false }; // nunca persiste senha/termos
-        }
-      } catch { /* ignore */ }
+    // Auto-recover rascunho do localStorage (form crash / refresh).
+    // So restaura valores COMPLETOS — senao ficava "(3" no phone, "a"
+    // no nome, etc. parados entre sessoes.
+    const empty = { name: "", email: "", phone: "", cpfCnpj: "", password: "", acceptTerms: false };
+    if (typeof window === "undefined") return empty;
+    try {
+      const draft = localStorage.getItem(DRAFT_KEY);
+      if (!draft) return empty;
+      const parsed = JSON.parse(draft);
+      const name = typeof parsed.name === "string" && parsed.name.trim().length >= 5 ? parsed.name : "";
+      const email = typeof parsed.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parsed.email.trim()) ? parsed.email : "";
+      const phoneDigits = typeof parsed.phone === "string" ? parsed.phone.replace(/\D/g, "") : "";
+      const phone = phoneDigits.length >= 10 ? parsed.phone : "";
+      const cpfDigits = typeof parsed.cpfCnpj === "string" ? parsed.cpfCnpj.replace(/\D/g, "") : "";
+      const cpfCnpj = cpfDigits.length === 11 || cpfDigits.length === 14 ? parsed.cpfCnpj : "";
+      return { name, email, phone, cpfCnpj, password: "", acceptTerms: false };
+    } catch {
+      return empty;
     }
-    return {
-      name: "",
-      email: "",
-      phone: "",
-      cpfCnpj: "",
-      password: "",
-      acceptTerms: false,
-    };
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -220,14 +221,28 @@ export default function Checkout() {
   const hasTracked = useRef(false);
   const submitLockRef = useRef(false); // previne double-submit
 
-  // Auto-save rascunho com debounce (evita hit no localStorage a cada keystroke)
+  // Auto-save rascunho — so salva valores COMPLETOS, evita "(3" no phone,
+  // "a" no nome etc. parados entre sessoes.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const timer = setTimeout(() => {
       try {
-        const { password, acceptTerms, ...safe } = formData;
+        const nameOk = formData.name.trim().length >= 5;
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim());
+        const phoneOk = formData.phone.replace(/\D/g, "").length >= 10;
+        const cpfDigits = formData.cpfCnpj.replace(/\D/g, "").length;
+        const cpfOk = cpfDigits === 11 || cpfDigits === 14;
+        const safe = {
+          name: nameOk ? formData.name : "",
+          email: emailOk ? formData.email : "",
+          phone: phoneOk ? formData.phone : "",
+          cpfCnpj: cpfOk ? formData.cpfCnpj : "",
+        };
         if (safe.name || safe.email || safe.phone || safe.cpfCnpj) {
           localStorage.setItem(DRAFT_KEY, JSON.stringify(safe));
+        } else {
+          // tudo incompleto → limpa draft antigo pra nao reaparecer
+          localStorage.removeItem(DRAFT_KEY);
         }
       } catch { /* ignore */ }
     }, 400);
