@@ -246,20 +246,18 @@ function TrustStat({ value, label, highlight = false }: { value: string; label: 
 // =============================================================================
 function Transformation() {
   return (
-    <section id="como-funciona" className="py-14 md:py-24 bg-white relative overflow-hidden scroll-mt-20">
+    <section id="como-funciona" className="py-20 md:py-28 bg-jd-surface relative scroll-mt-20">
       <div className="relative max-w-4xl mx-auto px-5 sm:px-6">
-        {/* Section header — editorial, asymmetric */}
-        <Reveal direction="up" className="max-w-3xl mb-12 md:mb-20">
-          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.25em] mb-4">
-            A diferença está em como chega
+        {/* Section header — editorial, silencioso */}
+        <Reveal direction="up" className="max-w-2xl mb-14 md:mb-20">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
+            Como chega faz diferença
           </p>
-          <h2 className="font-semibold tracking-[-0.035em] leading-[0.95] text-4xl md:text-6xl text-neutral-950">
-            Mesmo preço.
-            <br />
-            <span className="text-neutral-400">Outra percepção.</span>
+          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+            Mesmo preço. <em className="italic text-jd-muted font-normal">Outra percepção.</em>
           </h2>
-          <p className="mt-6 text-base md:text-lg text-neutral-600 leading-relaxed max-w-xl">
-            A Rafaela pediu orçamento pro jardim dela. Recebeu duas respostas de dois paisagistas. Veja qual ela mostrou pro marido.
+          <p className="mt-6 text-base md:text-lg text-jd-muted leading-relaxed max-w-lg">
+            A Rafaela pediu orçamento pro jardim dela. Recebeu duas respostas. Veja qual ela mostrou pro marido.
           </p>
         </Reveal>
 
@@ -274,11 +272,11 @@ function Transformation() {
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">Paisagista 1</span>
-              <span className="flex-1 h-px bg-neutral-200" />
-              <span className="text-[10px] font-semibold text-red-500">Sumiu</span>
+              <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-jd-muted">Paisagista 1</span>
+              <span className="flex-1 h-px bg-jd-border" />
+              <span className="text-[10px] font-medium text-jd-muted italic">perdeu</span>
             </div>
-            <div className="relative bg-[#e5ddd5] rounded-2xl overflow-hidden border border-neutral-200 flex-1 flex flex-col">
+            <div className="relative bg-[#e5ddd5] rounded-xl overflow-hidden border border-jd-border flex-1 flex flex-col">
               <div className="bg-[#075e54] text-white px-4 py-3 flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-neutral-300 flex items-center justify-center text-neutral-600 text-xs font-bold">RS</div>
                 <div className="flex-1 min-w-0">
@@ -305,9 +303,9 @@ function Transformation() {
                   </motion.div>
                 ))}
               </div>
-              <div className="bg-neutral-700 text-white px-4 py-3">
-                <p className="text-[11px] leading-relaxed">
-                  <span className="text-red-300 font-bold">Ela não respondeu mais.</span> Fechou com outro paisagista que mandou proposta bonita.
+              <div className="bg-neutral-800 text-white px-4 py-3">
+                <p className="text-[11px] leading-relaxed italic font-display">
+                  "Ela não respondeu mais."
                 </p>
               </div>
             </div>
@@ -322,11 +320,11 @@ function Transformation() {
             transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-600">Paisagista 2</span>
-              <span className="flex-1 h-px bg-emerald-200" />
-              <span className="text-[10px] font-semibold text-emerald-700">Fechou o serviço</span>
+              <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-jd-accent">Paisagista 2</span>
+              <span className="flex-1 h-px bg-jd-accent/30" />
+              <span className="text-[10px] font-medium text-jd-accent italic">fechou</span>
             </div>
-            <div className="relative bg-white rounded-2xl overflow-hidden border-2 border-emerald-500/20 flex-1 flex flex-col">
+            <div className="relative bg-white rounded-xl overflow-hidden border border-jd-accent/20 shadow-jd-lift flex-1 flex flex-col">
               {/* Header do documento — cinza escuro, não preto puro */}
               <div className="bg-neutral-800 text-white px-5 py-4">
                 <div className="flex items-start justify-between gap-3 mb-2">
@@ -366,20 +364,20 @@ function Transformation() {
                 </div>
                 <p className="text-3xl font-bold tabular-nums text-neutral-900">R$ 2.870</p>
               </div>
-              {/* Footer — WhatsApp action */}
-              <div className="bg-emerald-50 px-5 py-3 border-t border-emerald-100">
-                <p className="text-[11px] text-emerald-800 leading-relaxed">
-                  <span className="font-semibold">Rafaela recebeu esse documento</span> no WhatsApp, abriu no celular, mostrou pro marido e respondeu <span className="font-bold">"pode fechar"</span> em 2 horas.
+              {/* Footer — reação calma */}
+              <div className="bg-jd-accent-soft/40 px-5 py-3 border-t border-jd-accent/10">
+                <p className="text-[11px] text-jd-accent leading-relaxed italic font-display">
+                  "Pode fechar" — 2 horas depois.
                 </p>
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Bottom tension — no stat fabricado, só verdade */}
-        <Reveal direction="up" delay={0.4} className="mt-12 md:mt-16 max-w-2xl">
-          <p className="text-lg md:text-xl text-neutral-700 leading-relaxed">
-            O Paisagista 1 cobrou o mesmo preço. Fez o mesmo serviço. <strong className="text-neutral-950">Perdeu o cliente por causa de como o orçamento chegou.</strong>
+        {/* Bottom — reflexao editorial */}
+        <Reveal direction="up" delay={0.3} className="mt-14 md:mt-20 max-w-xl">
+          <p className="font-display text-xl md:text-2xl text-jd-ink leading-[1.4] italic font-normal">
+            Mesmo preço. Mesmo serviço. <span className="not-italic font-medium">O que mudou foi só como chegou.</span>
           </p>
         </Reveal>
       </div>
@@ -534,84 +532,59 @@ function Plan() {
   ];
 
   return (
-    <section className="py-14 md:py-24 bg-white relative overflow-hidden">
+    <section className="py-20 md:py-28 bg-jd-bg relative">
       <div className="max-w-3xl mx-auto px-5 sm:px-6">
-        <Reveal direction="up" className="text-center mb-10 md:mb-14">
-          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
-            → Em 3 passos
+        <Reveal direction="up" className="mb-16 md:mb-20 max-w-xl">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
+            Em 3 passos
           </p>
-          <h2 className="font-semibold tracking-[-0.035em] leading-[1.1] text-3xl md:text-5xl text-neutral-950">
-            Escolhe, manda,
-            <br />
-            <span className="text-emerald-600">cliente aprova</span>.
+          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+            Escolhe, manda, <em className="italic text-jd-accent font-normal">cliente aprova.</em>
           </h2>
         </Reveal>
 
-        {/* Timeline — linha desce primeiro, cards aparecem em cascata em sincronia */}
-        <div className="relative">
-          {/* Vertical line — cresce de cima pra baixo, um pouco mais lenta */}
-          <motion.div
-            className="absolute left-[22px] top-5 bottom-5 w-px bg-gradient-to-b from-emerald-500 via-emerald-400 to-emerald-200 origin-top"
-            initial={{ scaleY: 0 }}
-            whileInView={{ scaleY: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-          />
+        {/* Passos — editorial, numero gigante serifado, sem cards */}
+        <div className="space-y-14 md:space-y-20">
+          {steps.map((s, i) => (
+            <motion.div
+              key={s.n}
+              className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-10 items-baseline"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.6, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {/* Numero gigante serifado */}
+              <div className="font-display text-[72px] md:text-[120px] leading-none text-jd-accent/20 tabular-nums font-medium">
+                {s.n}
+              </div>
 
-          <div className="space-y-5 md:space-y-8">
-            {steps.map((s, i) => (
-              <motion.div
-                key={s.n}
-                className="relative flex gap-4 md:gap-6 items-start group"
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.55,
-                  delay: 0.3 + i * 0.35, // cascata — cada card ~350ms apos o anterior
-                  ease: [0.22, 1, 0.36, 1]
-                }}
-              >
-                {/* Number badge */}
-                <div className="flex-shrink-0 relative">
-                  <motion.div
-                    className="w-11 h-11 rounded-xl bg-neutral-900 group-hover:bg-emerald-500 transition-colors flex items-center justify-center text-white font-bold text-xs shadow-md"
-                    initial={{ scale: 0, opacity: 0 }}
-                    whileInView={{ scale: 1, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.3 }}
-                    transition={{
-                      duration: 0.5,
-                      delay: 0.35 + i * 0.35, // badge aparece logo depois do card
-                      ease: [0.34, 1.56, 0.64, 1] // spring-like bounce
-                    }}
-                  >
-                    {s.n}
-                  </motion.div>
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 pb-2 md:pb-4">
-                  <div className="flex items-center gap-3 mb-1.5">
-                    <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-[0.15em] bg-emerald-50 px-2 py-0.5 rounded-full">
-                      {s.time}
-                    </span>
-                  </div>
-                  <h3 className="text-base md:text-xl font-semibold text-neutral-950 tracking-tight mb-1.5">{s.title}</h3>
-                  <p className="text-sm text-neutral-600 leading-relaxed max-w-md">{s.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+              {/* Conteudo */}
+              <div className="md:pt-4">
+                <p className="text-[11px] font-medium text-jd-muted uppercase tracking-[0.22em] mb-2">
+                  {s.time}
+                </p>
+                <h3 className="font-display text-2xl md:text-3xl text-jd-ink leading-tight tracking-[-0.01em] font-medium mb-3">
+                  {s.title}
+                </h3>
+                <p className="text-base text-jd-muted leading-relaxed max-w-md">
+                  {s.desc}
+                </p>
+              </div>
+            </motion.div>
+          ))}
         </div>
 
-        {/* Inline CTA */}
-        <div className="mt-10 md:mt-12 text-center">
+        {/* CTA discreto, editorial */}
+        <div className="mt-16 md:mt-20 pt-10 border-t border-jd-border">
           <Link
             to={CTA_URL}
-            className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full text-sm transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 text-jd-accent hover:text-jd-ink transition-colors text-base font-medium group"
           >
-            Começar pelo passo 01
-            <ArrowRight size={14} />
+            <span className="border-b border-jd-accent/40 group-hover:border-jd-ink pb-0.5">
+              Começar pelo passo 01
+            </span>
+            <ArrowRight size={15} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
       </div>
@@ -989,90 +962,75 @@ function MockProposta() {
 // PROOF — Editorial, pull quotes, asymmetric
 // =============================================================================
 function Proof() {
+  // So 2 testemunhos — mais humano, menos parede de texto
   const testimonials = [
     {
-      pullquote: "R$ 7k ➝ R$ 18k/mês",
-      text: "Eu fechava 2 serviço por mês chorando. No primeiro mês de Jardinei bati R$18 mil. O cliente responde DIFERENTE quando chega link bonito.",
+      quote: "Eu fechava 2 serviço por mês chorando. No primeiro mês de Jardinei bati R$18 mil. O cliente responde diferente quando chega link bonito.",
+      headline: "R$ 7k → R$ 18k/mês",
       name: "Carlos Oliveira",
       role: "Paisagista · São Paulo",
       initials: "CO",
     },
     {
-      pullquote: "+R$ 14k em 60 dias",
-      text: "Era péssima com computador, mas é só arrastar e clicar. Recuperei R$14k em orçamentos que sumiam. Cobrei 20% mais caro e ninguém reclamou.",
+      quote: "Era péssima com computador, mas é só arrastar e clicar. Recuperei R$14k em orçamentos que sumiam. Cobrei 20% mais caro e ninguém reclamou.",
+      headline: "+R$ 14k em 60 dias",
       name: "Ana Ferreira",
       role: "Paisagista · Curitiba",
       initials: "AF",
     },
-    {
-      pullquote: "3 ➝ 11 projetos/mês",
-      text: "Tenho floricultura há 12 anos. Comecei a mandar proposta até pra cliente de R$500 — taxa de fechamento triplicou. Fechei 11 projetos mês passado.",
-      name: "João Mendes",
-      role: "Floricultura · BH",
-      initials: "JM",
-    },
   ];
 
   return (
-    <section className="py-14 md:py-24 bg-white">
+    <section className="py-20 md:py-28 bg-jd-surface">
       <div className="max-w-4xl mx-auto px-5 sm:px-6">
-        <Reveal direction="up" className="max-w-2xl mb-10 md:mb-12">
-          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
+        <Reveal direction="up" className="mb-14 md:mb-20 max-w-xl">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
             Gente como você
           </p>
-          <h2 className="font-semibold tracking-[-0.035em] leading-[1.1] text-3xl md:text-4xl text-neutral-950">
-            O que os paisagistas <span className="text-emerald-600 italic">falam</span> depois que começaram.
+          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+            O que <em className="italic text-jd-accent font-normal">falam</em> depois que começaram.
           </h2>
         </Reveal>
 
-        <div className="grid md:grid-cols-3 gap-4 md:gap-5">
+        <div className="grid md:grid-cols-2 gap-10 md:gap-14">
           {testimonials.map((t, i) => (
-            <motion.div
+            <motion.figure
               key={i}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="group relative bg-white border border-neutral-200/50 rounded-xl p-5 md:p-6 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:border-emerald-300/60 hover:shadow-[0_20px_48px_-16px_rgba(16,185,129,0.15),0_6px_16px_-6px_rgba(0,0,0,0.06)] transition-all duration-300 overflow-hidden"
+              transition={{ duration: 0.6, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+              className="relative"
             >
-              {/* Aspas decorativas */}
-              <div className="absolute top-3 right-4 text-6xl font-serif text-emerald-100 leading-none select-none pointer-events-none" aria-hidden="true">
+              {/* Aspas serif decorativa */}
+              <div
+                className="font-display text-jd-accent/25 text-[100px] leading-none mb-[-20px] ml-[-8px] select-none pointer-events-none"
+                aria-hidden="true"
+              >
                 "
               </div>
 
-              {/* Verificado badge */}
-              <div className="absolute top-4 right-4 inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-700 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded">
-                <ShieldCheck size={9} strokeWidth={2.5} />
-                Verificado
-              </div>
-
-              {/* 5 estrelas */}
-              <div className="flex items-center gap-0.5 mb-3 mt-1">
-                {[...Array(5)].map((_, s) => (
-                  <Star key={s} size={12} className="text-emerald-500 fill-emerald-500" />
-                ))}
-              </div>
-
-              {/* Pull quote com gradient */}
-              <p className="text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-emerald-600 to-emerald-500 bg-clip-text text-transparent mb-3 leading-[1.15]">
-                {t.pullquote}
+              {/* Headline editorial do testemunho */}
+              <p className="font-display text-jd-accent text-xl md:text-2xl italic leading-tight mb-4 tracking-tight font-medium">
+                {t.headline}
               </p>
 
-              <p className="text-sm text-neutral-700 leading-relaxed mb-5">
-                "{t.text}"
-              </p>
+              {/* Citacao principal — serifada, editorial */}
+              <blockquote className="font-display text-jd-ink text-lg md:text-xl leading-[1.55] mb-6 font-normal">
+                {t.quote}
+              </blockquote>
 
-              <div className="flex items-center gap-2.5 pt-4 border-t border-neutral-100">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white text-xs font-semibold ring-2 ring-emerald-100 ring-offset-2">
+              {/* Assinatura */}
+              <figcaption className="flex items-center gap-3 pt-5 border-t border-jd-border">
+                <div className="w-11 h-11 rounded-full bg-jd-accent/10 text-jd-accent flex items-center justify-center font-display text-sm font-medium border border-jd-accent/20">
                   {t.initials}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-neutral-950 leading-tight">{t.name}</p>
-                  <p className="text-[11px] text-neutral-500">{t.role}</p>
+                  <p className="text-sm font-medium text-jd-ink leading-tight">{t.name}</p>
+                  <p className="text-xs text-jd-muted mt-0.5">{t.role}</p>
                 </div>
-              </div>
-            </motion.div>
+              </figcaption>
+            </motion.figure>
           ))}
         </div>
       </div>
@@ -1085,43 +1043,43 @@ function Proof() {
 // =============================================================================
 function Offer() {
   return (
-    <section id="precos" className="py-14 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white">
+    <section id="precos" className="py-20 md:py-28 bg-jd-bg">
       <div className="max-w-3xl mx-auto px-5 sm:px-6">
-        <Reveal direction="up" className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
-          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
+        <Reveal direction="up" className="mb-14 md:mb-20 max-w-xl">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
             O preço
           </p>
-          <h2 className="font-semibold tracking-[-0.035em] leading-[1.1] text-3xl md:text-5xl text-neutral-950 mb-4">
-            <span className="text-emerald-600">1 serviço fechado</span> paga <br />
-            o ano inteiro.
+          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium mb-5">
+            Um serviço fechado paga <em className="italic text-jd-accent font-normal">o ano inteiro.</em>
           </h2>
-          <p className="text-sm md:text-base text-neutral-600 leading-relaxed">
-            Sem fidelidade no Mensal. 12 meses de acesso ilimitado no Anual. 7 dias de garantia em qualquer um dos dois.
+          <p className="text-base text-jd-muted leading-relaxed max-w-md">
+            Sem fidelidade. 7 dias de garantia. Cancele quando quiser.
           </p>
         </Reveal>
 
-        <div className="grid md:grid-cols-2 gap-5 max-w-3xl mx-auto">
-          {/* Mensal — simple */}
+        <div className="grid md:grid-cols-2 gap-5 md:gap-6">
+          {/* Mensal — discreto */}
           <motion.div
-            className="relative bg-white border border-neutral-200/50 rounded-xl p-5 md:p-6 flex flex-col shadow-[0_12px_40px_-16px_rgba(0,0,0,0.06)]"
+            className="relative bg-jd-surface border border-jd-border rounded-xl p-6 md:p-7 flex flex-col"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -4, transition: { duration: 0.2 } }}
           >
-            <div className="mb-5">
-              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-[0.15em] mb-1">Mensal</p>
-              <p className="text-[11px] text-neutral-500">Sem fidelidade, cancele quando quiser</p>
+            <div className="mb-6">
+              <p className="text-[11px] font-medium text-jd-muted uppercase tracking-[0.22em] mb-1.5">Mensal</p>
+              <p className="text-xs text-jd-muted">Sem fidelidade</p>
             </div>
 
-            <div className="flex items-baseline gap-1 mb-5">
-              <span className="text-xs text-neutral-500">R$</span>
-              <span className="text-4xl md:text-5xl font-bold tabular-nums tracking-tight text-neutral-900">97</span>
-              <span className="text-sm text-neutral-500">/mês</span>
+            <div className="mb-6 pb-6 border-b border-jd-border">
+              <div className="flex items-baseline gap-1">
+                <span className="text-sm text-jd-muted">R$</span>
+                <span className="font-display text-5xl md:text-6xl tabular-nums tracking-[-0.02em] text-jd-ink font-medium">97</span>
+                <span className="text-sm text-jd-muted">/mês</span>
+              </div>
             </div>
 
-            <ul className="space-y-2.5 mb-6 flex-1">
+            <ul className="space-y-3 mb-8 flex-1">
               {[
                 "Propostas ilimitadas",
                 "Sua marca em cada orçamento",
@@ -1129,96 +1087,86 @@ function Offer() {
                 "Cliente aprova pelo celular",
                 "Notificação quando abrir",
               ].map((f, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-neutral-700">
-                  <Check size={14} className="text-emerald-600 flex-shrink-0 mt-0.5" strokeWidth={3} />
-                  {f}
+                <li key={i} className="flex items-start gap-2.5 text-[15px] text-jd-ink">
+                  <Check size={14} className="text-jd-accent flex-shrink-0 mt-1" strokeWidth={2} />
+                  <span>{f}</span>
                 </li>
               ))}
             </ul>
 
             <Link
               to="/checkout?plan=essential"
-              className="block w-full py-3 text-center rounded-full text-sm font-semibold bg-neutral-900 hover:bg-neutral-800 text-white transition-colors"
+              className="block w-full py-3 text-center rounded-full text-sm font-medium bg-jd-ink hover:opacity-80 text-white transition-opacity"
             >
               Assinar Mensal
             </Link>
           </motion.div>
 
-          {/* Anual — destaque sutil com glow */}
+          {/* Anual — destaque editorial */}
           <motion.div
-            className="relative bg-white rounded-2xl border border-emerald-400/50 shadow-[0_12px_40px_-16px_rgba(16,185,129,0.25),0_4px_12px_-4px_rgba(0,0,0,0.05)]"
+            className="relative bg-jd-surface border border-jd-accent/40 rounded-xl p-6 md:p-7 flex flex-col shadow-jd-lift"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -4, transition: { duration: 0.2 } }}
+            transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="relative p-5 md:p-6 flex flex-col">
-              {/* Badge sóbrio */}
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <div className="inline-flex items-center bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
-                  Mais escolhido
-                </div>
-              </div>
-
-              <div className="mb-5 mt-1">
-                <p className="text-xs font-bold text-emerald-700 uppercase tracking-[0.15em] mb-1">Anual</p>
-                <p className="text-[11px] text-neutral-500">Economia de R$ 360 vs Mensal</p>
-              </div>
-
-              <div className="mb-5">
-                <div className="flex items-baseline gap-1 mb-0.5">
-                  <span className="text-xs text-neutral-500">R$</span>
-                  <span className="text-4xl md:text-5xl font-bold tabular-nums tracking-tight text-emerald-700">67</span>
-                  <span className="text-sm text-neutral-500">/mês</span>
-                </div>
-                <p className="text-[11px] text-neutral-500">
-                  R$ 804/ano · <span className="line-through">R$ 1.164</span>
-                </p>
-              </div>
-
-              <ul className="space-y-2.5 mb-6 flex-1">
-                {[
-                  "Tudo do Mensal",
-                  "Acesso completo por 12 meses",
-                  "3 meses grátis vs Mensal",
-                  "Suporte prioritário no WhatsApp",
-                  "1 serviço de R$1.500 paga o ano",
-                ].map((f, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-neutral-700">
-                    <Check size={14} className="text-emerald-600 flex-shrink-0 mt-0.5" strokeWidth={3} />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                to="/checkout?plan=pro"
-                className="group block w-full py-3 text-center rounded-full text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  Assinar Anual
-                  <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
+            {/* Badge sobria, serifada */}
+            <div className="absolute -top-3 left-6">
+              <span className="inline-flex items-center bg-jd-accent text-white text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full font-medium">
+                Mais escolhido
+              </span>
             </div>
+
+            <div className="mb-6">
+              <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.22em] mb-1.5">Anual</p>
+              <p className="text-xs text-jd-muted">Economia de R$ 360</p>
+            </div>
+
+            <div className="mb-6 pb-6 border-b border-jd-border">
+              <div className="flex items-baseline gap-1 mb-1">
+                <span className="text-sm text-jd-muted">R$</span>
+                <span className="font-display text-5xl md:text-6xl tabular-nums tracking-[-0.02em] text-jd-accent font-medium">67</span>
+                <span className="text-sm text-jd-muted">/mês</span>
+              </div>
+              <p className="text-[11px] text-jd-muted">
+                R$ 804/ano · <span className="line-through">R$ 1.164</span>
+              </p>
+            </div>
+
+            <ul className="space-y-3 mb-8 flex-1">
+              {[
+                "Tudo do Mensal",
+                "Acesso completo por 12 meses",
+                "3 meses grátis vs Mensal",
+                "Suporte prioritário no WhatsApp",
+                "1 serviço de R$1.500 paga o ano",
+              ].map((f, i) => (
+                <li key={i} className="flex items-start gap-2.5 text-[15px] text-jd-ink">
+                  <Check size={14} className="text-jd-accent flex-shrink-0 mt-1" strokeWidth={2} />
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+
+            <Link
+              to="/checkout?plan=pro"
+              className="group block w-full py-3 text-center rounded-full text-sm font-medium bg-jd-accent hover:opacity-90 text-white transition-opacity"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                Assinar Anual
+                <ArrowRight size={13} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
           </motion.div>
         </div>
 
-        {/* Garantia strip — sóbria */}
-        <div className="mt-8 md:mt-10 max-w-3xl mx-auto">
-          <div className="relative bg-white border border-emerald-200 rounded-2xl p-4 md:p-5 flex items-center gap-3 md:gap-4">
-            <div className="flex-shrink-0 w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-              <ShieldCheck size={22} className="text-emerald-600" strokeWidth={2} />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm md:text-base font-bold text-neutral-950 mb-0.5">Garantia de 7 dias</p>
-              <p className="text-[12px] md:text-sm text-neutral-600 leading-relaxed">
-                Não gostou? Devolvemos 100% no Pix em 24h. Sem pergunta.
-              </p>
-            </div>
-          </div>
-        </div>
+        {/* Garantia — linha editorial, sem card */}
+        <Reveal direction="up" delay={0.2} className="mt-10 md:mt-14 text-center">
+          <p className="font-display text-lg md:text-xl text-jd-ink italic font-normal">
+            <ShieldCheck size={18} className="inline text-jd-accent mr-2 mb-1" strokeWidth={1.5} />
+            7 dias de garantia — se não servir, devolvemos no Pix.
+          </p>
+        </Reveal>
       </div>
     </section>
   );
@@ -1280,18 +1228,18 @@ function FAQ() {
   ];
 
   return (
-    <section className="py-14 md:py-20 bg-white">
+    <section className="py-20 md:py-28 bg-jd-surface">
       <div className="max-w-2xl mx-auto px-5 sm:px-6">
-        <Reveal direction="up" className="mb-10 md:mb-12">
-          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
+        <Reveal direction="up" className="mb-14 md:mb-18">
+          <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
             Ainda em dúvida?
           </p>
-          <h2 className="font-semibold tracking-[-0.035em] leading-[1.1] text-3xl md:text-4xl text-neutral-950">
-            As perguntas que <span className="text-emerald-600 italic">todo mundo faz</span>.
+          <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
+            As perguntas que <em className="italic text-jd-accent font-normal">todo mundo faz.</em>
           </h2>
         </Reveal>
 
-        <div className="space-y-2">
+        <div className="divide-y divide-jd-border border-y border-jd-border">
           {faqs.map((f, i) => (
             <FAQItem key={i} q={f.q} a={f.a} />
           ))}
@@ -1304,27 +1252,29 @@ function FAQ() {
 function FAQItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={`border rounded-xl overflow-hidden transition-colors ${open ? "border-emerald-300 bg-white" : "border-neutral-200 bg-white hover:border-neutral-300"}`}>
+    <div>
       <button
-        className="w-full px-4 py-4 flex items-center justify-between gap-3 text-left"
+        className="w-full py-5 md:py-6 flex items-start justify-between gap-4 text-left group"
         onClick={() => setOpen((o) => !o)}
       >
-        <span className={`font-semibold text-sm ${open ? "text-emerald-700" : "text-neutral-950"}`}>{q}</span>
+        <span className={`font-display text-base md:text-lg leading-snug transition-colors ${open ? "text-jd-accent" : "text-jd-ink group-hover:text-jd-accent"}`}>
+          {q}
+        </span>
         <motion.div
-          animate={{ rotate: open ? 180 : 0 }}
+          animate={{ rotate: open ? 45 : 0 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center ${open ? "bg-emerald-500 text-white" : "bg-neutral-100 text-neutral-500"}`}
+          className="flex-shrink-0 text-jd-muted mt-1"
         >
-          <ChevronDown size={14} strokeWidth={2.5} />
+          <span className="block text-xl leading-none font-light">+</span>
         </motion.div>
       </button>
       <motion.div
         initial={false}
-        animate={{ height: open ? "auto" : 0 }}
+        animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         className="overflow-hidden"
       >
-        <p className="px-4 pb-4 text-sm text-neutral-700 leading-relaxed">{a}</p>
+        <p className="pb-6 pr-10 text-[15px] text-jd-muted leading-[1.7]">{a}</p>
       </motion.div>
     </div>
   );
@@ -1335,36 +1285,32 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 // =============================================================================
 function FinalCTA() {
   return (
-    <section className="py-14 md:py-24 bg-white relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
-
-      <div className="relative max-w-3xl mx-auto px-5 sm:px-6 text-center">
+    <section className="py-24 md:py-36 bg-jd-bg relative">
+      <div className="relative max-w-2xl mx-auto px-5 sm:px-6 text-center">
         <Reveal direction="up">
-          <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-3xl md:text-5xl text-neutral-950 mb-5">
-            Sua próxima proposta sai em <span className="text-emerald-600">menos de 3 minutos</span>.
+          <h2 className="font-display text-jd-ink text-[36px] md:text-[56px] leading-[1.03] tracking-[-0.02em] font-medium mb-6">
+            Sua próxima proposta sai em <em className="italic text-jd-accent font-normal">menos de 3 minutos.</em>
           </h2>
         </Reveal>
 
         <Reveal direction="up" delay={0.15}>
-          <p className="text-neutral-600 text-sm md:text-base mb-8 max-w-lg mx-auto leading-relaxed">
-            Assina, monta a primeira proposta e manda pelo WhatsApp. <strong className="text-neutral-900">7 dias de garantia</strong> — se não servir, devolvemos no Pix.
+          <p className="text-jd-muted text-base md:text-lg mb-10 max-w-lg mx-auto leading-relaxed">
+            Assina, monta a primeira proposta, manda pelo WhatsApp. Se não servir em 7 dias, devolvemos no Pix.
           </p>
         </Reveal>
 
-        <Reveal direction="scale" delay={0.3}>
-          <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }} className="inline-block">
-            <Link
-              to={CTA_URL}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-950 hover:bg-neutral-800 text-white font-semibold rounded-full transition-colors text-base shadow-md"
-            >
-              <span>Começar agora</span>
-              <ArrowRight size={16} strokeWidth={2.5} />
-            </Link>
-          </motion.div>
+        <Reveal direction="up" delay={0.3}>
+          <Link
+            to={CTA_URL}
+            className="inline-flex items-center gap-2.5 px-7 py-4 bg-jd-accent hover:opacity-90 text-white font-medium rounded-full transition-opacity text-[15px]"
+          >
+            Começar agora
+            <ArrowRight size={15} strokeWidth={2} />
+          </Link>
         </Reveal>
 
-        <p className="text-[11px] text-neutral-500 mt-5">
-          R$97/mês · Garantia de 7 dias · Cancele quando quiser
+        <p className="text-xs text-jd-muted mt-5">
+          R$97/mês · 7 dias de garantia · cancele quando quiser
         </p>
       </div>
     </section>
@@ -1376,20 +1322,20 @@ function FinalCTA() {
 // =============================================================================
 function Footer() {
   return (
-    <footer className="py-8 md:py-10 bg-white border-t border-neutral-200">
+    <footer className="py-10 md:py-12 bg-jd-bg border-t border-jd-border">
       <div className="max-w-5xl mx-auto px-5 sm:px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-5">
           <div className="flex items-center gap-3">
             <Logo />
-            <span className="hidden md:inline text-xs text-neutral-400">·</span>
-            <p className="hidden md:block text-xs text-neutral-500">Propostas profissionais pra paisagismo</p>
+            <span className="hidden md:inline text-xs text-jd-muted">·</span>
+            <p className="hidden md:block text-xs text-jd-muted">Propostas pra paisagismo</p>
           </div>
-          <div className="flex items-center gap-5 text-xs text-neutral-500">
-            <Link to="/termos" className="hover:text-neutral-950 transition-colors">Termos</Link>
-            <Link to="/privacidade" className="hover:text-neutral-950 transition-colors">Privacidade</Link>
-            <a href="https://wa.me/5551992185607" target="_blank" rel="noopener" className="hover:text-neutral-950 transition-colors">WhatsApp</a>
+          <div className="flex items-center gap-5 text-xs text-jd-muted">
+            <Link to="/termos" className="hover:text-jd-ink transition-colors">Termos</Link>
+            <Link to="/privacidade" className="hover:text-jd-ink transition-colors">Privacidade</Link>
+            <a href="https://wa.me/5551992185607" target="_blank" rel="noopener" className="hover:text-jd-ink transition-colors">WhatsApp</a>
           </div>
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-jd-muted">
             © {new Date().getFullYear()} Jardinei
           </p>
         </div>
