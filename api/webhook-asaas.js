@@ -7,6 +7,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
+import { sendEmail } from './notifications.js';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -437,6 +438,20 @@ export default async function handler(req, res) {
         metadata: { plan, amount: value },
         read: false,
       });
+
+      // 📧 Enviar email de confirmação via Resend
+      if (userEmail) {
+        try {
+          const emailSent = await sendEmail(userEmail, 'payment_confirmed', {
+            name: userData?.full_name?.split(' ')[0] || 'Cliente',
+            planName,
+            amount: value,
+          });
+          console.log(emailSent ? '✅ Email enviado:' : '⚠️ Falha ao enviar email:', userEmail);
+        } catch (emailErr) {
+          console.error('Erro ao enviar email de confirmação:', emailErr);
+        }
+      }
 
       // 📱 Enviar WhatsApp de confirmação
       if (userData?.phone) {
