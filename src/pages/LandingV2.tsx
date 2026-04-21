@@ -325,51 +325,81 @@ function Transformation() {
               <span className="flex-1 h-px bg-jd-accent/30" />
               <span className="text-[10px] font-medium text-jd-accent italic">fechou</span>
             </div>
-            <div className="relative bg-white rounded-xl overflow-hidden border border-jd-accent/20 shadow-jd-lift flex-1 flex flex-col">
-              {/* Header do documento — cinza escuro, não preto puro */}
-              <div className="bg-neutral-800 text-white px-5 py-4">
-                <div className="flex items-start justify-between gap-3 mb-2">
+            {/* Documento — mesmo estilo editorial do ClienteVe */}
+            <div className="relative bg-white rounded-xl overflow-hidden border border-jd-border shadow-jd-lift flex-1 flex flex-col">
+              {/* Top accent bar */}
+              <div className="h-1 bg-jd-accent" />
+
+              {/* Cabeçalho */}
+              <div className="px-5 pt-5 pb-4">
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-10 h-10 rounded-md bg-jd-accent flex items-center justify-center flex-shrink-0">
+                      <Leaf size={18} className="text-white" strokeWidth={2.2} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-jd-ink leading-tight truncate">Carlos Paisagismo</p>
+                      <p className="text-[10px] text-jd-muted leading-tight mt-0.5">CNPJ 45.892.103/0001-20</p>
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="text-[9px] uppercase tracking-wider text-jd-muted font-medium">Proposta</p>
+                    <p className="text-sm font-medium text-jd-ink tabular-nums">#0042</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 py-3 border-y border-jd-border">
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-emerald-300 font-semibold mb-1">Proposta de Paisagismo</p>
-                    <p className="text-base font-bold leading-tight">Carlos Paisagismo &amp; Jardins</p>
-                    <p className="text-[10px] text-white/60 mt-0.5">CNPJ 45.892.103/0001-20 · (11) 98765-4321</p>
+                    <p className="text-[9px] uppercase tracking-wider text-jd-muted font-medium mb-0.5">Cliente</p>
+                    <p className="text-xs font-medium text-jd-ink leading-tight">Rafaela Santos</p>
+                    <p className="text-[10px] text-jd-muted mt-0.5">(11) 98444-2210</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[9px] uppercase tracking-wider text-white/60">Para</p>
-                    <p className="text-sm font-semibold">Rafaela Santos</p>
-                    <p className="text-[10px] text-white/60">12 abr · #0042</p>
+                    <p className="text-[9px] uppercase tracking-wider text-jd-muted font-medium mb-0.5">Emitida</p>
+                    <p className="text-xs font-medium text-jd-ink">12 abr 2026</p>
+                    <p className="text-[10px] text-jd-muted mt-0.5">Válida até 19 abr</p>
                   </div>
                 </div>
               </div>
-              {/* Corpo */}
-              <div className="p-5 space-y-2.5 bg-neutral-50/40 flex-1">
-                {[
-                  { name: "Implantação de Jardim", sci: "Preparo do solo, plantio e irrigação", price: "R$ 1.800" },
-                  { name: "Grama Esmeralda", sci: "Zoysia japonica · 50m²", price: "R$ 750" },
-                  { name: "Guaimbé", sci: "Philodendron bipinnatifidum · 4 un", price: "R$ 320" },
-                ].map((it, i) => (
-                  <div key={i} className="flex items-start justify-between gap-3 pb-2.5 border-b border-neutral-200 last:border-0">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-neutral-900 leading-tight">{it.name}</p>
-                      <p className="text-[11px] italic text-neutral-500 mt-0.5">{it.sci}</p>
+
+              {/* Itens */}
+              <div className="px-5 pb-4 flex-1">
+                <p className="text-[9px] uppercase tracking-wider text-jd-muted font-medium mb-2.5">Itens</p>
+                <div className="space-y-3">
+                  {[
+                    { name: "Implantação de Jardim", sci: "Preparo do solo, plantio e irrigação", qty: "Serviço completo", price: "R$ 1.800" },
+                    { name: "Grama Esmeralda", sci: "Zoysia japonica", qty: "50 m² · incluso plantio", price: "R$ 750" },
+                    { name: "Guaimbé", sci: "Philodendron bipinnatifidum", qty: "4 mudas adultas · 1,2 m", price: "R$ 320" },
+                  ].map((it, i) => (
+                    <div key={i} className="flex items-start justify-between gap-3 pb-3 border-b border-jd-border last:border-0 last:pb-0">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-jd-ink leading-tight">{it.name}</p>
+                        <p className="text-[10px] italic text-jd-muted mt-0.5 leading-tight font-display">{it.sci}</p>
+                        <p className="text-[10px] text-jd-muted mt-0.5 leading-tight">{it.qty}</p>
+                      </div>
+                      <p className="text-xs font-medium tabular-nums text-jd-ink flex-shrink-0 pt-0.5">{it.price}</p>
                     </div>
-                    <p className="text-sm font-bold tabular-nums text-neutral-900 flex-shrink-0">{it.price}</p>
-                  </div>
-                ))}
-              </div>
-              {/* Total */}
-              <div className="px-5 py-4 bg-white flex items-center justify-between border-t-2 border-neutral-800">
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">Valor total</p>
-                  <p className="text-[10px] text-neutral-500 mt-0.5">Válida por 7 dias</p>
+                  ))}
                 </div>
-                <p className="text-3xl font-bold tabular-nums text-neutral-900">R$ 2.870</p>
               </div>
-              {/* Footer — reação calma */}
-              <div className="bg-jd-accent-soft/40 px-5 py-3 border-t border-jd-accent/10">
-                <p className="text-[11px] text-jd-accent leading-relaxed italic font-display">
-                  "Pode fechar" — 2 horas depois.
-                </p>
+
+              {/* Total */}
+              <div className="px-5 py-4 bg-jd-bg border-t-2 border-jd-ink flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-jd-muted font-medium">Valor total</p>
+                  <p className="text-[9px] text-jd-muted mt-0.5">50% entrada · 50% entrega</p>
+                </div>
+                <p className="font-display text-2xl font-medium tabular-nums text-jd-ink">R$ 2.870</p>
+              </div>
+
+              {/* Rodapé — reação calma */}
+              <div className="px-5 py-3 border-t border-jd-border">
+                <div className="flex items-center justify-center gap-1.5">
+                  <div className="w-1.5 h-1.5 rounded-full bg-jd-accent" />
+                  <p className="text-[11px] text-jd-accent leading-relaxed italic font-display">
+                    "Pode fechar" — 2 horas depois.
+                  </p>
+                </div>
               </div>
             </div>
           </motion.div>
