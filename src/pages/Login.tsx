@@ -303,7 +303,7 @@ export default function Login() {
           <p className="text-center text-xs text-neutral-500 mt-6">
             Nao tem conta?{" "}
             <Link to="/cadastro" className="text-primary font-medium hover:text-primary/80">
-              Cadastre-se gratis
+              Criar conta
             </Link>
           </p>
         </div>

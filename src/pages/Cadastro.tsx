@@ -463,7 +463,7 @@ export default function Cadastro() {
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-8 animate-card-in">
           <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 text-center mb-2">
-            Crie sua conta gratis
+            Crie sua conta
           </h2>
           <p className="text-sm text-neutral-500 text-center mb-8">
             Preencha seus dados para comecar
