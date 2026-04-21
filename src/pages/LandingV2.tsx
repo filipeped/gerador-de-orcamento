@@ -280,12 +280,12 @@ function Hero() {
 // TRUST BAR — Logos/stats after hero
 // =============================================================================
 function TrustBar() {
-  const avatars = [
-    { initials: "CO", gradient: "from-emerald-500 to-emerald-700" },
-    { initials: "AF", gradient: "from-amber-500 to-orange-600" },
-    { initials: "JM", gradient: "from-sky-500 to-blue-600" },
-    { initials: "MS", gradient: "from-rose-500 to-pink-600" },
-    { initials: "RL", gradient: "from-violet-500 to-purple-600" },
+  const avatars: Array<{ src?: string; alt?: string; initials?: string; gradient?: string }> = [
+    { src: "https://marketplace.canva.com/EADje7AKby0/2/0/800w/canva-folhas-verde-e-creme-paisagismo-logotipo-3BoEgrONMdg.jpg", alt: "Paisagismo" },
+    { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRy_F_9thkfmWCaNLQnVA9_oX-ttrWkgTH_Cw&s", alt: "Jardinagem" },
+    { src: "https://s3-sa-east-1.amazonaws.com/projetos-artes/fullsize%2F2012%2F07%2F10%2F11%2FWDL-Logo-16519_36625_050940821_2027567765.jpg", alt: "Paisagismo Profissional" },
+    { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS76qt1T8WxZe0ClGPjdGijUx1_A6ioIfYZg&s", alt: "Floricultura" },
+    { src: "https://psddesign.com.br/wp-content/uploads/2024/01/12856-logo-flowers-floricultura.webp", alt: "Logo Flowers Floricultura" },
   ];
 
   return (
@@ -293,14 +293,24 @@ function TrustBar() {
       <div className="max-w-4xl mx-auto px-5 sm:px-6">
         <div className="flex flex-col items-center gap-2.5 mb-6">
           <div className="flex items-center -space-x-2">
-            {avatars.map((a, i) => (
-              <div
-                key={i}
-                className={`w-8 h-8 rounded-full bg-gradient-to-br ${a.gradient} border-2 border-white flex items-center justify-center text-white text-[10px] font-bold shadow-sm`}
-              >
-                {a.initials}
-              </div>
-            ))}
+            {avatars.map((a, i) =>
+              a.src ? (
+                <img
+                  key={i}
+                  src={a.src}
+                  alt={a.alt}
+                  loading="lazy"
+                  className="w-8 h-8 rounded-full border-2 border-white object-cover shadow-sm bg-neutral-200"
+                />
+              ) : (
+                <div
+                  key={i}
+                  className={`w-8 h-8 rounded-full bg-gradient-to-br ${a.gradient} border-2 border-white flex items-center justify-center text-white text-[10px] font-bold shadow-sm`}
+                >
+                  {a.initials}
+                </div>
+              )
+            )}
             <div className="w-8 h-8 rounded-full bg-neutral-900 border-2 border-white flex items-center justify-center text-white text-[10px] font-bold shadow-sm">
               +500
             </div>

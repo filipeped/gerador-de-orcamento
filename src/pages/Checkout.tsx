@@ -13,6 +13,10 @@ import {
   ArrowRight,
   Crown,
   Check,
+  Users,
+  Zap,
+  CreditCard,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -130,13 +134,26 @@ export default function Checkout() {
     }
   }, [isAuthenticated, user, navigate, plan.key]);
 
+  // Validações em tempo real
+  const isNameValid = formData.name.trim().split(/\s+/).length >= 2;
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim());
+  const isPhoneValid = formData.phone.replace(/\D/g, "").length >= 10;
+  const isCpfCnpjValid = [11, 14].includes(formData.cpfCnpj.replace(/\D/g, "").length);
+  const isPasswordValid = formData.password.length >= 8;
+
+  // Força da senha: 0 (vazia) → 1 (fraca) → 2 (boa) → 3 (forte)
+  const passwordStrength = (() => {
+    const p = formData.password;
+    if (!p) return 0;
+    let score = 0;
+    if (p.length >= 8) score++;
+    if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
+    if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) score++;
+    return Math.max(1, score);
+  })();
+
   const isFormValid =
-    formData.name.trim().split(/\s+/).length >= 2 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) &&
-    formData.phone.replace(/\D/g, "").length >= 10 &&
-    formData.cpfCnpj.replace(/\D/g, "").length >= 11 &&
-    formData.password.length >= 8 &&
-    formData.acceptTerms;
+    isNameValid && isEmailValid && isPhoneValid && isCpfCnpjValid && isPasswordValid && formData.acceptTerms;
 
   function validateForm(): boolean {
     const newErrors: Record<string, string> = {};
@@ -289,15 +306,48 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-neutral-50">
-      {/* Header mínimo */}
-      <header className="bg-white border-b border-neutral-200 py-4">
-        <div className="container mx-auto px-4 flex items-center justify-between">
+      {/* Header com trust bar */}
+      <header className="bg-white border-b border-neutral-200">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link to="/">
             <Logo />
           </Link>
-          <div className="flex items-center gap-2 text-xs text-neutral-500">
+          <div className="hidden md:flex items-center gap-5 text-xs text-neutral-600">
+            <div className="flex items-center gap-1.5">
+              <Lock size={14} className="text-emerald-500" />
+              <span>Conexão segura SSL</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck size={14} className="text-emerald-500" />
+              <span>Garantia de 7 dias</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Users size={14} className="text-emerald-500" />
+              <span>+500 paisagistas já usam</span>
+            </div>
+          </div>
+          <div className="md:hidden flex items-center gap-1.5 text-xs text-neutral-600">
             <Lock size={14} className="text-emerald-500" />
-            Checkout seguro
+            <span>Checkout seguro</span>
+          </div>
+        </div>
+        {/* Barra de progresso */}
+        <div className="bg-emerald-50 border-t border-emerald-100">
+          <div className="container mx-auto px-4 py-2 flex items-center justify-center gap-2 text-xs font-medium text-emerald-800">
+            <div className="flex items-center gap-1.5">
+              <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">1</div>
+              <span>Seus dados</span>
+            </div>
+            <div className="w-6 h-px bg-emerald-300" />
+            <div className="flex items-center gap-1.5 text-emerald-500/70">
+              <div className="w-5 h-5 rounded-full bg-white border border-emerald-300 flex items-center justify-center text-[10px] font-bold">2</div>
+              <span>Pagamento</span>
+            </div>
+            <div className="w-6 h-px bg-emerald-200" />
+            <div className="flex items-center gap-1.5 text-emerald-500/50">
+              <div className="w-5 h-5 rounded-full bg-white border border-emerald-200 flex items-center justify-center text-[10px] font-bold">3</div>
+              <span>Acesso</span>
+            </div>
           </div>
         </div>
       </header>
@@ -307,11 +357,15 @@ export default function Checkout() {
           {/* Formulário */}
           <div className="order-2 md:order-1">
             <div className="bg-white rounded-2xl border border-neutral-200 p-6 md:p-8">
-              <h1 className="text-2xl md:text-3xl font-semibold text-neutral-900 mb-2">
-                Falta pouco pra começar
+              <div className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-3">
+                <Sparkles size={11} />
+                Passo 1 de 3 · Leva 1 minuto
+              </div>
+              <h1 className="text-2xl md:text-3xl font-semibold text-neutral-900 mb-2 tracking-tight">
+                Cria sua conta e <span className="text-emerald-600">começa hoje</span>
               </h1>
               <p className="text-neutral-500 mb-6 text-sm">
-                Preencha e vai direto pro pagamento. Leva 1 minuto.
+                Acesso liberado na hora depois do pagamento. Primeira proposta em 3 minutos.
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -328,10 +382,13 @@ export default function Checkout() {
                       placeholder="João da Silva"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="pl-9"
+                      className={`pl-9 ${isNameValid ? "pr-9 border-emerald-300" : ""}`}
                       autoComplete="name"
                       disabled={isLoading}
                     />
+                    {isNameValid && (
+                      <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500" strokeWidth={3} />
+                    )}
                   </div>
                   {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
                 </div>
@@ -349,10 +406,13 @@ export default function Checkout() {
                       placeholder="voce@exemplo.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="pl-9"
+                      className={`pl-9 ${isEmailValid ? "pr-9 border-emerald-300" : ""}`}
                       autoComplete="email"
                       disabled={isLoading}
                     />
+                    {isEmailValid && (
+                      <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500" strokeWidth={3} />
+                    )}
                   </div>
                   {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
                 </div>
@@ -371,10 +431,13 @@ export default function Checkout() {
                         placeholder="(11) 99999-9999"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: formatPhone(e.target.value) })}
-                        className="pl-9"
+                        className={`pl-9 ${isPhoneValid ? "pr-9 border-emerald-300" : ""}`}
                         autoComplete="tel"
                         disabled={isLoading}
                       />
+                      {isPhoneValid && (
+                        <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500" strokeWidth={3} />
+                      )}
                     </div>
                     {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
                   </div>
@@ -391,9 +454,12 @@ export default function Checkout() {
                         placeholder="000.000.000-00"
                         value={formData.cpfCnpj}
                         onChange={(e) => setFormData({ ...formData, cpfCnpj: formatCpfCnpj(e.target.value) })}
-                        className="pl-9"
+                        className={`pl-9 ${isCpfCnpjValid ? "pr-9 border-emerald-300" : ""}`}
                         disabled={isLoading}
                       />
+                      {isCpfCnpjValid && (
+                        <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500" strokeWidth={3} />
+                      )}
                     </div>
                     {errors.cpfCnpj && <p className="text-xs text-red-500 mt-1">{errors.cpfCnpj}</p>}
                   </div>
@@ -424,6 +490,33 @@ export default function Checkout() {
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
+                  {formData.password.length > 0 && (
+                    <div className="mt-1.5 flex items-center gap-1.5">
+                      <div className="flex-1 flex gap-1">
+                        {[1, 2, 3].map((i) => (
+                          <div
+                            key={i}
+                            className={`h-1 flex-1 rounded-full transition-colors ${
+                              i <= passwordStrength
+                                ? passwordStrength === 1
+                                  ? "bg-red-400"
+                                  : passwordStrength === 2
+                                  ? "bg-amber-400"
+                                  : "bg-emerald-500"
+                                : "bg-neutral-200"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className={`text-[10px] font-semibold uppercase tracking-wider ${
+                        passwordStrength === 1 ? "text-red-500" :
+                        passwordStrength === 2 ? "text-amber-600" :
+                        passwordStrength === 3 ? "text-emerald-600" : "text-neutral-400"
+                      }`}>
+                        {passwordStrength === 1 ? "Fraca" : passwordStrength === 2 ? "Boa" : passwordStrength === 3 ? "Forte" : ""}
+                      </span>
+                    </div>
+                  )}
                   {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password}</p>}
                 </div>
 
@@ -455,7 +548,7 @@ export default function Checkout() {
                 <Button
                   type="submit"
                   disabled={!isFormValid || isLoading}
-                  className="w-full h-12 text-base font-semibold bg-emerald-500 hover:bg-emerald-600 text-white rounded-full shadow-lg shadow-emerald-500/25 mt-4"
+                  className="w-full h-14 text-base font-bold bg-emerald-500 hover:bg-emerald-600 text-white rounded-full shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all mt-4 disabled:opacity-50 disabled:hover:translate-y-0"
                 >
                   {isLoading ? (
                     <>
@@ -464,21 +557,48 @@ export default function Checkout() {
                     </>
                   ) : (
                     <>
-                      Ir para o pagamento
+                      Pagar {plan.price}{plan.priceNote} e começar
                       <ArrowRight className="ml-2" size={18} />
                     </>
                   )}
                 </Button>
 
-                <p className="text-center text-xs text-neutral-500 flex items-center justify-center gap-1.5">
-                  <Lock size={12} className="text-emerald-500" />
-                  Ambiente seguro · Pix, Cartão ou Boleto via Asaas
-                </p>
+                <div className="flex items-center justify-center gap-1.5 text-xs text-neutral-500">
+                  <Zap size={12} className="text-emerald-500" />
+                  <span>Acesso liberado <strong className="text-neutral-700">imediatamente</strong> após o pagamento</span>
+                </div>
+
+                {/* Trust badges */}
+                <div className="border-t border-neutral-100 pt-4 mt-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 text-center mb-2.5">
+                    Formas de pagamento aceitas
+                  </p>
+                  <div className="flex items-center justify-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-1 bg-neutral-50 border border-neutral-200 rounded-lg px-2.5 py-1.5">
+                      <span className="text-[10px] font-bold text-emerald-700">PIX</span>
+                    </div>
+                    <div className="flex items-center gap-1 bg-neutral-50 border border-neutral-200 rounded-lg px-2.5 py-1.5">
+                      <CreditCard size={12} className="text-neutral-600" />
+                      <span className="text-[10px] font-semibold text-neutral-600">Cartão</span>
+                    </div>
+                    <div className="flex items-center gap-1 bg-neutral-50 border border-neutral-200 rounded-lg px-2.5 py-1.5">
+                      <FileText size={12} className="text-neutral-600" />
+                      <span className="text-[10px] font-semibold text-neutral-600">Boleto</span>
+                    </div>
+                    <div className="flex items-center gap-1 bg-neutral-50 border border-neutral-200 rounded-lg px-2.5 py-1.5">
+                      <Lock size={12} className="text-emerald-500" />
+                      <span className="text-[10px] font-semibold text-neutral-600">SSL 256-bit</span>
+                    </div>
+                  </div>
+                  <p className="text-center text-[10px] text-neutral-400 mt-2.5">
+                    Processado pela Asaas · Não guardamos dados do seu cartão
+                  </p>
+                </div>
 
                 {/* Link pra login */}
-                <p className="text-center text-xs text-neutral-500 pt-2">
+                <p className="text-center text-xs text-neutral-500 pt-2 border-t border-neutral-100 mt-2 pt-3">
                   Já tem conta?{" "}
-                  <Link to="/login" className="text-emerald-600 hover:underline font-medium">
+                  <Link to="/login" className="text-emerald-600 hover:underline font-semibold">
                     Entrar
                   </Link>
                 </p>
@@ -488,48 +608,67 @@ export default function Checkout() {
 
           {/* Resumo do pedido */}
           <div className="order-1 md:order-2">
-            <div className="md:sticky md:top-4">
+            <div className="md:sticky md:top-4 space-y-3">
               <div className={`rounded-2xl p-6 md:p-7 border-2 ${
                 plan.key === "pro"
-                  ? "border-emerald-500 bg-gradient-to-b from-emerald-50/60 to-white"
+                  ? "border-emerald-500 bg-gradient-to-b from-emerald-50/60 to-white shadow-lg shadow-emerald-500/10"
                   : "border-neutral-200 bg-white"
               }`}>
                 {plan.badge && (
-                  <div className="flex items-center gap-1.5 bg-emerald-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4 w-fit">
+                  <div className="flex items-center gap-1.5 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 w-fit shadow-sm">
                     <Crown size={12} />
                     {plan.badge}
                   </div>
                 )}
 
-                <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-2">
+                <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-1">
                   Seu plano
                 </p>
-                <h2 className="text-2xl font-bold text-neutral-900 mb-1">Jardinei {plan.name}</h2>
+                <h2 className="text-2xl font-bold text-neutral-900 mb-4">Jardinei {plan.name}</h2>
 
-                <div className="flex items-baseline gap-1 mt-4 mb-1">
-                  <span className="text-4xl font-bold text-neutral-900">{plan.price}</span>
-                  <span className="text-base text-neutral-500">{plan.priceNote}</span>
+                {/* Breakdown de preço */}
+                <div className="bg-white/70 rounded-xl border border-neutral-200 p-4 mb-5">
+                  <div className="flex items-baseline gap-1 mb-1">
+                    <span className="text-4xl font-bold text-neutral-900 tabular-nums">{plan.price}</span>
+                    <span className="text-base text-neutral-500">{plan.priceNote}</span>
+                  </div>
+                  {plan.key === "pro" && (
+                    <div className="flex items-center justify-between border-t border-neutral-100 pt-2.5 mt-2.5">
+                      <span className="text-xs text-neutral-500">Total cobrado hoje</span>
+                      <span className="text-sm font-bold text-neutral-900 tabular-nums">R$ 804,00</span>
+                    </div>
+                  )}
+                  <p className="text-xs text-emerald-700 font-semibold mt-2 flex items-center gap-1">
+                    {plan.key === "pro" && <Sparkles size={11} />}
+                    {plan.totalNote}
+                  </p>
                 </div>
-                <p className="text-sm text-emerald-600 font-medium mb-5">{plan.totalNote}</p>
 
-                <ul className="space-y-2.5 mb-6">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2.5">
+                  O que tá incluído
+                </p>
+                <ul className="space-y-2 mb-5">
                   {plan.features.map((f, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-neutral-700">
-                      <Check size={16} className="text-emerald-500 flex-shrink-0 mt-0.5" />
+                      <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <Check size={10} className="text-white" strokeWidth={3} />
+                      </div>
                       {f}
                     </li>
                   ))}
                 </ul>
 
                 {/* Selo garantia */}
-                <div className="bg-white rounded-xl border border-emerald-200 p-4 flex items-start gap-3">
-                  <ShieldCheck className="text-emerald-500 flex-shrink-0" size={24} />
+                <div className="bg-white rounded-xl border-2 border-emerald-200 p-4 flex items-start gap-3">
+                  <div className="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center">
+                    <ShieldCheck className="text-white" size={20} />
+                  </div>
                   <div>
-                    <p className="text-sm font-semibold text-neutral-900 mb-0.5">
+                    <p className="text-sm font-bold text-neutral-900 mb-0.5">
                       Garantia de 7 dias
                     </p>
-                    <p className="text-xs text-neutral-600">
-                      Não gostou? Devolvemos 100% no Pix. Sem perguntas.
+                    <p className="text-xs text-neutral-600 leading-relaxed">
+                      Não gostou? Devolvemos 100% no Pix em 24h. Zero pergunta.
                     </p>
                   </div>
                 </div>
@@ -543,6 +682,22 @@ export default function Checkout() {
                     Mudar para plano {plan.key === "pro" ? "Mensal" : "Anual"}
                   </Link>
                 </div>
+              </div>
+
+              {/* Social proof card (desktop only) */}
+              <div className="hidden md:block bg-white rounded-2xl border border-neutral-200 p-5">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="flex -space-x-1.5">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 border border-white" />
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 border border-white" />
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 border border-white" />
+                  </div>
+                  <p className="text-xs font-semibold text-neutral-700">+500 paisagistas já assinaram</p>
+                </div>
+                <p className="text-xs text-neutral-500 leading-relaxed">
+                  "Fechei 11 projetos mês passado usando o Jardinei. Melhor investimento que fiz."
+                </p>
+                <p className="text-[10px] text-neutral-400 mt-1.5">— João M., Floricultura BH</p>
               </div>
             </div>
           </div>

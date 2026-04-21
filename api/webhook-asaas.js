@@ -258,11 +258,42 @@ export default async function handler(req, res) {
       }
 
       // Pegar o user_id do externalReference (passado no link de pagamento)
-      const userId = payment.externalReference;
+      let userId = payment.externalReference;
+
+      // ⚠️ FALLBACK CRÍTICO: Se Asaas não retornou externalReference,
+      // tenta achar o usuário pelo customer_id do Asaas
+      if (!userId && payment.customer) {
+        console.warn('⚠️ externalReference vazio, tentando fallback via customer_id:', payment.customer);
+        const { data: profileByCustomer } = await supabase
+          .from('profiles')
+          .select('user_id')
+          .eq('asaas_customer_id', payment.customer)
+          .single();
+        if (profileByCustomer?.user_id) {
+          userId = profileByCustomer.user_id;
+          console.log('✅ Fallback OK: userId recuperado via customer_id:', userId);
+        }
+      }
 
       if (!userId) {
-        console.error('User ID não encontrado no externalReference');
-        return res.status(200).json({ received: true, warning: 'user id not found in externalReference' });
+        console.error('❌ FALHA CRÍTICA: userId não encontrado', {
+          paymentId: payment.id,
+          customerId: payment.customer,
+          value: payment.value,
+          externalRef: payment.externalReference,
+        });
+        // Persiste erro pra alerta/retry manual (não bloqueia o webhook)
+        try {
+          await supabase.from('webhook_logs').insert({
+            event_type: event.event,
+            payload: event,
+            status: 'error',
+            error_message: `userId missing — cliente pagou mas plano nao foi atualizado (payment.id=${payment.id})`,
+          });
+        } catch (logErr) {
+          console.error('Erro ao logar falha:', logErr);
+        }
+        return res.status(200).json({ received: true, error: 'userId missing' });
       }
 
       console.log('User ID encontrado:', userId);
@@ -336,7 +367,7 @@ export default async function handler(req, res) {
       }
 
       // Atualizar perfil do usuário diretamente pelo user_id
-      const { error: updateError } = await supabase
+      const { data: updatedRows, error: updateError } = await supabase
         .from('profiles')
         .update({
           plan: plan,
@@ -347,12 +378,36 @@ export default async function handler(req, res) {
           plan_overdue_since: null, // Limpar atraso anterior se houver
           updated_at: now.toISOString(),
         })
-        .eq('user_id', userId);
+        .eq('user_id', userId)
+        .select('user_id');
 
       if (updateError) {
         console.error('Erro ao atualizar perfil:', updateError);
         return res.status(500).json({ error: 'Failed to update profile' });
       }
+
+      // ⚠️ Verificação crítica: o UPDATE realmente atualizou uma linha?
+      if (!updatedRows || updatedRows.length === 0) {
+        console.error('❌ FALHA CRÍTICA: UPDATE nao afetou nenhuma linha', {
+          userId,
+          paymentId: payment.id,
+          plan,
+          planPeriod,
+        });
+        try {
+          await supabase.from('webhook_logs').insert({
+            event_type: event.event,
+            payload: event,
+            status: 'error',
+            error_message: `UPDATE profile nao encontrou user_id=${userId} (payment.id=${payment.id})`,
+          });
+        } catch (logErr) {
+          console.error('Erro ao logar falha:', logErr);
+        }
+        return res.status(500).json({ error: 'Profile not found for userId', userId });
+      }
+
+      console.log('✅ Perfil atualizado:', userId, '→', plan, planPeriod);
 
       // Registrar no histórico de pagamentos
       const { error: historyError } = await supabase

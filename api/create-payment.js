@@ -215,6 +215,16 @@ export default async function handler(req, res) {
       console.log('Cliente criado:', customerId);
     }
 
+    // 💾 Salvar asaas_customer_id no profile (fallback do webhook se externalReference falhar)
+    try {
+      await supabase
+        .from('profiles')
+        .update({ asaas_customer_id: customerId })
+        .eq('user_id', userId);
+    } catch (err) {
+      console.warn('⚠️ Falha ao salvar asaas_customer_id:', err);
+    }
+
     // 2. Criar assinatura com externalReference (callback URL será atualizado depois com payment_id)
     const subscriptionResponse = await fetch(`${ASAAS_URL}/subscriptions`, {
       method: 'POST',
