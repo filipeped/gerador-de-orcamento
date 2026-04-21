@@ -621,6 +621,105 @@ export const trackLead = async () => {
   return await trackLeadEvent();
 };
 
+// ✅ Interface pra dados opcionais do InitiateCheckout
+interface InitiateCheckoutData {
+  planId: string;
+  planName: string;
+  value: number;
+  currency?: string;
+  userEmail?: string;
+  userName?: string;
+  userPhone?: string;
+}
+
+// ✅ InitiateCheckout — dispara quando usuário chega no checkout
+export const trackInitiateCheckout = async (data: InitiateCheckoutData) => {
+  console.log('🛒 InitiateCheckout disparado', data.planName);
+
+  try {
+    const eventId = await DeduplicationEngine.generateEventId('checkout');
+    const externalId = await DeduplicationEngine.getValidExternalId();
+    const fbp = await CookieManager.getFbpWithPixelWait();
+    const fbc = CookieManager.getFbcWithFallback();
+    const clientIP = await IPDetector.getClientIPForCAPI();
+    const geoData = await GeoEnrichment.getGeoDataForCAPI(clientIP);
+
+    // Hash dados do usuário (se disponíveis)
+    const hashedEmail = data.userEmail ? await hashSHA256(data.userEmail.toLowerCase().trim()) : '';
+    let phoneDigits = data.userPhone ? data.userPhone.replace(/\D/g, '') : '';
+    if (phoneDigits && (phoneDigits.length === 10 || phoneDigits.length === 11)) phoneDigits = '55' + phoneDigits;
+    const hashedPhone = phoneDigits.length >= 10 ? await hashSHA256(phoneDigits) : '';
+
+    let hashedFirstName = '';
+    let hashedLastName = '';
+    if (data.userName) {
+      const nameParts = data.userName.trim().split(' ');
+      hashedFirstName = await hashSHA256(nameParts[0] || '');
+      hashedLastName = await hashSHA256(nameParts.length > 1 ? nameParts[nameParts.length - 1] : '');
+    }
+
+    // Dados do usuário logado (fallback se não passado)
+    const loggedUserData = await getLoggedUserData();
+
+    const formattedIP = clientIP ? IPDetector.formatIPForMeta(clientIP) : null;
+    const capiUserData: Record<string, any> = {
+      external_id: externalId,
+      client_user_agent: navigator.userAgent,
+      ...(fbp && { fbp }),
+      ...(fbc && { fbc }),
+      ...(formattedIP && { client_ip_address: formattedIP }),
+      ...((hashedEmail || loggedUserData?.em) && { em: hashedEmail || loggedUserData?.em }),
+      ...((hashedPhone || loggedUserData?.ph) && { ph: hashedPhone || loggedUserData?.ph }),
+      ...((hashedFirstName || loggedUserData?.fn) && { fn: hashedFirstName || loggedUserData?.fn }),
+      ...((hashedLastName || loggedUserData?.ln) && { ln: hashedLastName || loggedUserData?.ln }),
+      ...(geoData?.ct && { ct: geoData.ct }),
+      ...(geoData?.st && { st: geoData.st }),
+      ...(geoData?.zp && { zp: geoData.zp }),
+      ...(geoData?.country && { country: geoData.country }),
+    };
+
+    const customData = {
+      content_name: data.planName,
+      content_category: 'subscription',
+      content_type: 'product',
+      content_ids: [data.planId],
+      value: data.value,
+      currency: data.currency || 'BRL',
+      num_items: 1,
+    };
+
+    let pixelSuccess = false;
+    try {
+      pixelSuccess = BrowserPixelProvider.trackEvent('InitiateCheckout', customData, { eventID: eventId });
+      console.log('✅ InitiateCheckout Pixel:', pixelSuccess);
+    } catch (err) {
+      console.error('❌ Erro Pixel InitiateCheckout:', err);
+    }
+
+    let capiSuccess = false;
+    try {
+      const capiPayload = RealCAPIProvider.prepareCAPIPayload('InitiateCheckout', eventId, capiUserData, customData);
+      capiSuccess = await RealCAPIProvider.sendEvent(capiPayload);
+      console.log('✅ InitiateCheckout CAPI:', capiSuccess);
+    } catch (err) {
+      console.error('❌ Erro CAPI InitiateCheckout:', err);
+    }
+
+    console.log('🛒 INITIATE CHECKOUT: Resultado:', {
+      pixelSuccess,
+      capiSuccess,
+      plan: data.planName,
+      value: data.value,
+      eventId
+    });
+    return pixelSuccess || capiSuccess;
+
+  } catch (error) {
+    console.error('❌ INITIATE CHECKOUT: Erro crítico:', error);
+    return false;
+  }
+};
+
 // ✅ CALCULAR SCORE DE QUALIDADE DOS DADOS (incluindo geo-data)
 function calculateDataQualityScore(hasFbp: boolean, hasFbc: boolean, hasIP: boolean, hasGeoData?: boolean): number {
   let score = 0;

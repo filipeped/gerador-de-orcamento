@@ -22,7 +22,7 @@ import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { trackPageView } from "@/services/metaPixel";
+import { trackPageView, trackInitiateCheckout } from "@/services/metaPixel";
 
 // Configuração dos planos (sincronizado com /api/create-payment.js)
 const PLAN_CONFIG = {
@@ -107,13 +107,21 @@ export default function Checkout() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const hasTracked = useRef(false);
 
-  // Tracking PageView
+  // Tracking PageView + InitiateCheckout
   useEffect(() => {
     if (!hasTracked.current) {
       hasTracked.current = true;
       trackPageView();
+      // InitiateCheckout com dados do plano selecionado
+      const planValue = plan.key === "pro" ? 804 : 97;
+      trackInitiateCheckout({
+        planId: plan.key,
+        planName: plan.name,
+        value: planValue,
+        currency: "BRL",
+      });
     }
-  }, []);
+  }, [plan.key, plan.name]);
 
   // Se já estiver logado, redireciona pro upgrade com o plano selecionado
   useEffect(() => {
