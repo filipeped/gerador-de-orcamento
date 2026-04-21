@@ -26,6 +26,13 @@ export default function LandingV2() {
   const hasTracked = useRef(false);
 
   useEffect(() => {
+    // Forca scroll pro topo ao carregar — sem isso o browser restaura
+    // o scroll da sessao anterior e o Hero fica 'flutuando' no meio
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo(0, 0);
+
     if (!hasTracked.current) {
       hasTracked.current = true;
       trackPageView();
@@ -104,15 +111,16 @@ function Nav() {
 // =============================================================================
 function Hero() {
   return (
-    <section className="relative pt-28 md:pt-36 pb-12 md:pb-16">
+    <section className="relative pt-32 md:pt-40 pb-12 md:pb-16">
       <div className="relative max-w-3xl mx-auto px-5 sm:px-6 text-center">
         {/* Kicker sobrio — sem motion, evita bug de hidratacao mobile */}
-        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-jd-muted mb-6">
+        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-jd-muted mb-8">
           Para paisagistas · jardineiros · floriculturas
         </p>
 
-        {/* Headline direto ao benefício — promessa clara */}
-        <h1 className="font-display text-jd-ink mb-6 text-[40px] sm:text-5xl md:text-6xl lg:text-[72px] leading-[1.04] tracking-[-0.02em] font-medium">
+        {/* Headline direto ao benefício — promessa clara. leading 1.15 pra
+            descenders Fraunces nao colidirem com kicker no FOUT */}
+        <h1 className="font-display text-jd-ink mb-6 text-[36px] sm:text-5xl md:text-6xl lg:text-[68px] leading-[1.15] md:leading-[1.1] tracking-[-0.02em] font-medium">
           Feche mais orçamentos com propostas <em className="text-jd-accent font-normal italic">profissionais em 3 minutos.</em>
         </h1>
 
