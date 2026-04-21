@@ -82,7 +82,7 @@ function Nav() {
           : "bg-transparent py-4"
       }`}
     >
-      <div className="max-w-5xl mx-auto px-5 sm:px-6 flex items-center justify-between">
+      <div className="max-w-4xl mx-auto px-5 sm:px-6 flex items-center justify-between">
         <Link to="/v2" aria-label="Jardinei">
           <Logo />
         </Link>
@@ -232,7 +232,7 @@ function TrustStat({ value, label, highlight = false }: { value: string; label: 
 function Transformation() {
   return (
     <section id="como-funciona" className="py-20 md:py-28 bg-jd-surface relative scroll-mt-20">
-      <div className="relative max-w-4xl mx-auto px-5 sm:px-6">
+      <div className="relative max-w-3xl mx-auto px-5 sm:px-6">
         {/* Section header — editorial, silencioso */}
         <Reveal direction="up" className="max-w-2xl mb-14 md:mb-20">
           <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
@@ -665,7 +665,7 @@ function Plan() {
 function ClienteVe() {
   return (
     <section className="py-20 md:py-28 bg-jd-surface">
-      <div className="max-w-4xl mx-auto px-5 sm:px-6">
+      <div className="max-w-2xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="mb-14 md:mb-20 max-w-xl">
           <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
             É isso que o cliente vê
@@ -1156,7 +1156,7 @@ function Proof() {
 
   return (
     <section className="py-20 md:py-28 bg-jd-surface">
-      <div className="max-w-4xl mx-auto px-5 sm:px-6">
+      <div className="max-w-3xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="mb-14 md:mb-20 max-w-xl">
           <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-5">
             Gente como você
@@ -1166,7 +1166,7 @@ function Proof() {
           </h2>
         </Reveal>
 
-        <div className="grid md:grid-cols-2 gap-10 md:gap-14">
+        <div className="grid md:grid-cols-2 gap-8 md:gap-10">
           {testimonials.map((t, i) => (
             <motion.figure
               key={i}
@@ -1474,7 +1474,7 @@ function FinalCTA() {
 function Footer() {
   return (
     <footer className="py-10 md:py-12 bg-jd-bg border-t border-jd-border">
-      <div className="max-w-5xl mx-auto px-5 sm:px-6">
+      <div className="max-w-4xl mx-auto px-5 sm:px-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-5">
           <div className="flex items-center gap-3">
             <Logo />
