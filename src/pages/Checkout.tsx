@@ -921,27 +921,27 @@ export default function Checkout() {
               </summary>
               <div className="px-4 pb-4 pt-0 border-t border-jd-border">
                 {plan.key === "pro" && (
-                  <div className="flex items-center justify-between py-2 text-xs">
+                  <div className="flex items-center justify-between py-2.5 text-sm">
                     <span className="text-jd-muted">Total hoje</span>
                     <span className="font-medium text-jd-ink tabular-nums">R$ 804,00</span>
                   </div>
                 )}
-                <p className="text-xs text-jd-accent italic font-display mb-3">{plan.totalNote}</p>
-                <ul className="space-y-2 mb-3">
+                <p className="text-sm text-jd-accent italic font-display mb-4">{plan.totalNote}</p>
+                <ul className="space-y-2.5 mb-4">
                   {plan.features.map((f, i) => (
-                    <li key={i} className="flex items-start gap-2 text-xs text-jd-ink">
-                      <Check size={12} className="text-jd-accent flex-shrink-0 mt-0.5" strokeWidth={2} />
+                    <li key={i} className="flex items-start gap-2.5 text-sm text-jd-ink leading-relaxed">
+                      <Check size={14} className="text-jd-accent flex-shrink-0 mt-0.5" strokeWidth={2} />
                       {f}
                     </li>
                   ))}
                 </ul>
-                <div className="flex items-start gap-2 pt-3 border-t border-jd-border">
-                  <ShieldCheck size={13} className="text-jd-accent flex-shrink-0 mt-0.5" strokeWidth={1.5} />
-                  <span className="text-[11px] text-jd-muted leading-relaxed">Garantia de 7 dias — 100% devolvido no Pix</span>
+                <div className="flex items-start gap-2 pt-4 border-t border-jd-border">
+                  <ShieldCheck size={14} className="text-jd-accent flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+                  <span className="text-xs text-jd-muted leading-relaxed">Garantia de 7 dias — 100% devolvido no Pix</span>
                 </div>
                 <Link
                   to={`/checkout?plan=${plan.key === "pro" ? "essential" : "pro"}`}
-                  className="block text-center text-xs text-jd-muted hover:text-jd-accent transition-colors mt-3"
+                  className="block text-center text-sm text-jd-muted hover:text-jd-accent transition-colors mt-4"
                 >
                   Mudar para plano {plan.key === "pro" ? "Mensal" : "Anual"} →
                 </Link>
