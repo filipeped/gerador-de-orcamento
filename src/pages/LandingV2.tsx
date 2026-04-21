@@ -54,42 +54,6 @@ export default function LandingV2() {
         <FinalCTA />
       </main>
       <Footer />
-      <StickyMobileCTA />
-    </div>
-  );
-}
-
-// =============================================================================
-// STICKY MOBILE CTA — fixed bottom bar on mobile after scroll
-// =============================================================================
-function StickyMobileCTA() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 600);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  return (
-    <div
-      className={`md:hidden fixed bottom-0 inset-x-0 z-40 px-4 pb-4 pt-3 bg-white/95 backdrop-blur-xl border-t border-neutral-200 transition-all duration-300 ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
-      }`}
-      style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
-    >
-      <Link
-        to={CTA_URL}
-        className="flex items-center justify-between gap-2 w-full pl-5 pr-2 py-2.5 bg-neutral-950 hover:bg-neutral-800 text-white font-bold rounded-full shadow-md transition-all"
-      >
-        <span className="flex flex-col items-start leading-tight">
-          <span className="text-sm">Começar agora</span>
-          <span className="text-[10px] font-normal opacity-80">R$97/mês · 7 dias de garantia</span>
-        </span>
-        <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-          <ArrowRight size={16} strokeWidth={2.5} />
-        </div>
-      </Link>
     </div>
   );
 }
@@ -107,9 +71,9 @@ function Nav() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
         scrolled
-          ? "bg-white/70 backdrop-blur-xl border-b border-neutral-200/60 py-2"
+          ? "bg-white/95 border-b border-neutral-200/60 py-2"
           : "bg-transparent py-3"
       }`}
     >
@@ -126,10 +90,17 @@ function Nav() {
           </Link>
           <Link
             to={CTA_URL}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-neutral-950 hover:bg-neutral-800 rounded-full transition-all"
+            className="hidden md:inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-neutral-950 hover:bg-neutral-800 rounded-full transition-all"
           >
             Começar agora
             <ArrowRight size={14} strokeWidth={2.5} />
+          </Link>
+          {/* Mobile: so o link "Entrar" discreto (CTAs principais ficam no corpo da pagina) */}
+          <Link
+            to="/login"
+            className="md:hidden px-3 py-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900"
+          >
+            Entrar
           </Link>
         </div>
       </div>
@@ -244,7 +215,7 @@ function TrustBar() {
   ];
 
   return (
-    <section className="py-8 md:py-12 border-y border-neutral-200 bg-neutral-50/60">
+    <section className="py-10 md:py-14 bg-gradient-to-b from-neutral-50/40 to-transparent">
       <div className="max-w-4xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="flex flex-col items-center gap-2.5 mb-6">
           <div className="flex items-center -space-x-2">
@@ -473,7 +444,7 @@ function ForWho() {
   ];
 
   return (
-    <section className="py-16 md:py-24 bg-neutral-50/60">
+    <section className="py-16 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white">
       <div className="max-w-5xl mx-auto px-5 sm:px-6">
         {/* Header — editorial, assimétrico */}
         <Reveal direction="up" className="max-w-3xl mb-12 md:mb-16">
@@ -510,13 +481,9 @@ function ForWho() {
               </div>
               <ul className="space-y-4">
                 {fits.map((f, i) => (
-                  <motion.li
+                  <li
                     key={i}
                     className="flex items-start gap-3 pb-4 border-b border-neutral-100 last:border-0 last:pb-0"
-                    initial={{ opacity: 0, x: -10 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.4, delay: 0.1 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <span className="flex-shrink-0 w-6 h-6 rounded-md bg-emerald-50 flex items-center justify-center mt-0.5">
                       <Check size={12} strokeWidth={3} className="text-emerald-700" />
@@ -525,7 +492,7 @@ function ForWho() {
                       <strong className="text-neutral-950 font-semibold">{f.bold}</strong>
                       {f.rest && <span className="text-neutral-600"> — {f.rest}</span>}
                     </p>
-                  </motion.li>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -550,14 +517,7 @@ function ForWho() {
             </div>
             <ul className="space-y-3.5">
               {notFits.map((f, i) => (
-                <motion.li
-                  key={i}
-                  className="flex items-start gap-2.5"
-                  initial={{ opacity: 0, x: 8 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.35, delay: 0.3 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                >
+                <li key={i} className="flex items-start gap-2.5">
                   <span className="flex-shrink-0 w-5 h-5 rounded-md bg-neutral-200 flex items-center justify-center mt-0.5">
                     <X size={10} strokeWidth={3} className="text-neutral-500" />
                   </span>
@@ -565,7 +525,7 @@ function ForWho() {
                     <strong className="text-neutral-700 font-semibold">{f.bold}</strong>
                     {f.rest && <span> {f.rest}</span>}
                   </p>
-                </motion.li>
+                </li>
               ))}
             </ul>
           </motion.div>
@@ -667,7 +627,7 @@ function Plan() {
         <div className="mt-10 md:mt-12 text-center">
           <Link
             to={CTA_URL}
-            className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full text-sm transition-all shadow-sm hover:shadow-md"
+            className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full text-sm transition-colors shadow-sm"
           >
             Começar pelo passo 01
             <ArrowRight size={14} />
@@ -685,7 +645,7 @@ function ProductPreview() {
   const [tab, setTab] = useState<"dashboard" | "editor" | "proposta">("dashboard");
 
   return (
-    <section className="py-14 md:py-24 bg-neutral-50/60 relative overflow-hidden">
+    <section className="py-14 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white relative overflow-hidden">
       <div className="relative max-w-5xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="max-w-2xl mx-auto text-center mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
@@ -1144,7 +1104,7 @@ function Proof() {
 // =============================================================================
 function Offer() {
   return (
-    <section id="precos" className="py-14 md:py-24 bg-neutral-50/60">
+    <section id="precos" className="py-14 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white">
       <div className="max-w-4xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
@@ -1162,7 +1122,7 @@ function Offer() {
         <div className="grid md:grid-cols-2 gap-5 max-w-3xl mx-auto">
           {/* Mensal — simple */}
           <motion.div
-            className="relative bg-white border border-neutral-200/60 rounded-2xl p-6 md:p-7 flex flex-col shadow-sm"
+            className="relative bg-white rounded-2xl p-6 md:p-7 flex flex-col shadow-[0_4px_24px_-8px_rgba(0,0,0,0.08)]"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -1197,7 +1157,7 @@ function Offer() {
 
             <Link
               to="/checkout?plan=essential"
-              className="block w-full py-3 text-center rounded-full text-sm font-semibold bg-neutral-900 hover:bg-neutral-800 text-white transition-all"
+              className="block w-full py-3 text-center rounded-full text-sm font-semibold bg-neutral-900 hover:bg-neutral-800 text-white transition-colors"
             >
               Assinar Mensal
             </Link>
@@ -1352,15 +1312,7 @@ function FAQ() {
 
         <div className="space-y-2">
           {faqs.map((f, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.35, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <FAQItem q={f.q} a={f.a} />
-            </motion.div>
+            <FAQItem key={i} q={f.q} a={f.a} />
           ))}
         </div>
       </div>
@@ -1527,40 +1479,20 @@ function VTurbPlayer() {
             aria-hidden="true"
           />
 
-          {/* Tela — proporção iPhone 15 Pro (9:19.5) */}
+          {/* Tela — proporção 9:16 match exato do VSL vertical */}
           <div
             className="relative overflow-hidden bg-black"
             style={{
               borderRadius: "38px",
-              aspectRatio: "9 / 17",
+              aspectRatio: "9 / 16",
             }}
           >
-            {/* Dynamic Island */}
-            <div
-              className="absolute top-[10px] left-1/2 -translate-x-1/2 z-20 bg-black pointer-events-none"
-              style={{
-                width: "104px",
-                height: "30px",
-                borderRadius: "999px",
-                boxShadow: "0 0 0 0.5px rgba(255,255,255,0.05)",
-              }}
-              aria-hidden="true"
-            >
-              {/* Câmera (lente dupla) */}
-              <div className="absolute top-1/2 right-[7px] -translate-y-1/2 w-[11px] h-[11px] rounded-full bg-neutral-900 border border-neutral-700/60">
-                <div className="absolute inset-[2px] rounded-full bg-black" />
-                <div className="absolute top-[2px] right-[2px] w-[2px] h-[2px] rounded-full bg-white/25" />
-              </div>
-              {/* Sensor de proximidade */}
-              <div className="absolute top-1/2 left-[9px] -translate-y-1/2 w-[5px] h-[5px] rounded-full bg-neutral-800/90" />
-            </div>
-
-            {/* Vídeo VSL — object-contain pro 9:16 não cortar */}
+            {/* Vídeo VSL — cover pra preencher toda a tela sem faixas pretas */}
             <style>{`
               #${VTURB_PLAYER_ID}, #${VTURB_PLAYER_ID} video, #${VTURB_PLAYER_ID} .smartplayer-video {
                 width: 100% !important;
                 height: 100% !important;
-                object-fit: contain !important;
+                object-fit: cover !important;
                 background: #000;
               }
             `}</style>
@@ -1573,7 +1505,7 @@ function VTurbPlayer() {
             </div>
 
             {/* Home indicator */}
-            <div className="absolute bottom-[6px] left-1/2 -translate-x-1/2 z-30 w-[110px] h-[4px] rounded-full bg-white/90 pointer-events-none" aria-hidden="true" />
+            <div className="absolute bottom-[6px] left-1/2 -translate-x-1/2 z-30 w-[100px] h-[4px] rounded-full bg-white/70 pointer-events-none" aria-hidden="true" />
           </div>
         </div>
 
