@@ -803,7 +803,7 @@ export default function Checkout() {
 
                   <div className="flex items-center justify-center gap-1.5 text-[10px] text-neutral-500 mt-3 pt-3 border-t border-neutral-200">
                     <Lock size={10} className="text-emerald-500" />
-                    <span>Processado pela <strong className="text-neutral-700">Asaas</strong> · SSL 256 bits · Regulado pelo BCB</span>
+                    <span>SSL 256 bits · Regulado pelo BCB</span>
                   </div>
                 </div>
 
@@ -898,20 +898,37 @@ export default function Checkout() {
 
               {/* Social proof card (desktop only) */}
               <div className="hidden md:block bg-white rounded-2xl border border-neutral-200 p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="flex -space-x-1.5">
-                    <img src="https://marketplace.canva.com/EADje7AKby0/2/0/800w/canva-folhas-verde-e-creme-paisagismo-logotipo-3BoEgrONMdg.jpg" alt="Paisagismo" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRy_F_9thkfmWCaNLQnVA9_oX-ttrWkgTH_Cw&s" alt="Jardinagem" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
-                    <img src="https://s3-sa-east-1.amazonaws.com/projetos-artes/fullsize%2F2012%2F07%2F10%2F11%2FWDL-Logo-16519_36625_050940821_2027567765.jpg" alt="Paisagismo Profissional" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS76qt1T8WxZe0ClGPjdGijUx1_A6ioIfYZg&s" alt="Floricultura" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
-                    <img src="https://psddesign.com.br/wp-content/uploads/2024/01/12856-logo-flowers-floricultura.webp" alt="Logo Flowers Floricultura" loading="lazy" className="w-6 h-6 rounded-full border border-white object-cover bg-neutral-200" />
-                  </div>
-                  <p className="text-xs font-semibold text-neutral-700">+500 paisagistas já assinaram</p>
+                {/* Estrelas */}
+                <div className="flex items-center gap-0.5 mb-3">
+                  {[...Array(5)].map((_, i) => (
+                    <svg key={i} viewBox="0 0 24 24" className="w-4 h-4" fill="#fbbf24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  ))}
+                  <span className="text-[11px] text-neutral-500 ml-1.5">4.9/5</span>
                 </div>
-                <p className="text-xs text-neutral-500 leading-relaxed">
+
+                {/* Depoimento em destaque */}
+                <p className="text-sm text-neutral-800 leading-relaxed font-medium mb-4">
                   "Fechei 11 projetos mês passado usando o Jardinei. Melhor investimento que fiz."
                 </p>
-                <p className="text-[10px] text-neutral-400 mt-1.5">— João M., Floricultura BH</p>
+
+                {/* Autor */}
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                    JM
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-neutral-900 leading-tight">João Mendes</p>
+                    <p className="text-[10px] text-neutral-500">Floricultura · Belo Horizonte</p>
+                  </div>
+                </div>
+
+                {/* Rodapé */}
+                <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-center gap-1.5">
+                  <Users size={11} className="text-neutral-400" />
+                  <p className="text-[10px] font-semibold text-neutral-500">+500 paisagistas já assinaram</p>
+                </div>
               </div>
             </div>
           </div>
