@@ -217,6 +217,7 @@ export default function Checkout() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [emailAlreadyExists, setEmailAlreadyExists] = useState(false);
   const hasTracked = useRef(false);
   const submitLockRef = useRef(false); // previne double-submit
 
@@ -466,11 +467,16 @@ export default function Checkout() {
 
       if (resp.status === 409 || data.alreadyExists) {
         setErrors({
-          email: "Este e-mail ja tem cadastro. Faca login pra assinar.",
+          email: "Este e-mail já tem cadastro no Jardinei.",
         });
-        setTimeout(() => navigate("/login"), 2000);
+        setTouched((t) => ({ ...t, email: true }));
+        setEmailAlreadyExists(true);
         submitLockRef.current = false;
         setIsLoading(false);
+        // Scroll pro campo de email pro usuário ver a mensagem
+        setTimeout(() => {
+          document.getElementById("email")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 150);
         return;
       }
 
@@ -624,22 +630,54 @@ export default function Checkout() {
                       inputMode="email"
                       placeholder="voce@exemplo.com"
                       value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      onChange={(e) => {
+                        setFormData({ ...formData, email: e.target.value });
+                        if (emailAlreadyExists) setEmailAlreadyExists(false);
+                      }}
                       onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isEmailValid ? "pr-10 border-emerald-300" : ""} ${touched.email && errors.email ? "border-red-500" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isEmailValid && !emailAlreadyExists ? "pr-10 border-emerald-300" : ""} ${(touched.email && errors.email) || emailAlreadyExists ? "border-red-500" : ""}`}
                       autoComplete="email"
                       autoCapitalize="none"
                       autoCorrect="off"
                       spellCheck={false}
-                      aria-invalid={touched.email && !!errors.email}
-                      aria-describedby={touched.email && errors.email ? "email-error" : undefined}
+                      aria-invalid={(touched.email && !!errors.email) || emailAlreadyExists}
+                      aria-describedby={(touched.email && errors.email) || emailAlreadyExists ? "email-error" : undefined}
                       disabled={isLoading}
                     />
                     {isEmailValid && (
                       <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
                     )}
                   </div>
-                  {touched.email && errors.email && <p id="email-error" role="alert" className="text-xs text-red-500">{errors.email}</p>}
+                  {emailAlreadyExists ? (
+                    <div id="email-error" role="alert" className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                      <p className="text-sm font-semibold text-amber-900 mb-1.5">E-mail já cadastrado no Jardinei</p>
+                      <p className="text-xs text-amber-800 leading-relaxed mb-2.5">
+                        Já existe uma conta com esse e-mail. Você pode entrar com sua senha ou usar outro e-mail pra criar nova conta.
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <Link
+                          to="/login"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold rounded-full transition-colors"
+                        >
+                          Entrar na minha conta
+                          <ArrowRight size={12} strokeWidth={2.5} />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEmailAlreadyExists(false);
+                            setFormData({ ...formData, email: "" });
+                            setTimeout(() => document.getElementById("email")?.focus(), 100);
+                          }}
+                          className="inline-flex items-center px-3 py-1.5 bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold rounded-full transition-colors"
+                        >
+                          Usar outro e-mail
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    touched.email && errors.email && <p id="email-error" role="alert" className="text-xs text-red-500">{errors.email}</p>
+                  )}
                 </div>
 
                 {/* Telefone + CPF/CNPJ lado a lado */}
