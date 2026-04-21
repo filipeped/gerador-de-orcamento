@@ -74,28 +74,38 @@ export default async function handler(req, res) {
       }
 
       const supabaseReg = createClient(supabaseUrl, supabaseServiceKey);
-
-      // Checa se email ja existe
-      const { data: existing } = await supabaseReg.auth.admin.listUsers();
       const emailClean = customerEmail.trim().toLowerCase();
-      const alreadyExists = existing?.users?.find((u) => u.email === emailClean);
-      if (alreadyExists) {
-        return res.status(409).json({
-          error: 'Este email ja tem cadastro. Faca login pra assinar.',
-          alreadyExists: true,
-        });
-      }
 
-      // Cria user no Supabase
+      // Tenta criar user direto — Supabase retorna erro claro se email ja existe
+      // (evita listUsers() que e pesado/paginado em contas grandes)
       const { data: newUser, error: createErr } = await supabaseReg.auth.admin.createUser({
         email: emailClean,
         password,
         email_confirm: true,
         user_metadata: { full_name: customerName },
       });
-      if (createErr || !newUser?.user?.id) {
+
+      if (createErr) {
+        const msg = (createErr.message || '').toLowerCase();
+        const code = createErr.code || createErr.status;
+        const alreadyRegistered =
+          msg.includes('already been registered') ||
+          msg.includes('already registered') ||
+          msg.includes('already exists') ||
+          msg.includes('duplicate') ||
+          code === 'email_exists' ||
+          code === 422;
+        if (alreadyRegistered) {
+          return res.status(409).json({
+            error: 'Este email ja tem cadastro. Faca login pra assinar.',
+            alreadyExists: true,
+          });
+        }
         console.error('Erro ao criar user:', createErr);
         return res.status(500).json({ error: 'Erro ao criar conta. Tenta de novo.' });
+      }
+      if (!newUser?.user?.id) {
+        return res.status(500).json({ error: 'Erro ao criar conta (sem ID).' });
       }
       userId = newUser.user.id;
 
