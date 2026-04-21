@@ -803,7 +803,7 @@ export default function Checkout() {
 
                   <div className="flex items-center justify-center gap-1.5 text-[10px] text-neutral-500 mt-3 pt-3 border-t border-neutral-200">
                     <Lock size={10} className="text-emerald-500" />
-                    <span>SSL 256 bits · Regulado pelo BCB</span>
+                    <span>Pagamento 100% seguro</span>
                   </div>
                 </div>
 

@@ -280,45 +280,51 @@ function Hero() {
 // TRUST BAR — Logos/stats after hero
 // =============================================================================
 function TrustBar() {
-  const avatars: Array<{ src?: string; alt?: string; initials?: string; gradient?: string }> = [
-    { src: "https://marketplace.canva.com/EADje7AKby0/2/0/800w/canva-folhas-verde-e-creme-paisagismo-logotipo-3BoEgrONMdg.jpg", alt: "Paisagismo" },
-    { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRy_F_9thkfmWCaNLQnVA9_oX-ttrWkgTH_Cw&s", alt: "Jardinagem" },
-    { src: "https://s3-sa-east-1.amazonaws.com/projetos-artes/fullsize%2F2012%2F07%2F10%2F11%2FWDL-Logo-16519_36625_050940821_2027567765.jpg", alt: "Paisagismo Profissional" },
+  const logos = [
+    { src: "https://marketplace.canva.com/EADje7AKby0/2/0/800w/canva-folhas-verde-e-creme-paisagismo-logotipo-3BoEgrONMdg.jpg", alt: "Empresa de paisagismo" },
+    { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRy_F_9thkfmWCaNLQnVA9_oX-ttrWkgTH_Cw&s", alt: "Empresa de jardinagem" },
+    { src: "https://s3-sa-east-1.amazonaws.com/projetos-artes/fullsize%2F2012%2F07%2F10%2F11%2FWDL-Logo-16519_36625_050940821_2027567765.jpg", alt: "Empresa de paisagismo profissional" },
     { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS76qt1T8WxZe0ClGPjdGijUx1_A6ioIfYZg&s", alt: "Floricultura" },
-    { src: "https://psddesign.com.br/wp-content/uploads/2024/01/12856-logo-flowers-floricultura.webp", alt: "Logo Flowers Floricultura" },
+    { src: "https://psddesign.com.br/wp-content/uploads/2024/01/12856-logo-flowers-floricultura.webp", alt: "Floricultura Flowers" },
   ];
 
   return (
-    <section className="py-8 md:py-12 border-y border-neutral-200 bg-neutral-50/60">
+    <section className="py-10 md:py-14 border-y border-neutral-200 bg-neutral-50/60">
       <div className="max-w-4xl mx-auto px-5 sm:px-6">
-        <div className="flex flex-col items-center gap-2.5 mb-6">
-          <div className="flex items-center -space-x-2">
-            {avatars.map((a, i) =>
-              a.src ? (
-                <img
-                  key={i}
-                  src={a.src}
-                  alt={a.alt}
-                  loading="lazy"
-                  className="w-8 h-8 rounded-full border-2 border-white object-cover shadow-sm bg-neutral-200"
-                />
-              ) : (
-                <div
-                  key={i}
-                  className={`w-8 h-8 rounded-full bg-gradient-to-br ${a.gradient} border-2 border-white flex items-center justify-center text-white text-[10px] font-bold shadow-sm`}
-                >
-                  {a.initials}
-                </div>
-              )
-            )}
-            <div className="w-8 h-8 rounded-full bg-neutral-900 border-2 border-white flex items-center justify-center text-white text-[10px] font-bold shadow-sm">
-              +500
-            </div>
+        {/* Header */}
+        <div className="flex flex-col items-center gap-3 mb-8">
+          <div className="flex items-center gap-0.5">
+            {[...Array(5)].map((_, i) => (
+              <svg key={i} viewBox="0 0 24 24" className="w-4 h-4" fill="#fbbf24" aria-hidden="true">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            ))}
+            <span className="text-xs font-semibold text-neutral-600 ml-1.5">4.9/5 · +500 avaliações</span>
           </div>
-          <p className="text-center text-[10px] md:text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">
-            +500 paisagistas já usam
+          <p className="text-center text-sm md:text-base font-semibold text-neutral-700">
+            Empresas que já usam o <span className="text-emerald-600">Jardinei</span> no dia a dia
           </p>
         </div>
+
+        {/* Logos — cards brancos com shadow */}
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-4 mb-10">
+          {logos.map((l, i) => (
+            <div
+              key={i}
+              className="group bg-white rounded-xl shadow-sm hover:shadow-md border border-neutral-100 p-3 aspect-square flex items-center justify-center transition-all hover:-translate-y-0.5"
+            >
+              <img
+                src={l.src}
+                alt=""
+                aria-label={l.alt}
+                loading="lazy"
+                className="max-w-full max-h-full object-contain opacity-70 group-hover:opacity-100 transition-opacity"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-y-4 gap-x-4 items-center">
           <TrustStat value="+R$2M" label="em propostas aprovadas" />
           <TrustStat value="45%" label="taxa de fechamento" highlight />
