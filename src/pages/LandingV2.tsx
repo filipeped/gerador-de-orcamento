@@ -267,7 +267,7 @@ function TrustStat({ value, label, highlight = false }: { value: string; label: 
 function Transformation() {
   return (
     <section id="como-funciona" className="py-14 md:py-24 bg-white relative overflow-hidden scroll-mt-20">
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-6">
+      <div className="relative max-w-4xl mx-auto px-5 sm:px-6">
         {/* Section header — editorial, asymmetric */}
         <Reveal direction="up" className="max-w-3xl mb-12 md:mb-20">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.25em] mb-4">
@@ -284,7 +284,7 @@ function Transformation() {
         </Reveal>
 
         {/* Comparison — dramatic split, altura igualada */}
-        <div className="grid md:grid-cols-2 gap-5 md:gap-8 items-stretch">
+        <div className="grid md:grid-cols-2 gap-4 md:gap-5 items-stretch">
           {/* BEFORE — WhatsApp caótico */}
           <motion.div
             className="relative flex flex-col"
@@ -438,7 +438,7 @@ function ForWho() {
 
   return (
     <section className="py-14 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white">
-      <div className="max-w-5xl mx-auto px-5 sm:px-6">
+      <div className="max-w-4xl mx-auto px-5 sm:px-6">
         {/* Header — editorial, assimétrico */}
         <Reveal direction="up" className="max-w-3xl mb-12 md:mb-16">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.25em] mb-4">
@@ -451,7 +451,7 @@ function ForWho() {
           </h2>
         </Reveal>
 
-        <div className="grid md:grid-cols-[1.3fr,1fr] gap-5 md:gap-6">
+        <div className="grid md:grid-cols-[1.3fr,1fr] gap-4 md:gap-5">
           {/* Fits — card dominante */}
           <motion.div
             className="relative bg-white rounded-2xl overflow-hidden border border-emerald-400/30 shadow-[0_12px_40px_-16px_rgba(16,185,129,0.12)]"
@@ -462,8 +462,8 @@ function ForWho() {
           >
             {/* Accent top bar */}
             <div className="h-1 bg-emerald-500" />
-            <div className="p-6 md:p-8">
-              <div className="flex items-center gap-3 mb-6">
+            <div className="p-5 md:p-6">
+              <div className="flex items-center gap-3 mb-5">
                 <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center">
                   <Check size={18} strokeWidth={3} className="text-white" />
                 </div>
@@ -493,7 +493,7 @@ function ForWho() {
 
           {/* Not fits — satélite menor, sóbrio */}
           <motion.div
-            className="relative bg-neutral-50/60 border border-neutral-200/40 rounded-2xl p-6 md:p-7"
+            className="relative bg-neutral-50/60 border border-neutral-200/40 rounded-xl p-5 md:p-6"
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -647,7 +647,7 @@ function ProductPreview() {
 
   return (
     <section className="py-14 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white relative overflow-hidden">
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-6">
+      <div className="relative max-w-4xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="max-w-2xl mx-auto text-center mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
             Como é por dentro
@@ -1035,7 +1035,7 @@ function Proof() {
 
   return (
     <section className="py-14 md:py-24 bg-white">
-      <div className="max-w-5xl mx-auto px-5 sm:px-6">
+      <div className="max-w-4xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="max-w-2xl mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
             Gente como você
@@ -1054,7 +1054,7 @@ function Proof() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="group relative bg-white border border-neutral-200/50 rounded-2xl p-6 md:p-7 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:border-emerald-300/60 hover:shadow-[0_20px_48px_-16px_rgba(16,185,129,0.15),0_6px_16px_-6px_rgba(0,0,0,0.06)] transition-all duration-300 overflow-hidden"
+              className="group relative bg-white border border-neutral-200/50 rounded-xl p-5 md:p-6 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:border-emerald-300/60 hover:shadow-[0_20px_48px_-16px_rgba(16,185,129,0.15),0_6px_16px_-6px_rgba(0,0,0,0.06)] transition-all duration-300 overflow-hidden"
             >
               {/* Aspas decorativas */}
               <div className="absolute top-3 right-4 text-6xl font-serif text-emerald-100 leading-none select-none pointer-events-none" aria-hidden="true">
@@ -1106,7 +1106,7 @@ function Proof() {
 function Offer() {
   return (
     <section id="precos" className="py-14 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white">
-      <div className="max-w-5xl mx-auto px-5 sm:px-6">
+      <div className="max-w-3xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
             O preço
@@ -1123,7 +1123,7 @@ function Offer() {
         <div className="grid md:grid-cols-2 gap-5 max-w-3xl mx-auto">
           {/* Mensal — simple */}
           <motion.div
-            className="relative bg-white border border-neutral-200/50 rounded-2xl p-6 md:p-7 flex flex-col shadow-[0_12px_40px_-16px_rgba(0,0,0,0.06)]"
+            className="relative bg-white border border-neutral-200/50 rounded-xl p-5 md:p-6 flex flex-col shadow-[0_12px_40px_-16px_rgba(0,0,0,0.06)]"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -1173,7 +1173,7 @@ function Offer() {
             transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             whileHover={{ y: -4, transition: { duration: 0.2 } }}
           >
-            <div className="relative p-6 md:p-7 flex flex-col">
+            <div className="relative p-5 md:p-6 flex flex-col">
               {/* Badge sóbrio */}
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                 <div className="inline-flex items-center bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
