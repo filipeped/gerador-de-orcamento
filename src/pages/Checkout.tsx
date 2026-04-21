@@ -768,9 +768,13 @@ export default function Checkout() {
                       <IMaskInput
                         id="cpfCnpj"
                         mask={[
-                          { mask: "000.000.000-00", maxLength: 11 },
+                          { mask: "000.000.000-00" },
                           { mask: "00.000.000/0000-00" },
                         ]}
+                        dispatch={(appended, dynamicMasked) => {
+                          const num = (dynamicMasked.value + appended).replace(/\D/g, "");
+                          return dynamicMasked.compiledMasks[num.length > 11 ? 1 : 0];
+                        }}
                         type="text"
                         inputMode="numeric"
                         placeholder={cpfCnpjType === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00"}
