@@ -44,7 +44,7 @@
       "has": [
         { "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Googlebot|bingbot|Applebot|Pinterest).*" }
       ],
-      "destination": "/api/og-proposal?id=:code"
+      "destination": "/api/og-proposal?id=:code&name=:name"
     },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],

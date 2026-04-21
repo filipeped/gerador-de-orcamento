@@ -25,38 +25,49 @@ function escapeHtml(str) {
 }
 
 export default async function handler(req, res) {
-  const { id } = req.query;
+  const { id, name } = req.query;
 
   if (!id) {
     return res.status(400).send('ID da proposta não informado');
   }
 
   try {
-    // O id pode vir como "B1CMGO" (short_id) ou "UUID"
-    // Se tiver barra (ex: B1CMGO/lucas), pega só a parte antes da barra
-    const cleanId = id.split('/')[0];
+    // Reconstruir o short_id completo
+    // Pode vir como "B1CMGO/lucas" no id, ou id="B1CMGO" + name="lucas" (vindo do rewrite)
+    const fullShortId = name ? `${id}/${name}` : id;
+    // Também prepara variante sem barra (UUID ou short_id simples)
+    const codeOnly = String(id).split('/')[0];
 
-    // Buscar proposta pelo shortId primeiro
-    const { data: proposalByShortId } = await supabase
+    // 1. Tenta pelo short_id completo (formato novo: CODE/nome-cliente)
+    let { data: proposal } = await supabase
       .from('proposals')
       .select('*')
-      .eq('short_id', cleanId)
+      .eq('short_id', fullShortId)
       .single();
 
-    let proposal = proposalByShortId;
-
-    // Se não encontrou por short_id, tenta por UUID
+    // 2. Fallback: busca por short_id que comece com o code (caso URL tenha só CODE)
     if (!proposal) {
-      const { data: proposalById } = await supabase
+      const { data } = await supabase
         .from('proposals')
         .select('*')
-        .eq('id', cleanId)
+        .ilike('short_id', `${codeOnly}/%`)
+        .limit(1)
         .single();
-      proposal = proposalById;
+      proposal = data;
+    }
+
+    // 3. Último fallback: busca por UUID
+    if (!proposal) {
+      const { data } = await supabase
+        .from('proposals')
+        .select('*')
+        .eq('id', codeOnly)
+        .single();
+      proposal = data;
     }
 
     if (!proposal) {
-      console.error('Proposta não encontrada:', cleanId);
+      console.error('Proposta não encontrada:', { fullShortId, codeOnly });
       return res.status(404).send('Proposta não encontrada');
     }
 
