@@ -55,3 +55,4 @@ desktop.ini
 nul
 
 .env*.local
+.gstack/

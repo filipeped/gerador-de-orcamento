@@ -411,22 +411,24 @@ export default function Checkout() {
         console.warn("tracking data capture failed:", e);
       }
 
-      // Cria conta + pagamento num unico endpoint — SEM login automatico.
+      // Cria conta + pagamento num unico endpoint (create-payment aceita registro
+      // inline quando nao vem userId) — SEM login automatico no browser.
       // Cliente so acessa apos pagar e fazer login manualmente em /login.
       setLoadingStep("Criando sua conta...");
       let resp: Response;
       try {
-        resp = await fetchWithRetry("/api/register-and-pay", {
+        resp = await fetchWithRetry("/api/create-payment", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            name: formData.name.trim(),
-            email,
-            phone: phoneDigits,
-            cpfCnpj: cpfCnpjDigits,
-            password: formData.password,
+            // userId intencionalmente omitido → triggers register-and-pay path
             plan: plan.key,
             period: plan.period,
+            customerEmail: email,
+            customerName: formData.name.trim(),
+            cpfCnpj: cpfCnpjDigits,
+            password: formData.password,
+            phone: phoneDigits,
             trackingData,
           }),
           timeoutMs: 30000,

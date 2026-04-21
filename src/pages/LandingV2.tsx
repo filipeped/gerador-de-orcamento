@@ -9,13 +9,12 @@ import {
   Bell,
   Leaf,
   FileText,
-  Sparkles,
-  TrendingUp,
   Star,
-  Send,
   ShieldCheck,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { Logo } from "@/components/Logo";
+import { Reveal, Stagger, Counter } from "@/components/landing/Motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackPageView, trackViewContent } from "@/services/metaPixel";
 
@@ -45,7 +44,6 @@ export default function LandingV2() {
       <main>
         <Hero />
         <TrustBar />
-        <PainMath />
         <Transformation />
         <ForWho />
         <Plan />
@@ -150,57 +148,84 @@ function Hero() {
 
       <div className="relative max-w-4xl mx-auto px-5 sm:px-6">
         {/* Context pill */}
-        <div className="flex justify-center mb-6">
+        <motion.div
+          className="flex justify-center mb-6"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="inline-flex items-center gap-2 bg-white border border-neutral-200 rounded-full px-3 py-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span className="text-[11px] text-neutral-700 font-medium">
               Para paisagistas, jardineiros e floriculturas
             </span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Main headline */}
-        <h1 className="text-center font-semibold tracking-[-0.04em] leading-[1.05] text-neutral-950 mb-5 text-4xl sm:text-5xl md:text-6xl lg:text-7xl max-w-4xl mx-auto">
+        <motion.h1
+          className="text-center font-semibold tracking-[-0.04em] leading-[1.05] text-neutral-950 mb-5 text-4xl sm:text-5xl md:text-6xl lg:text-7xl max-w-4xl mx-auto"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        >
           Envie uma proposta profissional de paisagismo em <span className="text-emerald-600">menos de 3 minutos</span>.
-        </h1>
+        </motion.h1>
 
         {/* Sub */}
-        <p className="text-center text-sm md:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed mb-8">
-          Escolhe as plantas do catálogo com <strong className="text-neutral-900 font-semibold">mais de 800 espécies</strong>, coloca o preço e manda o <strong className="text-neutral-900 font-semibold">link ou o PDF</strong> pelo WhatsApp. O cliente abre no celular e vê tudo organizado.
-        </p>
+        <motion.p
+          className="text-center text-sm md:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed mb-8"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        >
+          Escolhe da lista de <strong className="text-neutral-900 font-semibold">800+ plantas</strong>, põe o preço, manda o <strong className="text-neutral-900 font-semibold">link ou o PDF</strong> pelo WhatsApp. Em 3 minutos o cliente tá olhando a proposta no celular dele.
+        </motion.p>
 
-        {/* Vídeo VSL (VTurb) */}
-        <div className="relative max-w-md mx-auto mb-8">
+        {/* Vídeo VSL (VTurb) dentro do iPhone realista */}
+        <motion.div
+          className="relative mx-auto mb-10 md:mb-12 mt-2"
+          initial={{ opacity: 0, scale: 0.95, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        >
           <VTurbPlayer />
-        </div>
+        </motion.div>
 
         {/* CTA cluster — abaixo do vídeo */}
-        <div className="flex flex-col items-center gap-3 mb-10">
-          <Link
-            to={CTA_URL}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-950 hover:bg-neutral-800 text-white font-semibold rounded-full transition-all text-base"
-          >
-            <span>Começar agora</span>
-            <ArrowRight size={16} strokeWidth={2.5} />
-          </Link>
+        <motion.div
+          className="flex flex-col items-center gap-3 mb-10"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+            <Link
+              to={CTA_URL}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-950 hover:bg-neutral-800 text-white font-semibold rounded-full transition-colors text-base shadow-md"
+            >
+              <span>Começar agora</span>
+              <ArrowRight size={16} strokeWidth={2.5} />
+            </Link>
+          </motion.div>
 
-          <div className="flex items-center gap-2 text-xs text-neutral-500">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-neutral-500">
             <div className="flex items-center gap-1">
               <Check size={12} className="text-emerald-600" strokeWidth={3} />
               <span>R$97/mês</span>
             </div>
-            <span className="text-neutral-300">·</span>
+            <span className="text-neutral-300 hidden sm:inline">·</span>
             <div className="flex items-center gap-1">
               <Check size={12} className="text-emerald-600" strokeWidth={3} />
               <span>Garantia de 7 dias</span>
             </div>
-            <span className="text-neutral-300">·</span>
+            <span className="text-neutral-300 hidden sm:inline">·</span>
             <div className="flex items-center gap-1">
               <Check size={12} className="text-emerald-600" strokeWidth={3} />
               <span>Cancele quando quiser</span>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -212,37 +237,52 @@ function Hero() {
 function TrustBar() {
   const avatars = [
     { initials: "CO", bg: "bg-emerald-600" },
-    { initials: "AF", bg: "bg-neutral-700" },
-    { initials: "JM", bg: "bg-emerald-700" },
+    { initials: "AF", bg: "bg-neutral-800" },
+    { initials: "JM", bg: "bg-emerald-600" },
     { initials: "RS", bg: "bg-neutral-800" },
-    { initials: "PL", bg: "bg-emerald-500" },
+    { initials: "PL", bg: "bg-emerald-600" },
   ];
 
   return (
     <section className="py-8 md:py-12 border-y border-neutral-200 bg-neutral-50/60">
       <div className="max-w-4xl mx-auto px-5 sm:px-6">
-        <div className="flex flex-col items-center gap-2.5 mb-6">
+        <Reveal direction="up" className="flex flex-col items-center gap-2.5 mb-6">
           <div className="flex items-center -space-x-2">
             {avatars.map((a, i) => (
-              <div
+              <motion.div
                 key={i}
+                initial={{ opacity: 0, x: -10 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 0.35, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 className={`w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-white text-[10px] font-bold ${a.bg}`}
               >
                 {a.initials}
-              </div>
+              </motion.div>
             ))}
           </div>
           <p className="text-center text-[10px] md:text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">
             Paisagistas, jardineiros e floriculturas de todo Brasil
           </p>
-        </div>
-        <div className="grid grid-cols-3 gap-y-4 gap-x-4 items-center max-w-2xl mx-auto">
-          <TrustStat value="800+" label="espécies no catálogo" highlight />
+        </Reveal>
+        <Stagger className="grid grid-cols-3 gap-y-4 gap-x-4 items-center max-w-2xl mx-auto" stagger={0.1}>
+          <TrustStatAnimated counter={800} suffix="+" label="espécies no catálogo" highlight />
           <TrustStat value="3 min" label="pra montar proposta" />
           <TrustStat value="12 meses" label="de acesso no Anual" />
-        </div>
+        </Stagger>
       </div>
     </section>
+  );
+}
+
+function TrustStatAnimated({ counter, suffix = "", label, highlight = false }: { counter: number; suffix?: string; label: string; highlight?: boolean }) {
+  return (
+    <div className="text-center">
+      <p className={`text-2xl md:text-3xl font-bold tabular-nums tracking-tight ${highlight ? "text-emerald-600" : "text-neutral-950"}`}>
+        <Counter value={counter} suffix={suffix} duration={1} />
+      </p>
+      <p className="text-[11px] md:text-xs text-neutral-500 mt-0.5 leading-tight">{label}</p>
+    </div>
   );
 }
 
@@ -258,106 +298,6 @@ function TrustStat({ value, label, highlight = false }: { value: string; label: 
 }
 
 // =============================================================================
-// PAIN MATH — Big number as hero, receipt style
-// =============================================================================
-function PainMath() {
-  return (
-    <section className="py-14 md:py-24 bg-white relative">
-      <div className="max-w-4xl mx-auto px-5 sm:px-6">
-        <div className="grid md:grid-cols-[1fr,1.2fr] gap-8 md:gap-14 items-center">
-          {/* Left: Big number statement */}
-          <div>
-            <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
-              → A diferença no fim do mês
-            </p>
-            <h2 className="font-semibold tracking-[-0.04em] leading-[1] mb-5">
-              <span className="block text-2xl md:text-4xl text-neutral-950">Até</span>
-              <span className="block text-[3.5rem] md:text-[6rem] text-emerald-600 tabular-nums leading-[0.95] my-1.5">
-                +R$14k
-              </span>
-              <span className="block text-2xl md:text-4xl text-neutral-950">por mês.</span>
-              <span className="block text-2xl md:text-4xl text-neutral-400 font-normal">Mesmos orçamentos.</span>
-            </h2>
-            <p className="text-sm md:text-base text-neutral-600 leading-relaxed max-w-md">
-              Não é mais trabalho, não é mais cliente. É o <strong className="text-neutral-900">mesmo orçamento com um jeito que o cliente confia</strong>.
-            </p>
-          </div>
-
-          {/* Right: Receipt visual */}
-          <div className="relative">
-            <div className="relative bg-white border border-neutral-200/60 rounded-2xl shadow-md overflow-hidden">
-              <div className="bg-gradient-to-r from-neutral-900 to-neutral-800 text-white px-4 py-3 flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles size={11} className="text-emerald-400" />
-                  Seu mês, lado a lado
-                </p>
-                <p className="text-[10px] text-neutral-400">Este mês</p>
-              </div>
-              <div className="p-4 md:p-5 space-y-3">
-                <ReceiptRow label="Orçamentos enviados" value="10" Icon={Send} iconBg="bg-neutral-100" iconColor="text-neutral-500" />
-                <ReceiptRow label="Fechados no WhatsApp" sub="~15% dos casos" value="2" Icon={X} iconBg="bg-red-50" iconColor="text-red-500" muted />
-                <ReceiptRow label="Fechados com Jardinei" sub="~45% de média dos clientes" value="5" Icon={Check} iconBg="bg-emerald-50" iconColor="text-emerald-600" emerald />
-
-                {/* Mini comparison bars */}
-                <div className="pt-2 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-semibold text-neutral-500 w-16">WhatsApp</span>
-                    <div className="flex-1 bg-neutral-100 rounded-full h-1.5 overflow-hidden">
-                      <div className="bg-red-400 h-full rounded-full" style={{ width: "15%" }} />
-                    </div>
-                    <span className="text-[10px] font-bold text-neutral-500 tabular-nums w-8 text-right">15%</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-semibold text-emerald-700 w-16">Jardinei</span>
-                    <div className="flex-1 bg-neutral-100 rounded-full h-1.5 overflow-hidden">
-                      <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 h-full rounded-full" style={{ width: "45%" }} />
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-600 tabular-nums w-8 text-right">45%</span>
-                  </div>
-                </div>
-
-                <div className="pt-3 mt-2 border-t border-neutral-100 flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-bold text-neutral-950">Serviços a mais</p>
-                    <p className="text-[11px] text-neutral-500 mt-0.5">+3 fechamentos · R$ 4.800 ticket médio</p>
-                  </div>
-                  <span className="text-xl md:text-2xl font-bold text-emerald-600 tabular-nums">+R$14.4k</span>
-                </div>
-              </div>
-              <div className="bg-emerald-50 px-4 py-2.5 border-t border-emerald-100 flex items-center justify-center gap-1.5">
-                <TrendingUp size={11} className="text-emerald-700" strokeWidth={2.5} />
-                <p className="text-[11px] font-semibold text-emerald-700">
-                  Todo mês. No ano: <span className="tabular-nums">+R$ 172.800</span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ReceiptRow({ label, sub, value, muted = false, emerald = false, Icon, iconBg, iconColor }: { label: string; sub?: string; value: string; muted?: boolean; emerald?: boolean; Icon?: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>; iconBg?: string; iconColor?: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        {Icon && (
-          <div className={`w-7 h-7 rounded-lg ${iconBg || "bg-neutral-100"} flex items-center justify-center flex-shrink-0`}>
-            <Icon size={13} className={iconColor || "text-neutral-500"} strokeWidth={2.5} />
-          </div>
-        )}
-        <div className="min-w-0">
-          <p className={`text-sm ${muted ? "text-neutral-500" : "text-neutral-800"}`}>{label}</p>
-          {sub && <p className="text-[11px] text-neutral-400 mt-0.5">{sub}</p>}
-        </div>
-      </div>
-      <span className={`text-xl font-bold tabular-nums flex-shrink-0 ${emerald ? "text-emerald-600" : muted ? "text-neutral-500" : "text-neutral-950"}`}>{value}</span>
-    </div>
-  );
-}
-
-// =============================================================================
 // TRANSFORMATION — Asymmetric, bolder contrast
 // =============================================================================
 function Transformation() {
@@ -365,7 +305,7 @@ function Transformation() {
     <section id="como-funciona" className="py-16 md:py-28 bg-white relative overflow-hidden scroll-mt-20">
       <div className="relative max-w-6xl mx-auto px-5 sm:px-6">
         {/* Section header — editorial, asymmetric */}
-        <div className="max-w-3xl mb-12 md:mb-20">
+        <Reveal direction="up" className="max-w-3xl mb-12 md:mb-20">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.25em] mb-4">
             A diferença está em como chega
           </p>
@@ -377,18 +317,24 @@ function Transformation() {
           <p className="mt-6 text-base md:text-lg text-neutral-600 leading-relaxed max-w-xl">
             A Rafaela pediu orçamento pro jardim dela. Recebeu duas respostas de dois paisagistas. Veja qual ela mostrou pro marido.
           </p>
-        </div>
+        </Reveal>
 
         {/* Comparison — dramatic split, altura igualada */}
         <div className="grid md:grid-cols-2 gap-5 md:gap-8 items-stretch">
           {/* BEFORE — WhatsApp caótico */}
-          <div className="relative flex flex-col">
+          <motion.div
+            className="relative flex flex-col"
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div className="flex items-center gap-2 mb-3">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">Paisagista 1</span>
               <span className="flex-1 h-px bg-neutral-200" />
               <span className="text-[10px] font-semibold text-red-500">Sumiu</span>
             </div>
-            <div className="relative bg-[#e5ddd5] rounded-xl overflow-hidden border border-neutral-200 flex-1 flex flex-col">
+            <div className="relative bg-[#e5ddd5] rounded-2xl overflow-hidden border border-neutral-200 flex-1 flex flex-col">
               <div className="bg-[#075e54] text-white px-4 py-3 flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-neutral-300 flex items-center justify-center text-neutral-600 text-xs font-bold">RS</div>
                 <div className="flex-1 min-w-0">
@@ -397,11 +343,23 @@ function Transformation() {
                 </div>
               </div>
               <div className="p-3 space-y-2 flex-1">
-                <Bubble from="client" text="oi boa tarde, quanto fica pro meu jardim?" time="14:32" />
-                <Bubble from="me" text={"1500 com grama e umas plantinhas"} time="14:45" />
-                <Bubble from="client" text="que tipo de planta?" time="14:46" />
-                <Bubble from="me" text={"vou ver e te mando"} time="15:58" />
-                <Bubble from="client" text="ah tá vou pensar" time="16:02" />
+                {[
+                  { from: "client" as const, text: "oi boa tarde, quanto fica pro meu jardim?", time: "14:32" },
+                  { from: "me" as const, text: "1500 com grama e umas plantinhas", time: "14:45" },
+                  { from: "client" as const, text: "que tipo de planta?", time: "14:46" },
+                  { from: "me" as const, text: "vou ver e te mando", time: "15:58" },
+                  { from: "client" as const, text: "ah tá vou pensar", time: "16:02" },
+                ].map((b, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 6 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.3, delay: 0.4 + i * 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <Bubble from={b.from} text={b.text} time={b.time} />
+                  </motion.div>
+                ))}
               </div>
               <div className="bg-neutral-700 text-white px-4 py-3">
                 <p className="text-[11px] leading-relaxed">
@@ -409,16 +367,22 @@ function Transformation() {
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* AFTER — Documento profissional */}
-          <div className="relative flex flex-col">
+          <motion.div
+            className="relative flex flex-col"
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div className="flex items-center gap-2 mb-3">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-600">Paisagista 2</span>
               <span className="flex-1 h-px bg-emerald-200" />
               <span className="text-[10px] font-semibold text-emerald-700">Fechou o serviço</span>
             </div>
-            <div className="relative bg-white rounded-xl overflow-hidden border-2 border-emerald-500/20 flex-1 flex flex-col">
+            <div className="relative bg-white rounded-2xl overflow-hidden border-2 border-emerald-500/20 flex-1 flex flex-col">
               {/* Header do documento — cinza escuro, não preto puro */}
               <div className="bg-neutral-800 text-white px-5 py-4">
                 <div className="flex items-start justify-between gap-3 mb-2">
@@ -465,15 +429,15 @@ function Transformation() {
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Bottom tension — no stat fabricado, só verdade */}
-        <div className="mt-12 md:mt-16 max-w-2xl">
+        <Reveal direction="up" delay={0.4} className="mt-12 md:mt-16 max-w-2xl">
           <p className="text-lg md:text-xl text-neutral-700 leading-relaxed">
             O Paisagista 1 cobrou o mesmo preço. Fez o mesmo serviço. <strong className="text-neutral-950">Perdeu o cliente por causa de como o orçamento chegou.</strong>
           </p>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -512,7 +476,7 @@ function ForWho() {
     <section className="py-16 md:py-24 bg-neutral-50/60">
       <div className="max-w-5xl mx-auto px-5 sm:px-6">
         {/* Header — editorial, assimétrico */}
-        <div className="max-w-3xl mb-12 md:mb-16">
+        <Reveal direction="up" className="max-w-3xl mb-12 md:mb-16">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.25em] mb-4">
             Leia antes de assinar
           </p>
@@ -521,11 +485,17 @@ function ForWho() {
             <br />
             <span className="text-neutral-400">Mas pode ser pra você.</span>
           </h2>
-        </div>
+        </Reveal>
 
         <div className="grid md:grid-cols-[1.3fr,1fr] gap-5 md:gap-6">
           {/* Fits — card dominante */}
-          <div className="relative bg-white rounded-2xl overflow-hidden border border-emerald-500/30">
+          <motion.div
+            className="relative bg-white rounded-2xl overflow-hidden border border-emerald-500/30"
+            initial={{ opacity: 0, x: -24 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          >
             {/* Accent top bar */}
             <div className="h-1 bg-emerald-500" />
             <div className="p-6 md:p-8">
@@ -540,7 +510,14 @@ function ForWho() {
               </div>
               <ul className="space-y-4">
                 {fits.map((f, i) => (
-                  <li key={i} className="flex items-start gap-3 pb-4 border-b border-neutral-100 last:border-0 last:pb-0">
+                  <motion.li
+                    key={i}
+                    className="flex items-start gap-3 pb-4 border-b border-neutral-100 last:border-0 last:pb-0"
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.4, delay: 0.1 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  >
                     <span className="flex-shrink-0 w-6 h-6 rounded-md bg-emerald-50 flex items-center justify-center mt-0.5">
                       <Check size={12} strokeWidth={3} className="text-emerald-700" />
                     </span>
@@ -548,14 +525,20 @@ function ForWho() {
                       <strong className="text-neutral-950 font-semibold">{f.bold}</strong>
                       {f.rest && <span className="text-neutral-600"> — {f.rest}</span>}
                     </p>
-                  </li>
+                  </motion.li>
                 ))}
               </ul>
             </div>
-          </div>
+          </motion.div>
 
           {/* Not fits — satélite menor, sóbrio */}
-          <div className="relative bg-neutral-100/80 rounded-2xl p-6 md:p-7">
+          <motion.div
+            className="relative bg-neutral-100/80 rounded-2xl p-6 md:p-7"
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-neutral-300 flex items-center justify-center">
                 <X size={18} strokeWidth={3} className="text-neutral-600" />
@@ -567,7 +550,14 @@ function ForWho() {
             </div>
             <ul className="space-y-3.5">
               {notFits.map((f, i) => (
-                <li key={i} className="flex items-start gap-2.5">
+                <motion.li
+                  key={i}
+                  className="flex items-start gap-2.5"
+                  initial={{ opacity: 0, x: 8 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.35, delay: 0.3 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                >
                   <span className="flex-shrink-0 w-5 h-5 rounded-md bg-neutral-200 flex items-center justify-center mt-0.5">
                     <X size={10} strokeWidth={3} className="text-neutral-500" />
                   </span>
@@ -575,10 +565,10 @@ function ForWho() {
                     <strong className="text-neutral-700 font-semibold">{f.bold}</strong>
                     {f.rest && <span> {f.rest}</span>}
                   </p>
-                </li>
+                </motion.li>
               ))}
             </ul>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -613,7 +603,7 @@ function Plan() {
   return (
     <section className="py-14 md:py-24 bg-white relative overflow-hidden">
       <div className="max-w-3xl mx-auto px-5 sm:px-6">
-        <div className="text-center mb-10 md:mb-14">
+        <Reveal direction="up" className="text-center mb-10 md:mb-14">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
             → Em 3 passos
           </p>
@@ -622,24 +612,40 @@ function Plan() {
             <br />
             <span className="text-emerald-600">cliente aprova</span>.
           </h2>
-        </div>
+        </Reveal>
 
         {/* Timeline */}
         <div className="relative">
-          {/* Vertical line */}
-          <div className="absolute left-[22px] top-5 bottom-5 w-px bg-gradient-to-b from-emerald-500 via-emerald-400 to-emerald-200" />
+          {/* Vertical line — cresce de cima pra baixo */}
+          <motion.div
+            className="absolute left-[22px] top-5 bottom-5 w-px bg-gradient-to-b from-emerald-500 via-emerald-400 to-emerald-200 origin-top"
+            initial={{ scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          />
 
           <div className="space-y-5 md:space-y-8">
             {steps.map((s, i) => (
-              <div key={s.n} className="relative flex gap-4 md:gap-6 items-start group">
+              <motion.div
+                key={s.n}
+                className="relative flex gap-4 md:gap-6 items-start group"
+                initial={{ opacity: 0, x: 12 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, delay: 0.2 + i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+              >
                 {/* Number badge */}
                 <div className="flex-shrink-0 relative">
-                  <div className="w-11 h-11 rounded-xl bg-neutral-900 group-hover:bg-emerald-500 transition-colors flex items-center justify-center text-white font-bold text-xs shadow-md">
+                  <motion.div
+                    className="w-11 h-11 rounded-xl bg-neutral-900 group-hover:bg-emerald-500 transition-colors flex items-center justify-center text-white font-bold text-xs shadow-md"
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    whileInView={{ scale: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.4, delay: 0.25 + i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                  >
                     {s.n}
-                  </div>
-                  {i === steps.length - 1 && (
-                    <div className="absolute -inset-1 rounded-xl border-2 border-emerald-500/50 animate-pulse" />
-                  )}
+                  </motion.div>
                 </div>
 
                 {/* Content */}
@@ -652,7 +658,7 @@ function Plan() {
                   <h3 className="text-base md:text-xl font-semibold text-neutral-950 tracking-tight mb-1.5">{s.title}</h3>
                   <p className="text-sm text-neutral-600 leading-relaxed max-w-md">{s.desc}</p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -681,7 +687,7 @@ function ProductPreview() {
   return (
     <section className="py-14 md:py-24 bg-neutral-50/60 relative overflow-hidden">
       <div className="relative max-w-5xl mx-auto px-5 sm:px-6">
-        <div className="max-w-2xl mx-auto text-center mb-10 md:mb-12">
+        <Reveal direction="up" className="max-w-2xl mx-auto text-center mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
             Como é por dentro
           </p>
@@ -691,9 +697,9 @@ function ProductPreview() {
           <p className="mt-4 text-sm md:text-base text-neutral-600">
             3 telas. Sem curso, sem tutorial. Clica e usa.
           </p>
-        </div>
+        </Reveal>
 
-        {/* Tabs */}
+        {/* Tabs com sliding indicator */}
         <div className="flex justify-center mb-6 md:mb-8">
           <div className="inline-flex items-center gap-1 bg-white border border-neutral-200 rounded-full p-1 shadow-sm max-w-full overflow-x-auto">
             {[
@@ -704,20 +710,25 @@ function ProductPreview() {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`px-3.5 md:px-4 py-1.5 text-xs md:text-sm font-semibold rounded-full transition-all whitespace-nowrap ${
-                  tab === t.id
-                    ? "bg-neutral-900 text-white"
-                    : "text-neutral-600 hover:text-neutral-900"
+                className={`relative px-3.5 md:px-4 py-1.5 text-xs md:text-sm font-semibold rounded-full transition-colors whitespace-nowrap ${
+                  tab === t.id ? "text-white" : "text-neutral-600 hover:text-neutral-900"
                 }`}
               >
-                {t.label}
+                {tab === t.id && (
+                  <motion.span
+                    layoutId="tabPill"
+                    className="absolute inset-0 bg-neutral-900 rounded-full"
+                    transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
+                  />
+                )}
+                <span className="relative z-10">{t.label}</span>
               </button>
             ))}
           </div>
         </div>
 
         {/* Mockup */}
-        <div className="relative max-w-4xl mx-auto">
+        <Reveal direction="scale" delay={0.1} className="relative max-w-4xl mx-auto">
           <div className="relative bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
             {/* Browser chrome */}
             <div className="bg-neutral-100 border-b border-neutral-200 px-4 py-2.5 flex items-center gap-2">
@@ -733,11 +744,19 @@ function ProductPreview() {
               </div>
             </div>
 
-            {tab === "dashboard" && <MockDashboard />}
-            {tab === "editor" && <MockEditor />}
-            {tab === "proposta" && <MockProposta />}
+            {/* Cross-fade entre tabs */}
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {tab === "dashboard" && <MockDashboard />}
+              {tab === "editor" && <MockEditor />}
+              {tab === "proposta" && <MockProposta />}
+            </motion.div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -1056,20 +1075,25 @@ function Proof() {
   return (
     <section className="py-14 md:py-24 bg-white">
       <div className="max-w-5xl mx-auto px-5 sm:px-6">
-        <div className="max-w-2xl mb-10 md:mb-12">
+        <Reveal direction="up" className="max-w-2xl mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
             Gente como você
           </p>
           <h2 className="font-semibold tracking-[-0.035em] leading-[1.1] text-3xl md:text-4xl text-neutral-950">
             O que os paisagistas <span className="text-emerald-600 italic">falam</span> depois que começaram.
           </h2>
-        </div>
+        </Reveal>
 
         <div className="grid md:grid-cols-3 gap-4 md:gap-5">
           {testimonials.map((t, i) => (
-            <div
+            <motion.div
               key={i}
-              className="group relative bg-white border border-neutral-200/60 rounded-2xl p-6 md:p-7 shadow-sm hover:border-emerald-300/60 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 overflow-hidden"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              className="group relative bg-white border border-neutral-200/60 rounded-2xl p-6 md:p-7 shadow-sm hover:border-emerald-300/60 hover:shadow-lg hover:shadow-emerald-500/10 transition-colors duration-300 overflow-hidden"
             >
               {/* Aspas decorativas */}
               <div className="absolute top-3 right-4 text-6xl font-serif text-emerald-100 leading-none select-none pointer-events-none" aria-hidden="true">
@@ -1085,7 +1109,7 @@ function Proof() {
               {/* 5 estrelas */}
               <div className="flex items-center gap-0.5 mb-3 mt-1">
                 {[...Array(5)].map((_, s) => (
-                  <Star key={s} size={12} className="text-amber-400 fill-amber-400" />
+                  <Star key={s} size={12} className="text-emerald-500 fill-emerald-500" />
                 ))}
               </div>
 
@@ -1107,7 +1131,7 @@ function Proof() {
                   <p className="text-[11px] text-neutral-500">{t.role}</p>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -1122,7 +1146,7 @@ function Offer() {
   return (
     <section id="precos" className="py-14 md:py-24 bg-neutral-50/60">
       <div className="max-w-4xl mx-auto px-5 sm:px-6">
-        <div className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
+        <Reveal direction="up" className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
             O preço
           </p>
@@ -1131,13 +1155,20 @@ function Offer() {
             o ano inteiro.
           </h2>
           <p className="text-sm md:text-base text-neutral-600 leading-relaxed">
-            R$97/mês é menos que um almoço por semana. E você testa 7 dias — se não servir, devolvemos.
+            Sem fidelidade no Mensal. 12 meses de acesso ilimitado no Anual. 7 dias de garantia em qualquer um dos dois.
           </p>
-        </div>
+        </Reveal>
 
         <div className="grid md:grid-cols-2 gap-5 max-w-3xl mx-auto">
           {/* Mensal — simple */}
-          <div className="relative bg-white border border-neutral-200/60 rounded-2xl p-6 md:p-7 flex flex-col shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+          <motion.div
+            className="relative bg-white border border-neutral-200/60 rounded-2xl p-6 md:p-7 flex flex-col shadow-sm"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -4, transition: { duration: 0.2 } }}
+          >
             <div className="mb-5">
               <p className="text-xs font-semibold text-neutral-500 uppercase tracking-[0.15em] mb-1">Mensal</p>
               <p className="text-[11px] text-neutral-500">Sem fidelidade, cancele quando quiser</p>
@@ -1170,28 +1201,34 @@ function Offer() {
             >
               Assinar Mensal
             </Link>
-          </div>
+          </motion.div>
 
-          {/* Anual — destaque premium */}
-          <div className="relative ring-2 ring-emerald-500/30 ring-offset-2 ring-offset-neutral-50 rounded-2xl shadow-xl shadow-emerald-500/10 hover:shadow-2xl hover:shadow-emerald-500/20 hover:-translate-y-1 transition-all duration-300">
-            <div className="relative bg-gradient-to-br from-emerald-50/50 via-white to-white rounded-2xl p-6 md:p-7 flex flex-col">
-              {/* Badge */}
+          {/* Anual — destaque sóbrio */}
+          <motion.div
+            className="relative bg-white rounded-2xl border-2 border-emerald-500 shadow-md"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -4, transition: { duration: 0.2 } }}
+          >
+            <div className="relative p-6 md:p-7 flex flex-col">
+              {/* Badge sóbrio */}
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <div className="inline-flex items-center gap-1 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg shadow-emerald-500/40">
-                  <Sparkles size={11} className="animate-pulse" />
+                <div className="inline-flex items-center bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
                   Mais escolhido
                 </div>
               </div>
 
               <div className="mb-5 mt-1">
-                <p className="text-xs font-bold text-emerald-600 uppercase tracking-[0.15em] mb-1">Anual</p>
-                <p className="text-[11px] text-neutral-500">Economia de R$ 360 vs mensal</p>
+                <p className="text-xs font-bold text-emerald-700 uppercase tracking-[0.15em] mb-1">Anual</p>
+                <p className="text-[11px] text-neutral-500">Economia de R$ 360 vs Mensal</p>
               </div>
 
               <div className="mb-5">
                 <div className="flex items-baseline gap-1 mb-0.5">
                   <span className="text-xs text-neutral-500">R$</span>
-                  <span className="text-4xl md:text-5xl font-bold tabular-nums tracking-tight bg-gradient-to-br from-emerald-600 to-emerald-700 bg-clip-text text-transparent">67</span>
+                  <span className="text-4xl md:text-5xl font-bold tabular-nums tracking-tight text-emerald-700">67</span>
                   <span className="text-sm text-neutral-500">/mês</span>
                 </div>
                 <p className="text-[11px] text-neutral-500">
@@ -1202,15 +1239,13 @@ function Offer() {
               <ul className="space-y-2.5 mb-6 flex-1">
                 {[
                   "Tudo do Mensal",
+                  "Acesso completo por 12 meses",
                   "3 meses grátis vs Mensal",
                   "Suporte prioritário no WhatsApp",
-                  "Seu preço trava pra sempre",
                   "1 serviço de R$1.500 paga o ano",
                 ].map((f, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm text-neutral-700">
-                    <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
-                      <Check size={10} className="text-white" strokeWidth={3} />
-                    </div>
+                    <Check size={14} className="text-emerald-600 flex-shrink-0 mt-0.5" strokeWidth={3} />
                     {f}
                   </li>
                 ))}
@@ -1218,33 +1253,27 @@ function Offer() {
 
               <Link
                 to="/checkout?plan=pro"
-                className="group block w-full py-3 text-center rounded-full text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition-all shadow-md shadow-emerald-500/30 hover:shadow-lg hover:shadow-emerald-500/40"
+                className="group block w-full py-3 text-center rounded-full text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  Quero o Anual
+                  Assinar Anual
                   <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
                 </span>
               </Link>
             </div>
-          </div>
+          </motion.div>
         </div>
 
-        {/* Garantia strip */}
+        {/* Garantia strip — sóbria */}
         <div className="mt-8 md:mt-10 max-w-3xl mx-auto">
-          <div className="relative bg-white border border-emerald-200 rounded-2xl p-4 md:p-5 flex items-center gap-3 md:gap-4 shadow-sm">
-            <div className="flex-shrink-0 relative">
-              <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-emerald-500 flex items-center justify-center shadow-sm">
-                <div className="text-center">
-                  <p className="text-white text-[9px] font-bold leading-none uppercase tracking-wider">7 dias</p>
-                  <p className="text-white text-[8px] font-semibold leading-none mt-0.5 opacity-90">Garantia</p>
-                </div>
-              </div>
-              <div className="absolute -inset-1 rounded-full border-2 border-dashed border-emerald-500/30 animate-[spin_20s_linear_infinite]" />
+          <div className="relative bg-white border border-emerald-200 rounded-2xl p-4 md:p-5 flex items-center gap-3 md:gap-4">
+            <div className="flex-shrink-0 w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+              <ShieldCheck size={22} className="text-emerald-600" strokeWidth={2} />
             </div>
             <div className="flex-1">
-              <p className="text-sm md:text-base font-bold text-neutral-950 mb-0.5">Risco zero — garantia de 7 dias</p>
+              <p className="text-sm md:text-base font-bold text-neutral-950 mb-0.5">Garantia de 7 dias</p>
               <p className="text-[12px] md:text-sm text-neutral-600 leading-relaxed">
-                Não gostou? Devolvemos 100% no Pix em 24h. Sem perguntas.
+                Não gostou? Devolvemos 100% no Pix em 24h. Sem pergunta.
               </p>
             </div>
           </div>
@@ -1312,18 +1341,26 @@ function FAQ() {
   return (
     <section className="py-14 md:py-20 bg-white">
       <div className="max-w-2xl mx-auto px-5 sm:px-6">
-        <div className="mb-10 md:mb-12">
+        <Reveal direction="up" className="mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
             Ainda em dúvida?
           </p>
           <h2 className="font-semibold tracking-[-0.035em] leading-[1.1] text-3xl md:text-4xl text-neutral-950">
             As perguntas que <span className="text-emerald-600 italic">todo mundo faz</span>.
           </h2>
-        </div>
+        </Reveal>
 
         <div className="space-y-2">
           {faqs.map((f, i) => (
-            <FAQItem key={i} q={f.q} a={f.a} />
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <FAQItem q={f.q} a={f.a} />
+            </motion.div>
           ))}
         </div>
       </div>
@@ -1334,21 +1371,28 @@ function FAQ() {
 function FAQItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={`border rounded-xl overflow-hidden transition-all ${open ? "border-emerald-300 bg-emerald-50/40" : "border-neutral-200 bg-white hover:border-neutral-300"}`}>
+    <div className={`border rounded-xl overflow-hidden transition-colors ${open ? "border-emerald-300 bg-white" : "border-neutral-200 bg-white hover:border-neutral-300"}`}>
       <button
         className="w-full px-4 py-4 flex items-center justify-between gap-3 text-left"
         onClick={() => setOpen((o) => !o)}
       >
         <span className={`font-semibold text-sm ${open ? "text-emerald-700" : "text-neutral-950"}`}>{q}</span>
-        <div className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center transition-all ${open ? "bg-emerald-500 text-white rotate-180" : "bg-neutral-100 text-neutral-500"}`}>
+        <motion.div
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center ${open ? "bg-emerald-500 text-white" : "bg-neutral-100 text-neutral-500"}`}
+        >
           <ChevronDown size={14} strokeWidth={2.5} />
-        </div>
+        </motion.div>
       </button>
-      <div className={`grid transition-all duration-300 ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-        <div className="overflow-hidden">
-          <p className="px-4 pb-4 text-sm text-neutral-700 leading-relaxed">{a}</p>
-        </div>
-      </div>
+      <motion.div
+        initial={false}
+        animate={{ height: open ? "auto" : 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="overflow-hidden"
+      >
+        <p className="px-4 pb-4 text-sm text-neutral-700 leading-relaxed">{a}</p>
+      </motion.div>
     </div>
   );
 }
@@ -1362,21 +1406,29 @@ function FinalCTA() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
 
       <div className="relative max-w-3xl mx-auto px-5 sm:px-6 text-center">
-        <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-3xl md:text-5xl text-neutral-950 mb-5">
-          Sua próxima proposta sai em <span className="text-emerald-600">menos de 3 minutos</span>.
-        </h2>
+        <Reveal direction="up">
+          <h2 className="font-semibold tracking-[-0.035em] leading-[1.05] text-3xl md:text-5xl text-neutral-950 mb-5">
+            Sua próxima proposta sai em <span className="text-emerald-600">menos de 3 minutos</span>.
+          </h2>
+        </Reveal>
 
-        <p className="text-neutral-600 text-sm md:text-base mb-8 max-w-lg mx-auto leading-relaxed">
-          Assina, monta a primeira proposta e manda pelo WhatsApp. <strong className="text-neutral-900">7 dias de garantia</strong> — se não servir, devolvemos no Pix.
-        </p>
+        <Reveal direction="up" delay={0.15}>
+          <p className="text-neutral-600 text-sm md:text-base mb-8 max-w-lg mx-auto leading-relaxed">
+            Assina, monta a primeira proposta e manda pelo WhatsApp. <strong className="text-neutral-900">7 dias de garantia</strong> — se não servir, devolvemos no Pix.
+          </p>
+        </Reveal>
 
-        <Link
-          to={CTA_URL}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-950 hover:bg-neutral-800 text-white font-semibold rounded-full transition-all text-base"
-        >
-          <span>Começar agora</span>
-          <ArrowRight size={16} strokeWidth={2.5} />
-        </Link>
+        <Reveal direction="scale" delay={0.3}>
+          <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }} className="inline-block">
+            <Link
+              to={CTA_URL}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-950 hover:bg-neutral-800 text-white font-semibold rounded-full transition-colors text-base shadow-md"
+            >
+              <span>Começar agora</span>
+              <ArrowRight size={16} strokeWidth={2.5} />
+            </Link>
+          </motion.div>
+        </Reveal>
 
         <p className="text-[11px] text-neutral-500 mt-5">
           R$97/mês · Garantia de 7 dias · Cancele quando quiser
@@ -1439,7 +1491,7 @@ function VTurbPlayer() {
   }, []);
 
   return (
-    <div className="relative mx-auto" style={{ maxWidth: "320px" }}>
+    <div className="relative mx-auto max-w-[280px] md:max-w-[360px] lg:max-w-[400px]">
       {/* Sombras múltiplas — efeito de flutuação realista */}
       <div
         className="absolute left-1/2 -translate-x-1/2 bottom-[-28px] w-[88%] h-12 bg-black/25 blur-2xl rounded-[50%] pointer-events-none"
@@ -1480,33 +1532,9 @@ function VTurbPlayer() {
             className="relative overflow-hidden bg-black"
             style={{
               borderRadius: "38px",
-              aspectRatio: "9 / 19.5",
+              aspectRatio: "9 / 17",
             }}
           >
-            {/* Status bar (hora + sinal + wifi + bateria) */}
-            <div className="absolute top-0 inset-x-0 z-30 flex items-center justify-between px-6 pt-[12px] pb-1 text-white text-[11px] font-semibold pointer-events-none select-none">
-              <span className="tabular-nums tracking-tight">9:41</span>
-              <div className="flex items-center gap-[5px]">
-                <svg width="14" height="9" viewBox="0 0 14 9" fill="none" aria-hidden="true">
-                  <rect x="0" y="6" width="2" height="3" rx="0.5" fill="currentColor" />
-                  <rect x="4" y="4" width="2" height="5" rx="0.5" fill="currentColor" />
-                  <rect x="8" y="2" width="2" height="7" rx="0.5" fill="currentColor" />
-                  <rect x="12" y="0" width="2" height="9" rx="0.5" fill="currentColor" />
-                </svg>
-                <svg width="14" height="10" viewBox="0 0 16 11" fill="none" aria-hidden="true">
-                  <path d="M8 10.5a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z" fill="currentColor" />
-                  <path d="M3.5 6.5a6.5 6.5 0 019 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-                  <path d="M1 4a10 10 0 0114 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-                </svg>
-                <div className="flex items-center gap-[1px]">
-                  <div className="relative w-[22px] h-[10px] border border-white/60 rounded-[2.5px] flex items-center p-[1px]">
-                    <div className="h-full w-[70%] bg-white rounded-[1px]" />
-                  </div>
-                  <div className="w-[1px] h-[4px] bg-white/60 rounded-r-sm" />
-                </div>
-              </div>
-            </div>
-
             {/* Dynamic Island */}
             <div
               className="absolute top-[10px] left-1/2 -translate-x-1/2 z-20 bg-black pointer-events-none"

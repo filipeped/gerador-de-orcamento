@@ -47,15 +47,71 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { plan, period, userId, customerEmail, customerName, cpfCnpj: cpfCnpjFromBody, couponCode, discountPercent, trackingData } = req.body;
+    const {
+      plan, period, userId: userIdFromBody, customerEmail, customerName,
+      cpfCnpj: cpfCnpjFromBody, couponCode, discountPercent, trackingData,
+      password, phone, // usados quando criando conta + pagamento (registerAndPay)
+    } = req.body;
 
-    console.log('Criando pagamento:', { plan, period, userId, customerEmail, cpfCnpjFromBody, couponCode });
+    console.log('Criando pagamento:', { plan, period, userId: userIdFromBody, customerEmail, cpfCnpjFromBody, couponCode, registering: !userIdFromBody });
 
     // IP real do cliente (vem do Vercel como x-forwarded-for) — fallback se trackingData.clientIP falhar
     const resolvedClientIP = trackingData?.clientIP
       || (req.headers['x-forwarded-for'] || '').split(',')[0].trim()
       || req.headers['x-real-ip']
       || null;
+
+    // ========================================================================
+    // MODO REGISTER-AND-PAY: sem userId → cria conta + profile antes do pagamento
+    // (SEM fazer login no browser — cliente so entra apos pagar e logar manual)
+    // ========================================================================
+    let userId = userIdFromBody;
+    if (!userId) {
+      if (!customerEmail || !password || !customerName || !phone || !cpfCnpjFromBody) {
+        return res.status(400).json({
+          error: 'Pra criar conta sao obrigatorios: customerEmail, password, customerName, phone, cpfCnpj'
+        });
+      }
+
+      const supabaseReg = createClient(supabaseUrl, supabaseServiceKey);
+
+      // Checa se email ja existe
+      const { data: existing } = await supabaseReg.auth.admin.listUsers();
+      const emailClean = customerEmail.trim().toLowerCase();
+      const alreadyExists = existing?.users?.find((u) => u.email === emailClean);
+      if (alreadyExists) {
+        return res.status(409).json({
+          error: 'Este email ja tem cadastro. Faca login pra assinar.',
+          alreadyExists: true,
+        });
+      }
+
+      // Cria user no Supabase
+      const { data: newUser, error: createErr } = await supabaseReg.auth.admin.createUser({
+        email: emailClean,
+        password,
+        email_confirm: true,
+        user_metadata: { full_name: customerName },
+      });
+      if (createErr || !newUser?.user?.id) {
+        console.error('Erro ao criar user:', createErr);
+        return res.status(500).json({ error: 'Erro ao criar conta. Tenta de novo.' });
+      }
+      userId = newUser.user.id;
+
+      // Cria profile
+      await supabaseReg.from('profiles').upsert({
+        user_id: userId,
+        full_name: customerName,
+        phone: (phone || '').replace(/\D/g, ''),
+        cnpj: (cpfCnpjFromBody || '').replace(/\D/g, ''),
+        plan: 'free',
+        plan_status: 'trial',
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id' });
+
+      console.log('✅ User + profile criados via register-and-pay:', userId);
+    }
 
     if (!plan || !period || !userId) {
       return res.status(400).json({ error: 'Missing required fields: plan, period, userId' });
