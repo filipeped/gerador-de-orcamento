@@ -403,8 +403,8 @@ function Transformation() {
                 <p className="text-[9px] uppercase tracking-wider text-jd-muted font-medium mb-2.5">Itens</p>
                 <div className="space-y-3">
                   {[
-                    { name: "Implantação de Jardim", sci: "Preparo do solo, plantio e irrigação", qty: "Serviço completo", price: "R$ 1.800", img: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=200&q=80" },
-                    { name: "Grama Esmeralda", sci: "Zoysia japonica", qty: "50 m² · incluso plantio", price: "R$ 750", img: "https://cdn.awsli.com.br/2500x2500/2303/2303248/produto/225934820/an-ncios-ml---2025-03-10t123143-605-x56awku7sa.png" },
+                    { name: "Implantação de Jardim", sci: "Preparo do solo, plantio e irrigação", qty: "Serviço completo", price: "R$ 1.800", img: "https://www.proverdepaisagismo.com.br/imagens/implantacao-e-manutencao-de-jardins.jpg" },
+                    { name: "Grama Esmeralda", sci: "Zoysia japonica", qty: "50 m² · incluso plantio", price: "R$ 750", img: "https://jardimpark.com.br/wp-content/uploads/2019/10/grama-esmeralda.jpg" },
                     { name: "Guaimbé", sci: "Philodendron bipinnatifidum", qty: "4 mudas adultas · 1,2 m", price: "R$ 320", img: "https://cdn.awsli.com.br/2500x2500/2772/2772039/produto/352009472/guiamb-4fjd42dc7g.jpg" },
                   ].map((it, i) => (
                     <div key={i} className="flex items-start gap-3 pb-3 border-b border-jd-border last:border-0 last:pb-0">
