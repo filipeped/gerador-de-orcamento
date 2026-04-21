@@ -77,7 +77,7 @@ function Nav() {
           : "bg-transparent py-3"
       }`}
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 flex items-center justify-between">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6 flex items-center justify-between">
         <Link to="/v2" aria-label="Jardinei">
           <Logo />
         </Link>
@@ -110,7 +110,7 @@ function Hero() {
       {/* Backdrop: soft green glow */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_50%_30%,rgba(16,185,129,0.08),transparent)] pointer-events-none" />
 
-      <div className="relative max-w-4xl mx-auto px-5 sm:px-6">
+      <div className="relative max-w-5xl mx-auto px-5 sm:px-6">
         {/* Context pill */}
         <motion.div
           className="flex justify-center mb-6"
@@ -128,7 +128,7 @@ function Hero() {
 
         {/* Main headline */}
         <motion.h1
-          className="text-center font-semibold tracking-[-0.04em] leading-[1.05] text-neutral-950 mb-5 text-4xl sm:text-5xl md:text-6xl lg:text-7xl max-w-4xl mx-auto"
+          className="text-center font-semibold tracking-[-0.035em] leading-[1.05] text-neutral-950 mb-5 text-4xl sm:text-5xl md:text-6xl lg:text-7xl max-w-4xl mx-auto"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
@@ -209,7 +209,7 @@ function TrustBar() {
 
   return (
     <section className="py-10 md:py-14 bg-gradient-to-b from-neutral-50/40 to-transparent">
-      <div className="max-w-4xl mx-auto px-5 sm:px-6">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="flex flex-col items-center gap-2.5 mb-6">
           <div className="flex items-center -space-x-2">
             {avatars.map((a, i) => (
@@ -266,14 +266,14 @@ function TrustStat({ value, label, highlight = false }: { value: string; label: 
 // =============================================================================
 function Transformation() {
   return (
-    <section id="como-funciona" className="py-16 md:py-28 bg-white relative overflow-hidden scroll-mt-20">
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-6">
+    <section id="como-funciona" className="py-14 md:py-24 bg-white relative overflow-hidden scroll-mt-20">
+      <div className="relative max-w-5xl mx-auto px-5 sm:px-6">
         {/* Section header — editorial, asymmetric */}
         <Reveal direction="up" className="max-w-3xl mb-12 md:mb-20">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.25em] mb-4">
             A diferença está em como chega
           </p>
-          <h2 className="font-semibold tracking-[-0.04em] leading-[0.95] text-4xl md:text-6xl text-neutral-950">
+          <h2 className="font-semibold tracking-[-0.035em] leading-[0.95] text-4xl md:text-6xl text-neutral-950">
             Mesmo preço.
             <br />
             <span className="text-neutral-400">Outra percepção.</span>
@@ -437,14 +437,14 @@ function ForWho() {
   ];
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white">
+    <section className="py-14 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white">
       <div className="max-w-5xl mx-auto px-5 sm:px-6">
         {/* Header — editorial, assimétrico */}
         <Reveal direction="up" className="max-w-3xl mb-12 md:mb-16">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.25em] mb-4">
             Leia antes de assinar
           </p>
-          <h2 className="font-semibold tracking-[-0.04em] leading-[0.95] text-4xl md:text-5xl text-neutral-950">
+          <h2 className="font-semibold tracking-[-0.035em] leading-[0.95] text-4xl md:text-5xl text-neutral-950">
             Não é pra todo mundo.
             <br />
             <span className="text-neutral-400">Mas pode ser pra você.</span>
@@ -896,7 +896,7 @@ function MockEditor() {
             <span className="text-2xl md:text-3xl font-bold text-neutral-950 tabular-nums">R$ 2.870</span>
           </div>
 
-          <button className="mt-5 w-full py-3 rounded-full bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25">
+          <button className="mt-5 w-full py-3 rounded-full bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
             Enviar proposta por link
             <ArrowRight size={14} />
           </button>
@@ -1098,7 +1098,7 @@ function Proof() {
 function Offer() {
   return (
     <section id="precos" className="py-14 md:py-24 bg-gradient-to-b from-white via-neutral-50/50 to-white">
-      <div className="max-w-4xl mx-auto px-5 sm:px-6">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6">
         <Reveal direction="up" className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
           <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.2em] mb-3">
             O preço
@@ -1389,7 +1389,7 @@ function FinalCTA() {
 function Footer() {
   return (
     <footer className="py-8 md:py-10 bg-white border-t border-neutral-200">
-      <div className="max-w-6xl mx-auto px-5 sm:px-6">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Logo />
