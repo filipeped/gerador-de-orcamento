@@ -687,9 +687,12 @@ function ClienteVe() {
             <div className="px-5 pt-5 pb-4">
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-10 h-10 rounded-md bg-jd-accent flex items-center justify-center flex-shrink-0">
-                    <Leaf size={18} className="text-white" strokeWidth={2.2} />
-                  </div>
+                  <img
+                    src="https://s3-sa-east-1.amazonaws.com/projetos-artes/fullsize%2F2013%2F09%2F11%2F15%2FLogo-LV-60794_14403_035513304_1089769313.jpg"
+                    alt="Carlos Paisagismo"
+                    className="w-10 h-10 rounded-md object-cover flex-shrink-0 border border-jd-border"
+                    loading="lazy"
+                  />
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-jd-ink leading-tight truncate">Carlos Paisagismo</p>
                     <p className="text-[10px] text-jd-muted leading-tight mt-0.5">CNPJ 45.892.103/0001-20</p>
