@@ -185,11 +185,47 @@ export default function PagamentoSucesso() {
   const hasTracked = useRef(false);
   const [showConfetti, setShowConfetti] = useState(true);
   const [userPhone, setUserPhone] = useState<string | null>(null);
+  const [planActivated, setPlanActivated] = useState<boolean | null>(null); // null=verificando, true=ativo, false=timeout
 
   // Pegar dados do pagamento da URL
   const plan = searchParams.get('plan') || 'pro';
   const value = parseFloat(searchParams.get('value') || '0');
   const paymentId = searchParams.get('payment_id') || '';
+
+  // Polling do status do plano — garante que webhook processou antes de liberar UI
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let cancelled = false;
+    let attempts = 0;
+    const maxAttempts = 15; // 30s total (2s por tentativa)
+
+    const check = async () => {
+      if (cancelled) return;
+      try {
+        const { data } = await getSupabase()
+          .from("profiles")
+          .select("plan, plan_status")
+          .eq("user_id", user.id)
+          .single();
+
+        if (data?.plan && data.plan !== 'free' && data.plan_status === 'active') {
+          setPlanActivated(true);
+          return; // sucesso, para o polling
+        }
+      } catch (e) { /* ignore */ }
+
+      attempts++;
+      if (attempts >= maxAttempts) {
+        setPlanActivated(false); // timeout — webhook pode ter falhado
+        return;
+      }
+      setTimeout(check, 2000);
+    };
+
+    check();
+    return () => { cancelled = true; };
+  }, [user?.id]);
 
   const planNames: Record<string, string> = {
     essential: 'JARDINEI Mensal',
@@ -286,9 +322,38 @@ export default function PagamentoSucesso() {
         </p>
 
         {value > 0 && (
-          <p className="text-neutral-500 mb-8">
+          <p className="text-neutral-500 mb-4">
             Valor: R$ {value.toFixed(2).replace('.', ',')}
           </p>
+        )}
+
+        {/* Status da ativação — feedback em tempo real */}
+        {planActivated === null && (
+          <div className="flex items-center justify-center gap-2 bg-amber-50 border border-amber-200 rounded-xl py-2.5 px-4 mb-6 max-w-sm mx-auto">
+            <div className="w-4 h-4 rounded-full border-2 border-amber-500 border-t-transparent animate-spin flex-shrink-0" />
+            <p className="text-xs text-amber-800 font-medium">Ativando seu plano…</p>
+          </div>
+        )}
+        {planActivated === true && (
+          <div className="flex items-center justify-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl py-2.5 px-4 mb-6 max-w-sm mx-auto">
+            <CheckCircle size={16} className="text-emerald-600 flex-shrink-0" />
+            <p className="text-xs text-emerald-800 font-semibold">Plano ativo! Você já pode usar tudo.</p>
+          </div>
+        )}
+        {planActivated === false && (
+          <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl py-3 px-4 mb-6 max-w-md mx-auto text-left">
+            <Sparkles size={16} className="text-amber-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs text-amber-900 font-semibold mb-0.5">Pagamento confirmado, plano sendo ativado</p>
+              <p className="text-[11px] text-amber-800 leading-snug">
+                Pode demorar até 1 min. Se não abrir,{" "}
+                <a href="https://wa.me/5551992185607" target="_blank" rel="noopener" className="underline font-semibold">
+                  fala com a gente no WhatsApp
+                </a>{" "}
+                que resolvemos na hora.
+              </p>
+            </div>
+          </div>
         )}
 
         {/* Benefits */}

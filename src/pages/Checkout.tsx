@@ -770,36 +770,93 @@ export default function Checkout() {
                   )}
                 </Button>
 
-                <div className="flex items-center justify-center gap-1.5 text-xs text-neutral-500">
-                  <Zap size={12} className="text-emerald-500" />
-                  <span>Acesso liberado <strong className="text-neutral-700">imediatamente</strong> após o pagamento</span>
+                {/* Acesso imediato — destaque forte */}
+                <div className="flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-50 to-emerald-100/50 border border-emerald-200 rounded-xl py-2.5 px-3">
+                  <div className="w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
+                    <Zap size={14} className="text-white" strokeWidth={3} />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <p className="text-xs font-bold text-emerald-900 leading-tight">Acesso liberado IMEDIATAMENTE</p>
+                    <p className="text-[10px] text-emerald-700/80 leading-tight">Direto no seu painel assim que o pagamento cair</p>
+                  </div>
                 </div>
 
-                {/* Trust badges */}
+                {/* Trust badges — formas de pagamento */}
                 <div className="border-t border-neutral-100 pt-4 mt-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 text-center mb-2.5">
-                    Formas de pagamento aceitas
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 text-center mb-3">
+                    Pagamento seguro · Escolha no próximo passo
                   </p>
-                  <div className="flex items-center justify-center gap-2 flex-wrap">
-                    <div className="flex items-center gap-1 bg-neutral-50 border border-neutral-200 rounded-lg px-2.5 py-1.5">
-                      <span className="text-[10px] font-bold text-emerald-700">PIX</span>
+                  <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                    {/* PIX — logo oficial BCB */}
+                    <div className="flex items-center gap-1.5 bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 shadow-sm">
+                      <svg viewBox="0 0 512 512" className="w-4 h-4" aria-label="Pix">
+                        <path fill="#4BB8A9" d="M112.57 391.19c15.73 0 30.52-6.12 41.64-17.24l63.22-63.22c4.14-4.14 11.58-4.14 15.72 0l63.35 63.35c11.12 11.12 25.91 17.24 41.64 17.24h12.45L272.74 469.24c-9.46 9.46-24.82 9.46-34.28 0l-78.29-78.35h12.4zM399.14 120.81c-15.73 0-30.52 6.12-41.64 17.24l-63.35 63.35c-4.14 4.14-11.58 4.14-15.72 0l-63.22-63.22c-11.12-11.12-25.91-17.24-41.64-17.24h-12.4l78.29-78.29c9.46-9.46 24.82-9.46 34.28 0l78.29 78.29h-12.45z M470.08 237.86L422.71 190.49c-1.03 0.43-2.17 0.68-3.35 0.68h-19.87c-10.79 0-21.34 4.38-28.96 12l-63.35 63.35c-10.48 10.48-28.7 10.48-39.18 0l-63.22-63.22c-7.62-7.62-18.18-12-28.96-12h-24.37c-10.79 0-21.34 4.38-28.96 12l-63.22 63.22c-10.48 10.48-28.7 10.48-39.18 0L41.92 237.86c-9.46-9.46-9.46-24.82 0-34.28l47.37-47.37c1.03 0.43 2.17 0.68 3.35 0.68h24.37c10.79 0 21.34-4.38 28.96-12l63.22-63.22c10.48-10.48 28.7-10.48 39.18 0l63.35 63.35c7.62 7.62 18.18 12 28.96 12h19.87c1.18 0 2.32 0.25 3.35 0.68l47.37 47.37c9.46 9.46 9.46 24.82 0 34.28z" transform="translate(0 -17)"/>
+                      </svg>
+                      <span className="text-[10px] font-bold text-neutral-700">Pix</span>
                     </div>
-                    <div className="flex items-center gap-1 bg-neutral-50 border border-neutral-200 rounded-lg px-2.5 py-1.5">
-                      <CreditCard size={12} className="text-neutral-600" />
-                      <span className="text-[10px] font-semibold text-neutral-600">Cartão</span>
+                    {/* Visa */}
+                    <div className="flex items-center justify-center bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 shadow-sm">
+                      <svg viewBox="0 0 48 16" className="h-3" aria-label="Visa">
+                        <text x="0" y="13" fontFamily="Arial, sans-serif" fontSize="14" fontWeight="900" fill="#1A1F71" fontStyle="italic" letterSpacing="-0.5">VISA</text>
+                      </svg>
                     </div>
-                    <div className="flex items-center gap-1 bg-neutral-50 border border-neutral-200 rounded-lg px-2.5 py-1.5">
-                      <FileText size={12} className="text-neutral-600" />
-                      <span className="text-[10px] font-semibold text-neutral-600">Boleto</span>
+                    {/* Mastercard */}
+                    <div className="flex items-center justify-center bg-white border border-neutral-200 rounded-lg px-2 py-1 shadow-sm">
+                      <svg viewBox="0 0 32 20" className="h-4" aria-label="Mastercard">
+                        <circle cx="12" cy="10" r="7" fill="#EB001B"/>
+                        <circle cx="20" cy="10" r="7" fill="#F79E1B"/>
+                        <path d="M16 4.5a7 7 0 0 0 0 11 7 7 0 0 0 0-11z" fill="#FF5F00"/>
+                      </svg>
                     </div>
-                    <div className="flex items-center gap-1 bg-neutral-50 border border-neutral-200 rounded-lg px-2.5 py-1.5">
-                      <Lock size={12} className="text-emerald-500" />
-                      <span className="text-[10px] font-semibold text-neutral-600">SSL 256-bit</span>
+                    {/* Elo */}
+                    <div className="flex items-center justify-center bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 shadow-sm">
+                      <svg viewBox="0 0 30 12" className="h-3" aria-label="Elo">
+                        <text x="0" y="10" fontFamily="Arial, sans-serif" fontSize="11" fontWeight="800" fill="#000">elo</text>
+                        <circle cx="22" cy="6" r="2.5" fill="#FFD700"/>
+                        <circle cx="26" cy="6" r="2.5" fill="#EF4444"/>
+                      </svg>
+                    </div>
+                    {/* Boleto */}
+                    <div className="flex items-center gap-1 bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 shadow-sm">
+                      <FileText size={12} className="text-neutral-700" />
+                      <span className="text-[10px] font-semibold text-neutral-700">Boleto</span>
                     </div>
                   </div>
-                  <p className="text-center text-[10px] text-neutral-400 mt-2.5">
-                    Processado pela Asaas · Não guardamos dados do seu cartão
-                  </p>
+
+                  {/* Selos de segurança */}
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="flex flex-col items-center gap-1 bg-neutral-50 rounded-lg p-2">
+                      <Lock size={14} className="text-emerald-600" />
+                      <p className="text-[9px] font-bold text-neutral-700 text-center leading-tight">SSL<br/>256 bits</p>
+                    </div>
+                    <div className="flex flex-col items-center gap-1 bg-neutral-50 rounded-lg p-2">
+                      <ShieldCheck size={14} className="text-emerald-600" />
+                      <p className="text-[9px] font-bold text-neutral-700 text-center leading-tight">100%<br/>Seguro</p>
+                    </div>
+                    <div className="flex flex-col items-center gap-1 bg-neutral-50 rounded-lg p-2">
+                      <svg viewBox="0 0 20 20" className="w-4 h-4 text-emerald-600" fill="currentColor" aria-hidden="true">
+                        <path d="M10 2L3 6v5c0 4.5 3 8.5 7 9 4-0.5 7-4.5 7-9V6l-7-4zm-1 13l-4-4 1.4-1.4L9 12.2l4.6-4.6L15 9l-6 6z"/>
+                      </svg>
+                      <p className="text-[9px] font-bold text-neutral-700 text-center leading-tight">Dados<br/>Protegidos</p>
+                    </div>
+                  </div>
+
+                  {/* Rodapé de confiança */}
+                  <div className="mt-3 bg-neutral-50 border border-neutral-200 rounded-lg p-3 flex items-start gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-white border border-neutral-200 flex items-center justify-center flex-shrink-0">
+                      <svg viewBox="0 0 24 24" className="w-4 h-4 text-blue-600" fill="currentColor" aria-hidden="true">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 16L6 12l1.41-1.41L11 14.17l5.59-5.59L18 10l-7 7z"/>
+                      </svg>
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-[11px] font-semibold text-neutral-800 leading-tight mb-0.5">
+                        Processado pela <span className="text-blue-600">Asaas</span>
+                      </p>
+                      <p className="text-[10px] text-neutral-500 leading-snug">
+                        Instituição de pagamento regulada pelo Banco Central. Seus dados nunca passam pelos nossos servidores.
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Link pra login */}
