@@ -154,32 +154,35 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-jd-bg font-body text-jd-ink flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         {/* Logo */}
-        <div className="flex justify-center mb-8">
+        <div className="flex justify-center mb-10">
           <Link to="/">
             <Logo size="lg" />
           </Link>
         </div>
 
-        {/* Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-6 md:p-8 animate-card-in">
-          <div className="text-center mb-7">
-            <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-              Bem-vindo de volta
+        {/* Card — estilo v3 terra/natureza */}
+        <div className="bg-jd-surface rounded-xl border border-jd-border p-6 md:p-8 animate-card-in">
+          <div className="text-center mb-8">
+            <p className="text-[11px] font-medium text-jd-accent uppercase tracking-[0.28em] mb-3">
+              Acesso
+            </p>
+            <h2 className="font-display text-[28px] md:text-[34px] text-jd-ink tracking-[-0.015em] leading-[1.1] font-medium">
+              Bem-vindo <em className="italic text-jd-accent font-normal">de volta.</em>
             </h2>
-            <p className="text-sm text-neutral-500 mt-1.5">
-              Entre com WhatsApp ou e-mail
+            <p className="text-sm text-jd-muted mt-3 italic font-display">
+              Entre com WhatsApp ou e-mail.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {/* WhatsApp ou Email */}
             <div className="space-y-1.5">
-              <label htmlFor="email" className="text-xs font-medium text-neutral-600">WhatsApp ou E-mail</label>
+              <label htmlFor="email" className="text-xs font-medium text-jd-muted">WhatsApp ou E-mail</label>
               <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4 pointer-events-none" />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4 pointer-events-none" strokeWidth={1.5} />
                 <Input
                   id="email"
                   type="text"
@@ -189,7 +192,7 @@ export default function Login() {
                     setEmail(e.target.value);
                     if (errors.email) setErrors({ ...errors, email: undefined });
                   }}
-                  className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${errors.email ? "border-red-500" : ""}`}
+                  className={`pl-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${errors.email ? "border-red-500" : ""}`}
                   disabled={isLoading}
                 />
               </div>
@@ -201,33 +204,33 @@ export default function Login() {
             {/* Password */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label htmlFor="password" className="text-xs font-medium text-neutral-600">Senha</label>
+                <label htmlFor="password" className="text-xs font-medium text-jd-muted">Senha</label>
                 <Link
                   to="/esqueci-senha"
-                  className="text-xs text-emerald-700 hover:text-emerald-800 font-medium"
+                  className="text-xs text-jd-accent hover:text-jd-ink font-medium transition-colors"
                 >
                   Esqueci minha senha
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4 pointer-events-none" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-jd-muted w-4 h-4 pointer-events-none" strokeWidth={1.5} />
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="********"
+                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
                     if (errors.password) setErrors({ ...errors, password: undefined });
                   }}
-                  className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${errors.password ? "border-red-500" : ""}`}
+                  className={`pl-10 pr-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${errors.password ? "border-red-500" : ""}`}
                   disabled={isLoading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-jd-muted hover:text-jd-ink transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -237,11 +240,11 @@ export default function Login() {
               )}
             </div>
 
-            {/* Submit Button — alinhado com CTA da landing */}
+            {/* Submit Button — verde musgo do sistema */}
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 mt-2 bg-neutral-950 hover:bg-neutral-800 active:scale-[0.99] disabled:bg-neutral-300 text-white rounded-full text-sm font-semibold transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3.5 mt-2 bg-jd-accent hover:opacity-90 active:scale-[0.99] disabled:bg-jd-muted disabled:opacity-50 text-white rounded-full text-[15px] font-medium transition-opacity flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <>
@@ -254,20 +257,20 @@ export default function Login() {
             </button>
           </form>
 
-          {/* Divider + sign up link */}
-          <div className="mt-6 pt-6 border-t border-neutral-100 text-center">
-            <p className="text-sm text-neutral-500">
-              Não tem conta?{" "}
-              <Link to="/checkout?plan=pro" className="text-emerald-700 font-semibold hover:text-emerald-800">
-                Assinar agora
+          {/* Sign up link editorial */}
+          <div className="mt-7 pt-6 border-t border-jd-border text-center">
+            <p className="text-sm text-jd-muted">
+              Ainda não assinou?{" "}
+              <Link to="/checkout?plan=pro" className="text-jd-accent font-medium hover:text-jd-ink transition-colors">
+                Assinar agora →
               </Link>
             </p>
           </div>
         </div>
 
         {/* Back to home */}
-        <p className="text-center text-xs text-neutral-400 mt-6">
-          <Link to="/" className="hover:text-neutral-600 transition-colors">
+        <p className="text-center text-xs text-jd-muted mt-6">
+          <Link to="/" className="hover:text-jd-ink transition-colors italic font-display">
             ← Voltar para o site
           </Link>
         </p>
