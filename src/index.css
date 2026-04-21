@@ -9,10 +9,30 @@ html, body {
   overflow-x: hidden;
   width: 100%;
   background-color: hsl(210 20% 98%);
+  -webkit-tap-highlight-color: transparent;
 }
 
 #root {
   width: 100%;
+}
+
+/* Remove highlight azul iOS em todos elementos interativos */
+input, button, a, select, textarea, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Focus visible consistente — substitui highlight iOS */
+*:focus-visible {
+  outline: 2px solid hsl(160 84% 39%);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* iOS: evita zoom automático em input focus — font >= 16px sempre */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea {
+    font-size: 16px;
+  }
 }
 
 /* JARDINEI Design System - Brazilian Landscaper SaaS */

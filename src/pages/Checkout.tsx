@@ -214,6 +214,7 @@ export default function Checkout() {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const hasTracked = useRef(false);
   const submitLockRef = useRef(false); // previne double-submit
 
@@ -369,13 +370,20 @@ export default function Checkout() {
 
     setErrors(newErrors);
 
-    // Auto-scroll pro primeiro erro
+    // Marca todos campos com erro como touched (mostra mensagens inline)
     if (Object.keys(newErrors).length > 0) {
+      setTouched((t) => ({ ...t, ...Object.fromEntries(Object.keys(newErrors).map((k) => [k, true])) }));
+
+      // Auto-scroll pro primeiro erro (com delay maior pra iOS)
       const firstErrorId = Object.keys(newErrors)[0];
       setTimeout(() => {
-        document.getElementById(firstErrorId)?.focus();
-        document.getElementById(firstErrorId)?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 50);
+        const el = document.getElementById(firstErrorId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          // Foca depois do scroll terminar (iOS Safari tem problema com focus durante scroll)
+          setTimeout(() => el.focus({ preventScroll: true }), 400);
+        }
+      }, 150);
     }
 
     return Object.keys(newErrors).length === 0;
@@ -583,15 +591,21 @@ export default function Checkout() {
                       placeholder="João da Silva"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${isNameValid ? "pr-10 border-emerald-300" : ""} ${errors.name ? "border-red-500" : ""}`}
+                      onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isNameValid ? "pr-10 border-emerald-300" : ""} ${touched.name && errors.name ? "border-red-500" : ""}`}
                       autoComplete="name"
+                      autoCapitalize="words"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      aria-invalid={touched.name && !!errors.name}
+                      aria-describedby={touched.name && errors.name ? "name-error" : undefined}
                       disabled={isLoading}
                     />
                     {isNameValid && (
                       <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
                     )}
                   </div>
-                  {errors.name && <p className="text-xs text-red-500">{errors.name}</p>}
+                  {touched.name && errors.name && <p id="name-error" role="alert" className="text-xs text-red-500">{errors.name}</p>}
                 </div>
 
                 {/* Email */}
@@ -602,18 +616,25 @@ export default function Checkout() {
                     <Input
                       id="email"
                       type="email"
+                      inputMode="email"
                       placeholder="voce@exemplo.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${isEmailValid ? "pr-10 border-emerald-300" : ""} ${errors.email ? "border-red-500" : ""}`}
+                      onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                      className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isEmailValid ? "pr-10 border-emerald-300" : ""} ${touched.email && errors.email ? "border-red-500" : ""}`}
                       autoComplete="email"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      aria-invalid={touched.email && !!errors.email}
+                      aria-describedby={touched.email && errors.email ? "email-error" : undefined}
                       disabled={isLoading}
                     />
                     {isEmailValid && (
                       <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
                     )}
                   </div>
-                  {errors.email && <p className="text-xs text-red-500">{errors.email}</p>}
+                  {touched.email && errors.email && <p id="email-error" role="alert" className="text-xs text-red-500">{errors.email}</p>}
                 </div>
 
                 {/* Telefone + CPF/CNPJ lado a lado */}
@@ -625,19 +646,23 @@ export default function Checkout() {
                       <Input
                         id="phone"
                         type="tel"
-                        inputMode="numeric"
+                        inputMode="tel"
                         placeholder="(11) 99999-9999"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: formatPhone(e.target.value) })}
-                        className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${isPhoneValid ? "pr-10 border-emerald-300" : ""} ${errors.phone ? "border-red-500" : ""}`}
-                        autoComplete="tel"
+                        onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+                        className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isPhoneValid ? "pr-10 border-emerald-300" : ""} ${touched.phone && errors.phone ? "border-red-500" : ""}`}
+                        autoComplete="tel-national"
+                        pattern="[0-9()\-\s]*"
+                        aria-invalid={touched.phone && !!errors.phone}
+                        aria-describedby={touched.phone && errors.phone ? "phone-error" : undefined}
                         disabled={isLoading}
                       />
                       {isPhoneValid && (
                         <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4" strokeWidth={3} />
                       )}
                     </div>
-                    {errors.phone && <p className="text-xs text-red-500">{errors.phone}</p>}
+                    {touched.phone && errors.phone && <p id="phone-error" role="alert" className="text-xs text-red-500">{errors.phone}</p>}
                   </div>
 
                   <div className="space-y-1.5">
@@ -662,14 +687,19 @@ export default function Checkout() {
                         placeholder={cpfCnpjType === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00"}
                         value={formData.cpfCnpj}
                         onChange={(e) => setFormData({ ...formData, cpfCnpj: formatCpfCnpj(e.target.value) })}
-                        className={`pl-10 h-12 rounded-xl border-neutral-200 text-base ${isCpfCnpjValid ? "pr-10 border-emerald-300" : ""} ${errors.cpfCnpj ? "border-red-500" : ""}`}
+                        onBlur={() => setTouched((t) => ({ ...t, cpfCnpj: true }))}
+                        className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isCpfCnpjValid ? "pr-10 border-emerald-300" : ""} ${touched.cpfCnpj && errors.cpfCnpj ? "border-red-500" : ""}`}
+                        pattern="[0-9.\-/]*"
+                        autoComplete="off"
+                        aria-invalid={touched.cpfCnpj && !!errors.cpfCnpj}
+                        aria-describedby={touched.cpfCnpj && errors.cpfCnpj ? "cpf-error" : undefined}
                         disabled={isLoading}
                       />
                       {isCpfCnpjValid && (
                         <Check className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500 w-4 h-4 animate-in fade-in zoom-in duration-200" strokeWidth={3} />
                       )}
                     </div>
-                    {errors.cpfCnpj && <p className="text-xs text-red-500">{errors.cpfCnpj}</p>}
+                    {touched.cpfCnpj && errors.cpfCnpj && <p id="cpf-error" role="alert" className="text-xs text-red-500">{errors.cpfCnpj}</p>}
                   </div>
                 </div>
 
@@ -684,14 +714,22 @@ export default function Checkout() {
                       placeholder="********"
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      className={`pl-10 pr-10 h-12 rounded-xl border-neutral-200 text-base ${errors.password ? "border-red-500" : ""}`}
+                      onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+                      className={`pl-10 pr-12 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${touched.password && errors.password ? "border-red-500" : ""}`}
                       autoComplete="new-password"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      aria-invalid={touched.password && !!errors.password}
+                      aria-describedby={touched.password && errors.password ? "password-error" : undefined}
                       disabled={isLoading}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                      aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                      aria-pressed={showPassword}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 text-neutral-400 hover:text-neutral-700 rounded-lg transition-colors"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -723,7 +761,7 @@ export default function Checkout() {
                       </span>
                     </div>
                   )}
-                  {errors.password && <p className="text-xs text-red-500">{errors.password}</p>}
+                  {touched.password && errors.password && <p id="password-error" role="alert" className="text-xs text-red-500">{errors.password}</p>}
                 </div>
 
                 {/* Termos */}
@@ -751,21 +789,23 @@ export default function Checkout() {
                 </div>
                 {errors.acceptTerms && <p className="text-xs text-red-500">{errors.acceptTerms}</p>}
 
-                {/* Botão */}
-                <button
-                  type="submit"
-                  disabled={!isFormValid || isLoading}
-                  className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] disabled:bg-neutral-300 text-white rounded-full text-sm font-medium transition-all flex items-center justify-center touch-feedback"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 w-4 h-4 animate-spin" />
-                      {loadingStep || "Processando..."}
-                    </>
-                  ) : (
-                    <>Pagar {plan.price}{plan.priceNote} e começar</>
-                  )}
-                </button>
+                {/* Botão — sticky em mobile pra nunca sumir atrás do teclado */}
+                <div className="sticky bottom-0 -mx-6 md:mx-0 md:static px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:p-0 bg-white md:bg-transparent border-t md:border-0 border-neutral-100 z-10">
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="w-full py-3.5 bg-neutral-950 hover:bg-neutral-800 active:scale-[0.99] disabled:bg-neutral-300 text-white rounded-full text-sm font-semibold transition-colors flex items-center justify-center gap-2 shadow-md"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        {loadingStep || "Processando..."}
+                      </>
+                    ) : (
+                      <>Pagar {plan.price}{plan.priceNote} e começar</>
+                    )}
+                  </button>
+                </div>
 
                 {/* Acesso imediato + formas de pagamento — tudo em 1 bloco */}
                 <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-3.5 mt-2">
