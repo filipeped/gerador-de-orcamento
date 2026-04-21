@@ -655,7 +655,7 @@ export default function Checkout() {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       onBlur={() => setTouched((t) => ({ ...t, name: true }))}
-                      className={`pl-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${isNameValid ? "pr-10 border-jd-accent/40" : ""} ${touched.name && errors.name ? "border-red-500" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-0 focus-visible:border-jd-accent focus-visible:outline-none ${isNameValid ? "pr-10 border-jd-accent/40" : ""} ${touched.name && errors.name ? "border-red-500" : ""}`}
                       autoComplete="name"
                       autoCapitalize="words"
                       autoCorrect="off"
@@ -688,7 +688,7 @@ export default function Checkout() {
                         if (emailAlreadyExists) setEmailAlreadyExists(false);
                       }}
                       onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                      className={`pl-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${isEmailValid && !emailAlreadyExists ? "pr-10 border-jd-accent/40" : ""} ${(touched.email && errors.email) || emailAlreadyExists ? "border-red-500" : ""}`}
+                      className={`pl-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-0 focus-visible:border-jd-accent focus-visible:outline-none ${isEmailValid && !emailAlreadyExists ? "pr-10 border-jd-accent/40" : ""} ${(touched.email && errors.email) || emailAlreadyExists ? "border-red-500" : ""}`}
                       autoComplete="email"
                       autoCapitalize="none"
                       autoCorrect="off"
@@ -752,7 +752,7 @@ export default function Checkout() {
                         value={formData.phone}
                         onAccept={(value) => setFormData({ ...formData, phone: value as string })}
                         onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-jd-border ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jd-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isPhoneValid ? "pr-10 border-jd-accent/40" : ""} ${touched.phone && errors.phone ? "border-red-500" : ""}`}
+                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-jd-border ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 focus-visible:border-jd-accent disabled:cursor-not-allowed disabled:opacity-50 ${isPhoneValid ? "pr-10 border-jd-accent/40" : ""} ${touched.phone && errors.phone ? "border-red-500" : ""}`}
                         autoComplete="tel-national"
                         enterKeyHint="next"
                         aria-invalid={touched.phone && !!errors.phone}
@@ -797,7 +797,7 @@ export default function Checkout() {
                         value={formData.cpfCnpj}
                         onAccept={(value) => setFormData({ ...formData, cpfCnpj: value as string })}
                         onBlur={() => setTouched((t) => ({ ...t, cpfCnpj: true }))}
-                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-jd-border ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jd-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isCpfCnpjValid ? "pr-10 border-jd-accent/40" : ""} ${touched.cpfCnpj && errors.cpfCnpj ? "border-red-500" : ""}`}
+                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-jd-border ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 focus-visible:border-jd-accent disabled:cursor-not-allowed disabled:opacity-50 ${isCpfCnpjValid ? "pr-10 border-jd-accent/40" : ""} ${touched.cpfCnpj && errors.cpfCnpj ? "border-red-500" : ""}`}
                         // @ts-ignore — enterKeyHint propaga pro input interno
                         enterKeyHint="next"
                         autoComplete="off"
@@ -825,7 +825,7 @@ export default function Checkout() {
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       onBlur={() => setTouched((t) => ({ ...t, password: true }))}
-                      className={`pl-10 pr-12 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${touched.password && errors.password ? "border-red-500" : ""}`}
+                      className={`pl-10 pr-12 h-12 rounded-xl border-jd-border text-base focus-visible:ring-0 focus-visible:border-jd-accent focus-visible:outline-none ${touched.password && errors.password ? "border-red-500" : ""}`}
                       autoComplete="new-password"
                       autoCapitalize="none"
                       autoCorrect="off"

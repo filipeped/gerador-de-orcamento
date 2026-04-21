@@ -92,11 +92,19 @@ input, button, a, select, textarea, [role="button"] {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Focus visible consistente — substitui highlight iOS */
+/* Focus visible consistente — substitui highlight iOS.
+   Inputs tem override inline (focus-visible:ring-0 + border jd-accent)
+   entao nao ganham o outline geral. */
 *:focus-visible {
-  outline: 2px solid hsl(160 84% 39%);
+  outline: 2px solid hsl(var(--jd-accent));
   outline-offset: 2px;
   border-radius: 4px;
+}
+/* Inputs, textareas e selects: sem outline — feedback so pela borda */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 
 /* iOS: evita zoom automático em input focus — font >= 16px sempre */

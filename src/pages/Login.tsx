@@ -192,7 +192,7 @@ export default function Login() {
                     setEmail(e.target.value);
                     if (errors.email) setErrors({ ...errors, email: undefined });
                   }}
-                  className={`pl-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${errors.email ? "border-red-500" : ""}`}
+                  className={`pl-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-0 focus-visible:border-jd-accent focus-visible:outline-none ${errors.email ? "border-red-500" : ""}`}
                   disabled={isLoading}
                 />
               </div>
@@ -223,7 +223,7 @@ export default function Login() {
                     setPassword(e.target.value);
                     if (errors.password) setErrors({ ...errors, password: undefined });
                   }}
-                  className={`pl-10 pr-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-jd-accent ${errors.password ? "border-red-500" : ""}`}
+                  className={`pl-10 pr-10 h-12 rounded-xl border-jd-border text-base focus-visible:ring-0 focus-visible:border-jd-accent focus-visible:outline-none ${errors.password ? "border-red-500" : ""}`}
                   disabled={isLoading}
                 />
                 <button
