@@ -15,6 +15,8 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const [waiting, setWaiting] = useState(true);
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null);
   const [phoneVerified, setPhoneVerified] = useState<boolean | null>(null);
+  const [planActive, setPlanActive] = useState<boolean | null>(null);
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
 
   // Check if URL has OAuth tokens/code that need processing
@@ -53,7 +55,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
       try {
         const { data, error } = await getSupabase()
           .from("profiles")
-          .select("onboarding_completed, phone_verified")
+          .select("onboarding_completed, phone_verified, plan, plan_status, is_admin")
           .eq("user_id", user.id)
           .maybeSingle();
 
@@ -65,15 +67,24 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
           }
           setOnboardingCompleted(false);
           setPhoneVerified(false);
+          setPlanActive(false);
+          setIsAdmin(false);
         } else {
           console.log('✅ Perfil carregado:', data);
           setOnboardingCompleted(data?.onboarding_completed || false);
           setPhoneVerified(data?.phone_verified || false);
+          setIsAdmin(data?.is_admin === true);
+          // Plano ativo: status active E plano pago (nao-free)
+          const hasActivePaidPlan =
+            data?.plan_status === "active" && data?.plan && data.plan !== "free";
+          setPlanActive(hasActivePaidPlan);
         }
       } catch (e) {
         console.error('❌ Exceção ao buscar perfil:', e);
         setOnboardingCompleted(false);
         setPhoneVerified(false);
+        setPlanActive(false);
+        setIsAdmin(false);
       } finally {
         setCheckingOnboarding(false);
       }
@@ -105,13 +116,22 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Rotas de pagamento: pular onboarding/verificacao pra nao travar o fluxo de
-  // cliente recem-cadastrado que precisa pagar ANTES de ter acesso ao produto.
-  // O OnboardingWizard vai aparecer normalmente quando ele entrar em /propostas
-  // pela primeira vez apos pagamento.
+  // Rotas de pagamento: pular onboarding/verificacao/plan-check pra nao travar
+  // o fluxo de cliente recem-cadastrado que precisa pagar ANTES de ter acesso.
   const isPaymentRoute = location.pathname === "/upgrade" || location.pathname === "/pagamento-sucesso";
   if (isPaymentRoute) {
     return <>{children}</>;
+  }
+
+  // ============================================
+  // GATE DE PAGAMENTO
+  // Quem se cadastrou mas nao pagou NAO acessa a plataforma.
+  // Admin escapa. Plano ativo pago (essential/pro + active) passa.
+  // Qualquer outra combinacao (free+trial, expired, cancelled, overdue) → /upgrade.
+  // ============================================
+  if (!isAdmin && planActive === false) {
+    console.log("ProtectedRoute: plano inativo, redirecionando pra /upgrade");
+    return <Navigate to="/upgrade" replace />;
   }
 
   // ============================================

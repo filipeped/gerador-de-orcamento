@@ -477,6 +477,23 @@ export default function Upgrade() {
       </div>
 
       <div className="max-w-5xl mx-auto relative">
+        {/* Banner pra quem caiu aqui sem ter plano ativo (cadastrou mas nao pagou) */}
+        {currentPlanId === "free" && (
+          <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+            <ShieldCheck className="text-amber-600 flex-shrink-0 mt-0.5" size={20} />
+            <div>
+              <p className="text-sm font-semibold text-amber-900 mb-0.5">
+                Sua conta ainda nao esta ativa
+              </p>
+              <p className="text-xs text-amber-800 leading-snug">
+                Pra acessar a plataforma voce precisa assinar um dos planos
+                abaixo. Depois do pagamento confirmado, sua conta e liberada
+                automaticamente.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Back link */}
         <Link
           to="/propostas"
