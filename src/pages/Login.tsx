@@ -302,8 +302,8 @@ export default function Login() {
           {/* Sign up link */}
           <p className="text-center text-xs text-neutral-500 mt-6">
             Nao tem conta?{" "}
-            <Link to="/cadastro" className="text-primary font-medium hover:text-primary/80">
-              Criar conta
+            <Link to="/checkout?plan=pro" className="text-primary font-medium hover:text-primary/80">
+              Quero assinar
             </Link>
           </p>
         </div>
