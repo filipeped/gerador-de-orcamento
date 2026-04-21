@@ -106,43 +106,23 @@ function Hero() {
   return (
     <section className="relative pt-28 md:pt-36 pb-12 md:pb-16">
       <div className="relative max-w-3xl mx-auto px-5 sm:px-6 text-center">
-        {/* Kicker sobrio */}
-        <motion.p
-          className="text-[11px] font-medium uppercase tracking-[0.28em] text-jd-muted mb-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-        >
+        {/* Kicker sobrio — sem motion, evita bug de hidratacao mobile */}
+        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-jd-muted mb-6">
           Para paisagistas · jardineiros · floriculturas
-        </motion.p>
+        </p>
 
-        {/* Headline serifada — o ponto alto */}
-        <motion.h1
-          className="font-display text-jd-ink mb-6 text-[40px] sm:text-5xl md:text-6xl lg:text-[72px] leading-[1.04] tracking-[-0.02em] font-medium"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        >
-          Uma proposta bonita vale mais que <em className="text-jd-accent font-normal italic">qualquer orçamento</em> no WhatsApp.
-        </motion.h1>
+        {/* Headline editorial — sem motion */}
+        <h1 className="font-display text-jd-ink mb-6 text-[40px] sm:text-5xl md:text-6xl lg:text-[72px] leading-[1.04] tracking-[-0.02em] font-medium">
+          A mesma planta. O mesmo preço. <em className="text-jd-accent font-normal italic">Mas dessa vez o cliente fecha.</em>
+        </h1>
 
-        {/* Sub, curto */}
-        <motion.p
-          className="text-base md:text-lg text-jd-muted max-w-xl mx-auto leading-relaxed mb-10"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.25 }}
-        >
-          Escolhe da lista de 800 plantas, põe o preço, manda o link pelo WhatsApp. Em 3 minutos o cliente tá olhando no celular.
-        </motion.p>
+        {/* Sub, reescrita mais fluida */}
+        <p className="text-base md:text-lg text-jd-muted max-w-xl mx-auto leading-relaxed mb-10">
+          Escolhe a planta, põe o preço, manda o link. Em 3 minutos o cliente abre uma proposta profissional no WhatsApp dele.
+        </p>
 
         {/* Um CTA so, sem stack de bullets */}
-        <motion.div
-          className="mb-3"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-        >
+        <div className="mb-3">
           <Link
             to={CTA_URL}
             className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-jd-accent hover:opacity-90 text-white font-medium rounded-full transition-opacity text-[15px]"
@@ -150,24 +130,20 @@ function Hero() {
             Começar agora
             <ArrowRight size={15} strokeWidth={2} />
           </Link>
-        </motion.div>
+        </div>
 
         {/* Micro-copy discreta, uma linha so */}
-        <motion.p
-          className="text-xs text-jd-muted"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.55 }}
-        >
+        <p className="text-xs text-jd-muted">
           R$97/mês · 7 dias de garantia · cancele quando quiser
-        </motion.p>
+        </p>
 
-        {/* Video / mockup — mais baixo na pagina, respira */}
+        {/* Video / mockup — abaixo do fold, pode animar sem risco */}
         <motion.div
           className="mt-14 md:mt-20"
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
           <VTurbPlayer />
         </motion.div>
@@ -277,22 +253,55 @@ function Transformation() {
               <span className="flex-1 h-px bg-jd-border" />
               <span className="text-[10px] font-medium text-jd-muted italic">perdeu</span>
             </div>
-            {/* Card WhatsApp — wallpaper com pattern + paleta alinhada */}
-            <div className="relative bg-[#e5ddd5] rounded-xl overflow-hidden border border-jd-border flex-1 flex flex-col"
-              style={{
-                backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><g fill='%23d9cfbe' fill-opacity='0.35'><circle cx='10' cy='10' r='1.5'/><circle cx='40' cy='25' r='1'/><circle cx='25' cy='45' r='1.2'/><circle cx='50' cy='5' r='0.8'/><circle cx='5' cy='35' r='1'/><path d='M30 15 l-2 -2 l2 -2 l2 2 z'/><path d='M55 50 l-1.5 -1.5 l1.5 -1.5 l1.5 1.5 z'/><path d='M15 55 l-1 -1 l1 -1 l1 1 z'/></g></svg>\")",
-                backgroundSize: "60px 60px",
-              }}
-            >
-              {/* Header — verde musgo da paleta, cabeçalho WhatsApp */}
-              <div className="bg-jd-accent/90 text-white px-4 py-3 flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-white text-[11px] font-medium tracking-wider">RS</div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-medium leading-tight">Rafaela Santos</p>
-                  <p className="text-[10px] text-white/70">online há 3 dias</p>
+            {/* Card WhatsApp — estilo print de celular (iOS) */}
+            <div className="relative bg-[#e5ddd5] rounded-xl overflow-hidden border border-jd-border flex-1 flex flex-col">
+              {/* Status bar iOS simulada */}
+              <div className="bg-[#075e54] px-4 pt-1.5 pb-0 flex items-center justify-between text-[10px] font-semibold text-white">
+                <span>9:41</span>
+                <div className="flex items-center gap-1">
+                  {/* Sinal */}
+                  <svg viewBox="0 0 18 12" className="w-3 h-2" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="0.5"/><rect x="5" y="5" width="3" height="7" rx="0.5"/><rect x="10" y="2" width="3" height="10" rx="0.5"/><rect x="15" y="0" width="3" height="12" rx="0.5"/></svg>
+                  {/* Wifi */}
+                  <svg viewBox="0 0 16 12" className="w-3 h-2.5" fill="currentColor"><path d="M8 11.5a1 1 0 100-2 1 1 0 000 2zm-3-2.8l1.4 1.4a2.3 2.3 0 013.2 0l1.4-1.4a4.3 4.3 0 00-6 0zm-2.1-2.1l1.4 1.4a5.3 5.3 0 017.4 0l1.4-1.4a7.3 7.3 0 00-10.2 0zM0 4.6l1.4 1.4a9.3 9.3 0 0113.2 0L16 4.6a11.3 11.3 0 00-16 0z"/></svg>
+                  {/* Bateria */}
+                  <div className="flex items-center ml-0.5">
+                    <div className="w-4 h-2 border border-white rounded-sm relative">
+                      <div className="absolute inset-0.5 bg-white rounded-[1px]" style={{ width: "75%" }} />
+                    </div>
+                    <div className="w-[1px] h-1 bg-white ml-[1px] rounded-r-sm" />
+                  </div>
                 </div>
               </div>
-              <div className="p-3 space-y-2 flex-1">
+
+              {/* Header WhatsApp — com setinha voltar, avatar, nome, icones */}
+              <div className="bg-[#075e54] text-white px-3 py-2.5 flex items-center gap-2">
+                {/* Voltar */}
+                <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                {/* Avatar */}
+                <div className="w-8 h-8 rounded-full bg-white/25 border border-white/40 flex items-center justify-center text-white text-[10px] font-semibold tracking-wider flex-shrink-0">RS</div>
+                {/* Nome + status */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-[13px] font-medium leading-tight text-white truncate">Rafaela Santos</p>
+                  <p className="text-[10px] text-white/80 leading-tight">visto há 3 dias</p>
+                </div>
+                {/* Icones video/call/menu */}
+                <div className="flex items-center gap-3 text-white flex-shrink-0">
+                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor"><path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z"/></svg>
+                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor"><path d="M6.62 10.79a15 15 0 006.59 6.59l2.2-2.2a.94.94 0 011-.24 10.8 10.8 0 003.38.54.94.94 0 01.94.94v3.52c0 .52-.42.94-.94.94A16.47 16.47 0 013 4.94c0-.52.42-.94.94-.94h3.54c.52 0 .94.42.94.94a10.8 10.8 0 00.54 3.38.94.94 0 01-.24 1l-2.2 2.2z"/></svg>
+                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+                </div>
+              </div>
+
+              {/* Área de mensagens com wallpaper */}
+              <div
+                className="p-3 space-y-1.5 flex-1"
+                style={{
+                  backgroundImage: "url('https://imagens.net.br/wp-content/uploads/2023/09/como-adicionar-fundos-divertidos-e-personalizados-aos-seus-chats-do-whatsapp-6.jpg')",
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  backgroundRepeat: "no-repeat",
+                }}
+              >
                 {[
                   { from: "client" as const, text: "oi boa tarde, quanto fica pro meu jardim?", time: "14:32" },
                   { from: "me" as const, text: "1500 com grama e umas plantinhas", time: "14:45" },
@@ -311,13 +320,24 @@ function Transformation() {
                   </motion.div>
                 ))}
               </div>
-              {/* Footer — creme papel com texto italic suave (sem preto solido) */}
-              <div className="bg-jd-bg px-4 py-3 border-t border-jd-border">
-                <p className="text-[11px] text-jd-muted leading-relaxed italic font-display">
-                  "Ela não respondeu mais."
-                </p>
+
+              {/* Input bar tipo WhatsApp */}
+              <div className="bg-[#f0f0f0] px-2 py-1.5 flex items-center gap-1.5 border-t border-black/5">
+                <div className="flex-1 bg-white rounded-full px-3 py-1.5 flex items-center gap-2">
+                  <svg viewBox="0 0 24 24" className="w-3 h-3 text-neutral-500" fill="currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M8 14c1 1.5 2.5 2 4 2s3-.5 4-2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+                  <span className="text-[11px] text-neutral-400 flex-1">Mensagem</span>
+                </div>
+                <div className="w-8 h-8 rounded-full bg-[#075e54] flex items-center justify-center flex-shrink-0">
+                  <svg viewBox="0 0 24 24" className="w-3 h-3 text-white" fill="currentColor"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-3.1A7 7 0 0019 11h-2z"/></svg>
+                </div>
               </div>
+
+              {/* Legenda editorial — fora do celular */}
             </div>
+            {/* Legenda apos o celular */}
+            <p className="text-[11px] text-jd-muted leading-relaxed italic font-display mt-3 text-center">
+              "Ela não respondeu mais."
+            </p>
           </motion.div>
 
           {/* AFTER — Documento profissional */}
@@ -560,7 +580,7 @@ function Plan() {
       n: "02",
       time: "3 minutos",
       title: "Monta a proposta",
-      desc: "Catálogo com 800+ plantas prontas. Arrasta, coloca o valor, põe o nome do cliente. Envia o link.",
+      desc: "Nome do cliente, plantas do catálogo com 800+ espécies, quantidade, preço. Manda o link ou o PDF pelo WhatsApp — você escolhe.",
     },
     {
       n: "03",
@@ -643,7 +663,7 @@ function ClienteVe() {
             É isso que o cliente vê
           </p>
           <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
-            Um documento <em className="italic text-jd-accent font-normal">bonito</em> no WhatsApp dele.
+            Um documento profissional, <em className="italic text-jd-accent font-normal">não uma mensagem.</em>
           </h2>
           <p className="mt-6 text-base md:text-lg text-jd-muted leading-relaxed max-w-lg">
             Ele clica no link que você mandou, abre no celular e vê isso. Sem app, sem cadastro, sem fricção.
@@ -1134,7 +1154,7 @@ function Proof() {
             Gente como você
           </p>
           <h2 className="font-display text-jd-ink text-[32px] md:text-5xl leading-[1.05] tracking-[-0.015em] font-medium">
-            O que <em className="italic text-jd-accent font-normal">falam</em> depois que começaram.
+            O que muda quando a proposta <em className="italic text-jd-accent font-normal">chega bonita.</em>
           </h2>
         </Reveal>
 
@@ -1228,9 +1248,9 @@ function Offer() {
               <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[15px] text-jd-ink max-w-xl">
                 {[
                   "Propostas ilimitadas",
-                  "Sua marca no orçamento",
+                  "Link ou PDF no WhatsApp",
                   "800+ plantas no catálogo",
-                  "Aprova pelo celular",
+                  "Sua marca no orçamento",
                   "Notificação quando abrir",
                 ].map((f, i) => (
                   <li key={i} className="flex items-start gap-2">
@@ -1321,32 +1341,16 @@ function FAQ() {
       a: "Se você usa WhatsApp, você usa Jardinei. Só escolher as plantas, colocar o valor e apertar enviar. Feito pra quem detesta tecnologia. E se travar, tem suporte no WhatsApp respondendo em minutos.",
     },
     {
-      q: "Serve pra quem tá começando? Não tenho muitos clientes ainda.",
-      a: "Serve melhor ainda. Começar mandando proposta bonita desde o primeiro orçamento faz o cliente te ver como profissional, não como bico. Quem começou com Jardinei fechou 2x mais que quem começou no WhatsApp — porque parece caro, mas parece sério.",
-    },
-    {
-      q: "Meus clientes são simples. Eles precisam disso?",
-      a: "É o contrário. Cliente simples desconfia MAIS de orçamento bagunçado no WhatsApp. Proposta com sua marca, foto da planta e total no fim — ele entende, confia e aprova. Já teve cliente fechando R$800 em vaso só porque a proposta parecia coisa séria.",
-    },
-    {
       q: "Preciso ter CNPJ ou empresa formalizada?",
       a: "Não. Jardinei funciona pra MEI, autônomo, pessoa física, empresa registrada — qualquer um. Você coloca o nome ou razão social que quiser aparecer pro cliente.",
     },
     {
       q: "Funciona junto com o WhatsApp? Não quero parar de usar.",
-      a: "Funciona em cima dele. Você monta a proposta no Jardinei e manda o LINK pelo WhatsApp. O cliente clica, vê proposta bonita, aprova. O zap continua sendo seu canal — só que agora sua proposta chega bonita e organizada.",
-    },
-    {
-      q: "Posso importar meu catálogo de plantas ou tenho que cadastrar tudo?",
-      a: "Você recebe 800+ plantas e serviços já prontos no sistema. Só escolher e arrastar. Quer adicionar seus próprios? Em 30 segundos você cadastra. Quer alterar preço de uma planta? Um clique.",
+      a: "Funciona em cima dele. Você monta a proposta no Jardinei e manda o link ou o PDF pelo WhatsApp. O cliente clica, vê proposta bonita, aprova. O zap continua sendo seu canal — só que agora sua proposta chega profissional.",
     },
     {
       q: "Tem limite de propostas ou clientes?",
       a: "No plano pago, tudo ilimitado. Propostas, clientes, catálogo. Sem pegadinha de 'upgrade pra fazer mais uma proposta'.",
-    },
-    {
-      q: "A cobrança é Pix, cartão ou boleto?",
-      a: "Pix (desconto) e cartão de crédito (parcelado). Cobrança automática pela Asaas, nota fiscal emitida. Sem boleto pra evitar que você esqueça de pagar.",
     },
     {
       q: "Como funciona a garantia de 7 dias?",
@@ -1357,8 +1361,8 @@ function FAQ() {
       a: "Não. Você manda um link por WhatsApp e o cliente abre direto no celular. Ele vê tudo organizado e aprova com 1 clique. Sem cadastro, sem app, sem fricção.",
     },
     {
-      q: "Posso colocar minha marca e meus preços?",
-      a: "Sim. Logo, cores e preços são seus. Cliente recebe um documento que parece de uma empresa grande, mesmo você trabalhando sozinho.",
+      q: "Posso importar meu catálogo de plantas?",
+      a: "Você recebe 800+ plantas e serviços já prontos no sistema. Só escolher e arrastar. Quer adicionar seus próprios? Em 30 segundos você cadastra. Quer alterar preço de uma planta? Um clique.",
     },
     {
       q: "Posso cancelar quando quiser?",
@@ -1428,13 +1432,13 @@ function FinalCTA() {
       <div className="relative max-w-2xl mx-auto px-5 sm:px-6 text-center">
         <Reveal direction="up">
           <h2 className="font-display text-jd-ink text-[36px] md:text-[56px] leading-[1.03] tracking-[-0.02em] font-medium mb-6">
-            Sua próxima proposta sai em <em className="italic text-jd-accent font-normal">menos de 3 minutos.</em>
+            Sua próxima proposta pode fechar <em className="italic text-jd-accent font-normal">em 2 horas.</em>
           </h2>
         </Reveal>
 
         <Reveal direction="up" delay={0.15}>
           <p className="text-jd-muted text-base md:text-lg mb-10 max-w-lg mx-auto leading-relaxed">
-            Assina, monta a primeira proposta, manda pelo WhatsApp. Se não servir em 7 dias, devolvemos no Pix.
+            Igual à da Rafaela. Assina, monta a primeira, manda pelo WhatsApp. Se não servir em 7 dias, devolvemos no Pix.
           </p>
         </Reveal>
 
@@ -1467,7 +1471,7 @@ function Footer() {
           <div className="flex items-center gap-3">
             <Logo />
             <span className="hidden md:inline text-xs text-jd-muted">·</span>
-            <p className="hidden md:block text-xs text-jd-muted">Propostas pra paisagismo</p>
+            <p className="hidden md:block text-xs text-jd-muted italic font-display">Propostas que fazem jardineiro parecer empresa grande</p>
           </div>
           <div className="flex items-center gap-5 text-xs text-jd-muted">
             <Link to="/termos" className="hover:text-jd-ink transition-colors">Termos</Link>
