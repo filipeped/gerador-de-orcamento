@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { IMaskInput } from "react-imask";
 import {
   Eye,
   EyeOff,
@@ -17,6 +18,7 @@ import {
   Zap,
   CreditCard,
   Sparkles,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -218,15 +220,18 @@ export default function Checkout() {
   const hasTracked = useRef(false);
   const submitLockRef = useRef(false); // previne double-submit
 
-  // Auto-save rascunho (sem senha) sempre que muda
+  // Auto-save rascunho com debounce (evita hit no localStorage a cada keystroke)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    try {
-      const { password, acceptTerms, ...safe } = formData;
-      if (safe.name || safe.email || safe.phone || safe.cpfCnpj) {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(safe));
-      }
-    } catch { /* ignore */ }
+    const timer = setTimeout(() => {
+      try {
+        const { password, acceptTerms, ...safe } = formData;
+        if (safe.name || safe.email || safe.phone || safe.cpfCnpj) {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(safe));
+        }
+      } catch { /* ignore */ }
+    }, 400);
+    return () => clearTimeout(timer);
   }, [formData.name, formData.email, formData.phone, formData.cpfCnpj]);
 
   // Tracking PageView + InitiateCheckout
@@ -643,17 +648,20 @@ export default function Checkout() {
                     <label htmlFor="phone" className="text-xs font-medium text-neutral-500">Telefone / WhatsApp</label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
-                      <Input
+                      <IMaskInput
                         id="phone"
+                        mask={[
+                          { mask: "(00) 0000-0000" },
+                          { mask: "(00) 00000-0000" },
+                        ]}
                         type="tel"
                         inputMode="tel"
                         placeholder="(11) 99999-9999"
                         value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: formatPhone(e.target.value) })}
+                        onAccept={(value) => setFormData({ ...formData, phone: value as string })}
                         onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-                        className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isPhoneValid ? "pr-10 border-emerald-300" : ""} ${touched.phone && errors.phone ? "border-red-500" : ""}`}
+                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-neutral-200 ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isPhoneValid ? "pr-10 border-emerald-300" : ""} ${touched.phone && errors.phone ? "border-red-500" : ""}`}
                         autoComplete="tel-national"
-                        pattern="[0-9()\-\s]*"
                         aria-invalid={touched.phone && !!errors.phone}
                         aria-describedby={touched.phone && errors.phone ? "phone-error" : undefined}
                         disabled={isLoading}
@@ -680,16 +688,19 @@ export default function Checkout() {
                     </div>
                     <div className="relative">
                       <FileText className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
-                      <Input
+                      <IMaskInput
                         id="cpfCnpj"
+                        mask={[
+                          { mask: "000.000.000-00", maxLength: 11 },
+                          { mask: "00.000.000/0000-00" },
+                        ]}
                         type="text"
                         inputMode="numeric"
                         placeholder={cpfCnpjType === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00"}
                         value={formData.cpfCnpj}
-                        onChange={(e) => setFormData({ ...formData, cpfCnpj: formatCpfCnpj(e.target.value) })}
+                        onAccept={(value) => setFormData({ ...formData, cpfCnpj: value as string })}
                         onBlur={() => setTouched((t) => ({ ...t, cpfCnpj: true }))}
-                        className={`pl-10 h-12 rounded-xl border-neutral-200 text-base focus-visible:ring-neutral-900 ${isCpfCnpjValid ? "pr-10 border-emerald-300" : ""} ${touched.cpfCnpj && errors.cpfCnpj ? "border-red-500" : ""}`}
-                        pattern="[0-9.\-/]*"
+                        className={`flex h-12 w-full rounded-xl border bg-background pl-10 pr-3 py-2 text-base border-neutral-200 ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${isCpfCnpjValid ? "pr-10 border-emerald-300" : ""} ${touched.cpfCnpj && errors.cpfCnpj ? "border-red-500" : ""}`}
                         autoComplete="off"
                         aria-invalid={touched.cpfCnpj && !!errors.cpfCnpj}
                         aria-describedby={touched.cpfCnpj && errors.cpfCnpj ? "cpf-error" : undefined}
@@ -857,7 +868,53 @@ export default function Checkout() {
 
           {/* Resumo do pedido */}
           <div className="order-1 md:order-2">
-            <div className="md:sticky md:top-4 space-y-3">
+            {/* Mobile: resumo compacto colapsável */}
+            <details className="md:hidden bg-white rounded-xl border border-neutral-200 mb-4 overflow-hidden group">
+              <summary className="px-4 py-3 flex items-center justify-between cursor-pointer list-none">
+                <div className="flex items-center gap-2 min-w-0">
+                  {plan.key === "pro" && (
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
+                      <Crown size={10} className="text-white" />
+                    </span>
+                  )}
+                  <span className="text-sm font-semibold text-neutral-900 truncate">Jardinei {plan.name}</span>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <span className="text-sm font-bold text-neutral-900 tabular-nums">{plan.price}<span className="text-xs text-neutral-500 font-normal">{plan.priceNote}</span></span>
+                  <ChevronDown size={16} className="text-neutral-500 transition-transform group-open:rotate-180" />
+                </div>
+              </summary>
+              <div className="px-4 pb-4 pt-0 border-t border-neutral-100">
+                {plan.key === "pro" && (
+                  <div className="flex items-center justify-between py-2 text-xs">
+                    <span className="text-neutral-500">Total hoje</span>
+                    <span className="font-bold text-neutral-900 tabular-nums">R$ 804,00</span>
+                  </div>
+                )}
+                <p className="text-xs text-emerald-700 font-semibold mb-2.5">{plan.totalNote}</p>
+                <ul className="space-y-1.5 mb-3">
+                  {plan.features.map((f, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-neutral-700">
+                      <Check size={12} className="text-emerald-600 flex-shrink-0 mt-0.5" strokeWidth={3} />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5">
+                  <ShieldCheck size={14} className="text-emerald-600 flex-shrink-0" />
+                  <span className="text-[11px] text-emerald-800">Garantia de 7 dias — 100% devolvido no Pix</span>
+                </div>
+                <Link
+                  to={`/checkout?plan=${plan.key === "pro" ? "essential" : "pro"}`}
+                  className="block text-center text-xs text-neutral-500 hover:text-emerald-700 underline mt-3"
+                >
+                  Mudar para plano {plan.key === "pro" ? "Mensal" : "Anual"}
+                </Link>
+              </div>
+            </details>
+
+            {/* Desktop: resumo completo */}
+            <div className="hidden md:block md:sticky md:top-4 space-y-3">
               <div className={`rounded-2xl p-6 md:p-7 border shadow-sm ${
                 plan.key === "pro"
                   ? "border-emerald-500 bg-gradient-to-b from-emerald-50/60 to-white"
