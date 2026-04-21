@@ -83,17 +83,17 @@ function Nav() {
         </Link>
         <div className="flex items-center gap-2">
           <Link
+            to={CTA_URL}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-neutral-950 hover:bg-neutral-800 rounded-full transition-colors"
+          >
+            Começar agora
+            <ArrowRight size={14} strokeWidth={2.5} />
+          </Link>
+          <Link
             to="/login"
             className="inline-flex px-3 py-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
           >
             Entrar
-          </Link>
-          <Link
-            to={CTA_URL}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-neutral-950 hover:bg-neutral-800 rounded-full transition-all"
-          >
-            Começar agora
-            <ArrowRight size={14} strokeWidth={2.5} />
           </Link>
         </div>
       </div>
