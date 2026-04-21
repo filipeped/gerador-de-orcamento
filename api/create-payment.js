@@ -182,10 +182,11 @@ export default async function handler(req, res) {
     // Usar CPF/CNPJ do body (se veio do formulário) ou do perfil
     const cpfCnpjRaw = cpfCnpjFromBody || profile?.cnpj || null;
     const cpfCnpj = cpfCnpjRaw?.replace(/\D/g, '') || null; // Remove formatação
-    const phone = profile?.phone?.replace(/\D/g, '') || null;
+    // phone do body (register-and-pay) tem prioridade, senao pega do profile
+    const phoneClean = (phone || profile?.phone || '').replace(/\D/g, '') || null;
     const name = profile?.full_name || customerName || 'Cliente JARDINEI';
 
-    console.log('Dados do perfil:', { name, cpfCnpj, phone, cpfCnpjFromBody });
+    console.log('Dados do perfil:', { name, cpfCnpj, phone: phoneClean, cpfCnpjFromBody });
 
     // Verificar se tem CPF/CNPJ cadastrado
     if (!cpfCnpj) {
@@ -247,7 +248,7 @@ export default async function handler(req, res) {
           name: name,
           email: customerEmail,
           ...(cpfCnpj && { cpfCnpj }),
-          ...(phone && { phone }),
+          ...(phoneClean && { phone: phoneClean }),
           externalReference: userId,
         }),
       });
@@ -264,7 +265,7 @@ export default async function handler(req, res) {
           name: name,
           email: customerEmail,
           cpfCnpj: cpfCnpj,
-          phone: phone,
+          phone: phoneClean,
           externalReference: userId,
         }),
       });
