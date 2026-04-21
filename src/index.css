@@ -16,8 +16,8 @@
     --jd-ink: 120 12% 11%;         /* verde-preto, texto principal */
     --jd-muted: 110 8% 45%;        /* verde-cinza, texto secundario */
     --jd-border: 40 20% 88%;       /* bege claro pra bordas */
-    --jd-accent: 102 55% 22%;      /* verde musgo escuro */
-    --jd-accent-soft: 95 30% 86%;  /* verde claro pra badges */
+    --jd-accent: 161 94% 30%;      /* esmeralda (emerald-600 Tailwind) */
+    --jd-accent-soft: 152 76% 88%; /* esmeralda claro pra badges */
     --jd-warm: 32 35% 50%;         /* caramelo pra destaques raros */
   }
 }
