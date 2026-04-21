@@ -341,9 +341,8 @@ export default function Upgrade() {
       id: "essential",
       name: "Mensal",
       description: "Pra quem quer fechar mais",
-      // 🧪 TESTE TEMPORARIO: R$5 pra validar fluxo. TODO: reverter pra 97
-      monthlyPrice: 5,
-      annualPrice: 5,
+      monthlyPrice: 97,
+      annualPrice: 97,
       icon: Crown,
       features: [
         "Sua marca em cada orcamento",

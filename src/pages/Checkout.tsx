@@ -51,8 +51,7 @@ const PLAN_CONFIG = {
     key: "essential",
     period: "monthly",
     name: "Mensal",
-    // 🧪 TESTE TEMPORARIO: R$5 pra validar fluxo. TODO: reverter pra R$97
-    price: "R$ 5",
+    price: "R$ 97",
     priceNote: "/mês",
     totalNote: "Cancele quando quiser",
     features: [
@@ -241,7 +240,7 @@ export default function Checkout() {
       hasTracked.current = true;
       trackPageView();
       // InitiateCheckout com dados do plano selecionado
-      const planValue = plan.key === "pro" ? 804 : 5; // 🧪 TESTE: mensal R$5
+      const planValue = plan.key === "pro" ? 804 : 97;
       trackInitiateCheckout({
         planId: plan.key,
         planName: plan.name,
@@ -501,32 +500,73 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-jd-bg font-body text-jd-ink">
-      {/* Loading overlay — fullscreen com steps */}
-      {isLoading && (
-        <div className="fixed inset-0 z-[100] bg-jd-bg/95 backdrop-blur-sm flex items-center justify-center p-5">
-          <div className="max-w-sm w-full text-center">
-            <div className="relative inline-flex mb-5">
-              <div className="w-16 h-16 rounded-full border-[3px] border-jd-accent/15" />
-              <div className="absolute inset-0 w-16 h-16 rounded-full border-[3px] border-jd-accent border-t-transparent animate-spin" />
+      {/* Loading overlay — redirecionamento pro pagamento, visual editorial */}
+      {isLoading && (() => {
+        const progressPct =
+          loadingStep === "Criando sua conta..." ? 25 :
+          loadingStep === "Preparando pagamento..." ? 55 :
+          loadingStep === "Gerando link de pagamento..." ? 80 :
+          loadingStep === "Redirecionando para o pagamento..." ? 100 : 10;
+
+        return (
+          <div className="fixed inset-0 z-[100] bg-jd-bg flex items-center justify-center p-6">
+            <div className="max-w-md w-full">
+              {/* Logo/marca sutil no topo */}
+              <div className="flex justify-center mb-10">
+                <Logo size="sm" />
+              </div>
+
+              {/* Titulo serifado editorial */}
+              <h3 className="font-display text-[28px] md:text-[34px] text-jd-ink text-center leading-[1.15] tracking-[-0.015em] font-medium mb-3">
+                {loadingStep === "Redirecionando para o pagamento..." ? (
+                  <>Pronto! <em className="italic text-jd-accent font-normal">Indo pro pagamento...</em></>
+                ) : (
+                  <>Preparando seu <em className="italic text-jd-accent font-normal">acesso.</em></>
+                )}
+              </h3>
+
+              {/* Subtitle discreto */}
+              <p className="text-center text-jd-muted text-[15px] mb-10 leading-relaxed italic font-display">
+                {loadingStep === "Redirecionando para o pagamento..."
+                  ? "Você será levado pro pagamento seguro em instantes."
+                  : "Um minutinho enquanto a gente monta tudo pra você."}
+              </p>
+
+              {/* Barra de progresso editorial */}
+              <div className="mb-10">
+                <div className="h-0.5 bg-jd-border rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-jd-accent transition-all duration-700 ease-out"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-[10px] uppercase tracking-[0.22em] text-jd-muted mt-3 font-medium">
+                  <span className={progressPct >= 25 ? "text-jd-accent" : ""}>Conta</span>
+                  <span className={progressPct >= 55 ? "text-jd-accent" : ""}>Preparando</span>
+                  <span className={progressPct >= 80 ? "text-jd-accent" : ""}>Link</span>
+                  <span className={progressPct >= 100 ? "text-jd-accent" : ""}>Asaas</span>
+                </div>
+              </div>
+
+              {/* Lista vertical discreta (sem caixa) */}
+              <div className="space-y-3.5">
+                <LoadingStep label="Criando sua conta" done={progressPct > 25} active={progressPct === 25 || (progressPct > 10 && progressPct < 25)} />
+                <LoadingStep label="Preparando pagamento" done={progressPct > 55} active={progressPct === 55} />
+                <LoadingStep label="Gerando link seguro" done={progressPct > 80} active={progressPct === 80} />
+                <LoadingStep label="Redirecionando pro Asaas" done={false} active={progressPct === 100} />
+              </div>
+
+              {/* Trust reminder editorial */}
+              <div className="flex items-center justify-center gap-2 mt-10 pt-6 border-t border-jd-border">
+                <Lock size={13} className="text-jd-accent" strokeWidth={1.5} />
+                <p className="text-xs text-jd-muted italic font-display">
+                  Pagamento 100% seguro · não feche esta página
+                </p>
+              </div>
             </div>
-            <h3 className="font-display text-2xl text-jd-ink mb-2 font-medium tracking-tight">
-              {loadingStep || "Processando..."}
-            </h3>
-            <p className="text-sm text-jd-muted mb-6 italic font-display">
-              Um minutinho, tá quase lá.
-            </p>
-            <div className="space-y-2.5 text-left bg-jd-surface border border-jd-border rounded-xl p-4">
-              <LoadingStep label="Criando sua conta" done={!!loadingStep && loadingStep !== "Criando sua conta..."} active={loadingStep === "Criando sua conta..."} />
-              <LoadingStep label="Preparando pagamento" done={loadingStep === "Gerando link de pagamento..." || loadingStep === "Redirecionando para o pagamento..."} active={loadingStep === "Preparando pagamento..."} />
-              <LoadingStep label="Gerando link" done={loadingStep === "Redirecionando para o pagamento..."} active={loadingStep === "Gerando link de pagamento..."} />
-              <LoadingStep label="Indo pro pagamento" done={false} active={loadingStep === "Redirecionando para o pagamento..."} />
-            </div>
-            <p className="text-[11px] text-jd-muted mt-4">
-              Não feche essa página.
-            </p>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Header com trust bar — paleta terra/natureza */}
       <header className="bg-jd-surface border-b border-jd-border">
